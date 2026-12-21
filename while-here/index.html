@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>당신이 이 페이지를 연 동안: 실시간 세계 & 한국 카운터</title>
-  <meta name="description" content="이 페이지를 연 순간부터 한국에서 소비된 라면과 커피, 지구에 떨어진 번개, 심장 박동, 지구의 우주 이동 거리까지 실시간으로 확인해 보세요.">
+  <title>당신이 이 페이지에 있는 동안 — 내 몸·한국·지구·우주 실시간 카운터</title>
+  <meta name="description" content="이 페이지를 연 순간부터 내 심장이 뛴 횟수, 한국에서 태어난 아기, 지구에 친 번개, 지구가 우주를 달린 거리까지. 출처가 확인된 통계로 실시간 계산합니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="당신이 이 페이지를 연 동안: 실시간 세계 &amp; 한국 카운터">
-  <meta property="og:description" content="이 페이지를 연 순간부터 한국에서 소비된 라면과 커피, 지구에 떨어진 번개, 심장 박동, 지구의 우주 이동 거리까지 실시간으로 확인해 보세요.">
+  <meta property="og:title" content="당신이 이 페이지에 있는 동안 — 내 몸·한국·지구·우주 실시간 카운터">
+  <meta property="og:description" content="이 페이지를 연 순간부터 내 심장이 뛴 횟수, 한국에서 태어난 아기, 지구에 친 번개, 지구가 우주를 달린 거리까지. 출처가 확인된 통계로 실시간 계산합니다.">
   <meta property="og:image" content="../og/while-here.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="당신이 이 페이지를 연 동안: 실시간 세계 &amp; 한국 카운터">
-  <meta name="twitter:description" content="이 페이지를 연 순간부터 한국에서 소비된 라면과 커피, 지구에 떨어진 번개, 심장 박동, 지구의 우주 이동 거리까지 실시간으로 확인해 보세요.">
+  <meta name="twitter:title" content="당신이 이 페이지에 있는 동안 — 내 몸·한국·지구·우주 실시간 카운터">
+  <meta name="twitter:description" content="이 페이지를 연 순간부터 내 심장이 뛴 횟수, 한국에서 태어난 아기, 지구에 친 번개, 지구가 우주를 달린 거리까지. 출처가 확인된 통계로 실시간 계산합니다.">
   <meta name="twitter:image" content="../og/while-here.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,66 +27,76 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <!-- Sticky Live Clock & Filter Bar -->
   <header class="topbar">
     <div class="wrap topbar__row">
       <div class="brand">
         <span class="pulse-dot" id="live-dot" aria-hidden="true"></span>
         <span class="brand__name">지금 이 순간</span>
       </div>
-      <div class="topbar__clock mono" id="hud-clock">00:00.0</div>
+      <div class="topbar__clock mono" id="hud-clock" aria-hidden="true">00:00</div>
       <div class="topbar__btns">
-        <button class="t-btn" type="button" id="btn-pause" aria-pressed="false">일시정지</button>
-        <button class="t-btn" type="button" id="btn-reset">초기화</button>
+        <button class="t-btn" type="button" id="btn-pause" aria-pressed="false">멈춤</button>
+        <button class="t-btn" type="button" id="btn-reset">처음부터</button>
       </div>
     </div>
 
-    <div class="topbar__cats">
-      <div class="wrap cat-row" role="tablist" aria-label="카테고리 필터">
-        <button class="c-pill" type="button" role="tab" aria-selected="true" data-cat="all">전체 18</button>
-        <button class="c-pill" type="button" role="tab" aria-selected="false" data-cat="korea">대한민국</button>
-        <button class="c-pill" type="button" role="tab" aria-selected="false" data-cat="earth">지구·자연</button>
-        <button class="c-pill" type="button" role="tab" aria-selected="false" data-cat="cosmos">인체·우주</button>
-        <button class="c-pill" type="button" role="tab" aria-selected="false" data-cat="digital">디지털</button>
+    <nav class="topbar__cats" aria-label="묶음 보기">
+      <div class="wrap cat-row" role="group" aria-label="보여 줄 묶음">
+        <button class="c-pill" type="button" aria-pressed="true" data-group="all">전체</button>
+        <button class="c-pill" type="button" aria-pressed="false" data-group="body">내 몸</button>
+        <button class="c-pill" type="button" aria-pressed="false" data-group="korea">한국</button>
+        <button class="c-pill" type="button" aria-pressed="false" data-group="earth">지구</button>
+        <button class="c-pill" type="button" aria-pressed="false" data-group="space">우주</button>
       </div>
-    </div>
+    </nav>
   </header>
 
   <main class="wrap main">
-    <!-- Hero Stopwatch + Time Jump Controls -->
-    <section class="hero" aria-labelledby="hero-title">
-      <p class="hero__lead">당신이 이 페이지를 연 지</p>
-      <h1 class="hero__timer mono" id="hero-title">0.0초</h1>
-      <p class="hero__sub" id="hero-sub">지금 이 순간에도 지구와 우주, 그리고 대한민국에서는 이만큼의 일이 벌어지고 있습니다.</p>
+    <section class="hero" aria-labelledby="hero-lead">
+      <p class="hero__lead" id="hero-lead">당신이 이 페이지에 머문 지</p>
+      <p class="hero__timer mono" id="hero-timer" role="timer" aria-live="off">0.0초</p>
+      <p class="hero__sub" id="hero-sub">그동안 당신의 몸과 한국, 지구, 우주에서는 이런 일이 일어났어요. 모든 수치는 공식 통계를 초 단위 평균으로 나눈 값입니다.</p>
 
-      <div class="time-jumps" role="group" aria-label="시간 가상 점프">
-        <button class="j-btn is-active" type="button" data-offset="0">실시간</button>
-        <button class="j-btn" type="button" data-offset="60">+1분</button>
-        <button class="j-btn" type="button" data-offset="3600">+1시간</button>
-        <button class="j-btn" type="button" data-offset="86400">+24시간</button>
-        <button class="j-btn" type="button" data-offset="31536000">+1년</button>
+      <div class="time-jumps" role="group" aria-label="이 속도로 더 머문다면">
+        <span class="time-jumps__label">이 속도로 더 있으면?</span>
+        <button class="j-btn is-active" type="button" data-offset="0" aria-pressed="true">지금</button>
+        <button class="j-btn" type="button" data-offset="3600" aria-pressed="false">+1시간</button>
+        <button class="j-btn" type="button" data-offset="86400" aria-pressed="false">+하루</button>
+        <button class="j-btn" type="button" data-offset="31536000" aria-pressed="false">+1년</button>
       </div>
     </section>
 
-    <!-- 18 Live Counter Cards -->
-    <section class="grid" id="counter-grid" aria-label="실시간 통계 카운터 목록"></section>
+    <div id="groups"></div>
 
-    <!-- Shareable Snapshot Strip -->
-    <section class="share-box" aria-label="체류 리포트 공유">
+    <section class="log" aria-labelledby="log-title">
+      <h2 class="log__title" id="log-title">당신이 머문 동안 지나간 순간들</h2>
+      <ol class="log__list" id="log-list">
+        <li class="log__empty">조금만 기다려 보세요. 평균으로 약 2분마다 한국에서 아기 한 명이 태어납니다.</li>
+      </ol>
+    </section>
+
+    <section class="share-box" aria-labelledby="share-title">
       <div>
-        <h2 class="share-box__title">지금까지의 순간 기록하기</h2>
-        <p class="share-box__desc" id="share-msg">내가 이 페이지에 머문 동안 일어난 일들을 요약 텍스트로 복사할 수 있습니다.</p>
+        <h2 class="share-box__title" id="share-title">지금까지 머문 기록 나누기</h2>
+        <p class="share-box__desc" id="share-msg">머문 시간과 그동안 일어난 일을 글로 정리해 공유하거나 복사합니다.</p>
       </div>
-      <button class="share-btn" type="button" id="btn-share">리포트 복사</button>
+      <button class="share-btn" type="button" id="btn-share">결과 공유</button>
     </section>
+
+    <details class="sources" id="sources">
+      <summary>숫자는 어디서 왔나요? <span class="sources__asof">2026년 12월 기준</span></summary>
+      <div class="sources__body">
+        <p>연간 통계는 1년(365일)을 초로 나눈 <strong>평균</strong>입니다. 실제로는 시간대와 계절에 따라 많고 적음이 있으니, "평균으로 치면 지금쯤 이만큼"이라고 읽어 주세요. 확인할 수 없는 수치(전 세계 이메일·메신저 전송량, 한국 커피·배달 건수 등)는 뺐습니다.</p>
+        <ol class="sources__list" id="sources-list"></ol>
+      </div>
+    </details>
   </main>
 
   <footer class="wrap footer">
-    <p>모든 수치는 국제기구·공개 연간 통계를 초당 평균으로 환산한 추정 시뮬레이션입니다.</p>
+    <p>이 기록은 이 브라우저에만 저장됩니다. 다른 탭을 보고 있어도 시간은 계속 흐릅니다.</p>
   </footer>
 
   <script src="../hub-back.js" defer></script>
-
   <script src="./app.js" defer></script>
 </body>
 </html>

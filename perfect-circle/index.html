@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>완벽한 원 그리기 챌린지 — 이상한 실험실</title>
-  <meta name="description" content="한 번에 원을 그려 진원도를 소수점까지 채점받으세요. 95% 이상 인간 컴퍼스에 도전!">
+  <meta name="description" content="손으로 한 번에 원을 그리면 최소제곱으로 맞춘 이상적인 원과 비교해 소수점 한 자리까지 채점합니다. 어디가 볼록하고 어디가 오목했는지, 눈 감고 그리면 몇 점인지도 확인해 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -23,189 +23,64 @@
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#080b12; --ink:#f4f6fb; --muted:#8c9bb8; --green:#22c55e; --yellow:#facc15; --red:#ff4d2e; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; user-select:none; -webkit-user-select:none; }
-    canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; }
-    .hud { position:fixed; top:16px; left:16px; right:16px; z-index:10; display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none; gap:12px; }
-    .hud__box { background:rgba(12,16,26,0.78); border:1px solid rgba(255,255,255,0.14); backdrop-filter:blur(10px); border-radius:12px; padding:10px 14px; }
-    .hud__title { font-weight:900; font-size:0.95rem; display:block; }
-    .hud__sub { font-size:0.75rem; color:var(--muted); }
-    .hud__best { font-family:"IBM Plex Mono",monospace; font-size:0.86rem; font-weight:700; color:#fbbf24; white-space:nowrap; }
-    .center-score { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:5; text-align:center; pointer-events:none; }
-    .score-num { font-family:"IBM Plex Mono",monospace; font-size:clamp(2.4rem,9vw,4.4rem); font-weight:700; line-height:1; letter-spacing:-0.03em; text-shadow:0 4px 24px rgba(0,0,0,0.6); }
-    .score-msg { margin-top:6px; font-size:0.88rem; font-weight:700; color:var(--muted); }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <canvas id="c" aria-label="완벽한 원 그리기 캔버스"></canvas>
-  <div class="hud">
-    <div class="hud__box">
-      <span class="hud__title">완벽한 원 그리기</span>
-      <span class="hud__sub">가운데 점을 중심으로 한 번에 원을 그리세요</span>
+  <canvas id="pad" tabindex="-1" aria-label="원을 그리는 화면. 마우스, 손가락, 펜으로 누른 채 한 바퀴 그린 뒤 떼면 채점합니다." role="img"></canvas>
+
+  <header class="hud">
+    <div class="hud__brand">
+      <h1 class="hud__title">완벽한 원 그리기</h1>
+      <span class="hud__best mono" id="best">아직 기록 없음</span>
     </div>
-    <div class="hud__box hud__best" id="best">최고 기록 0.0%</div>
+    <div class="hud__right">
+      <div class="seg" role="radiogroup" aria-label="모드">
+        <button class="seg__btn" type="button" role="radio" aria-checked="true" data-mode="normal">기본</button>
+        <button class="seg__btn" type="button" role="radio" aria-checked="false" data-mode="blind">눈 감고</button>
+      </div>
+      <button class="icon-btn" type="button" id="btn-help" aria-label="채점 방법 보기">?</button>
+    </div>
+  </header>
+
+  <div class="live" id="live" hidden aria-hidden="true">
+    <strong class="live__num mono" id="live-num">··</strong>
+    <span class="live__msg" id="live-msg">계속 그리세요</span>
   </div>
-  <div class="center-score" aria-live="polite">
-    <div class="score-num" id="score">0.0%</div>
-    <div class="score-msg" id="msg">화면을 누른 채 한 바퀴 그려보세요</div>
+
+  <div class="hint" id="hint">
+    <svg class="hint__ring" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="48" />
+      <circle class="hint__pen" cx="108" cy="60" r="5" />
+    </svg>
+    <p class="hint__text" id="hint-text">화면 아무 곳에나 한 번에 원을 그려 보세요</p>
+    <p class="hint__sub">손을 떼는 순간 채점합니다 · 시계·반시계 방향 모두 가능</p>
   </div>
 
-  <script>
-    (() => {
-      const canvas = document.getElementById('c');
-      const ctx = canvas.getContext('2d');
-      const scoreEl = document.getElementById('score');
-      const msgEl = document.getElementById('msg');
-      const bestEl = document.getElementById('best');
+  <section class="sheet" id="sheet" hidden aria-labelledby="sheet-title">
+    <button class="sheet__close" type="button" id="sheet-close" aria-label="결과 닫고 다시 그리기">×</button>
+    <div class="sheet__body" id="sheet-body"></div>
+  </section>
 
-      let w = 0, h = 0, cx = 0, cy = 0;
-      let drawing = false;
-      let pts = [];
-      let idealR = 0;
-      let best = Number(localStorage.getItem('wl_circle_best') || 0);
-      bestEl.textContent = `최고 기록 ${best.toFixed(1)}%`;
+  <dialog class="help" id="help" aria-labelledby="help-title">
+    <div class="help__inner">
+      <h2 id="help-title">이렇게 채점합니다</h2>
+      <ol>
+        <li><strong>원 맞추기</strong> — 그린 선을 일정한 간격으로 다시 뽑은 뒤, 모든 점에서 거리 오차의 제곱합이 가장 작은 원(최소제곱 원)을 찾습니다. 중심과 반지름은 화면 가운데가 아니라 여러분이 그린 선에서 정해집니다.</li>
+        <li><strong>둥글기</strong> — 각 점이 그 원에서 벗어난 거리를 반지름으로 나눈 값의 제곱평균제곱근(RMS)입니다. 오차 1%면 약 96점, 2%면 약 91점, 5%면 약 72점입니다.</li>
+        <li><strong>닫힘</strong> — 330° 이상 돌아야 채점합니다. 다 닫지 못한 각도, 너무 겹친 각도, 시작과 끝의 반지름 차이만큼 최대 20점까지 감점합니다.</li>
+        <li><strong>균일함·속도</strong> — 15° 구간별 반지름 차이와 펜 속도의 변동은 참고용이며 점수에는 들어가지 않습니다.</li>
+      </ol>
+      <p>그리는 동안 선 색깔은 그 지점의 오차입니다. <span class="sw sw--g"></span>초록은 거의 정확, <span class="sw sw--y"></span>노랑은 3% 안팎, <span class="sw sw--r"></span>빨강은 8% 이상 벗어난 곳입니다.</p>
+      <p><strong>눈 감고 모드</strong>에서는 그리는 동안 선이 보이지 않고, 손을 떼면 공개됩니다. 기록은 따로 저장합니다.</p>
+      <p class="help__note">기록은 이 브라우저에만 저장되며 어디에도 전송되지 않습니다. 키보드: R 다시 그리기, Esc 결과 닫기.</p>
+      <button class="btn btn--primary" type="button" data-close>확인</button>
+    </div>
+  </dialog>
 
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth; h = window.innerHeight;
-        cx = w / 2; cy = h / 2;
-        canvas.width = w * dpr; canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        render();
-      }
-      window.addEventListener('resize', resize);
+  <p class="sr-only" id="sr" aria-live="polite"></p>
 
-      function colorForErr(ratio) {
-        if (ratio < 0.05) return '#22c55e';
-        if (ratio < 0.12) return '#facc15';
-        return '#ff4d2e';
-      }
-
-      function computeScore() {
-        if (pts.length < 12) return { ok: false, reason: '너무 짧습니다. 크게 한 바퀴 그려보세요!' };
-        const radii = pts.map((p) => Math.hypot(p.x - cx, p.y - cy));
-        const avgR = radii.reduce((a, b) => a + b, 0) / radii.length;
-        if (avgR < 42) return { ok: false, reason: '가운데 점에서 조금 더 넓게 그려보세요!' };
-
-        // Check angular sweep
-        let totalAngle = 0;
-        for (let i = 1; i < pts.length; i++) {
-          const a1 = Math.atan2(pts[i - 1].y - cy, pts[i - 1].x - cx);
-          const a2 = Math.atan2(pts[i].y - cy, pts[i].x - cx);
-          let da = a2 - a1;
-          while (da > Math.PI) da -= Math.PI * 2;
-          while (da < -Math.PI) da += Math.PI * 2;
-          totalAngle += da;
-        }
-        if (Math.abs(totalAngle) < Math.PI * 1.65) {
-          return { ok: false, reason: '원을 끝까지 닫아주세요!' };
-        }
-
-        const meanErr = radii.reduce((s, r) => s + Math.abs(r - avgR) / avgR, 0) / radii.length;
-        const closeErr = Math.hypot(pts[0].x - pts[pts.length - 1].x, pts[0].y - pts[pts.length - 1].y) / (avgR * 2);
-        const raw = Math.max(0, 100 - meanErr * 230 - Math.min(0.25, closeErr) * 35);
-        return { ok: true, score: Math.min(99.9, raw), avgR };
-      }
-
-      function render(showIdeal = false) {
-        ctx.fillStyle = '#080b12';
-        ctx.fillRect(0, 0, w, h);
-
-        // Subtle concentric guide rings
-        ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-        ctx.lineWidth = 1;
-        for (let r = 80; r < Math.max(w, h) * 0.6; r += 80) {
-          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-        }
-
-        // Center anchor dot
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
-
-        if (showIdeal && idealR > 0) {
-          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-          ctx.lineWidth = 2;
-          ctx.setLineDash([6, 6]);
-          ctx.beginPath(); ctx.arc(cx, cy, idealR, 0, Math.PI * 2); ctx.stroke();
-          ctx.setLineDash([]);
-        }
-
-        if (pts.length > 1) {
-          const refR = idealR || Math.hypot(pts[0].x - cx, pts[0].y - cy);
-          ctx.lineWidth = 5;
-          ctx.lineCap = 'round';
-          for (let i = 1; i < pts.length; i++) {
-            const r = Math.hypot(pts[i].x - cx, pts[i].y - cy);
-            const err = Math.abs(r - refR) / Math.max(1, refR);
-            ctx.strokeStyle = colorForErr(err);
-            ctx.beginPath();
-            ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
-            ctx.lineTo(pts[i].x, pts[i].y);
-            ctx.stroke();
-          }
-        }
-      }
-
-      canvas.addEventListener('pointerdown', (e) => {
-        canvas.setPointerCapture?.(e.pointerId);
-        drawing = true;
-        pts = [{ x: e.clientX, y: e.clientY }];
-        idealR = Math.hypot(e.clientX - cx, e.clientY - cy);
-        msgEl.textContent = '그리는 중...';
-        render(false);
-      });
-
-      canvas.addEventListener('pointermove', (e) => {
-        if (!drawing) return;
-        const last = pts[pts.length - 1];
-        if (Math.hypot(e.clientX - last.x, e.clientY - last.y) < 3) return;
-        pts.push({ x: e.clientX, y: e.clientY });
-        const radii = pts.map((p) => Math.hypot(p.x - cx, p.y - cy));
-        const avgR = radii.reduce((a, b) => a + b, 0) / radii.length;
-        const meanErr = radii.reduce((s, r) => s + Math.abs(r - avgR) / avgR, 0) / radii.length;
-        const live = Math.max(0, Math.min(99.9, 100 - meanErr * 230));
-        scoreEl.textContent = `${live.toFixed(1)}%`;
-        scoreEl.style.color = live >= 92 ? '#22c55e' : (live >= 80 ? '#facc15' : '#ff4d2e');
-        render(false);
-      });
-
-      function endDraw() {
-        if (!drawing) return;
-        drawing = false;
-        const res = computeScore();
-        if (!res.ok) {
-          scoreEl.textContent = '실패';
-          scoreEl.style.color = '#ff4d2e';
-          msgEl.textContent = res.reason;
-          render(false);
-          return;
-        }
-        idealR = res.avgR;
-        scoreEl.textContent = `${res.score.toFixed(1)}%`;
-        scoreEl.style.color = res.score >= 93 ? '#22c55e' : (res.score >= 82 ? '#facc15' : '#ff4d2e');
-        if (res.score > best) {
-          best = res.score;
-          localStorage.setItem('wl_circle_best', best.toFixed(1));
-          bestEl.textContent = `최고 기록 ${best.toFixed(1)}%`;
-          msgEl.textContent = '신기록 달성!! 컴퍼스 손이시네요!';
-        } else if (res.score >= 95) {
-          msgEl.textContent = '인간 컴퍼스 수준입니다!';
-        } else if (res.score >= 88) {
-          msgEl.textContent = '꽤 둥급니다! 95%에 도전해 보세요.';
-        } else {
-          msgEl.textContent = '감자 같네요. 다시 도전!';
-        }
-        render(true);
-      }
-
-      window.addEventListener('pointerup', endDraw);
-      window.addEventListener('pointercancel', endDraw);
-      resize();
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+  <script src="../hub-back.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>

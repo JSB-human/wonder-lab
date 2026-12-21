@@ -3,246 +3,191 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>소행성 충돌 시뮬레이터 — 이상한 실험실</title>
-  <meta name="description" content="암석·철·혜성·순금 소행성을 서울 상공에 떨어뜨려 분화구·충격파·지진 규모를 계산합니다.">
+  <title>소행성 충돌 시뮬레이터: 서울에 떨어지면 어디까지 피해가 갈까</title>
+  <meta name="description" content="지름·재질·속도·각도를 정해 수도권 실제 축척 지도 위에 소행성을 떨어뜨립니다. 대기 중 폭발 고도, 분화구, 열복사·폭풍 반경, 지진 규모를 Collins·Melosh·Marcus(2005) 충돌 효과 모델로 계산합니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="소행성 충돌 시뮬레이터 — 이상한 실험실">
-  <meta property="og:description" content="암석·철·혜성·순금 소행성을 서울 상공에 떨어뜨려 분화구·충격파·지진 규모를 계산합니다.">
+  <meta property="og:title" content="소행성 충돌 시뮬레이터: 서울에 떨어지면 어디까지 피해가 갈까">
+  <meta property="og:description" content="지름·재질·속도·각도를 정해 수도권 실제 축척 지도 위에 소행성을 떨어뜨립니다. 대기 중 폭발 고도, 분화구, 열복사·폭풍 반경, 지진 규모를 Collins·Melosh·Marcus(2005) 충돌 효과 모델로 계산합니다.">
   <meta property="og:image" content="../og/asteroid.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="소행성 충돌 시뮬레이터 — 이상한 실험실">
-  <meta name="twitter:description" content="암석·철·혜성·순금 소행성을 서울 상공에 떨어뜨려 분화구·충격파·지진 규모를 계산합니다.">
+  <meta name="twitter:title" content="소행성 충돌 시뮬레이터: 서울에 떨어지면 어디까지 피해가 갈까">
+  <meta name="twitter:description" content="지름·재질·속도·각도를 정해 수도권 실제 축척 지도 위에 소행성을 떨어뜨립니다. 대기 중 폭발 고도, 분화구, 열복사·폭풍 반경, 지진 규모를 Collins·Melosh·Marcus(2005) 충돌 효과 모델로 계산합니다.">
   <meta name="twitter:image" content="../og/asteroid.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#090b10; --card:#121622; --border:#252c40; --ink:#f4f6fb; --muted:#94a3b8; --fire:#ff5a26; --gold:#fbbf24; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.5; }
-    .wrap { max-width:960px; margin:0 auto; padding:20px 16px 88px; display:grid; gap:18px; }
-    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
-    h1 { margin:0; font-size:clamp(1.6rem,5vw,2.4rem); font-weight:900; letter-spacing:-0.03em; }
-    .lead { margin:4px 0 0; color:var(--muted); font-size:0.9rem; }
-    .stage { position:relative; border-radius:16px; overflow:hidden; border:1px solid var(--border); background:#05070c; }
-    canvas { display:block; width:100%; height:auto; aspect-ratio:16/9; }
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-    .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; display:grid; gap:14px; }
-    .mat-row { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
-    .mat-btn { min-height:40px; border-radius:8px; border:1px solid var(--border); background:#181e2e; color:var(--muted); font-weight:700; font-size:0.82rem; cursor:pointer; }
-    .mat-btn.is-active { background:var(--fire); border-color:var(--fire); color:#fff; }
-    .field { display:grid; gap:6px; font-size:0.84rem; }
-    .field__top { display:flex; justify-content:space-between; }
-    .field input { width:100%; height:34px; accent-color:var(--fire); cursor:pointer; }
-    .launch-btn { min-height:48px; border-radius:10px; border:0; background:var(--fire); color:#fff; font-weight:900; font-size:0.96rem; cursor:pointer; }
-    .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
-    .stat { background:#181e2e; border:1px solid var(--border); border-radius:10px; padding:12px; }
-    .stat span { display:block; font-size:0.74rem; color:var(--muted); }
-    .stat strong { display:block; margin-top:4px; font-size:1.1rem; color:var(--gold); }
-    .verdict { margin:0; padding:12px; border-radius:10px; background:rgba(255,90,38,0.12); border:1px solid rgba(255,90,38,0.35); font-size:0.85rem; }
-    @media (max-width:700px) { .grid { grid-template-columns:1fr; } }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main class="wrap">
-    <header>
-      <h1>소행성 충돌 시뮬레이터</h1>
-      <p class="lead">재질·크기·속도를 정해 서울 한복판에 소행성을 떨어뜨려 보세요.</p>
+  <main class="page">
+    <header class="intro wrap">
+      <span class="eyebrow mono">IMPACT LAB · 실제 축척 · 물리 모델 추정</span>
+      <h1 class="intro__title">소행성이 서울에 떨어진다면</h1>
+      <p class="intro__lead">크기·재질·속도·각도를 고르고 지도에서 떨어질 곳을 누르세요. 대기권에서 부서지는 고도부터 분화구, 열복사, 폭풍, 지진 규모까지 행성과학자들이 쓰는 충돌 효과 공식으로 계산해 실제 거리 그대로 그립니다.</p>
     </header>
 
-    <div class="stage">
-      <canvas id="c" width="900" height="506" aria-label="소행성 충돌 충격파 시뮬레이션 캔버스"></canvas>
-    </div>
+    <section class="wrap presets" aria-label="실제 사건 프리셋">
+      <div class="presets__row" id="presets" role="group" aria-label="프리셋 고르기"></div>
+      <p class="preset-note" id="preset-note" aria-live="polite"></p>
+    </section>
 
-    <div class="grid">
-      <section class="panel">
-        <div class="mat-row" role="group" aria-label="소행성 재질">
-          <button class="mat-btn is-active" type="button" data-mat="stone">암석</button>
-          <button class="mat-btn" type="button" data-mat="iron">철</button>
-          <button class="mat-btn" type="button" data-mat="ice">혜성(얼음)</button>
-          <button class="mat-btn" type="button" data-mat="gold">순금</button>
+    <div class="wrap layout">
+      <section class="map-card" aria-label="충돌 지점 지도">
+        <div class="map-card__top">
+          <div class="gz">
+            <span class="gz__label">떨어지는 곳</span>
+            <strong class="gz__name" id="gz-name">서울시청</strong>
+          </div>
+          <div class="map-tools" role="group" aria-label="지도 확대·축소">
+            <button class="tool-btn" type="button" id="zoom-out" aria-label="지도 축소">−</button>
+            <button class="tool-btn tool-btn--wide" type="button" id="zoom-fit" aria-label="피해 범위에 맞춰 보기">맞춤</button>
+            <button class="tool-btn" type="button" id="zoom-in" aria-label="지도 확대">+</button>
+          </div>
         </div>
-        <label class="field">
-          <div class="field__top"><span>소행성 지름</span><strong class="mono" id="d-val">180 m</strong></div>
-          <input id="d-in" type="range" min="10" max="5000" step="10" value="180">
-        </label>
-        <label class="field">
-          <div class="field__top"><span>충돌 속도</span><strong class="mono" id="v-val">20 km/s</strong></div>
-          <input id="v-in" type="range" min="11" max="70" value="20">
-        </label>
-        <button class="launch-btn" type="button" id="launch">서울 상공에서 낙하 시작</button>
+        <div class="map-wrap" id="map-wrap">
+          <canvas id="map" tabindex="0" aria-label="실제 축척 수도권 지도. 누르거나 방향키로 충돌 지점을 옮길 수 있습니다." role="application"></canvas>
+          <div class="map-hint" id="map-hint">지도를 누르면 그곳에 떨어뜨려요 · 끌어서 이동</div>
+        </div>
+        <p class="map-foot">도시 점은 실제 위도·경도를 km로 환산해 찍었고, 한강 선은 위치를 짐작하기 위한 개략선입니다. 해안선은 그리지 않았습니다.</p>
       </section>
 
-      <section class="panel">
-        <div class="stats">
-          <div class="stat"><span>충돌 에너지 (TNT)</span><strong class="mono" id="o-mt">-</strong></div>
-          <div class="stat"><span>분화구 지름</span><strong class="mono" id="o-crater">-</strong></div>
-          <div class="stat"><span>충격파 반경</span><strong class="mono" id="o-shock">-</strong></div>
-          <div class="stat"><span>예상 지진 규모</span><strong class="mono" id="o-quake">-</strong></div>
+      <section class="panel controls" aria-label="소행성 설정">
+        <div class="field">
+          <div class="field__top"><label for="in-d">지름</label><strong class="mono" id="out-d">50 m</strong></div>
+          <input id="in-d" type="range" min="0" max="4.3" step="0.005" value="1.7" aria-describedby="out-d">
+          <div class="field__ticks mono" aria-hidden="true"><span>1 m</span><span>100 m</span><span>10 km</span></div>
         </div>
-        <p class="verdict" id="o-verdict">설정을 맞춘 뒤 낙하 버튼을 누르면 충돌 에너지와 피해를 계산합니다.</p>
+
+        <fieldset class="seg-field">
+          <legend>재질 (밀도)</legend>
+          <div class="seg" id="seg-rho">
+            <button type="button" class="seg__btn" data-rho="1000" aria-pressed="false">혜성 얼음<small>1,000 kg/m³</small></button>
+            <button type="button" class="seg__btn" data-rho="3000" aria-pressed="true">석질 암석<small>3,000 kg/m³</small></button>
+            <button type="button" class="seg__btn" data-rho="8000" aria-pressed="false">철<small>8,000 kg/m³</small></button>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <div class="field__top"><label for="in-v">대기권 진입 속도</label><strong class="mono" id="out-v">20 km/s</strong></div>
+          <input id="in-v" type="range" min="11" max="72" step="0.5" value="20">
+          <div class="field__ticks mono" aria-hidden="true"><span>11 (지구 탈출속도)</span><span>72</span></div>
+        </div>
+
+        <div class="field">
+          <div class="field__top"><label for="in-a">진입 각도 (지면 기준)</label><strong class="mono" id="out-a">45°</strong></div>
+          <input id="in-a" type="range" min="5" max="90" step="1" value="45">
+          <div class="field__ticks mono" aria-hidden="true"><span>스치듯</span><span>45° 가장 흔함</span><span>수직</span></div>
+        </div>
+
+        <fieldset class="seg-field">
+          <legend>떨어지는 땅</legend>
+          <div class="seg seg--2" id="seg-target">
+            <button type="button" class="seg__btn" data-rt="2500" aria-pressed="true">퇴적암<small>2,500 kg/m³</small></button>
+            <button type="button" class="seg__btn" data-rt="2750" aria-pressed="false">결정질 암석<small>2,750 kg/m³</small></button>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button class="launch" type="button" id="btn-launch">떨어뜨리기</button>
+          <button class="ghost" type="button" id="btn-share">결과 공유</button>
+        </div>
+        <p class="best mono" id="best" aria-live="polite"></p>
       </section>
     </div>
+
+    <section class="wrap results" aria-label="계산 결과">
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+
+      <div class="stats">
+        <article class="stat">
+          <span class="stat__k">충돌 에너지</span>
+          <strong class="stat__v mono" id="r-energy">–</strong>
+          <span class="stat__s" id="r-energy-s"></span>
+        </article>
+        <article class="stat">
+          <span class="stat__k">대기권 통과</span>
+          <strong class="stat__v mono" id="r-entry">–</strong>
+          <span class="stat__s" id="r-entry-s"></span>
+        </article>
+        <article class="stat">
+          <span class="stat__k">분화구</span>
+          <strong class="stat__v mono" id="r-crater">–</strong>
+          <span class="stat__s" id="r-crater-s"></span>
+        </article>
+        <article class="stat">
+          <span class="stat__k">지진 규모 환산</span>
+          <strong class="stat__v mono" id="r-quake">–</strong>
+          <span class="stat__s" id="r-quake-s"></span>
+        </article>
+        <article class="stat">
+          <span class="stat__k">이만한 충돌은</span>
+          <strong class="stat__v mono" id="r-rec">–</strong>
+          <span class="stat__s">지구 어딘가에 평균 한 번 (에너지 기준)</span>
+        </article>
+        <article class="stat">
+          <span class="stat__k">불덩이(파이어볼) 반지름</span>
+          <strong class="stat__v mono" id="r-fire">–</strong>
+          <span class="stat__s" id="r-fire-s"></span>
+        </article>
+      </div>
+
+      <div class="alt-card" aria-label="대기권 진입 고도 그림">
+        <div class="alt-card__head">
+          <h2 class="h2">하늘에서 일어나는 일</h2>
+          <span class="mono alt-card__unit">고도 km</span>
+        </div>
+        <div class="alt" id="alt"></div>
+      </div>
+
+      <div class="rings-card">
+        <h2 class="h2">피해 반경과 그 안에 드는 곳</h2>
+        <p class="rings-card__sub">각 장소는 그곳까지 닿는 가장 센 피해에만 적었습니다. 반경은 지도 위 원과 같은 실제 거리입니다.</p>
+        <ol class="rings" id="rings"></ol>
+      </div>
+    </section>
+
+    <section class="wrap about" aria-labelledby="about-title">
+      <h2 class="h2" id="about-title">어떻게 계산했나요</h2>
+      <div class="about__grid">
+        <div>
+          <h3>모델</h3>
+          <p>모든 수치는 Collins·Melosh·Marcus(2005)의 <em>Earth Impact Effects Program</em> 논문 식을 그대로 옮겨 계산한 추정치입니다. 에너지(식 1), 재현 주기(식 3), 대기 진입·팬케이크 모델(식 8–20, 팬케이크 계수 7), 분화구 크기(식 21–28, 단순·복합 경계 3.2 km), 불덩이 반지름과 열복사(식 32–39), 지진 규모(식 40–41), 폭풍 과압(식 54–58)과 바람(식 59)을 씁니다.</p>
+          <p>이 페이지의 계산기는 논문에 실린 예시를 다시 계산해 확인했습니다. 지름 40 m 철 소행성(20 km/s): 분화구 1.2 km, 규모 4.9 / 지름 1.75 km 암석: 분화구 약 24 km, 200 km 밖 과압 0.80 bar / 지름 18 km: 분화구 약 186 km.</p>
+        </div>
+        <div>
+          <h3>한계</h3>
+          <ul>
+            <li>대기 진입은 지름 1 km 미만에만 적용합니다. 작은 유성이 타서 사라지는 효과(삭마)는 넣지 않았습니다.</li>
+            <li>열복사는 땅에 부딪히는 경우, 충돌 속도가 15 km/s를 넘을 때만 계산합니다(논문 기준). 공중폭발의 열복사는 계산하지 않습니다.</li>
+            <li>폭풍 식은 핵실험 자료를 에너지 크기로 늘린 것입니다. 첼랴빈스크처럼 아주 높은 곳에서 터지면 이 식은 실제 피해보다 작게 나옵니다. 아주 큰 충돌(1만 Mt 이상)에서는 2–5배 크게 나올 수 있습니다.</li>
+            <li>바다 충돌, 쓰나미, 화재 확산, 기후 영향, 인명 피해는 계산하지 않습니다.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>출처</h3>
+          <ul class="src">
+            <li>Collins, G. S., Melosh, H. J., Marcus, R. A. (2005). Earth Impact Effects Program. <em>Meteoritics &amp; Planetary Science</em> 40(6), 817–840.</li>
+            <li>폭풍 피해 기준: Glasstone &amp; Dolan (1977), 위 논문 표 4 재인용. 열 피해 기준: 같은 책, 위 논문 표 1 재인용.</li>
+            <li>첼랴빈스크: Popova 외 (2013), <em>Science</em> 342, 1069–1073 — 속도 19.16 km/s, 각도 18.3°, 지름 약 19.8 m, 에너지 약 500 kt.</li>
+            <li>미티어 크레이터·퉁구스카급 조건: 위 Collins 외(2005) 논문의 예시 조건.</li>
+            <li>칙술루브 충돌 각도: Collins 외 (2020), <em>Nature Communications</em> 11, 1480.</li>
+            <li>아포피스 크기·2029년 근접 통과·100년 충돌 위험 배제: NASA 행성방위조정국 발표(2021).</li>
+            <li>지명 좌표: 각 장소의 공개된 위도·경도.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <script>
-    (() => {
-      const DENS = { stone: 3000, iron: 7800, ice: 1000, gold: 19300 };
-      let mat = 'stone';
-      const dIn = document.getElementById('d-in');
-      const vIn = document.getElementById('v-in');
-      const dVal = document.getElementById('d-val');
-      const vVal = document.getElementById('v-val');
-      const oMt = document.getElementById('o-mt');
-      const oCrater = document.getElementById('o-crater');
-      const oShock = document.getElementById('o-shock');
-      const oQuake = document.getElementById('o-quake');
-      const oVerdict = document.getElementById('o-verdict');
-
-      const canvas = document.getElementById('c');
-      const ctx = canvas.getContext('2d');
-      let animT = 1; // 0..1
-      let active = false;
-      let lastRes = null;
-
-      function calc() {
-        const D = Number(dIn.value);
-        const V = Number(vIn.value) * 1000;
-        const rho = DENS[mat];
-        const vol = (4 / 3) * Math.PI * Math.pow(D / 2, 3);
-        const mass = vol * rho;
-        const joules = 0.5 * mass * V * V;
-        const megatons = joules / 4.184e15;
-        const craterKm = Math.max(0.08, 0.014 * Math.pow(D, 0.78) * Math.pow(Number(vIn.value) / 20, 0.44) * Math.pow(rho / 3000, 0.26));
-        const shockKm = Math.max(0.4, craterKm * 6.5);
-        const quake = Math.min(11.5, Math.max(2.0, 0.67 * Math.log10(joules) - 5.87));
-        return { D, V: Number(vIn.value), megatons, craterKm, shockKm, quake };
-      }
-
-      function fmtMt(mt) {
-        if (mt >= 1e6) return `${(mt / 1e6).toFixed(1)}백만 MT`;
-        if (mt >= 1000) return `${Math.round(mt).toLocaleString('ko-KR')} MT`;
-        if (mt >= 1) return `${mt.toFixed(1)} MT`;
-        return `${(mt * 1000).toFixed(0)} kT`;
-      }
-
-      function updateReadout() {
-        const r = calc();
-        lastRes = r;
-        dVal.textContent = r.D >= 1000 ? `${(r.D / 1000).toFixed(2)} km` : `${r.D} m`;
-        vVal.textContent = `${r.V} km/s`;
-        oMt.textContent = fmtMt(r.megatons);
-        oCrater.textContent = r.craterKm >= 1 ? `${r.craterKm.toFixed(1)} km` : `${Math.round(r.craterKm * 1000)} m`;
-        oShock.textContent = `${r.shockKm.toFixed(1)} km`;
-        oQuake.textContent = `M ${r.quake.toFixed(1)}`;
-
-        if (r.megatons > 1e7) oVerdict.textContent = '공룡 멸종(칙술루브)급 대재앙! 전 지구적 기후 붕괴가 발생합니다.';
-        else if (r.megatons > 50000) oVerdict.textContent = '한반도 전체가 직격탄을 맞고 전 세계에 화산겨울이 찾아옵니다.';
-        else if (r.megatons > 500) oVerdict.textContent = '수도권 전역에 거대한 분화구와 초강력 충격파가 도달합니다.';
-        else if (r.megatons > 5) oVerdict.textContent = '도시 하나를 초토화하는 퉁구스카급 대형 폭발입니다.';
-        else oVerdict.textContent = '국지적 유리창 파손 및 작은 분화구가 생기는 수준입니다.';
-      }
-
-      function drawScene() {
-        const w = canvas.width, h = canvas.height;
-        ctx.fillStyle = '#070a12';
-        ctx.fillRect(0, 0, w, h);
-
-        // Stylized Seoul / Han River night radar map
-        ctx.strokeStyle = 'rgba(56,189,248,0.12)';
-        ctx.lineWidth = 1;
-        for (let x = 0; x < w; x += 45) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-        for (let y = 0; y < h; y += 45) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-
-        // Han River curve
-        ctx.strokeStyle = 'rgba(56,189,248,0.28)';
-        ctx.lineWidth = 18;
-        ctx.beginPath();
-        ctx.moveTo(0, h * 0.56);
-        ctx.bezierCurveTo(w * 0.3, h * 0.42, w * 0.62, h * 0.68, w, h * 0.48);
-        ctx.stroke();
-
-        const tx = w * 0.52, ty = h * 0.52;
-        ctx.fillStyle = 'rgba(255,255,255,0.45)';
-        ctx.font = '600 12px "IBM Plex Mono",monospace';
-        ctx.fillText('SEOUL · TARGET', tx + 10, ty - 10);
-
-        if (active && animT < 0.35) {
-          // Blazing meteor entry
-          const p = animT / 0.35;
-          const mx = tx - 380 * (1 - p);
-          const my = ty - 260 * (1 - p);
-          const grad = ctx.createLinearGradient(mx, my, mx - 120, my - 82);
-          grad.addColorStop(0, '#ffffff');
-          grad.addColorStop(0.3, '#fb923c');
-          grad.addColorStop(1, 'rgba(255,90,38,0)');
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = 10;
-          ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx - 120, my - 82); ctx.stroke();
-          ctx.fillStyle = '#fff';
-          ctx.beginPath(); ctx.arc(mx, my, 7, 0, Math.PI * 2); ctx.fill();
-        } else if (lastRes) {
-          const p = Math.min(1, (animT - 0.35) / 0.65);
-          const maxR = Math.min(240, 26 + Math.log10(Math.max(1, lastRes.shockKm * 10)) * 75);
-          const craterR = Math.min(maxR * 0.45, 10 + Math.log10(Math.max(1, lastRes.craterKm * 20)) * 34);
-
-          // Shockwave ring
-          ctx.strokeStyle = `rgba(251,191,36,${0.9 - p * 0.45})`;
-          ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.arc(tx, ty, maxR * p, 0, Math.PI * 2); ctx.stroke();
-
-          // Thermal fireball glow
-          const fg = ctx.createRadialGradient(tx, ty, 2, tx, ty, craterR * (1.8 - p * 0.4));
-          fg.addColorStop(0, 'rgba(255,247,237,0.95)');
-          fg.addColorStop(0.45, 'rgba(255,90,38,0.75)');
-          fg.addColorStop(1, 'rgba(255,90,38,0)');
-          ctx.fillStyle = fg;
-          ctx.beginPath(); ctx.arc(tx, ty, craterR * (1.8 - p * 0.4), 0, Math.PI * 2); ctx.fill();
-
-          // Crater rim
-          ctx.strokeStyle = '#fb923c';
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(tx, ty, craterR, 0, Math.PI * 2); ctx.stroke();
-        }
-      }
-
-      document.querySelectorAll('[data-mat]').forEach((b) => {
-        b.addEventListener('click', () => {
-          mat = b.dataset.mat;
-          document.querySelectorAll('[data-mat]').forEach((x) => x.classList.toggle('is-active', x === b));
-          updateReadout();
-          drawScene();
-        });
-      });
-      dIn.addEventListener('input', () => { updateReadout(); drawScene(); });
-      vIn.addEventListener('input', () => { updateReadout(); drawScene(); });
-      document.getElementById('launch').addEventListener('click', () => {
-        updateReadout();
-        animT = 0;
-        active = true;
-      });
-
-      function tick() {
-        if (active) {
-          animT += 0.018;
-          if (animT >= 1) { animT = 1; active = false; }
-          drawScene();
-        }
-        requestAnimationFrame(tick);
-      }
-      updateReadout();
-      drawScene();
-      requestAnimationFrame(tick);
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+  <script src="../hub-back.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>

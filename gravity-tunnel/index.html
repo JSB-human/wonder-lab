@@ -3,207 +3,157 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>지구 반대편 42분 중력 터널 — 이상한 실험실</title>
-  <meta name="description" content="서울에서 땅을 수직으로 뚫어 뛰어들면 중력만으로 42분 만에 우루과이 앞바다에 도착합니다.">
+  <title>중력 터널: 지구를 뚫고 떨어지면 몇 분 만에 반대편에 닿을까</title>
+  <meta name="description" content="서울에서 지구 반대편, 부산, 도쿄, 뉴욕까지 곧은 터널을 뚫고 중력만으로 떨어집니다. 밀도가 균일한 지구에서는 어느 터널이든 약 42분, 실제 지구(PREM 밀도 모델)에서는 중심을 지나는 터널이 약 38분입니다. 수치 적분으로 직접 계산합니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="지구 반대편 42분 중력 터널 — 이상한 실험실">
-  <meta property="og:description" content="서울에서 땅을 수직으로 뚫어 뛰어들면 중력만으로 42분 만에 우루과이 앞바다에 도착합니다.">
+  <meta property="og:title" content="중력 터널: 지구를 뚫고 떨어지면 몇 분 만에 반대편에 닿을까">
+  <meta property="og:description" content="서울에서 지구 반대편, 부산, 도쿄, 뉴욕까지 곧은 터널을 뚫고 중력만으로 떨어집니다. 밀도가 균일한 지구에서는 어느 터널이든 약 42분, 실제 지구(PREM 밀도 모델)에서는 중심을 지나는 터널이 약 38분입니다. 수치 적분으로 직접 계산합니다.">
   <meta property="og:image" content="../og/gravity-tunnel.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="지구 반대편 42분 중력 터널 — 이상한 실험실">
-  <meta name="twitter:description" content="서울에서 땅을 수직으로 뚫어 뛰어들면 중력만으로 42분 만에 우루과이 앞바다에 도착합니다.">
+  <meta name="twitter:title" content="중력 터널: 지구를 뚫고 떨어지면 몇 분 만에 반대편에 닿을까">
+  <meta name="twitter:description" content="서울에서 지구 반대편, 부산, 도쿄, 뉴욕까지 곧은 터널을 뚫고 중력만으로 떨어집니다. 밀도가 균일한 지구에서는 어느 터널이든 약 42분, 실제 지구(PREM 밀도 모델)에서는 중심을 지나는 터널이 약 38분입니다. 수치 적분으로 직접 계산합니다.">
   <meta name="twitter:image" content="../og/gravity-tunnel.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#060911; --card:#101624; --border:#24304a; --ink:#f4f7ff; --muted:#94a3b8; --cyan:#38bdf8; --amber:#fbbf24; --fire:#fb923c; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.5; }
-    .wrap { max-width:900px; margin:0 auto; padding:22px 16px 90px; display:grid; gap:18px; }
-    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
-    h1 { margin:0; font-size:clamp(1.65rem,5vw,2.35rem); font-weight:900; letter-spacing:-0.03em; }
-    .lead { margin:6px 0 0; color:var(--muted); font-size:0.9rem; }
-    .layout { display:grid; grid-template-columns:1.1fr 0.9fr; gap:16px; align-items:start; }
-    .stage { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; }
-    canvas { display:block; width:100%; height:auto; aspect-ratio:1/1; border-radius:10px; background:#03060d; }
-    .panel { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; display:grid; gap:14px; }
-    .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .stat { background:#161e30; border:1px solid var(--border); border-radius:10px; padding:12px; }
-    .stat span { display:block; font-size:0.74rem; color:var(--muted); }
-    .stat strong { display:block; margin-top:4px; font-size:1.15rem; color:var(--amber); }
-    .btn-row { display:flex; gap:8px; }
-    .btn { flex:1; min-height:46px; border-radius:10px; border:1px solid var(--border); background:#182236; color:#fff; font-weight:800; font-size:0.9rem; cursor:pointer; }
-    .btn--go { background:var(--cyan); border-color:var(--cyan); color:#04131d; }
-    .speed-row { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
-    .sp-btn { min-height:36px; border-radius:8px; border:1px solid var(--border); background:#161e30; color:var(--muted); font-family:"IBM Plex Mono",monospace; font-size:0.78rem; font-weight:700; cursor:pointer; }
-    .sp-btn.is-active { background:var(--amber); border-color:var(--amber); color:#141004; }
-    .note { margin:0; font-size:0.82rem; color:var(--muted); }
-    @media (max-width:740px) { .layout { grid-template-columns:1fr; } }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main class="wrap">
-    <header>
-      <h1>지구 반대편 42분 중력 터널</h1>
-      <p class="lead">서울(북위 37.5°)에서 땅을 수직으로 뚫으면 <strong>우루과이 앞바다(남위 37.5°)</strong>로 나옵니다. 구멍에 뛰어들면 연료 없이 중력만으로 정확히 <strong>42분 12초</strong> 만에 반대편에 도착합니다.</p>
+  <main class="page">
+    <header class="intro wrap">
+      <span class="eyebrow mono">GRAVITY TUNNEL · 연료 0 · 중력만으로</span>
+      <h1 class="intro__title">지구를 뚫고 떨어지면<br>몇 분 만에 반대편일까</h1>
+      <p class="intro__lead">두 도시 사이에 곧은 터널을 뚫고 공기와 마찰을 모두 없앤 뒤 뛰어든다고 해 봅시다. 처음엔 떨어지고, 가운데를 지나면 중력이 오히려 붙잡아 반대쪽 입구에서 딱 멈춥니다. 걸리는 시간을 두 가지 지구로 직접 계산합니다.</p>
     </header>
 
-    <div class="layout">
-      <div class="stage">
-        <canvas id="c" width="520" height="520" aria-label="지구 단면 중력 터널 낙하 시뮬레이션"></canvas>
+    <section class="wrap hook" aria-label="핵심 사실">
+      <div class="hook__card">
+        <span class="hook__num mono" id="hook-time">42분 10초</span>
+        <p class="hook__text"><strong>밀도가 고른 지구라면, 터널이 어디로 나든 걸리는 시간은 똑같습니다.</strong> 서울→부산 325 km 얕은 터널도, 지구 중심을 지나는 12,742 km 터널도 모두 이 시간입니다. 길수록 더 가파르게 내려가 더 빨라지기 때문입니다. 실제 지구는 중심부가 훨씬 무거워서 이 규칙이 조금 깨집니다.</p>
       </div>
+    </section>
 
-      <section class="panel">
-        <div class="stats">
-          <div class="stat"><span>경과 시간</span><strong class="mono" id="o-time">00분 00초</strong></div>
-          <div class="stat"><span>현재 속도</span><strong class="mono" id="o-spd">0 km/h</strong></div>
-          <div class="stat"><span>현재 깊이</span><strong class="mono" id="o-depth">0 km</strong></div>
-          <div class="stat"><span>현재 지층</span><strong id="o-layer">서울 지표면</strong></div>
+    <div class="wrap layout">
+      <section class="stage" aria-label="지구 단면과 터널">
+        <div class="route">
+          <label class="route__field">
+            <span>출발</span>
+            <select id="sel-from" aria-label="출발 도시"></select>
+          </label>
+          <button class="swap" type="button" id="btn-swap" aria-label="출발지와 도착지 바꾸기">⇄</button>
+          <label class="route__field">
+            <span>도착</span>
+            <select id="sel-to" aria-label="도착 지점"></select>
+          </label>
         </div>
 
-        <div class="speed-row" role="group" aria-label="시뮬레이션 배속">
-          <button class="sp-btn" type="button" data-sp="30">30× 배속</button>
-          <button class="sp-btn is-active" type="button" data-sp="120">120× 배속</button>
-          <button class="sp-btn" type="button" data-sp="300">300× 배속</button>
+        <div class="earth-wrap">
+          <canvas id="earth" role="img" aria-label="지구 단면. 핵과 맨틀 층, 두 도시를 잇는 터널, 떨어지는 캡슐 두 개가 보입니다."></canvas>
+          <ul class="legend" aria-hidden="true">
+            <li><i class="dot dot--u"></i>균일한 지구</li>
+            <li><i class="dot dot--p"></i>실제 지구 (PREM)</li>
+          </ul>
         </div>
 
-        <div class="btn-row">
-          <button class="btn btn--go" type="button" id="btn-drop">터널로 뛰어들기</button>
-          <button class="btn" type="button" id="btn-reset">서울로 복귀</button>
+        <div class="player">
+          <button class="play" type="button" id="btn-play" aria-pressed="false">뛰어들기</button>
+          <button class="ghost" type="button" id="btn-reset" aria-label="처음으로 되돌리기">처음으로</button>
+          <div class="speed" role="group" aria-label="시간 빨리 감기 배속">
+            <button type="button" class="speed__btn" data-sp="60" aria-pressed="false">×60</button>
+            <button type="button" class="speed__btn" data-sp="200" aria-pressed="true">×200</button>
+            <button type="button" class="speed__btn" data-sp="600" aria-pressed="false">×600</button>
+          </div>
         </div>
+        <input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="시뮬레이션 시간 이동">
 
-        <p class="note">지구 중심(깊이 6,371 km)을 통과할 때 속도는 마하 23에 해당하는 <strong>시속 28,440 km</strong>에 달하며, 반대편 우루과이 해수면에 닿는 순간 정확히 멈춰 섭니다.</p>
+        <label class="friction">
+          <input type="checkbox" id="chk-friction">
+          <span><strong>가상의 마찰 넣기 (설명용)</strong> 속도에 비례하는 약한 저항을 더하면 반대편에 못 미쳐 멈췄다가 되돌아오기를 되풀이하며 결국 지구 중심에 멈춥니다.</span>
+        </label>
+      </section>
+
+      <section class="side" aria-label="실시간 계기판">
+        <table class="live" aria-live="off">
+          <caption class="sr-only">두 지구 모델의 실시간 값</caption>
+          <thead>
+            <tr><th scope="col"></th><th scope="col"><i class="dot dot--u"></i>균일</th><th scope="col"><i class="dot dot--p"></i>실제</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">경과 시간</th><td class="mono" id="lv-t-u">0:00</td><td class="mono" id="lv-t-p">0:00</td></tr>
+            <tr><th scope="row">지표에서 깊이</th><td class="mono" id="lv-d-u">0 km</td><td class="mono" id="lv-d-p">0 km</td></tr>
+            <tr><th scope="row">속도</th><td class="mono" id="lv-v-u">0 km/h</td><td class="mono" id="lv-v-p">0 km/h</td></tr>
+            <tr><th scope="row">그 자리 중력</th><td class="mono" id="lv-g-u">9.82</td><td class="mono" id="lv-g-p">9.82</td></tr>
+          </tbody>
+        </table>
+        <p class="status" id="status" role="status">버튼을 누르면 두 캡슐이 동시에 뛰어듭니다.</p>
+
+        <div class="chart">
+          <div class="chart__head"><h2 class="h2">시간에 따른 속도</h2><span class="mono chart__unit">km/s</span></div>
+          <canvas id="chart-v" role="img" aria-label="두 모델의 시간에 따른 속도 그래프"></canvas>
+        </div>
+        <div class="chart">
+          <div class="chart__head"><h2 class="h2">지구 중심에서 거리에 따른 중력</h2><span class="mono chart__unit">m/s²</span></div>
+          <canvas id="chart-g" role="img" aria-label="지구 중심으로부터 거리에 따른 중력 가속도 그래프. 실제 지구는 핵과 맨틀 경계에서 가장 셉니다."></canvas>
+          <p class="chart__note">실제 지구에서는 무거운 핵 덕분에 중력이 내려갈수록 오히려 세져, 핵-맨틀 경계(깊이 2,891 km)에서 약 10.7 m/s²로 가장 셉니다.</p>
+        </div>
       </section>
     </div>
+
+    <section class="wrap trip" aria-labelledby="trip-title">
+      <h2 class="h2" id="trip-title">이 터널의 숫자</h2>
+      <div class="trip__grid" id="trip"></div>
+    </section>
+
+    <section class="wrap compare" aria-labelledby="cmp-title">
+      <h2 class="h2" id="cmp-title">서울에서 출발하면</h2>
+      <p class="compare__sub">균일한 지구는 어디든 같은 시간이지만, 실제 지구에서는 깊이 지날수록 빨라집니다. 짧은 터널은 42분 쪽, 긴 터널은 38분 쪽에 가깝습니다.</p>
+      <div class="table-wrap">
+        <table class="cmp" id="cmp">
+          <thead><tr><th scope="col">도착</th><th scope="col">터널 길이</th><th scope="col">가장 깊은 곳</th><th scope="col">균일</th><th scope="col">실제 (PREM)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wrap antipode" aria-labelledby="anti-title">
+      <h2 class="h2" id="anti-title">서울의 정반대편은 어디일까</h2>
+      <p>서울시청(북위 37.57°, 동경 126.98°)에서 지구 중심을 곧게 지나면 <strong>남위 37.57°, 서경 53.02°</strong>로 나옵니다. 우루과이 남동쪽 해안(라팔로마·푼타델에스테 부근)에서 약 340 km, 아르헨티나 해안에서도 수백 km 떨어진 <strong>남대서양 바다 위</strong>입니다. 그러니 이 터널은 바닷물이 쏟아져 들어오는 구멍이 됩니다. 한국 땅 대부분의 정반대편도 마찬가지로 이 근처 바다입니다.</p>
+    </section>
+
+    <section class="wrap about" aria-labelledby="about-title">
+      <h2 class="h2" id="about-title">어떻게 계산했나요</h2>
+      <div class="about__grid">
+        <div>
+          <h3>두 지구</h3>
+          <p><b>균일한 지구</b>: 질량이 고르게 퍼져 있으면 중심에서 거리 r인 곳의 중력은 r에 비례합니다(g·r/R). 그래서 터널 속 운동은 단순 조화 운동이고, 편도 시간은 π√(R/g) ≈ 42분 10초, 중심을 지나는 터널의 최고 속도는 √(gR) ≈ 7.9 km/s(시속 약 2만 8천 km)입니다.</p>
+          <p><b>실제 지구</b>: 지진파로 구한 표준 밀도 모델 PREM을 층별 다항식 그대로 써서, 반지름 250 m 간격으로 안쪽 질량을 적분해 중력 g(r)을 만들었습니다. 이 모델의 총질량은 5.973×10²⁴ kg, 지표 중력은 9.82 m/s²입니다.</p>
+        </div>
+        <div>
+          <h3>운동 계산</h3>
+          <p>터널 방향 성분의 중력만 캡슐을 움직입니다. 0.25–0.5초 간격 4차 룽게-쿠타(RK4)로 적분했고, 중심을 지나는 터널에서 실제 지구 38분 11초, 균일 지구 42분 10초가 나옵니다. Klotz(2015)가 PREM으로 구한 38분 11초와 같습니다.</p>
+          <p>무시한 것: 지구 자전(코리올리 힘이 캡슐을 벽으로 밀어붙임), 공기, 열과 압력, 지구의 납작함. 지구는 반지름 6,371 km 구로 봤습니다. 마찰 옵션은 실제 공기를 계산한 것이 아니라 감쇠 진동을 보여 주는 예시입니다. 실제로 공기가 찬 터널이라면 지표 근처에서도 사람의 낙하 속도가 시속 200 km 안팎에 묶이고, 깊이 갈수록 공기가 짙어져 더 느려집니다.</p>
+        </div>
+        <div>
+          <h3>출처</h3>
+          <ul class="src">
+            <li>Klotz, A. R. (2015). The gravity tunnel in a non-uniform Earth. <em>American Journal of Physics</em> 83, 231. (arXiv:1308.1342)</li>
+            <li>Dziewonski, A. M., Anderson, D. L. (1981). Preliminary reference Earth model. <em>Physics of the Earth and Planetary Interiors</em> 25, 297–356.</li>
+            <li>도시 좌표: 각 도시 중심의 공개된 위도·경도. 지구 반대편은 위도 부호를 바꾸고 경도를 180° 돌려 계산했습니다.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <script>
-    (() => {
-      const R_KM = 6371;
-      const HALF_PERIOD = 2532; // 42 min 12 sec = 2532 s
-      const OMEGA = Math.PI / HALF_PERIOD;
-
-      const canvas = document.getElementById('c');
-      const ctx = canvas.getContext('2d');
-      const oTime = document.getElementById('o-time');
-      const oSpd = document.getElementById('o-spd');
-      const oDepth = document.getElementById('o-depth');
-      const oLayer = document.getElementById('o-layer');
-      const dropBtn = document.getElementById('btn-drop');
-
-      let running = false;
-      let simSec = 0;
-      let speedMult = 120;
-      let lastTs = 0;
-
-      function getLayer(depthKm) {
-        const distCenter = Math.abs(R_KM - depthKm);
-        if (distCenter < 1220) return '고체 내핵 (5,500°C)';
-        if (distCenter < 3480) return '액체 외핵 (4,400°C)';
-        if (distCenter < 6320) return '맨틀 (2,000°C)';
-        return depthKm < R_KM ? '서울 지각' : '우루과이 앞바다';
-      }
-
-      function draw() {
-        const w = canvas.width, h = canvas.height;
-        const cx = w / 2, cy = h / 2, R = w * 0.39;
-
-        ctx.fillStyle = '#03060d';
-        ctx.fillRect(0, 0, w, h);
-
-        // Earth cross-section layers
-        const layers = [
-          [1.00, '#0284c7'], // Ocean/Crust
-          [0.97, '#b45309'], // Upper Mantle
-          [0.85, '#dc2626'], // Lower Mantle
-          [0.54, '#f97316'], // Outer Core
-          [0.20, '#fef08a']  // Inner Core
-        ];
-        layers.forEach(([f, col]) => {
-          ctx.fillStyle = col;
-          ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, Math.PI * 2); ctx.fill();
-        });
-
-        // Vertical tunnel shaft
-        ctx.fillStyle = '#050811';
-        ctx.fillRect(cx - 8, cy - R - 4, 16, R * 2 + 8);
-        ctx.strokeStyle = 'rgba(56,189,248,0.5)';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(cx - 8, cy - R - 4, 16, R * 2 + 8);
-
-        // Top & Bottom labels
-        ctx.fillStyle = '#f4f7ff';
-        ctx.font = '700 13px "Noto Sans KR",sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('서울 (출발 · 0 km)', cx, cy - R - 18);
-        ctx.fillText('우루과이 앞바다 (12,742 km)', cx, cy + R + 28);
-
-        // Harmonic oscillator position: yNorm = -cos(omega * t) in [-1, 1]
-        const yNorm = -Math.cos(OMEGA * simSec);
-        const py = cy + yNorm * R;
-        const depthKm = ((yNorm + 1) / 2) * (R_KM * 2);
-        const speedKmh = Math.abs(Math.sin(OMEGA * simSec)) * 28440;
-
-        // Glowing falling capsule
-        const glow = ctx.createRadialGradient(cx, py, 2, cx, py, 22);
-        glow.addColorStop(0, '#ffffff');
-        glow.addColorStop(0.4, '#38bdf8');
-        glow.addColorStop(1, 'rgba(56,189,248,0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath(); ctx.arc(cx, py, 22, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(cx, py, 6, 0, Math.PI * 2); ctx.fill();
-
-        // Update telemetry
-        const mins = Math.floor(simSec / 60);
-        const secs = Math.floor(simSec % 60);
-        oTime.textContent = `${String(mins).padStart(2, '0')}분 ${String(secs).padStart(2, '0')}초`;
-        oSpd.textContent = `${Math.round(speedKmh).toLocaleString('ko-KR')} km/h`;
-        oDepth.textContent = `${Math.round(depthKm).toLocaleString('ko-KR')} km`;
-        oLayer.textContent = getLayer(depthKm);
-      }
-
-      dropBtn.addEventListener('click', () => {
-        running = !running;
-        dropBtn.textContent = running ? '일시정지' : '계속 낙하';
-      });
-      document.getElementById('btn-reset').addEventListener('click', () => {
-        running = false;
-        simSec = 0;
-        dropBtn.textContent = '터널로 뛰어들기';
-        draw();
-      });
-      document.querySelectorAll('[data-sp]').forEach((b) => {
-        b.addEventListener('click', () => {
-          speedMult = Number(b.dataset.sp);
-          document.querySelectorAll('[data-sp]').forEach((x) => x.classList.toggle('is-active', x === b));
-        });
-      });
-
-      function tick(ts) {
-        if (!lastTs) lastTs = ts;
-        const dt = Math.min((ts - lastTs) / 1000, 0.05);
-        lastTs = ts;
-        if (running) {
-          simSec += dt * speedMult;
-          draw();
-        }
-        requestAnimationFrame(tick);
-      }
-
-      draw();
-      requestAnimationFrame(tick);
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+  <script src="../hub-back.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>픽셀 원소 물리 샌드박스 — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#080a0f; --panel:#111622; --border:#232d42; --ink:#f4f6fb; --muted:#8fa0bd; --accent:#f59e0b; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.45; }
+    .wrap { max-width:940px; margin:0 auto; padding:18px 14px 88px; display:grid; gap:14px; }
+    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
+    header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:8px; }
+    h1 { margin:0; font-size:clamp(1.45rem,4.6vw,2.1rem); font-weight:900; letter-spacing:-0.03em; }
+    .sub { margin:2px 0 0; font-size:0.84rem; color:var(--muted); }
+    .fps { font-size:0.78rem; color:var(--accent); font-weight:700; }
+    .stage-box { background:#04060a; border:1px solid var(--border); border-radius:14px; overflow:hidden; box-shadow:0 12px 36px rgba(0,0,0,0.45); }
+    canvas { display:block; width:100%; height:auto; aspect-ratio:10/7; image-rendering:pixelated; touch-action:none; cursor:crosshair; }
+    .toolbar { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:12px; display:grid; gap:10px; }
+    .palette { display:grid; grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); gap:6px; }
+    .el-btn { min-height:40px; padding:0 8px; border-radius:9px; border:1px solid var(--border); background:#171d2c; color:var(--ink); font-weight:700; font-size:0.8rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:transform 80ms ease, border-color 120ms ease; }
+    .el-btn i { width:10px; height:10px; border-radius:3px; display:inline-block; flex-shrink:0; }
+    .el-btn.is-active { border-color:#fff; background:#252f46; box-shadow:0 0 0 1px rgba(255,255,255,0.25); }
+    .controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:6px; border-top:1px solid var(--border); }
+    .brush { display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--muted); flex:1; min-width:170px; }
+    .brush input { flex:1; accent-color:var(--accent); height:32px; cursor:pointer; }
+    .act-row { display:flex; flex-wrap:wrap; gap:6px; }
+    .act-btn { min-height:36px; padding:0 12px; border-radius:8px; border:1px solid var(--border); background:#182032; color:var(--ink); font-weight:700; font-size:0.78rem; cursor:pointer; }
+    .act-btn:hover { border-color:var(--accent); }
+    .tips { font-size:0.76rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px 16px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <h1>픽셀 원소 물리 샌드박스</h1>
+        <p class="sub">손가락이나 마우스로 원소를 뿌려 반응을 관찰하세요.</p>
+      </div>
+      <span class="mono fps" id="stat">입자 0개</span>
+    </header>
+
+    <div class="stage-box">
+      <canvas id="c" width="200" height="140" aria-label="픽셀 물리 샌드박스 캔버스"></canvas>
+    </div>
+
+    <section class="toolbar" aria-label="원소 선택 및 도구">
+      <div class="palette" id="palette">
+        <button class="el-btn is-active" type="button" data-el="1"><i style="background:#eab308"></i>모래</button>
+        <button class="el-btn" type="button" data-el="2"><i style="background:#38bdf8"></i>물</button>
+        <button class="el-btn" type="button" data-el="3"><i style="background:#92400e"></i>나무</button>
+        <button class="el-btn" type="button" data-el="4"><i style="background:#ff5a26"></i>불</button>
+        <button class="el-btn" type="button" data-el="5"><i style="background:#64748b"></i>화약</button>
+        <button class="el-btn" type="button" data-el="6"><i style="background:#dc2626"></i>용암</button>
+        <button class="el-btn" type="button" data-el="7"><i style="background:#bae6fd"></i>얼음</button>
+        <button class="el-btn" type="button" data-el="8"><i style="background:#84cc16"></i>산성액</button>
+        <button class="el-btn" type="button" data-el="9"><i style="background:#94a3b8"></i>돌</button>
+        <button class="el-btn" type="button" data-el="0"><i style="background:#0f172a;border:1px solid #475569"></i>지우개</button>
+      </div>
+
+      <div class="controls">
+        <label class="brush">
+          <span>브러시</span>
+          <input id="brush" type="range" min="1" max="8" value="3">
+          <strong class="mono" id="brush-val">3</strong>
+        </label>
+        <div class="act-row">
+          <button class="act-btn" type="button" id="btn-scene">화산 샘플</button>
+          <button class="act-btn" type="button" id="btn-pause">일시정지</button>
+          <button class="act-btn" type="button" id="btn-clear">비우기</button>
+        </div>
+      </div>
+      <div class="tips">
+        <span>반응: 불 + 나무 → 연소</span>
+        <span>불/용암 + 화약 → 폭발</span>
+        <span>용암 + 물 → 돌 + 증기</span>
+        <span>산성액 → 나무·돌 용해</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const W = 200, H = 140;
+      // 0:empty, 1:sand, 2:water, 3:wood, 4:fire, 5:gunpowder, 6:lava, 7:ice, 8:acid, 9:stone, 10:steam, 11:smoke
+      const grid = new Uint8Array(W * H);
+      const life = new Uint8Array(W * H);
+      const shade = new Uint8Array(W * H);
+      const updated = new Uint8Array(W * H);
+
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.createImageData(W, H);
+      const data32 = new Uint32Array(imgData.data.buffer);
+      const statEl = document.getElementById('stat');
+
+      let currentEl = 1;
+      let brushSize = 3;
+      let paused = false;
+      let drawing = false;
+      let ptrX = 0, ptrY = 0;
+
+      const idx = (x, y) => y * W + x;
+      const inB = (x, y) => x >= 0 && x < W && y >= 0 && y < H;
+
+      function setCell(x, y, type, l = 0) {
+        if (!inB(x, y)) return;
+        const i = idx(x, y);
+        grid[i] = type;
+        life[i] = l || (type === 4 ? 16 + Math.floor(Math.random() * 24) : (type === 10 || type === 11 ? 35 + Math.floor(Math.random() * 40) : 0));
+        shade[i] = Math.floor(Math.random() * 32);
+      }
+
+      function swap(i1, i2) {
+        const t = grid[i1]; grid[i1] = grid[i2]; grid[i2] = t;
+        const l = life[i1]; life[i1] = life[i2]; life[i2] = l;
+        const s = shade[i1]; shade[i1] = shade[i2]; shade[i2] = s;
+        updated[i1] = 1; updated[i2] = 1;
+      }
+
+      function explode(cx, cy, rad) {
+        for (let dy = -rad; dy <= rad; dy++) {
+          for (let dx = -rad; dx <= rad; dx++) {
+            if (dx * dx + dy * dy <= rad * rad) {
+              const nx = cx + dx, ny = cy + dy;
+              if (inB(nx, ny)) {
+                const i = idx(nx, ny);
+                if (grid[i] !== 9 || Math.random() < 0.35) {
+                  setCell(nx, ny, Math.random() < 0.65 ? 4 : 11);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      function paint(cx, cy) {
+        const r = brushSize;
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            if (dx * dx + dy * dy <= r * r) {
+              const x = cx + dx, y = cy + dy;
+              if (!inB(x, y)) continue;
+              if (currentEl === 0 || grid[idx(x, y)] === 0 || currentEl === 4) {
+                if (currentEl === 0 || currentEl === 3 || currentEl === 7 || currentEl === 9 || Math.random() < 0.65) {
+                  setCell(x, y, currentEl);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      function loadVolcanoScene() {
+        grid.fill(0); life.fill(0);
+        // Stone volcano cone
+        for (let y = 55; y < H; y++) {
+          const half = Math.floor((y - 45) * 0.72);
+          for (let x = 100 - half; x <= 100 + half; x++) {
+            if (Math.abs(x - 100) < 9 && y < 110) setCell(x, y, 6);
+            else if (inB(x, y)) setCell(x, y, 9);
+          }
+        }
+        // Water pool on left, wooden house + gunpowder cache on right
+        for (let y = 118; y < H; y++) {
+          for (let x = 6; x < 42; x++) setCell(x, y, 2);
+        }
+        for (let y = 112; y < H; y++) {
+          for (let x = 160; x < 186; x++) {
+            if (y === 112 || x === 160 || x === 185) setCell(x, y, 3);
+            else if (y > 125) setCell(x, y, 5);
+          }
+        }
+      }
+
+      function step() {
+        updated.fill(0);
+        for (let y = H - 1; y >= 0; y--) {
+          const leftToRight = (y % 2 === 0) ? Math.random() < 0.5 : true;
+          for (let xi = 0; xi < W; xi++) {
+            const x = leftToRight ? xi : (W - 1 - xi);
+            const i = idx(x, y);
+            const t = grid[i];
+            if (t === 0 || t === 3 || t === 9 || updated[i]) continue;
+
+            // Sand (1) & Gunpowder (5)
+            if (t === 1 || t === 5) {
+              if (y + 1 < H) {
+                const below = idx(x, y + 1);
+                if (grid[below] === 0 || grid[below] === 2 || grid[below] === 8) { swap(i, below); continue; }
+                const d = Math.random() < 0.5 ? -1 : 1;
+                if (inB(x + d, y + 1) && (grid[idx(x + d, y + 1)] === 0 || grid[idx(x + d, y + 1)] === 2)) {
+                  swap(i, idx(x + d, y + 1)); continue;
+                }
+                if (inB(x - d, y + 1) && (grid[idx(x - d, y + 1)] === 0 || grid[idx(x - d, y + 1)] === 2)) {
+                  swap(i, idx(x - d, y + 1)); continue;
+                }
+              }
+            }
+            // Water (2), Lava (6), Acid (8)
+            else if (t === 2 || t === 6 || t === 8) {
+              // Reactions with neighbors
+              const dirs = [[0,1],[0,-1],[1,0],[-1,0]];
+              let reacted = false;
+              for (const [dx, dy] of dirs) {
+                const nx = x + dx, ny = y + dy;
+                if (!inB(nx, ny)) continue;
+                const ni = idx(nx, ny);
+                const nt = grid[ni];
+                if (t === 6) {
+                  if (nt === 2 || nt === 7) { setCell(x, y, 9); setCell(nx, ny, 10); reacted = true; break; }
+                  if (nt === 3 && Math.random() < 0.08) setCell(nx, ny, 4);
+                  if (nt === 5) { explode(nx, ny, 9); reacted = true; break; }
+                } else if (t === 8) {
+                  if ((nt === 3 || nt === 9 || nt === 1 || nt === 7) && Math.random() < 0.14) {
+                    setCell(nx, ny, 11);
+                    if (Math.random() < 0.55) { setCell(x, y, 0); reacted = true; break; }
+                  }
+                }
+              }
+              if (reacted) continue;
+              if (t === 6 && Math.random() < 0.35) continue; // Lava is viscous
+
+              if (y + 1 < H && grid[idx(x, y + 1)] === 0) { swap(i, idx(x, y + 1)); continue; }
+              const d = Math.random() < 0.5 ? -1 : 1;
+              if (inB(x + d, y + 1) && grid[idx(x + d, y + 1)] === 0) { swap(i, idx(x + d, y + 1)); continue; }
+              if (inB(x + d, y) && grid[idx(x + d, y)] === 0) { swap(i, idx(x + d, y)); continue; }
+              if (inB(x - d, y) && grid[idx(x - d, y)] === 0) { swap(i, idx(x - d, y)); continue; }
+            }
+            // Fire (4)
+            else if (t === 4) {
+              if (life[i] <= 1) { setCell(x, y, Math.random() < 0.3 ? 11 : 0); continue; }
+              life[i]--;
+              for (const [dx, dy] of [[0,1],[0,-1],[1,0],[-1,0]]) {
+                const nx = x + dx, ny = y + dy;
+                if (!inB(nx, ny)) continue;
+                const nt = grid[idx(nx, ny)];
+                if (nt === 3 && Math.random() < 0.09) setCell(nx, ny, 4);
+                else if (nt === 5) { explode(nx, ny, 9); break; }
+                else if (nt === 7 && Math.random() < 0.25) setCell(nx, ny, 2);
+                else if (nt === 2) { setCell(x, y, 10); break; }
+              }
+              const nx = x + Math.floor(Math.random() * 3) - 1;
+              const ny = y - 1;
+              if (inB(nx, ny) && grid[idx(nx, ny)] === 0) swap(i, idx(nx, ny));
+            }
+            // Steam (10) & Smoke (11)
+            else if (t === 10 || t === 11) {
+              if (life[i] <= 1) { setCell(x, y, 0); continue; }
+              life[i]--;
+              const nx = x + Math.floor(Math.random() * 3) - 1;
+              const ny = y - (Math.random() < 0.75 ? 1 : 0);
+              if (inB(nx, ny) && grid[idx(nx, ny)] === 0) swap(i, idx(nx, ny));
+            }
+            // Ice (7): slowly melts next to lava/fire (handled above)
+          }
+        }
+      }
+
+      // ABGR 32-bit helper (little-endian)
+      const abgr = (r, g, b) => (255 << 24) | (b << 16) | (g << 8) | r;
+
+      function render() {
+        let count = 0;
+        for (let i = 0; i < W * H; i++) {
+          const t = grid[i];
+          const s = shade[i];
+          if (t === 0) { data32[i] = abgr(7, 10, 16); continue; }
+          count++;
+          if (t === 1) data32[i] = abgr(215 + s, 168 + (s >> 1), 42);
+          else if (t === 2) data32[i] = abgr(35, 165 + s, 235);
+          else if (t === 3) data32[i] = abgr(120 + (s >> 1), 65 + (s >> 2), 26);
+          else if (t === 4) data32[i] = abgr(255, 85 + Math.min(165, life[i] * 5), 20);
+          else if (t === 5) data32[i] = abgr(75 + s, 82 + s, 96 + s);
+          else if (t === 6) data32[i] = abgr(235 + (s >> 1), 50 + s, 15);
+          else if (t === 7) data32[i] = abgr(165 + s, 220 + (s >> 1), 250);
+          else if (t === 8) data32[i] = abgr(115 + s, 215 + (s >> 1), 30);
+          else if (t === 9) data32[i] = abgr(110 + s, 118 + s, 132 + s);
+          else if (t === 10) data32[i] = abgr(180 + s, 200 + s, 220);
+          else if (t === 11) data32[i] = abgr(65 + s, 70 + s, 80 + s);
+        }
+        ctx.putImageData(imgData, 0, 0);
+        statEl.textContent = `입자 ${count.toLocaleString('ko-KR')}개`;
+      }
+
+      function mapPtr(e) {
+        const rect = canvas.getBoundingClientRect();
+        ptrX = Math.floor(((e.clientX - rect.left) / rect.width) * W);
+        ptrY = Math.floor(((e.clientY - rect.top) / rect.height) * H);
+      }
+      canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture?.(e.pointerId); drawing = true; mapPtr(e); paint(ptrX, ptrY); });
+      canvas.addEventListener('pointermove', (e) => { if (!drawing) return; mapPtr(e); paint(ptrX, ptrY); });
+      window.addEventListener('pointerup', () => { drawing = false; });
+
+      document.querySelectorAll('[data-el]').forEach((b) => {
+        b.addEventListener('click', () => {
+          currentEl = Number(b.dataset.el);
+          document.querySelectorAll('[data-el]').forEach((x) => x.classList.toggle('is-active', x === b));
+        });
+      });
+
+      const bIn = document.getElementById('brush');
+      const bVal = document.getElementById('brush-val');
+      bIn.addEventListener('input', () => { brushSize = Number(bIn.value); bVal.textContent = String(brushSize); });
+      document.getElementById('btn-clear').addEventListener('click', () => { grid.fill(0); life.fill(0); });
+      document.getElementById('btn-scene').addEventListener('click', loadVolcanoScene);
+      const pBtn = document.getElementById('btn-pause');
+      pBtn.addEventListener('click', () => { paused = !paused; pBtn.textContent = paused ? '재개' : '일시정지'; });
+
+      function loop() {
+        if (drawing) paint(ptrX, ptrY);
+        if (!paused) step();
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      loadVolcanoScene();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>
