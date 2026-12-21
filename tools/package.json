@@ -1,0 +1,11 @@
+{
+  "name": "wonder-lab-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "og": "node og.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

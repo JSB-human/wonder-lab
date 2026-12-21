@@ -4,7 +4,8 @@
  * - WonderLab.toast(), WonderLab.record(): 방문·최고 기록을 이 브라우저에만 저장
  */
 (() => {
-  const SLUGS = ['illusions', 'spend-100t', 'deep-sea', 'cosmic-zoom', 'while-here', 'worst-ui'];
+  const SLUGS = ['illusions', 'spend-100t', 'deep-sea', 'cosmic-zoom', 'while-here', 'worst-ui',
+    'perfect-circle', 'asteroid', 'life-weeks', 'alchemy', 'password-crack', 'gravity-tunnel'];
   const slug = SLUGS.find((s) => window.location.pathname.includes(`/${s}`)) || null;
   const KEY = 'wonderlab:v1';
 
