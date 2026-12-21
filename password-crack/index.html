@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>내 비밀번호 해킹 시간 측정기 — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#070a0f; --card:#101622; --border:#233049; --ink:#f4f7ff; --muted:#8fa2c2; --red:#ff4d2e; --amber:#fbbf24; --green:#22c55e; --cyan:#38bdf8; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.5; }
+    .wrap { max-width:760px; margin:0 auto; padding:26px 16px 90px; display:grid; gap:18px; }
+    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
+    h1 { margin:0; font-size:clamp(1.65rem,5vw,2.4rem); font-weight:900; letter-spacing:-0.03em; }
+    .lead { margin:6px 0 0; color:var(--muted); font-size:0.9rem; }
+    .box { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; display:grid; gap:16px; }
+    .pw-row { display:flex; gap:8px; }
+    .pw-in { flex:1; min-width:0; min-height:54px; padding:0 16px; border-radius:10px; border:1px solid var(--border); background:#080c14; color:#fff; font-size:1.1rem; font-weight:700; }
+    .gen-btn { min-height:54px; padding:0 16px; border-radius:10px; border:1px solid var(--border); background:#182235; color:var(--cyan); font-weight:700; font-size:0.84rem; white-space:nowrap; cursor:pointer; }
+    .result { text-align:center; padding:24px 16px; border-radius:12px; background:#090d16; border:1px solid var(--border); display:grid; gap:6px; }
+    .res-label { font-size:0.82rem; color:var(--muted); }
+    .res-time { font-size:clamp(1.8rem,7vw,3rem); font-weight:700; color:var(--cyan); line-height:1.1; }
+    .meter { height:8px; border-radius:999px; background:#1b2538; overflow:hidden; margin-top:8px; }
+    .meter__fill { height:100%; width:0%; background:var(--red); transition:width 180ms ease, background-color 180ms ease; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .chip { padding:4px 10px; border-radius:8px; font-size:0.78rem; font-weight:700; background:#182235; color:var(--muted); border:1px solid var(--border); }
+    .chip.is-on { color:#86efac; border-color:#22c55e; background:rgba(34,197,94,0.12); }
+    .warns { margin:0; padding-left:18px; color:#fca5a5; font-size:0.84rem; display:grid; gap:4px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>내 비밀번호 해킹 시간 측정기</h1>
+      <p class="lead">입력한 값은 브라우저 밖으로 절대 전송되지 않습니다. 현대 GPU 클러스터(초당 1,000억 회 대입) 기준 해킹 소요 시간을 계산합니다.</p>
+    </header>
+
+    <section class="box">
+      <div class="pw-row">
+        <input class="pw-in mono" id="pw" type="text" autocomplete="off" spellcheck="false" placeholder="테스트할 비밀번호 입력...">
+        <button class="gen-btn" type="button" id="gen">강력 생성</button>
+      </div>
+
+      <div class="result" aria-live="polite">
+        <span class="res-label">GPU 무차별 대입 예상 소요 시간</span>
+        <strong class="res-time mono" id="time">입력 대기</strong>
+        <span class="res-label mono" id="entropy">엔트로피 0 bits</span>
+        <div class="meter"><div class="meter__fill" id="bar"></div></div>
+      </div>
+
+      <div class="chips">
+        <span class="chip" id="c-low">소문자</span>
+        <span class="chip" id="c-up">대문자</span>
+        <span class="chip" id="c-num">숫자</span>
+        <span class="chip" id="c-sym">특수문자</span>
+        <span class="chip" id="c-ko">한글/유니코드</span>
+      </div>
+
+      <ul class="warns" id="warns"></ul>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const pwIn = document.getElementById('pw');
+      const timeEl = document.getElementById('time');
+      const entEl = document.getElementById('entropy');
+      const bar = document.getElementById('bar');
+      const warnsEl = document.getElementById('warns');
+      const GUESSES_PER_SEC = 1e11; // 100 billion guesses/sec (modern GPU cluster)
+
+      function fmtSec(sec) {
+        if (sec < 0.001) return '즉시 (0.001초 미만)';
+        if (sec < 1) return `${(sec * 1000).toFixed(0)} 밀리초`;
+        if (sec < 60) return `${sec.toFixed(1)}초`;
+        if (sec < 3600) return `${(sec / 60).toFixed(1)}분`;
+        if (sec < 86400) return `${(sec / 3600).toFixed(1)}시간`;
+        if (sec < 31536000) return `${(sec / 86400).toFixed(1)}일`;
+        const yrs = sec / 31536000;
+        if (yrs < 1e4) return `${Math.round(yrs).toLocaleString('ko-KR')}년`;
+        if (yrs < 1e8) return `${(yrs / 1e4).toFixed(1)}만 년`;
+        if (yrs < 1e12) return `${(yrs / 1e8).toFixed(1)}억 년`;
+        return '우주 나이보다 긺 (사실상 불가)';
+      }
+
+      function analyze() {
+        const s = pwIn.value;
+        const hasLow = /[a-z]/.test(s);
+        const hasUp = /[A-Z]/.test(s);
+        const hasNum = /\d/.test(s);
+        const hasSym = /[^a-zA-Z0-9\u3131-\uD79D]/.test(s);
+        const hasKo = /[\u3131-\uD79D]/.test(s);
+
+        document.getElementById('c-low').classList.toggle('is-on', hasLow);
+        document.getElementById('c-up').classList.toggle('is-on', hasUp);
+        document.getElementById('c-num').classList.toggle('is-on', hasNum);
+        document.getElementById('c-sym').classList.toggle('is-on', hasSym);
+        document.getElementById('c-ko').classList.toggle('is-on', hasKo);
+
+        if (!s) {
+          timeEl.textContent = '입력 대기';
+          timeEl.style.color = '#38bdf8';
+          entEl.textContent = '엔트로피 0 bits';
+          bar.style.width = '0%';
+          warnsEl.innerHTML = '';
+          return;
+        }
+
+        let pool = 0;
+        if (hasLow) pool += 26;
+        if (hasUp) pool += 26;
+        if (hasNum) pool += 10;
+        if (hasSym) pool += 32;
+        if (hasKo) pool += 2350;
+
+        let entropy = s.length * Math.log2(Math.max(2, pool));
+        const warns = [];
+        if (/1234|2345|0000|1111|qwer|asdf|password|admin/i.test(s)) {
+          entropy *= 0.45;
+          warns.push('흔한 키보드 배열이나 사전 단어가 포함되어 해킹 속도가 급격히 빨라집니다.');
+        }
+        if (/(.)\1{2,}/.test(s)) {
+          entropy *= 0.72;
+          warns.push('같은 문자가 3번 이상 반복되어 패턴이 쉽게 노출됩니다.');
+        }
+        if (/^(19|20)\d{6}$/.test(s)) {
+          entropy = 16;
+          warns.push('생년월일(8자리) 형식은 해커가 가장 먼저 대입하는 1순위 패턴입니다.');
+        }
+        if (s.length < 10) {
+          warns.push('길이가 10자 미만입니다. 12자 이상으로 늘리면 보안이 기하급수적으로 강해집니다.');
+        }
+
+        const combos = Math.pow(2, Math.min(entropy, 128));
+        const sec = combos / GUESSES_PER_SEC;
+        timeEl.textContent = fmtSec(sec);
+        entEl.textContent = `엔트로피 ${entropy.toFixed(1)} bits · 문자 풀 ${pool}개`;
+
+        const pct = Math.min(100, (entropy / 90) * 100);
+        bar.style.width = `${pct}%`;
+        const col = entropy < 38 ? '#ff4d2e' : (entropy < 62 ? '#fbbf24' : '#22c55e');
+        bar.style.background = col;
+        timeEl.style.color = col;
+
+        warnsEl.innerHTML = warns.map((w) => `<li>${w}</li>`).join('');
+      }
+
+      document.getElementById('gen').addEventListener('click', () => {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*';
+        let out = '';
+        for (let i = 0; i < 16; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        pwIn.value = out;
+        analyze();
+      });
+
+      pwIn.addEventListener('input', analyze);
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>

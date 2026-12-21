@@ -888,6 +888,44 @@
   document.getElementById('btn-prev').addEventListener('click', () => stepObject(-1));
   document.getElementById('btn-next').addEventListener('click', () => stepObject(1));
 
+  /* Deep link: ./#10^21.0 opens at that scale */
+  function expFromHash() {
+    const m = decodeURIComponent(window.location.hash).match(/^#10\^(-?\d+(?:\.\d+)?)$/);
+    if (!m) return null;
+    const v = Number(m[1]);
+    return Number.isFinite(v) ? Math.max(-15, Math.min(26.94, v)) : null;
+  }
+  const hashExp = expFromHash();
+  if (hashExp !== null) {
+    targetExp = hashExp;
+    currentExp = hashExp;
+    slider.value = String(hashExp);
+  }
+  window.addEventListener('hashchange', () => {
+    const v = expFromHash();
+    if (v !== null) { targetExp = v; slider.value = String(v); }
+  });
+
+  /* Personal record: explored range of scales */
+  let seenMin = currentExp;
+  let seenMax = currentExp;
+  const saveRange = () => {
+    const prev = window.WonderLab?.load()['cosmic-zoom']?.best;
+    const min = Math.min(seenMin, prev?.min ?? seenMin);
+    const max = Math.max(seenMax, prev?.max ?? seenMax);
+    window.WonderLab?.record({ best: { min, max, span: Math.round((max - min) * 10) / 10 } });
+  };
+  window.addEventListener('pagehide', saveRange);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveRange(); });
+
+  document.getElementById('btn-share').addEventListener('click', () => {
+    const obj = nearestObject(currentExp);
+    const exp = currentExp.toFixed(1);
+    const url = new URL(`./#10^${exp}`, window.location.href).href;
+    const text = `지금 10^${exp}m 크기, '${obj.name}'(${obj.size})를 보고 있어요. 양성자부터 우주 끝까지 줌해 보세요.`;
+    window.WonderLab.share({ title: '우주 스케일 무한 줌', text, url });
+  });
+
   autoBtn.addEventListener('click', () => {
     autoZoom = !autoZoom;
     autoBtn.setAttribute('aria-pressed', String(autoZoom));
@@ -917,6 +955,8 @@
 
     currentExp += (targetExp - currentExp) * Math.min(1, dt * 8);
     if (Math.abs(targetExp - currentExp) < 0.0005) currentExp = targetExp;
+    if (currentExp < seenMin) seenMin = currentExp;
+    if (currentExp > seenMax) seenMax = currentExp;
 
     updateInfo(currentExp);
 

@@ -162,6 +162,23 @@
   }
 
   window.addEventListener('scroll', updateDepthFromScroll, { passive: true });
+
+  /* Personal record: deepest point reached (saved on leave to avoid writing every frame) */
+  let maxDepthReached = 0;
+  window.addEventListener('scroll', () => { if (currentDepth > maxDepthReached) maxDepthReached = currentDepth; }, { passive: true });
+  const saveDepth = () => {
+    if (maxDepthReached > 0) window.WonderLab?.record({ depth: maxDepthReached }, (best, cur) => cur.depth > best.depth);
+  };
+  window.addEventListener('pagehide', saveDepth);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveDepth(); });
+
+  document.getElementById('btn-share').addEventListener('click', () => {
+    const d = currentDepth;
+    const text = d < 5
+      ? '해수면에서 마리아나 해구 바닥 10,928m까지 직접 잠수해 보세요.'
+      : `지금 수심 ${d.toLocaleString('ko-KR')}m, 수압 ${(1 + d / 10).toFixed(0)}기압에 있어요. (${getZoneName(d)}) 마리아나 해구 바닥까지 같이 내려가 볼래요?`;
+    window.WonderLab.share({ title: '심해 잠수 스크롤', text, url: new URL('./', window.location.href).href });
+  });
   window.addEventListener('resize', () => { buildAnchors(); updateDepthFromScroll(); }, { passive: true });
 
   /* Spotlight Pointer Tracking */

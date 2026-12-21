@@ -1389,6 +1389,7 @@
       readout.textContent = `오차 ${sign}${diff} px (${sign}${pct.toFixed(1)}%)`;
       trials.unshift({ round: trials.length + 1, target: targetLen, guess, pct });
       renderHistory();
+      window.WonderLab?.record({ pct: Math.round(Math.abs(pct) * 10) / 10 }, (best, cur) => cur.pct < best.pct);
       drawML();
     });
 

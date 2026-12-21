@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>한국판 무한 조합 연금술 — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#0d1018; --card:#151a28; --border:#27314a; --ink:#f4f6fb; --muted:#94a3b8; --accent:#fbbf24; --mint:#2dd4bf; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.5; }
+    .wrap { max-width:860px; margin:0 auto; padding:22px 16px 90px; display:grid; gap:18px; }
+    .mono { font-family:"IBM Plex Mono",monospace; }
+    header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px; }
+    h1 { margin:0; font-size:clamp(1.6rem,5vw,2.3rem); font-weight:900; letter-spacing:-0.03em; }
+    .prog { font-weight:700; color:var(--accent); font-size:0.95rem; }
+    .cauldron { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; display:grid; gap:14px; text-align:center; }
+    .slots { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; }
+    .slot { min-height:64px; border-radius:12px; border:2px dashed var(--border); background:#0f1420; display:grid; place-items:center; font-weight:800; font-size:1.05rem; cursor:pointer; padding:8px; }
+    .slot.is-filled { border-style:solid; border-color:var(--accent); color:var(--accent); }
+    .plus { font-size:1.5rem; font-weight:900; color:var(--muted); }
+    .result-banner { min-height:42px; display:grid; place-items:center; font-size:0.92rem; font-weight:700; color:var(--mint); }
+    .tools { display:flex; gap:8px; justify-content:center; }
+    .t-btn { min-height:38px; padding:0 14px; border-radius:8px; border:1px solid var(--border); background:#1d2436; color:var(--ink); font-weight:700; font-size:0.82rem; cursor:pointer; }
+    .shelf { display:flex; flex-wrap:wrap; gap:8px; }
+    .el-chip { min-height:42px; padding:0 14px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--ink); font-weight:700; font-size:0.9rem; cursor:pointer; transition:transform 80ms ease, border-color 120ms ease; }
+    .el-chip:hover { border-color:var(--accent); transform:translateY(-1px); }
+    .el-chip.is-new { border-color:var(--mint); box-shadow:0 0 12px rgba(45,212,191,0.3); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <h1>한국판 무한 조합 연금술</h1>
+        <p style="margin:4px 0 0;color:#94a3b8;font-size:0.88rem">아래 원소 2개를 차례로 눌러 새로운 개념을 발견하세요.</p>
+      </div>
+      <div class="mono prog" id="prog">4 / 40 발견</div>
+    </header>
+
+    <section class="cauldron" aria-label="원소 조합 솥">
+      <div class="slots">
+        <button class="slot" type="button" id="slot-a">첫 번째 원소</button>
+        <span class="plus">+</span>
+        <button class="slot" type="button" id="slot-b">두 번째 원소</button>
+      </div>
+      <div class="result-banner" id="msg" aria-live="polite">물, 불, 흙, 바람으로 시작해 보세요!</div>
+      <div class="tools">
+        <button class="t-btn" type="button" id="btn-hint">힌트 보기</button>
+        <button class="t-btn" type="button" id="btn-reset">초기화</button>
+      </div>
+    </section>
+
+    <section class="shelf" id="shelf" aria-label="발견한 원소 도감"></section>
+  </main>
+
+  <script>
+    (() => {
+      const RECIPES = [
+        ['물', '불', '증기'], ['물', '흙', '진흙'], ['불', '흙', '용암'], ['물', '바람', '비'],
+        ['증기', '바람', '구름'], ['불', '바람', '연기'], ['용암', '물', '돌'], ['구름', '불', '번개'],
+        ['흙', '비', '식물'], ['식물', '시간', '나무'], ['식물', '불', '재'], ['식물', '물', '쌀'],
+        ['돌', '바람', '모래'], ['모래', '불', '유리'], ['돌', '불', '금속'], ['금속', '번개', '전기'],
+        ['진흙', '불', '벽돌'], ['벽돌', '벽돌', '집'], ['집', '집', '서울'], ['서울', '전기', '강남'],
+        ['쌀', '물', '밥'], ['밥', '불', '누룽지'], ['식물', '바람', '밀가루'], ['밀가루', '물', '면'],
+        ['면', '불', '라면'], ['라면', '구름', '야식'], ['식물', '식물', '숲'], ['숲', '불', '숯불'],
+        ['숯불', '야식', '치킨'], ['물', '숯불', '커피'], ['커피', '전기', '개발자'], ['개발자', '커피', '야근'],
+        ['야근', '전기', '월급'], ['월급', '서울', '퇴근'], ['유리', '전기', '스마트폰'], ['스마트폰', '야근', '번아웃'],
+        ['돌', '돌', '산'], ['산', '불', '화산'], ['구름', '구름', '하늘'], ['하늘', '불', '태양'],
+        ['하늘', '돌', '달'], ['태양', '달', '우주'], ['우주', '용암', '블랙홀']
+      ];
+
+      const BASE = ['물', '불', '흙', '바람'];
+      const ALL_TARGETS = new Set([...BASE, ...RECIPES.map((r) => r[2])]);
+      let found = JSON.parse(localStorage.getItem('wl_alchemy') || 'null') || [...BASE];
+      let selA = null;
+      let selB = null;
+      let latestNew = null;
+
+      const slotA = document.getElementById('slot-a');
+      const slotB = document.getElementById('slot-b');
+      const msg = document.getElementById('msg');
+      const prog = document.getElementById('prog');
+      const shelf = document.getElementById('shelf');
+
+      function lookup(a, b) {
+        const hit = RECIPES.find(([x, y]) => (x === a && y === b) || (x === b && y === a));
+        return hit ? hit[2] : null;
+      }
+
+      function render() {
+        prog.textContent = `${found.length} / ${ALL_TARGETS.size} 발견`;
+        slotA.textContent = selA || '첫 번째 원소';
+        slotB.textContent = selB || '두 번째 원소';
+        slotA.classList.toggle('is-filled', Boolean(selA));
+        slotB.classList.toggle('is-filled', Boolean(selB));
+
+        shelf.innerHTML = '';
+        found.forEach((name) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `el-chip${name === latestNew ? ' is-new' : ''}`;
+          btn.textContent = name;
+          btn.addEventListener('click', () => pick(name));
+          shelf.appendChild(btn);
+        });
+      }
+
+      function pick(name) {
+        if (!selA) {
+          selA = name;
+          msg.textContent = `"${name}" 선택! 합칠 두 번째 원소를 고르세요.`;
+          render();
+          return;
+        }
+        selB = name;
+        const res = lookup(selA, selB);
+        if (res) {
+          if (!found.includes(res)) {
+            found.push(res);
+            latestNew = res;
+            localStorage.setItem('wl_alchemy', JSON.stringify(found));
+            msg.textContent = `새로운 발견!! ${selA} + ${selB} = [ ${res} ]`;
+          } else {
+            msg.textContent = `${selA} + ${selB} = ${res} (이미 발견함)`;
+          }
+        } else {
+          msg.textContent = `${selA} + ${selB} 조합은 아무 일도 일어나지 않았습니다.`;
+        }
+        selA = null;
+        selB = null;
+        render();
+      }
+
+      slotA.addEventListener('click', () => { selA = null; render(); });
+      slotB.addEventListener('click', () => { selB = null; render(); });
+
+      document.getElementById('btn-hint').addEventListener('click', () => {
+        const next = RECIPES.find(([a, b, r]) => found.includes(a) && found.includes(b) && !found.includes(r));
+        if (next) msg.textContent = `힌트: "${next[0]}" + "${next[1]}" 조합을 시도해 보세요!`;
+        else msg.textContent = '모든 원소를 다 발견하셨습니다! 연금술 마스터!';
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        found = [...BASE];
+        selA = selB = latestNew = null;
+        localStorage.removeItem('wl_alchemy');
+        msg.textContent = '도감을 초기화했습니다.';
+        render();
+      });
+
+      render();
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>

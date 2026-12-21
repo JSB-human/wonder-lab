@@ -109,6 +109,11 @@ button, input {
   white-space: nowrap;
 }
 
+.hud__actions {
+  display: flex;
+  gap: 6px;
+}
+
 .pill-btn {
   min-height: 34px;
   padding: 0 12px;

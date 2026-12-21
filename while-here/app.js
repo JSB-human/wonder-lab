@@ -134,13 +134,16 @@
       `- 지구 태양 공전: ${formatBig(total * 29.78, 1)} km`,
       `- 지구 번개: ${formatBig(total * 100)}번`
     ].join('\n');
-    try {
-      await navigator.clipboard.writeText(summary);
-      shareMsg.textContent = '클립보드에 리포트가 복사되었습니다!';
-    } catch {
-      shareMsg.textContent = '복사에 실패했습니다.';
-    }
+    const res = await window.WonderLab.share({ title: '당신이 이 페이지를 연 동안', text: summary, url: new URL('./', window.location.href).href });
+    shareMsg.textContent = res === 'copied' ? '리포트와 링크를 복사했어요.' : '';
   });
+
+  /* Personal record: longest stay (saved on leave) */
+  const saveStay = () => {
+    if (elapsedSec >= 5) window.WonderLab?.record({ sec: Math.round(elapsedSec) }, (best, cur) => cur.sec > best.sec);
+  };
+  window.addEventListener('pagehide', saveStay);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveStay(); });
 
   /* 60fps Update Loop */
   function tick(ts) {

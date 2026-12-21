@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>내 인생을 점으로 보면 (4,680주) — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#faf7f0; --card:#ffffff; --border:#e5dfd2; --ink:#17181c; --muted:#63666e; --accent:#e04f2a; --past:#17181c; --now:#e04f2a; --future:#e2ddd2; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.5; }
+    .wrap { max-width:920px; margin:0 auto; padding:24px 16px 88px; display:grid; gap:20px; }
+    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
+    h1 { margin:0; font-size:clamp(1.7rem,5vw,2.5rem); font-weight:900; letter-spacing:-0.03em; }
+    .lead { margin:6px 0 0; color:var(--muted); font-size:0.92rem; }
+    .controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:14px; }
+    .controls label { font-size:0.86rem; font-weight:700; display:flex; align-items:center; gap:8px; }
+    .controls input { min-height:40px; padding:0 12px; border:1px solid var(--border); border-radius:8px; font:inherit; font-weight:700; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+    .stat { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .stat span { display:block; font-size:0.75rem; color:var(--muted); }
+    .stat strong { display:block; margin-top:4px; font-size:1.25rem; color:var(--ink); }
+    .stat strong.hi { color:var(--accent); }
+    .board { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; display:grid; gap:10px; }
+    .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:0.78rem; color:var(--muted); }
+    .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+    canvas { display:block; width:100%; height:auto; }
+    @media (max-width:680px) { .stats { grid-template-columns:repeat(2,1fr); } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>내 인생을 점으로 보면.</h1>
+      <p class="lead">90년 인생은 총 <strong>4,680개의 주(Week)</strong>로 이루어져 있습니다. 가로 1줄이 1년(52주)입니다.</p>
+    </header>
+
+    <div class="controls">
+      <label>생년월일 <input type="date" id="dob" value="1998-05-15"></label>
+      <span class="mono" id="pct-text" style="margin-left:auto;font-weight:700;color:#e04f2a"></span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>살아온 주 (Week)</span><strong class="mono" id="s-lived">-</strong></div>
+      <div class="stat"><span>남은 주말 횟수</span><strong class="mono hi" id="s-left">-</strong></div>
+      <div class="stat"><span>남은 봄(계절)</span><strong class="mono" id="s-springs">-</strong></div>
+      <div class="stat"><span>남은 식사 끼니</span><strong class="mono" id="s-meals">-</strong></div>
+    </div>
+
+    <section class="board" aria-label="90년 인생 4,680주 달력">
+      <div class="legend">
+        <span><i style="background:#17181c"></i>지나온 주</span>
+        <span><i style="background:#e04f2a"></i>바로 이번 주</span>
+        <span><i style="background:#e2ddd2"></i>앞으로 남은 주 (90세 기준)</span>
+      </div>
+      <canvas id="c" width="840" height="1450" role="img" aria-label="4,680개의 점으로 표현된 90년 인생 주간 달력"></canvas>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const dobInput = document.getElementById('dob');
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+      const TOTAL_YEARS = 90;
+      const COLS = 52;
+      const TOTAL_WEEKS = TOTAL_YEARS * COLS;
+
+      function render() {
+        const dob = new Date(dobInput.value || '1998-05-15');
+        const now = new Date();
+        const livedWeeks = Math.max(0, Math.min(TOTAL_WEEKS, Math.floor((now - dob) / (1000 * 60 * 60 * 24 * 7))));
+        const leftWeeks = Math.max(0, TOTAL_WEEKS - livedWeeks);
+        const pct = (livedWeeks / TOTAL_WEEKS) * 100;
+
+        document.getElementById('pct-text').textContent = `90년 중 ${pct.toFixed(1)}% 진행`;
+        document.getElementById('s-lived').textContent = `${livedWeeks.toLocaleString('ko-KR')}주`;
+        document.getElementById('s-left').textContent = `${leftWeeks.toLocaleString('ko-KR')}번`;
+        document.getElementById('s-springs').textContent = `${Math.floor(leftWeeks / 52)}번`;
+        document.getElementById('s-meals').textContent = `${(leftWeeks * 21).toLocaleString('ko-KR')}끼`;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 44;
+        const padT = 18;
+        const cell = (w - padL - 12) / COLS;
+        const box = cell * 0.72;
+
+        ctx.font = '600 11px "IBM Plex Mono",monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let y = 0; y < TOTAL_YEARS; y++) {
+          const py = padT + y * cell;
+          if (y % 5 === 0) {
+            ctx.fillStyle = '#63666e';
+            ctx.fillText(`${y}세`, padL - 8, py + box / 2);
+          }
+          for (let x = 0; x < COLS; x++) {
+            const idx = y * COLS + x;
+            const px = padL + x * cell;
+            if (idx < livedWeeks) ctx.fillStyle = '#17181c';
+            else if (idx === livedWeeks) ctx.fillStyle = '#e04f2a';
+            else ctx.fillStyle = '#e2ddd2';
+            ctx.fillRect(px, py, box, box);
+          }
+        }
+      }
+
+      dobInput.addEventListener('input', render);
+      render();
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>

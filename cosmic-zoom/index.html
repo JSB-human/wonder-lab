@@ -24,7 +24,10 @@
       <div class="hud__scale mono" aria-live="polite">
         <span id="hud-exp">10⁰.² m</span>
       </div>
-      <button class="pill-btn" type="button" id="btn-auto" aria-pressed="false">자동 여행</button>
+      <div class="hud__actions">
+        <button class="pill-btn" type="button" id="btn-share" title="지금 보고 있는 크기를 링크로 공유">공유</button>
+        <button class="pill-btn" type="button" id="btn-auto" aria-pressed="false">자동 여행</button>
+      </div>
     </div>
 
     <nav class="jump-nav" aria-label="스케일 빠른 이동">
@@ -73,7 +76,8 @@
     </div>
   </section>
 
-  <script src="./app.js" defer></script>
   <script src="../hub-back.js" defer></script>
+
+  <script src="./app.js" defer></script>
 </body>
 </html>

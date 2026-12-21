@@ -87,6 +87,15 @@
     document.getElementById('v-grade-label').textContent = label;
     document.getElementById('v-time').textContent = timeStr;
     document.getElementById('v-rage').textContent = `${rageCount}회`;
+    const prevBest = window.WonderLab?.load()['worst-ui']?.best;
+    const entry = window.WonderLab?.record({ grade, label, ms: Math.round(elapsed), time: timeStr, rage: rageCount },
+      (best, cur) => cur.ms < best.ms);
+    const bestMsg = document.getElementById('v-copy-msg');
+    if (bestMsg && entry?.best) {
+      bestMsg.textContent = !prevBest || entry.best.ms !== prevBest.ms
+        ? (prevBest ? `신기록! 이전 최고 ${prevBest.time}보다 빨랐어요.` : '첫 클리어 기록을 저장했어요.')
+        : `내 최고 기록: ${entry.best.time} (${entry.best.grade})`;
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -609,13 +618,8 @@
     const grade = document.getElementById('v-grade').textContent;
     const label = document.getElementById('v-grade-label').textContent;
     const time = document.getElementById('v-time').textContent;
-    const txt = `[지옥의 회원가입 클리어] 등급: ${grade} (${label}) / 시간: ${time} / 빡침: ${rageCount}회`;
-    try {
-      await navigator.clipboard.writeText(txt);
-      document.getElementById('v-copy-msg').textContent = '클립보드에 복사되었습니다! 친구에게 자랑해 보세요.';
-    } catch {
-      document.getElementById('v-copy-msg').textContent = txt;
-    }
+    const txt = `[지옥의 회원가입 클리어] 등급 ${grade} (${label}) · ${time} · 빡침 ${rageCount}회\n너도 가입할 수 있나 해 봐.`;
+    await window.WonderLab.share({ title: '지옥의 회원가입', text: txt, url: new URL('./', window.location.href).href });
   });
 
   document.getElementById('v-restart').addEventListener('click', () => {

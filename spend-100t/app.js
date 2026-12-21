@@ -350,13 +350,11 @@
     const bought = ITEMS.filter((i) => qty[i.id] > 0)
       .map((i) => `- ${i.name} ×${qty[i.id].toLocaleString('ko-KR')} (${fmtKrShort(qty[i.id] * i.price)})`)
       .join('\n');
-    const text = `[100조 탕진 영수증]\n등급: ${getRank(spent, left)}\n총 지출: ${fmtKrShort(spent)} (${count.toLocaleString('ko-KR')}개)\n남은 자산: ${fmtKrShort(left)}\n${bought || '(구매 내역 없음)'}`;
-    try {
-      await navigator.clipboard.writeText(text);
-      receiptMsg.textContent = '영수증 텍스트가 복사되었습니다!';
-    } catch {
-      receiptMsg.textContent = '복사에 실패했습니다.';
-    }
+    const rank = getRank(spent, left);
+    const text = `[100조 탕진 영수증]\n등급: ${rank}\n총 지출: ${fmtKrShort(spent)} (${count.toLocaleString('ko-KR')}개)\n남은 자산: ${fmtKrShort(left)}\n${bought || '(구매 내역 없음)'}`;
+    window.WonderLab.record({ spent, rank }, (best, cur) => cur.spent > best.spent);
+    const res = await window.WonderLab.share({ title: '100조 원 탕진기', text, url: new URL('./', window.location.href).href });
+    receiptMsg.textContent = res === 'copied' ? '영수증과 링크를 복사했어요.' : '';
   });
 
   document.getElementById('btn-reset').addEventListener('click', () => {
@@ -436,11 +434,30 @@
     ctx.textAlign = 'right';
     ctx.fillText(fmtKrShort(left), w - 28, y);
 
-    const a = document.createElement('a');
-    a.download = '100조-탕진-영수증.png';
-    a.href = canvas.toDataURL('image/png');
-    a.click();
-    receiptMsg.textContent = '영수증 이미지(PNG)를 저장했습니다!';
+    window.WonderLab.record({ spent, rank: getRank(spent, left) }, (best, cur) => cur.spent > best.spent);
+    const fileName = '100조-탕진-영수증.png';
+    canvas.toBlob(async (blob) => {
+      if (!blob) { receiptMsg.textContent = '이미지를 만들지 못했어요.'; return; }
+      // On phones, hand the image straight to the share sheet (KakaoTalk, Instagram, gallery)
+      const file = new File([blob], fileName, { type: 'image/png' });
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+      if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: '100조 탕진 영수증' });
+          receiptMsg.textContent = '영수증 이미지를 공유했어요.';
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = fileName;
+      a.href = url;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      receiptMsg.textContent = '영수증 이미지(PNG)를 저장했어요.';
+    }, 'image/png');
   });
 
   /* Mobile Receipt Modal (moves live receipt node in/out cleanly) */
