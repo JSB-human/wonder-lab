@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>인간 감각 한계 테스트관 — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#080b12; --card:#111726; --border:#25304a; --ink:#f4f7ff; --muted:#91a2c0; --cyan:#38bdf8; --green:#22c55e; --red:#ff4d2e; --amber:#fbbf24; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.5; }
+    .wrap { max-width:920px; margin:0 auto; padding:22px 16px 92px; display:grid; gap:18px; }
+    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
+    h1 { margin:0; font-size:clamp(1.6rem,5vw,2.35rem); font-weight:900; letter-spacing:-0.03em; }
+    .lead { margin:4px 0 0; color:var(--muted); font-size:0.88rem; }
+    .tabs { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+    .tab { flex:0 0 auto; min-height:40px; padding:0 16px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--muted); font-weight:700; font-size:0.84rem; cursor:pointer; white-space:nowrap; }
+    .tab.is-active { background:var(--cyan); border-color:var(--cyan); color:#04131d; }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; display:grid; gap:16px; }
+    .panel[hidden] { display:none; }
+    .rx-pad { min-height:240px; border-radius:14px; border:1px solid var(--border); background:#182034; display:grid; place-items:center; text-align:center; padding:20px; cursor:pointer; user-select:none; }
+    .rx-pad.is-wait { background:#7f1d1d; }
+    .rx-pad.is-go { background:#15803d; }
+    .rx-big { font-size:clamp(1.8rem,6vw,2.8rem); font-weight:900; }
+    .btn { min-height:44px; padding:0 18px; border-radius:10px; border:1px solid var(--border); background:#192338; color:#fff; font-weight:800; font-size:0.88rem; cursor:pointer; }
+    .btn--go { background:var(--cyan); border-color:var(--cyan); color:#04131d; }
+    .color-grid { display:grid; gap:8px; max-width:340px; width:100%; margin:0 auto; aspect-ratio:1/1; }
+    .c-cell { border:0; border-radius:10px; cursor:pointer; transition:transform 80ms ease; }
+    .c-cell:active { transform:scale(0.95); }
+    .clock-box { text-align:center; padding:28px 16px; border-radius:14px; background:#090d16; border:1px solid var(--border); }
+    .clock-num { font-size:clamp(2.4rem,9vw,4rem); font-weight:700; color:var(--amber); }
+    .chimp-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; max-width:380px; width:100%; margin:0 auto; }
+    .ch-cell { aspect-ratio:1/1; border-radius:10px; border:1px solid var(--border); background:#172033; color:#fff; font-family:"IBM Plex Mono",monospace; font-size:1.25rem; font-weight:700; cursor:pointer; }
+    .ch-cell.is-empty { background:transparent; border-color:transparent; cursor:default; }
+    .ch-cell.is-mask { background:#38bdf8; color:transparent; }
+    .summary { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .sum { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; }
+    .sum span { display:block; font-size:0.72rem; color:var(--muted); }
+    .sum strong { display:block; margin-top:4px; font-size:1rem; color:var(--amber); }
+    @media (max-width:640px) { .summary { grid-template-columns:repeat(2,1fr); } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>인간 감각 한계 테스트관</h1>
+      <p class="lead">반응속도 · 절대 색감 · 체내 시계 · 침팬지 기억력 4가지를 한 번에 측정합니다.</p>
+    </header>
+
+    <div class="summary">
+      <div class="sum"><span>반응속도</span><strong class="mono" id="s-rx">미측정</strong></div>
+      <div class="sum"><span>절대 색감</span><strong class="mono" id="s-col">미측정</strong></div>
+      <div class="sum"><span>5초 시계</span><strong class="mono" id="s-clk">미측정</strong></div>
+      <div class="sum"><span>침팬지 기억</span><strong class="mono" id="s-chp">미측정</strong></div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab is-active" type="button" data-tab="rx">1. 번개 반응속도</button>
+      <button class="tab" type="button" data-tab="col">2. 절대 색감</button>
+      <button class="tab" type="button" data-tab="clk">3. 눈 감고 5.00초</button>
+      <button class="tab" type="button" data-tab="chp">4. 침팬지 기억력</button>
+    </div>
+
+    <!-- 1. Reaction Speed -->
+    <section class="panel" data-panel="rx">
+      <div class="rx-pad" id="rx-pad">
+        <div>
+          <div class="rx-big mono" id="rx-title">클릭해서 시작</div>
+          <p id="rx-sub" style="margin:6px 0 0;color:#cbd5e1;font-size:0.86rem">초록색으로 바뀌는 순간 최대한 빨리 터치하세요!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Color Odd One Out -->
+    <section class="panel" data-panel="col" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong id="col-lvl" class="mono">레벨 1</strong>
+        <span id="col-msg" style="font-size:0.84rem;color:#91a2c0">미묘하게 다른 색 1칸을 찾으세요</span>
+      </div>
+      <div class="color-grid" id="col-grid"></div>
+    </section>
+
+    <!-- 3. Blind 5.00s Clock -->
+    <section class="panel" data-panel="clk" hidden>
+      <div class="clock-box">
+        <div class="clock-num mono" id="clk-num">0.00초</div>
+        <p id="clk-msg" style="margin:8px 0 0;color:#91a2c0;font-size:0.85rem">1.5초 뒤 숫자가 숨겨집니다. 정확히 5.00초에 멈추세요!</p>
+      </div>
+      <button class="btn btn--go" type="button" id="clk-btn">시작하기</button>
+    </section>
+
+    <!-- 4. Chimp Memory Test -->
+    <section class="panel" data-panel="chp" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong class="mono" id="chp-lvl">숫자 4개</strong>
+        <span id="chp-msg" style="font-size:0.84rem;color:#91a2c0">1을 누르면 나머지가 가려집니다. 순서대로 누르세요!</span>
+      </div>
+      <div class="chimp-grid" id="chp-grid"></div>
+      <button class="btn" type="button" id="chp-new">새 라운드</button>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      // Tabs
+      document.querySelectorAll('[data-tab]').forEach((t) => {
+        t.addEventListener('click', () => {
+          const k = t.dataset.tab;
+          document.querySelectorAll('[data-tab]').forEach((x) => x.classList.toggle('is-active', x === t));
+          document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== k; });
+        });
+      });
+
+      /* 1. REACTION */
+      const rxPad = document.getElementById('rx-pad');
+      const rxTitle = document.getElementById('rx-title');
+      const rxSub = document.getElementById('rx-sub');
+      const sRx = document.getElementById('s-rx');
+      let rxState = 'idle', rxTimer = null, rxStart = 0, rxBest = Infinity;
+
+      rxPad.addEventListener('pointerdown', () => {
+        if (rxState === 'idle' || rxState === 'done') {
+          rxState = 'wait';
+          rxPad.className = 'rx-pad is-wait';
+          rxTitle.textContent = '기다리세요...';
+          rxSub.textContent = '초록색이 될 때까지 참으세요!';
+          rxTimer = setTimeout(() => {
+            rxState = 'go';
+            rxStart = performance.now();
+            rxPad.className = 'rx-pad is-go';
+            rxTitle.textContent = '지금!!';
+            rxSub.textContent = '터치!';
+          }, 1400 + Math.random() * 2400);
+        } else if (rxState === 'wait') {
+          clearTimeout(rxTimer);
+          rxState = 'idle';
+          rxPad.className = 'rx-pad';
+          rxTitle.textContent = '너무 빨랐어요!';
+          rxSub.textContent = '초록색을 보고 눌러주세요. 다시 터치!';
+        } else if (rxState === 'go') {
+          const ms = Math.round(performance.now() - rxStart);
+          rxState = 'done';
+          rxPad.className = 'rx-pad';
+          rxTitle.textContent = `${ms} ms`;
+          rxSub.textContent = ms < 220 ? '프로게이머급 반사신경! 다시 하려면 터치' : '다시 도전하려면 터치하세요';
+          if (ms < rxBest) { rxBest = ms; sRx.textContent = `${rxBest} ms`; }
+        }
+      });
+
+      /* 2. COLOR ODD ONE OUT */
+      const colGrid = document.getElementById('col-grid');
+      const colLvlEl = document.getElementById('col-lvl');
+      const colMsg = document.getElementById('col-msg');
+      const sCol = document.getElementById('s-col');
+      let colLvl = 1, colBest = 0;
+
+      function renderColor() {
+        const size = Math.min(6, 2 + Math.floor((colLvl + 1) / 2));
+        const hue = Math.floor(Math.random() * 360);
+        const sat = 55 + Math.floor(Math.random() * 25);
+        const light = 46;
+        const delta = Math.max(3, 18 - colLvl * 1.2);
+        const odd = Math.floor(Math.random() * size * size);
+
+        colLvlEl.textContent = `레벨 ${colLvl}`;
+        colGrid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+        colGrid.innerHTML = '';
+        for (let i = 0; i < size * size; i++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'c-cell';
+          b.style.background = `hsl(${hue}, ${sat}%, ${i === odd ? light + delta : light}%)`;
+          b.setAttribute('aria-label', `색상 칸 ${i + 1}`);
+          b.addEventListener('click', () => {
+            if (i === odd) {
+              colBest = Math.max(colBest, colLvl);
+              sCol.textContent = `Lv.${colBest}`;
+              colLvl++;
+              colMsg.textContent = '정답! 점점 더 미세해집니다.';
+              renderColor();
+            } else {
+              colMsg.textContent = `아쉽네요! 레벨 ${colLvl}에서 종료 (1단계로 초기화)`;
+              colLvl = 1;
+              renderColor();
+            }
+          });
+          colGrid.appendChild(b);
+        }
+      }
+      renderColor();
+
+      /* 3. BLIND 5.00s CLOCK */
+      const clkNum = document.getElementById('clk-num');
+      const clkMsg = document.getElementById('clk-msg');
+      const clkBtn = document.getElementById('clk-btn');
+      const sClk = document.getElementById('s-clk');
+      let clkRunning = false, clkStart = 0, clkBestErr = Infinity;
+
+      clkBtn.addEventListener('click', () => {
+        if (!clkRunning) {
+          clkRunning = true;
+          clkStart = performance.now();
+          clkBtn.textContent = '5.00초에 멈추기!';
+          clkMsg.textContent = '1.5초 후 숫자가 사라집니다...';
+        } else {
+          clkRunning = false;
+          const sec = (performance.now() - clkStart) / 1000;
+          const err = Math.abs(sec - 5.0);
+          clkNum.textContent = `${sec.toFixed(2)}초`;
+          clkBtn.textContent = '다시 도전';
+          clkMsg.textContent = `목표 5.00초 대비 오차 ${(sec - 5 >= 0 ? '+' : '')}${(sec - 5).toFixed(2)}초`;
+          if (err < clkBestErr) { clkBestErr = err; sClk.textContent = `±${err.toFixed(2)}s`; }
+        }
+      });
+
+      function tickClk() {
+        if (clkRunning) {
+          const sec = (performance.now() - clkStart) / 1000;
+          clkNum.textContent = sec < 1.5 ? `${sec.toFixed(2)}초` : '?.??초';
+        }
+        requestAnimationFrame(tickClk);
+      }
+      requestAnimationFrame(tickClk);
+
+      /* 4. CHIMP MEMORY TEST */
+      const chpGrid = document.getElementById('chp-grid');
+      const chpLvlEl = document.getElementById('chp-lvl');
+      const chpMsg = document.getElementById('chp-msg');
+      const sChp = document.getElementById('s-chp');
+      let chpCount = 4, chpBest = 0, chpNext = 1, chpMasked = false;
+
+      function startChimp() {
+        chpNext = 1; chpMasked = false;
+        chpLvlEl.textContent = `숫자 ${chpCount}개`;
+        const cells = Array(20).fill(0);
+        const picks = [];
+        while (picks.length < chpCount) {
+          const r = Math.floor(Math.random() * 20);
+          if (!picks.includes(r)) picks.push(r);
+        }
+        picks.forEach((pos, idx) => { cells[pos] = idx + 1; });
+
+        chpGrid.innerHTML = '';
+        cells.forEach((num) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `ch-cell${num === 0 ? ' is-empty' : ''}`;
+          b.textContent = num || '';
+          b.dataset.num = String(num);
+          if (num > 0) {
+            b.addEventListener('click', () => {
+              const n = Number(b.dataset.num);
+              if (n === chpNext) {
+                if (n === 1) {
+                  chpMasked = true;
+                  chpGrid.querySelectorAll('.ch-cell:not(.is-empty)').forEach((el) => {
+                    if (Number(el.dataset.num) > 1) el.classList.add('is-mask');
+                  });
+                }
+                b.className = 'ch-cell is-empty';
+                b.textContent = '';
+                chpNext++;
+                if (chpNext > chpCount) {
+                  chpBest = Math.max(chpBest, chpCount);
+                  sChp.textContent = `${chpBest}개`;
+                  chpCount = Math.min(12, chpCount + 1);
+                  chpMsg.textContent = '성공! 다음 단계로 올라갑니다.';
+                  setTimeout(startChimp, 450);
+                }
+              } else {
+                chpMsg.textContent = `틀렸습니다! (${chpNext}번 차례였어요) 다시 4개부터 시작합니다.`;
+                chpCount = 4;
+                setTimeout(startChimp, 900);
+              }
+            });
+          }
+          chpGrid.appendChild(b);
+        });
+      }
+      document.getElementById('chp-new').addEventListener('click', startChimp);
+      startChimp();
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>

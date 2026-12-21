@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>새 떼 군집 AI 시뮬레이터 — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#050811; --panel:rgba(11,16,28,0.85); --border:rgba(148,163,184,0.22); --ink:#f4f7ff; --muted:#94a3b8; --cyan:#38bdf8; --coral:#ff5a36; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; user-select:none; }
+    canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; }
+    .hud { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
+    .box { pointer-events:auto; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:8px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .title { font-weight:900; font-size:0.92rem; }
+    .sub { font-size:0.74rem; color:var(--muted); }
+    .btn { min-height:34px; padding:0 11px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); font-weight:700; font-size:0.76rem; cursor:pointer; white-space:nowrap; }
+    .btn.is-food { background:var(--cyan); border-color:var(--cyan); color:#04131d; }
+    .btn.is-pred { background:var(--coral); border-color:var(--coral); color:#fff; }
+    .sliders { position:fixed; right:12px; bottom:12px; z-index:10; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:10px 12px; display:grid; gap:6px; width:min(240px, calc(100% - 130px)); font-size:0.74rem; color:var(--muted); }
+    .s-row { display:flex; align-items:center; gap:8px; }
+    .s-row span { width:44px; flex-shrink:0; }
+    .s-row input { flex:1; accent-color:var(--cyan); }
+  </style>
+</head>
+<body>
+  <canvas id="c" aria-label="220마리 새 떼 군집 AI 시뮬레이션"></canvas>
+  <header class="hud">
+    <div class="box">
+      <span class="title">새 떼 군집 AI (Boids)</span>
+      <span class="sub">화면을 터치·드래그해 새 떼를 조종해 보세요</span>
+    </div>
+    <div class="box">
+      <button class="btn is-pred" type="button" id="btn-mode">포인터: 포식자 (피함)</button>
+      <button class="btn" type="button" id="btn-trail">잔상 켜기</button>
+    </div>
+  </header>
+
+  <aside class="sliders" aria-label="군집 규칙 조절">
+    <label class="s-row"><span>분리</span><input id="s-sep" type="range" min="0" max="3" step="0.1" value="1.5"></label>
+    <label class="s-row"><span>정렬</span><input id="s-ali" type="range" min="0" max="3" step="0.1" value="1.1"></label>
+    <label class="s-row"><span>응집</span><input id="s-coh" type="range" min="0" max="3" step="0.1" value="0.9"></label>
+  </aside>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const COUNT = 210;
+      const boids = [];
+
+      let mode = 'predator'; // 'predator' | 'food'
+      let trails = false;
+      let ptr = { active: false, x: 0, y: 0 };
+
+      const sSep = document.getElementById('s-sep');
+      const sAli = document.getElementById('s-ali');
+      const sCoh = document.getElementById('s-coh');
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      for (let i = 0; i < COUNT; i++) {
+        const a = Math.random() * Math.PI * 2;
+        boids.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: Math.cos(a) * 2.6,
+          vy: Math.sin(a) * 2.6,
+          hue: 185 + Math.random() * 45
+        });
+      }
+
+      const modeBtn = document.getElementById('btn-mode');
+      modeBtn.addEventListener('click', () => {
+        mode = mode === 'predator' ? 'food' : 'predator';
+        modeBtn.className = `btn ${mode === 'predator' ? 'is-pred' : 'is-food'}`;
+        modeBtn.textContent = mode === 'predator' ? '포인터: 포식자 (피함)' : '포인터: 먹이 (모임)';
+      });
+      const trailBtn = document.getElementById('btn-trail');
+      trailBtn.addEventListener('click', () => {
+        trails = !trails;
+        trailBtn.textContent = trails ? '잔상 끄기' : '잔상 켜기';
+      });
+
+      canvas.addEventListener('pointerdown', (e) => { ptr = { active: true, x: e.clientX, y: e.clientY }; });
+      canvas.addEventListener('pointermove', (e) => { ptr = { active: true, x: e.clientX, y: e.clientY }; });
+      window.addEventListener('pointerup', () => { ptr.active = false; });
+      canvas.addEventListener('pointerleave', () => { ptr.active = false; });
+
+      function tick() {
+        ctx.fillStyle = trails ? 'rgba(5, 8, 17, 0.14)' : '#050811';
+        ctx.fillRect(0, 0, w, h);
+
+        const wSep = Number(sSep.value);
+        const wAli = Number(sAli.value);
+        const wCoh = Number(sCoh.value);
+        const maxSpd = 3.8;
+        const perc = 58;
+
+        for (let i = 0; i < COUNT; i++) {
+          const b = boids[i];
+          let sx = 0, sy = 0, ax = 0, ay = 0, cx = 0, cy = 0, n = 0;
+
+          for (let j = 0; j < COUNT; j++) {
+            if (i === j) continue;
+            const o = boids[j];
+            const dx = b.x - o.x, dy = b.y - o.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 > 0 && d2 < perc * perc) {
+              n++;
+              ax += o.vx; ay += o.vy;
+              cx += o.x; cy += o.y;
+              if (d2 < 24 * 24) {
+                const d = Math.sqrt(d2);
+                sx += dx / d; sy += dy / d;
+              }
+            }
+          }
+
+          if (n > 0) {
+            ax /= n; ay /= n;
+            cx = (cx / n - b.x) * 0.012;
+            cy = (cy / n - b.y) * 0.012;
+            b.vx += sx * 0.12 * wSep + (ax - b.vx) * 0.04 * wAli + cx * wCoh;
+            b.vy += sy * 0.12 * wSep + (ay - b.vy) * 0.04 * wAli + cy * wCoh;
+          }
+
+          if (ptr.active) {
+            const dx = b.x - ptr.x, dy = b.y - ptr.y;
+            const d = Math.hypot(dx, dy);
+            if (d > 1 && d < 170) {
+              const f = (1 - d / 170) * (mode === 'predator' ? 0.85 : -0.38);
+              b.vx += (dx / d) * f;
+              b.vy += (dy / d) * f;
+            }
+          }
+
+          const spd = Math.hypot(b.vx, b.vy);
+          if (spd > maxSpd) { b.vx = (b.vx / spd) * maxSpd; b.vy = (b.vy / spd) * maxSpd; }
+          if (spd < 1.6) { b.vx = (b.vx / (spd || 1)) * 1.6; b.vy = (b.vy / (spd || 1)) * 1.6; }
+
+          b.x += b.vx; b.y += b.vy;
+          if (b.x < 0) b.x += w; if (b.x > w) b.x -= w;
+          if (b.y < 0) b.y += h; if (b.y > h) b.y -= h;
+
+          // Draw sleek glowing arrow boid
+          const ang = Math.atan2(b.vy, b.vx);
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(ang);
+          ctx.fillStyle = `hsl(${b.hue}, 90%, 68%)`;
+          ctx.beginPath();
+          ctx.moveTo(8, 0);
+          ctx.lineTo(-5, 3.8);
+          ctx.lineTo(-2.5, 0);
+          ctx.lineTo(-5, -3.8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (ptr.active) {
+          ctx.strokeStyle = mode === 'predator' ? 'rgba(255,90,54,0.65)' : 'rgba(56,189,248,0.65)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(ptr.x, ptr.y, 18, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>

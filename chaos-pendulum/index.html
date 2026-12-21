@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>이중 진자 나비효과 실험실 — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#06080f; --panel:rgba(13,17,28,0.85); --border:rgba(148,163,184,0.22); --ink:#f4f6fb; --muted:#94a3b8; --coral:#ff5a36; --cyan:#38bdf8; --amber:#fbbf24; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; }
+    canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
+    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
+    .hud { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
+    .box { pointer-events:auto; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:8px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .title { font-weight:900; font-size:0.92rem; }
+    .div-read { font-size:0.8rem; color:var(--amber); font-weight:700; }
+    .btn { min-height:34px; padding:0 11px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); font-weight:700; font-size:0.76rem; cursor:pointer; white-space:nowrap; }
+    .btn.is-on { background:var(--coral); border-color:var(--coral); color:#fff; }
+    .foot { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:10; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(10px); border-radius:999px; padding:6px 14px; font-size:0.76rem; color:var(--muted); white-space:nowrap; max-width:calc(100% - 140px); overflow:hidden; text-overflow:ellipsis; }
+  </style>
+</head>
+<body>
+  <canvas id="c" aria-label="이중 진자 나비효과 카오스 궤적 캔버스"></canvas>
+  <header class="hud">
+    <div class="box">
+      <span class="title">이중 진자 나비효과</span>
+      <span class="mono div-read" id="div-read">초기 각도 차 0.001°</span>
+    </div>
+    <div class="box">
+      <button class="btn is-on" type="button" data-mode="2">2개 비교</button>
+      <button class="btn" type="button" data-mode="5">카오스 5개</button>
+      <button class="btn" type="button" id="btn-grav">중력: 지구</button>
+      <button class="btn" type="button" id="btn-reset">다시 떨어뜨리기</button>
+    </div>
+  </header>
+  <div class="foot" id="foot">단 0.001° 차이로 출발한 진자들이 몇 초 뒤 완전히 갈라집니다.</div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+      const divRead = document.getElementById('div-read');
+      const foot = document.getElementById('foot');
+      const gravBtn = document.getElementById('btn-grav');
+
+      const COLORS = ['#ff5a36', '#38bdf8', '#fbbf24', '#34d399', '#c084fc'];
+      const GRAVS = [
+        { name: '지구', g: 9.81 },
+        { name: '달', g: 1.62 },
+        { name: '목성', g: 24.8 }
+      ];
+      let gIdx = 0;
+      let count = 2;
+      let pendulums = [];
+      let w = 0, h = 0, L = 140;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        L = Math.min(w, h) * 0.21;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function reset() {
+        pendulums = [];
+        const baseA1 = Math.PI * 0.72;
+        const baseA2 = Math.PI * 0.86;
+        for (let i = 0; i < count; i++) {
+          pendulums.push({
+            a1: baseA1 + i * 0.00001745, // 0.001 degree difference!
+            a2: baseA2,
+            w1: 0,
+            w2: 0,
+            color: COLORS[i % COLORS.length],
+            trail: []
+          });
+        }
+        ctx.fillStyle = '#06080f';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // RK4 derivatives for equal-mass, equal-length double pendulum
+      function deriv(a1, a2, w1, w2, g) {
+        const d = a1 - a2;
+        const den = 2 - Math.cos(2 * d);
+        const dw1 = (-g * 3 * Math.sin(a1) - g * Math.sin(a1 - 2 * a2) - 2 * Math.sin(d) * (w2 * w2 + w1 * w1 * Math.cos(d))) / den;
+        const dw2 = (2 * Math.sin(d) * (2 * w1 * w1 + 2 * g * Math.cos(a1) + w2 * w2 * Math.cos(d))) / den;
+        return [w1, w2, dw1, dw2];
+      }
+
+      function stepRK4(p, dt) {
+        const g = GRAVS[gIdx].g;
+        const k1 = deriv(p.a1, p.a2, p.w1, p.w2, g);
+        const k2 = deriv(p.a1 + k1[0] * dt / 2, p.a2 + k1[1] * dt / 2, p.w1 + k1[2] * dt / 2, p.w2 + k1[3] * dt / 2, g);
+        const k3 = deriv(p.a1 + k2[0] * dt / 2, p.a2 + k2[1] * dt / 2, p.w1 + k2[2] * dt / 2, p.w2 + k2[3] * dt / 2, g);
+        const k4 = deriv(p.a1 + k3[0] * dt, p.a2 + k3[1] * dt, p.w1 + k3[2] * dt, p.w2 + k3[3] * dt, g);
+        p.a1 += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+        p.a2 += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+        p.w1 += (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+        p.w2 += (dt / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
+        // Tiny numerical damping for long-run stability
+        p.w1 *= 0.9999; p.w2 *= 0.9999;
+      }
+
+      document.querySelectorAll('[data-mode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          count = Number(b.dataset.mode);
+          document.querySelectorAll('[data-mode]').forEach((x) => x.classList.toggle('is-on', x === b));
+          reset();
+        });
+      });
+
+      gravBtn.addEventListener('click', () => {
+        gIdx = (gIdx + 1) % GRAVS.length;
+        gravBtn.textContent = `중력: ${GRAVS[gIdx].name}`;
+      });
+      document.getElementById('btn-reset').addEventListener('click', reset);
+
+      reset();
+
+      function loop() {
+        const cx = w / 2;
+        const cy = h * 0.43;
+
+        ctx.fillStyle = '#06080f';
+        ctx.fillRect(0, 0, w, h);
+
+        // Sub-steps for precision
+        for (let s = 0; s < 4; s++) {
+          for (const p of pendulums) stepRK4(p, 0.008);
+        }
+
+        // Draw glowing trails first
+        for (const p of pendulums) {
+          const x1 = cx + L * Math.sin(p.a1);
+          const y1 = cy + L * Math.cos(p.a1);
+          const x2 = x1 + L * Math.sin(p.a2);
+          const y2 = y1 + L * Math.cos(p.a2);
+
+          p.trail.push([x2, y2]);
+          if (p.trail.length > 220) p.trail.shift();
+
+          if (p.trail.length > 2) {
+            for (let i = 1; i < p.trail.length; i++) {
+              const a = i / p.trail.length;
+              ctx.strokeStyle = p.color;
+              ctx.globalAlpha = a * 0.72;
+              ctx.lineWidth = 1.5 + a * 2.5;
+              ctx.beginPath();
+              ctx.moveTo(p.trail[i - 1][0], p.trail[i - 1][1]);
+              ctx.lineTo(p.trail[i][0], p.trail[i][1]);
+              ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+          }
+
+          // Rods & bobs
+          ctx.strokeStyle = 'rgba(244,246,251,0.45)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+          ctx.fillStyle = '#f4f6fb';
+          ctx.beginPath(); ctx.arc(x1, y1, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(x2, y2, 7.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Pivot pin
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+
+        if (pendulums.length >= 2) {
+          const diffDeg = Math.abs((pendulums[0].a2 - pendulums[1].a2) * (180 / Math.PI)) % 360;
+          const d = diffDeg > 180 ? 360 - diffDeg : diffDeg;
+          divRead.textContent = `각도 차 ${d.toFixed(2)}°`;
+          if (d > 25) foot.textContent = '나비효과 발동! 0.001° 차이가 완전히 다른 미래를 만들었습니다.';
+        }
+
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>
