@@ -1,35 +1,43 @@
 (() => {
-  /* 28 Curated Scale Objects across 42 Orders of Magnitude */
+  /* 32 Scale objects across 42 orders of magnitude.
+   * log = log10(size in metres). ext = horizontal footprint of the artwork relative to its radius
+   * (used to space the line-up so neighbours never overlap). */
   const OBJECTS = [
-    { log: -15.0, era: '양자 세계', name: '양성자 (Proton)', size: '1.0 fm (10⁻¹⁵ m)', color: '#38bdf8', kind: 'proton', fact: '원자핵을 이루는 입자입니다. 원자 전체가 축구장이라면 양성자는 한가운데 놓인 구슬 크기입니다.' },
-    { log: -10.0, era: '원자 세계', name: '수소 원자', size: '0.1 nm (10⁻¹⁰ m)', color: '#60a5fa', kind: 'atom', fact: '우주에서 가장 흔한 원소. 대부분은 텅 빈 공간이고 전자 구름이 희미하게 감싸고 있습니다.' },
-    { log: -8.6, era: '분자 세계', name: 'DNA 이중나선 폭', size: '2.5 nm', color: '#a78bfa', kind: 'dna', fact: '생명체의 모든 설계도가 담긴 이중나선 구조의 지름입니다.' },
-    { log: -7.0, era: '미시 세계', name: '바이러스', size: '100 nm', color: '#f472b6', kind: 'virus', fact: '광학 현미경으로도 보이지 않는 극미세 크기. 전자현미경이 필요합니다.' },
-    { log: -5.1, era: '세포 세계', name: '적혈구', size: '8 µm', color: '#ef4444', kind: 'rbc', fact: '우리 몸 혈관을 돌며 산소를 나르는 세포. 1초에 약 200만 개씩 새로 만들어집니다.' },
-    { log: -4.0, era: '미시 세계', name: '머리카락 두께', size: '100 µm (0.1 mm)', color: '#d4a373', kind: 'hair', fact: '맨눈으로 겨우 구분할 수 있는 가장 얇은 한계 크기입니다.' },
-    { log: -2.7, era: '일상 세계', name: '쌀알 한 톨', size: '2 mm', color: '#fef3c7', kind: 'rice', fact: '밥 한 공기에는 약 3,000~4,000톨의 쌀알이 들어있습니다.' },
-    { log: -2.0, era: '일상 세계', name: '무당벌레', size: '1 cm', color: '#ef4444', kind: 'bug', fact: '손가락 끝마디에 쏙 올라가는 작은 곤충입니다.' },
-    { log: -1.13, era: '일상 세계', name: '야구공', size: '7.4 cm', color: '#f8fafc', kind: 'ball', fact: '투수가 시속 150km로 던지는 KBO 공인구 크기입니다.' },
-    { log: 0.23, era: '일상 세계', name: '사람', size: '1.7 m', color: '#38bdf8', kind: 'human', fact: '평균 성인 키 1.7m. 왼쪽으로 밀면 원자 세계로, 오른쪽으로 밀면 우주 끝까지 날아갑니다.' },
-    { log: 1.48, era: '지구 생물', name: '대왕고래', size: '30 m', color: '#60a5fa', kind: 'whale', fact: '지구 역사상 존재했던 모든 동물 중 가장 거대한 생명체입니다.' },
-    { log: 2.02, era: '건축·공간', name: '국제 축구장', size: '105 m', color: '#22c55e', kind: 'field', fact: '월드컵 경기가 열리는 표준 잔디 구장의 가로 길이입니다.' },
-    { log: 2.74, era: '초고층', name: '롯데월드타워', size: '555 m', color: '#fbbf24', kind: 'tower', fact: '123층 대한민국 최고층 빌딩. 맑은 날 인천 앞바다에서도 보입니다.' },
-    { log: 3.95, era: '지형', name: '에베레스트 산', size: '8.85 km', color: '#e2e8f0', kind: 'mountain', fact: '해발 8,849m, 지구에서 가장 높은 산입니다.' },
-    { log: 5.55, era: '국가 스케일', name: '대한민국 남북 길이', size: '350 km', color: '#34d399', kind: 'korea', fact: '서울에서 부산까지 직선거리 약 325km, KTX로 2시간 30분 거리입니다.' },
-    { log: 6.54, era: '천체', name: '달 지름', size: '3,474 km', color: '#cbd5e1', kind: 'moon', fact: '지구 지름의 약 4분의 1. 인류가 발을 디딘 유일한 외계 천체입니다.' },
-    { log: 7.11, era: '행성', name: '지구 지름', size: '12,742 km', color: '#38bdf8', kind: 'earth', fact: '80억 인류가 살아가는 푸른 행성. 빛의 속도로 0.04초면 통과합니다.' },
-    { log: 8.15, era: '행성', name: '목성 지름', size: '142,984 km', color: '#f59e0b', kind: 'jupiter', fact: '태양계 최대 행성. 지구가 1,300개 넘게 들어갈 만큼 거대합니다.' },
-    { log: 9.14, era: '항성', name: '태양 지름', size: '139만 km', color: '#facc15', kind: 'sun', fact: '태양계 전체 질량의 99.86%를 차지하는 거대한 핵융합 화로입니다.' },
-    { log: 10.38, era: '극한 천체', name: '궁수자리 A* 블랙홀', size: '2,400만 km', color: '#fb923c', kind: 'blackhole', fact: '우리 은하 중심에 있는 초대질량 블랙홀의 사건의 지평선 크기입니다.' },
-    { log: 11.48, era: '태양계', name: '지구 공전 궤도', size: '3억 km (2 AU)', color: '#60a5fa', kind: 'orbit_earth', fact: '지구가 1년 동안 태양 주위를 한 바퀴 도는 거대한 원의 지름입니다.' },
-    { log: 12.95, era: '태양계', name: '해왕성 공전 궤도', size: '90억 km (60 AU)', color: '#818cf8', kind: 'orbit_neptune', fact: '태양계 행성들의 외곽 경계. 빛이 끝에서 끝까지 가는 데 8시간 넘게 걸립니다.' },
-    { log: 16.0, era: '성간 공간', name: '1광년 (Light-year)', size: '9.46조 km', color: '#c084fc', kind: 'lightyear', fact: '초속 30만 km의 빛이 1년 내내 쉬지 않고 날아가야 도달하는 거리입니다.' },
-    { log: 17.36, era: '성운', name: '오리온 대성운', size: '24 광년', color: '#f472b6', kind: 'nebula', fact: '새로운 별들이 태어나는 거대한 가스 구름. 겨울밤 맨눈으로도 희미하게 보입니다.' },
-    { log: 21.0, era: '은하', name: '우리 은하 (Milky Way)', size: '10만 광년', color: '#93c5fd', kind: 'galaxy', fact: '약 2,000억 개의 별이 모여 회전하는 거대 막대나선은하입니다.' },
-    { log: 21.34, era: '은하', name: '안드로메다 은하', size: '22만 광년', color: '#c4b5fd', kind: 'andromeda', fact: '우리 은하에서 가장 가까운 대형 이웃 은하. 약 45억 년 뒤 충돌할 예정입니다.' },
-    { log: 23.5, era: '초은하단', name: '처녀자리 초은하단', size: '1.1억 광년', color: '#fbbf24', kind: 'cluster', fact: '우리 은하를 포함해 수만 개의 은하가 실처럼 엮여 있는 거대 구조입니다.' },
-    { log: 26.94, era: '우주 끝', name: '관측 가능한 우주', size: '930억 광년', color: '#38bdf8', kind: 'universe', fact: '빅뱅 이후 빛이 우리에게 도달할 수 있는 우주의 지평선. 2조 개 이상의 은하가 들어있습니다.' }
+    { log: -14.77, era: '양자 세계', name: '양성자', size: '약 1.7 fm (10⁻¹⁵ m)', color: '#38bdf8', kind: 'proton', ext: 1.2, fact: '원자핵을 이루는 입자. 원자를 축구장만큼 키워도 양성자는 한가운데 놓인 개미 한 마리 크기입니다.' },
+    { log: -10.0, era: '원자 세계', name: '수소 원자', size: '약 0.1 nm', color: '#60a5fa', kind: 'atom', fact: '우주에서 가장 흔한 원소. 부피의 99.9999999999%가 텅 빈 공간입니다.' },
+    { log: -8.7, era: '분자 세계', name: 'DNA 이중나선 폭', size: '약 2 nm', color: '#a78bfa', kind: 'dna', ext: 0.7, fact: '세포 하나에 든 DNA를 한 줄로 펴면 약 2m. 이 가느다란 실에 생명의 설계도가 적혀 있습니다.' },
+    { log: -7.0, era: '미시 세계', name: '코로나바이러스', size: '약 100 nm', color: '#f472b6', kind: 'virus', fact: '광학 현미경으로는 보이지 않습니다. 빛의 파장(400~700nm)보다 작기 때문입니다.' },
+    { log: -5.1, era: '세포 세계', name: '적혈구', size: '약 8 µm', color: '#ef4444', kind: 'rbc', fact: '몸속에 약 25조 개. 골수에서 1초에 약 200만 개씩 새로 만들어집니다.' },
+    { log: -4.0, era: '미시 세계', name: '머리카락 굵기', size: '약 0.1 mm', color: '#d4a373', kind: 'hair', ext: 0.8, fact: '맨눈으로 겨우 구분할 수 있는 굵기. 적혈구 열 개쯤을 나란히 놓은 폭입니다.' },
+    { log: -2.22, era: '일상 세계', name: '쌀알 한 톨', size: '약 6 mm', color: '#fef3c7', kind: 'rice', fact: '밥 한 공기(약 210g)에는 쌀알이 대략 7,000~9,000톨 들어 있습니다.' },
+    { log: -2.0, era: '일상 세계', name: '무당벌레', size: '약 1 cm', color: '#ef4444', kind: 'bug', fact: '손가락 끝마디에 쏙 올라가는 크기. 진딧물을 하루 수십 마리씩 먹어 치웁니다.' },
+    { log: -1.13, era: '일상 세계', name: '야구공', size: '지름 7.4 cm', color: '#f8fafc', kind: 'ball', fact: '시속 150km 직구가 홈플레이트까지 가는 데 걸리는 시간은 약 0.4초입니다.' },
+    { log: 0.23, era: '일상 세계', name: '사람', size: '1.7 m', color: '#38bdf8', kind: 'human', ext: 0.8, fact: '여기가 기준점입니다. 아래로 당기면 원자 속으로, 위로 밀면 우주 끝까지 갑니다.' },
+    { log: 1.48, era: '지구 생물', name: '대왕고래', size: '약 30 m', color: '#60a5fa', kind: 'whale', fact: '지구 역사상 가장 큰 동물. 심장 하나가 소형차만 합니다.' },
+    { log: 2.02, era: '건축·공간', name: '축구장', size: '105 m', color: '#22c55e', kind: 'field', fact: '국제 규격 경기장의 길이. 대왕고래 세 마리 반이 일렬로 들어갑니다.' },
+    { log: 2.74, era: '초고층', name: '롯데월드타워', size: '555 m', color: '#fbbf24', kind: 'tower', ext: 0.4, fact: '123층, 대한민국에서 가장 높은 건물. 엘리베이터로 전망대까지 약 1분입니다.' },
+    { log: 3.95, era: '지형', name: '에베레스트 산', size: '해발 8,849 m', color: '#e2e8f0', kind: 'mountain', fact: '지구에서 가장 높은 산. 정상의 공기는 해수면의 3분의 1밖에 되지 않습니다.' },
+    { log: 5.51, era: '국가 스케일', name: '서울–부산 직선거리', size: '약 325 km', color: '#34d399', kind: 'korea', fact: 'KTX로 약 2시간 반. 빛은 이 거리를 0.001초 만에 지나갑니다.' },
+    { log: 6.54, era: '천체', name: '달', size: '지름 3,474 km', color: '#cbd5e1', kind: 'moon', fact: '지구 지름의 약 4분의 1. 인류가 직접 발을 디딘 유일한 다른 천체입니다.' },
+    { log: 7.11, era: '행성', name: '지구', size: '지름 12,742 km', color: '#38bdf8', kind: 'earth', ext: 1.2, fact: '80억 명이 사는 행성. 빛은 지구 지름을 0.04초 만에 통과합니다.' },
+    { log: 8.16, era: '행성', name: '목성', size: '지름 142,984 km', color: '#f59e0b', kind: 'jupiter', fact: '태양계 최대 행성. 지구가 1,300개 넘게 들어갑니다.' },
+    { log: 9.14, era: '항성', name: '태양', size: '지름 139만 km', color: '#facc15', kind: 'sun', ext: 1.5, fact: '태양계 전체 질량의 99.86%. 지구 109개를 나란히 세워야 지름이 됩니다.' },
+    { log: 10.38, era: '극한 천체', name: '궁수자리 A* 블랙홀', size: '사건의 지평선 약 2,400만 km', color: '#fb923c', kind: 'blackhole', ext: 1.4, fact: '우리 은하 중심의 초대질량 블랙홀. 질량은 태양의 약 400만 배입니다.' },
+    { log: 11.48, era: '태양계', name: '지구 공전 궤도', size: '지름 약 3억 km (2 AU)', color: '#60a5fa', kind: 'orbit_earth', fact: '지구는 이 궤도를 초속 약 30km로 1년에 한 바퀴 돕니다.' },
+    { log: 12.95, era: '태양계', name: '해왕성 공전 궤도', size: '지름 약 90억 km (60 AU)', color: '#818cf8', kind: 'orbit_neptune', fact: '태양빛이 해왕성까지 가는 데 약 4시간 걸립니다.' },
+    { log: 13.4, era: '인류의 흔적', name: '보이저 1호까지 거리', size: '약 250억 km (167 AU)', color: '#e2e8f0', kind: 'probe', ext: 1.05, fact: '1977년에 떠난, 사람이 만든 가장 먼 물체. 지금 보낸 전파가 닿는 데 하루 가까이 걸립니다.' },
+    { log: 15.98, era: '성간 공간', name: '1광년', size: '약 9.46조 km', color: '#c084fc', kind: 'lightyear', fact: '빛이 1년 동안 쉬지 않고 날아가는 거리입니다.' },
+    { log: 16.6, era: '성간 공간', name: '가장 가까운 별까지', size: '4.24 광년 (프록시마 센타우리)', color: '#fca5a5', kind: 'span', ext: 1.05, fact: '태양 다음으로 가까운 별. 보이저 1호의 속도로 가면 7만 년 넘게 걸립니다.' },
+    { log: 17.36, era: '성운', name: '오리온 대성운', size: '약 24 광년', color: '#f472b6', kind: 'nebula', fact: '별이 태어나는 가스 구름. 겨울밤 오리온자리 칼 부분에 맨눈으로도 희미하게 보입니다.' },
+    { log: 18.15, era: '성단', name: '오메가 센타우리 구상성단', size: '약 150 광년', color: '#fde68a', kind: 'globular', fact: '수백만 개의 늙은 별이 공처럼 뭉친 성단. 우리 은하에서 가장 큰 구상성단입니다.' },
+    { log: 20.98, era: '은하', name: '우리 은하', size: '약 10만 광년', color: '#93c5fd', kind: 'galaxy', fact: '1,000억~4,000억 개의 별이 도는 막대나선은하. 태양은 중심에서 약 2만 6천 광년 떨어져 있습니다.' },
+    { log: 21.32, era: '은하', name: '안드로메다 은하', size: '약 22만 광년', color: '#c4b5fd', kind: 'andromeda', fact: '맨눈으로 보이는 가장 먼 천체. 수십억 년 뒤 우리 은하와 충돌할 가능성이 있습니다.' },
+    { log: 22.98, era: '은하군', name: '국부은하군', size: '약 1,000만 광년', color: '#a5b4fc', kind: 'localgroup', fact: '우리 은하와 안드로메다를 포함해 80개 이상의 은하가 중력으로 묶인 동네입니다.' },
+    { log: 24.02, era: '초은하단', name: '처녀자리 초은하단', size: '약 1.1억 광년', color: '#fbbf24', kind: 'cluster', fact: '은하군과 은하단 100여 개가 모인 거대 구조. 국부은하군은 그 변두리에 있습니다.' },
+    { log: 26.94, era: '우주 끝', name: '관측 가능한 우주', size: '지름 약 930억 광년', color: '#38bdf8', kind: 'universe', fact: '빅뱅 이후 빛이 우리에게 닿을 수 있는 경계. 그 안에 수천억 개의 은하가 있습니다.' }
   ];
+  const MIN_EXP = -15;
+  const MAX_EXP = 27.2;
 
   /* Precomputed Deterministic Particle Sets for Rich Galaxy / Nebula / Cluster / Web Graphics */
   function seeded(seed) {
@@ -68,6 +76,21 @@
     const a = rngM() * Math.PI * 2;
     const d = Math.sqrt(rngM()) * 0.74;
     return { x: Math.cos(a) * d, y: Math.sin(a) * d, r: 0.05 + rngM() * 0.13 };
+  });
+
+
+  const rngGl = seeded(7);
+  const GLOBULAR_STARS = Array.from({ length: 260 }, () => {
+    const a = rngGl() * Math.PI * 2;
+    const d = Math.pow(rngGl(), 1.8) * 0.92;
+    return { x: Math.cos(a) * d, y: Math.sin(a) * d, r: 0.004 + rngGl() * 0.01, a: 0.4 + rngGl() * 0.6, hue: rngGl() > 0.6 ? '#fde68a' : '#fff7ed' };
+  });
+
+  const rngD = seeded(23);
+  const DWARF_GALAXIES = Array.from({ length: 46 }, () => {
+    const a = rngD() * Math.PI * 2;
+    const d = 0.1 + Math.pow(rngD(), 0.8) * 0.8;
+    return { x: Math.cos(a) * d, y: Math.sin(a) * d * 0.85, r: 0.004 + rngD() * 0.01, a: 0.3 + rngD() * 0.5 };
   });
 
   /* DOM refs */
@@ -134,26 +157,8 @@
     return best;
   }
 
-  function updateInfo(exp) {
-    hudExp.textContent = `10${toSup(exp.toFixed(1))} m`;
-    const obj = nearestObject(exp);
-    infoEra.textContent = obj.era;
-    infoName.textContent = obj.name;
-    infoSize.textContent = obj.size;
-    infoRatio.textContent = formatHumanRatio(obj.log);
-    infoFact.textContent = obj.fact;
-
-    let bestPill = null;
-    let bestDiff = Infinity;
-    jumpPills.forEach((p) => {
-      const d = Math.abs(Number(p.dataset.exp) - exp);
-      if (d < bestDiff) { bestDiff = d; bestPill = p; }
-    });
-    jumpPills.forEach((p) => p.classList.toggle('is-active', p === bestPill));
-  }
-
   /* ==============================================================
-   * HIGH-DETAIL PROCEDURAL ARTWORK FOR ALL 28 OBJECTS
+   * HIGH-DETAIL PROCEDURAL ARTWORK FOR ALL OBJECTS
    * ============================================================ */
   function drawObject(obj, r, cx, cy, ts) {
     ctx.save();
@@ -388,9 +393,8 @@
 
       case 'human': {
         // Vitruvian luminous silhouette + height caliper
-        ctx.strokeStyle = 'rgba(56,189,248,0.28)';
+        ctx.strokeStyle = 'rgba(56,189,248,0.4)';
         ctx.lineWidth = Math.max(1, r * 0.015);
-        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
         // Height gauge line on left
         ctx.beginPath();
         ctx.moveTo(-r * 0.65, -r * 0.92); ctx.lineTo(-r * 0.65, r * 0.92);
@@ -801,6 +805,94 @@
         break;
       }
 
+      case 'probe': {
+        // Sun at the left end, Voyager at the right end, the path between
+        ctx.strokeStyle = 'rgba(226,232,240,0.35)';
+        ctx.lineWidth = Math.max(1, r * 0.006);
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath(); ctx.moveTo(-r, 0); ctx.quadraticCurveTo(0, -r * 0.18, r, -r * 0.08); ctx.stroke();
+        ctx.setLineDash([]);
+        const sg = ctx.createRadialGradient(-r, 0, 0, -r, 0, Math.max(4, r * 0.05));
+        sg.addColorStop(0, '#fff7cc'); sg.addColorStop(1, 'rgba(250,204,21,0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(-r, 0, Math.max(4, r * 0.05), 0, Math.PI * 2); ctx.fill();
+        // Probe: dish + boom
+        const px = r, py = -r * 0.08, s = Math.max(5, r * 0.035);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath(); ctx.ellipse(px, py, s, s * 0.45, -0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = Math.max(1, s * 0.15);
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + s * 2.2, py + s * 0.6); ctx.stroke();
+        // Pulse signal home
+        const k = (ts * 0.0006) % 1;
+        ctx.fillStyle = `rgba(125,211,252,${0.8 - k * 0.6})`;
+        ctx.beginPath(); ctx.arc(px - k * r * 2, py * (1 - k), Math.max(2, s * 0.25), 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+
+      case 'span': {
+        // Sun ↔ Proxima Centauri
+        ctx.strokeStyle = 'rgba(252,165,165,0.45)';
+        ctx.lineWidth = Math.max(1, r * 0.006);
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke();
+        ctx.setLineDash([]);
+        [[-r, '#fde68a'], [r, '#fca5a5']].forEach(([x, col]) => {
+          const g = ctx.createRadialGradient(x, 0, 0, x, 0, Math.max(6, r * 0.04));
+          g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(x, 0, Math.max(6, r * 0.04), 0, Math.PI * 2); ctx.fill();
+        });
+        // Light-year ticks
+        ctx.strokeStyle = 'rgba(252,165,165,0.55)';
+        for (let i = 1; i <= 4; i++) {
+          const x = -r + (2 * r) * (i / 4.24);
+          ctx.beginPath(); ctx.moveTo(x, -Math.max(4, r * 0.03)); ctx.lineTo(x, Math.max(4, r * 0.03)); ctx.stroke();
+        }
+        break;
+      }
+
+      case 'globular': {
+        const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+        halo.addColorStop(0, 'rgba(254,243,199,0.85)');
+        halo.addColorStop(0.35, 'rgba(253,230,138,0.35)');
+        halo.addColorStop(1, 'rgba(253,230,138,0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        GLOBULAR_STARS.forEach((st) => {
+          ctx.globalAlpha = st.a;
+          ctx.fillStyle = st.hue;
+          ctx.beginPath(); ctx.arc(st.x * r, st.y * r, Math.max(0.8, st.r * r), 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        break;
+      }
+
+      case 'localgroup': {
+        // Milky Way & Andromeda as the two bright members, dwarfs scattered around
+        const pair = [[-0.3, 0.05, 0.16, 0.4, '#93c5fd'], [0.32, -0.08, 0.22, -0.5, '#c4b5fd']];
+        pair.forEach(([gx, gy, gr, rot, col]) => {
+          ctx.save();
+          ctx.translate(gx * r, gy * r);
+          ctx.rotate(rot);
+          const g = ctx.createRadialGradient(0, 0, 0, 0, 0, gr * r);
+          g.addColorStop(0, '#fffbeb'); g.addColorStop(0.3, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.ellipse(0, 0, gr * r, gr * r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+        DWARF_GALAXIES.forEach((d) => {
+          ctx.fillStyle = `rgba(226,232,240,${d.a})`;
+          ctx.beginPath(); ctx.arc(d.x * r, d.y * r, Math.max(1, d.r * r), 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.strokeStyle = 'rgba(165,180,252,0.25)';
+        ctx.lineWidth = Math.max(1, r * 0.006);
+        ctx.setLineDash([3, 7]);
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.95, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        break;
+      }
+
       case 'universe': {
         // Cosmic web inside CMB horizon sphere
         const uGrad = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r);
@@ -833,77 +925,272 @@
     ctx.restore();
   }
 
-  /* Controls */
-  slider.addEventListener('input', () => {
-    autoZoom = false;
-    autoBtn.setAttribute('aria-pressed', 'false');
-    autoBtn.textContent = '자동 여행';
-    targetExp = Number(slider.value);
+  /* ==============================================================
+   * LINE-UP LAYOUT
+   * Every object sits on one horizontal axis at its true size (in metres),
+   * smallest on the left. The camera glides along the line while zooming,
+   * so the thing you just looked at shrinks into a dot beside the next one.
+   * ============================================================ */
+  const SIZE = OBJECTS.map((o) => Math.pow(10, o.log));
+  const POS = [];
+  OBJECTS.forEach((o, i) => {
+    const half = 0.5 * SIZE[i] * (o.ext || 1);
+    if (i === 0) { POS.push(0); return; }
+    const prev = OBJECTS[i - 1];
+    const prevHalf = 0.5 * SIZE[i - 1] * (prev.ext || 1);
+    POS.push(POS[i - 1] + prevHalf + half + SIZE[i] * 0.12);
   });
 
-  window.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    autoZoom = false;
-    autoBtn.setAttribute('aria-pressed', 'false');
-    autoBtn.textContent = '자동 여행';
-    targetExp = Math.max(-15, Math.min(26.94, targetExp + e.deltaY * 0.0028));
-    slider.value = String(targetExp.toFixed(2));
-  }, { passive: false });
-
-  let dragY = null;
-  canvas.addEventListener('pointerdown', (e) => { dragY = e.clientY; });
-  canvas.addEventListener('pointermove', (e) => {
-    if (dragY === null) return;
-    const dy = dragY - e.clientY;
-    dragY = e.clientY;
-    autoZoom = false;
-    autoBtn.setAttribute('aria-pressed', 'false');
-    autoBtn.textContent = '자동 여행';
-    targetExp = Math.max(-15, Math.min(26.94, targetExp + dy * 0.015));
-    slider.value = String(targetExp.toFixed(2));
-  });
-  window.addEventListener('pointerup', () => { dragY = null; });
-
-  jumpPills.forEach((p) => {
-    p.addEventListener('click', () => {
-      autoZoom = false;
-      autoBtn.setAttribute('aria-pressed', 'false');
-      autoBtn.textContent = '자동 여행';
-      targetExp = Number(p.dataset.exp);
-      slider.value = String(targetExp);
-    });
-  });
-
-  function stepObject(dir) {
-    autoZoom = false;
-    autoBtn.setAttribute('aria-pressed', 'false');
-    autoBtn.textContent = '자동 여행';
-    const cur = nearestObject(targetExp);
-    const idx = OBJECTS.indexOf(cur);
-    const next = OBJECTS[Math.max(0, Math.min(OBJECTS.length - 1, idx + dir))];
-    targetExp = next.log;
-    slider.value = String(targetExp);
+  function cameraX(exp) {
+    if (exp <= OBJECTS[0].log) return POS[0];
+    const last = OBJECTS.length - 1;
+    if (exp >= OBJECTS[last].log) return POS[last];
+    let a = 0;
+    while (a < last && OBJECTS[a + 1].log <= exp) a++;
+    const b = a + 1;
+    const span = OBJECTS[b].log - OBJECTS[a].log;
+    const t = (exp - OBJECTS[a].log) / span;
+    // Exponential easing keeps the on-screen drift steady while the scale changes by 10^span
+    const w = (Math.pow(10, t * span) - 1) / (Math.pow(10, span) - 1);
+    return POS[a] + (POS[b] - POS[a]) * w;
   }
 
+  /* ---------- formatting ---------- */
+  const LY = 9.4607e15;
+  function fmtLength(m) {
+    const n = (v) => (v >= 100 ? Math.round(v).toLocaleString('ko-KR') : v >= 10 ? v.toFixed(0) : String(Math.round(v * 10) / 10));
+    if (m >= 1e8 * LY) return `${n(m / (1e8 * LY))}억 광년`;
+    if (m >= 1e4 * LY) return `${n(m / (1e4 * LY))}만 광년`;
+    if (m >= 0.5 * LY) return `${n(m / LY)}광년`;
+    if (m >= 1.496e11 * 5) return `${n(m / 1.496e11)} AU`;
+    if (m >= 1e11) return `${n(m / 1e11)}억 km`;
+    if (m >= 1e7) return `${n(m / 1e7)}만 km`;
+    if (m >= 1e3) return `${n(m / 1e3)} km`;
+    if (m >= 1) return `${n(m)} m`;
+    if (m >= 1e-2) return `${n(m * 100)} cm`;
+    if (m >= 1e-3) return `${n(m * 1e3)} mm`;
+    if (m >= 1e-6) return `${n(m * 1e6)} µm`;
+    if (m >= 1e-9) return `${n(m * 1e9)} nm`;
+    if (m >= 1e-12) return `${n(m * 1e12)} pm`;
+    return `${n(m * 1e15)} fm`;
+  }
+
+  /* ---------- view geometry ---------- */
+  let cx = 0;
+  let cy = 0;
+  let viewSpan = 300; // px that 10^exp metres occupy
+  const hudEl = document.querySelector('.hud');
+  const dockEl = document.querySelector('.dock');
+  function layoutView() {
+    const top = hudEl ? hudEl.getBoundingClientRect().bottom : 0;
+    const bottom = dockEl ? dockEl.getBoundingClientRect().top : ch;
+    cx = cw / 2;
+    cy = top + (bottom - top) * 0.5;
+    viewSpan = Math.max(120, Math.min(cw * 0.62, (bottom - top) * 0.72));
+  }
+  layoutView();
+  window.addEventListener('resize', layoutView);
+  if (window.ResizeObserver && dockEl) new ResizeObserver(layoutView).observe(dockEl);
+
+  /* ---------- background ---------- */
+  const BG = [
+    [-15, [7, 26, 46], [1, 5, 12]],
+    [-6, [8, 30, 44], [2, 8, 14]],
+    [-1, [16, 30, 52], [4, 8, 18]],
+    [4, [12, 24, 48], [3, 6, 15]],
+    [7, [10, 12, 30], [2, 3, 10]],
+    [16, [18, 12, 38], [2, 3, 8]],
+    [27.2, [10, 8, 22], [0, 0, 3]]
+  ];
+  function bgAt(exp) {
+    let i = 0;
+    while (i < BG.length - 2 && BG[i + 1][0] <= exp) i++;
+    const [e0, a0, b0] = BG[i];
+    const [e1, a1, b1] = BG[i + 1];
+    const t = Math.max(0, Math.min(1, (exp - e0) / (e1 - e0)));
+    const mix = (p, q) => p.map((v, k) => Math.round(v + (q[k] - v) * t));
+    return [mix(a0, a1), mix(b0, b1)];
+  }
+
+  /* ---------- drawing helpers ---------- */
+  function label(text, sub, x, y, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.textAlign = 'center';
+    ctx.lineJoin = 'round';
+    ctx.font = '700 13px "Noto Sans KR", sans-serif';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(2,6,16,0.9)';
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(text, x, y);
+    if (sub) {
+      ctx.font = '600 11px "IBM Plex Mono", monospace';
+      ctx.strokeText(sub, x, y + 15);
+      ctx.fillStyle = '#9fb0cf';
+      ctx.fillText(sub, x, y + 15);
+    }
+    ctx.restore();
+  }
+
+  function pointer(text, x, y, alpha) {
+    // A small leader line from a tiny object up to its name
+    const ly = y - 34;
+    // Keep the text on screen; the leader line bends toward it if needed
+    ctx.font = '700 13px "Noto Sans KR", sans-serif';
+    const half = ctx.measureText(text).width / 2 + 8;
+    const lx = Math.max(half, Math.min(cw - half, x));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = 'rgba(203,213,225,0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(lx, ly + 4); ctx.stroke();
+    ctx.restore();
+    label(text, null, lx, ly, alpha);
+  }
+
+  function scaleBar(ppm) {
+    // Pick a round length (1·2·5 × 10^n) between ~70 and ~170 px
+    const target = 120 / ppm;
+    const p = Math.pow(10, Math.floor(Math.log10(target)));
+    let len = p;
+    for (const k of [1, 2, 5, 10]) if (k * p * ppm <= 170) len = k * p;
+    const px = len * ppm;
+    const bottom = dockEl ? dockEl.getBoundingClientRect().top : ch;
+    const x = 16;
+    const y = bottom - 18;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(226,232,240,0.75)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 5); ctx.lineTo(x, y); ctx.lineTo(x + px, y); ctx.lineTo(x + px, y - 5);
+    ctx.stroke();
+    ctx.font = '600 11px "IBM Plex Mono", monospace';
+    ctx.fillStyle = 'rgba(226,232,240,0.85)';
+    ctx.textAlign = 'left';
+    ctx.fillText(fmtLength(len), x + 2, y - 8);
+    ctx.restore();
+  }
+
+  /* ---------- state helpers ---------- */
+  const clampExp = (v) => Math.max(MIN_EXP, Math.min(MAX_EXP, v));
+  function stopAuto() {
+    if (!autoZoom) return;
+    autoZoom = false;
+    autoBtn.setAttribute('aria-pressed', 'false');
+    autoBtn.textContent = '자동 여행';
+  }
+  function setTarget(v, { syncSlider = true } = {}) {
+    targetExp = clampExp(v);
+    if (syncSlider) slider.value = String(targetExp.toFixed(2));
+  }
+  slider.min = String(MIN_EXP);
+  slider.max = String(MAX_EXP);
+
+  /* ---------- controls ---------- */
+  slider.addEventListener('input', () => { stopAuto(); setTarget(Number(slider.value), { syncSlider: false }); });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    stopAuto();
+    const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    setTarget(targetExp + delta * 0.0025);
+  }, { passive: false });
+
+  // Drag up = zoom out, drag down = zoom in. Two fingers = pinch.
+  const pointers = new Map();
+  let pinchStart = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      const [p, q] = [...pointers.values()];
+      pinchStart = { d: Math.hypot(p.x - q.x, p.y - q.y), exp: targetExp };
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const prev = pointers.get(e.pointerId);
+    if (!prev) return;
+    const cur = { x: e.clientX, y: e.clientY };
+    pointers.set(e.pointerId, cur);
+    stopAuto();
+    if (pointers.size === 2 && pinchStart) {
+      const [p, q] = [...pointers.values()];
+      const d = Math.max(10, Math.hypot(p.x - q.x, p.y - q.y));
+      setTarget(pinchStart.exp - Math.log10(d / pinchStart.d) * 2);
+    } else if (pointers.size === 1) {
+      setTarget(targetExp + (prev.y - cur.y) * 0.012);
+    }
+  });
+  const release = (e) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchStart = null;
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement) return;
+    const map = { ArrowUp: 0.25, ArrowRight: 0.25, '+': 0.25, '=': 0.25, ArrowDown: -0.25, ArrowLeft: -0.25, '-': -0.25 };
+    if (e.key in map) { e.preventDefault(); stopAuto(); setTarget(targetExp + map[e.key]); }
+    if (e.key === 'PageUp') { e.preventDefault(); stepObject(1); }
+    if (e.key === 'PageDown') { e.preventDefault(); stepObject(-1); }
+  });
+
+  jumpPills.forEach((p) => {
+    p.addEventListener('click', () => { stopAuto(); setTarget(Number(p.dataset.exp)); });
+  });
+
+  function focusIndex(exp) {
+    let best = 0;
+    let bestD = Infinity;
+    OBJECTS.forEach((o, i) => {
+      const d = Math.abs(o.log - exp);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    return best;
+  }
+
+  function stepObject(dir) {
+    stopAuto();
+    const idx = focusIndex(targetExp);
+    let next = idx + dir;
+    // If we're between objects, the first step lands on the neighbour in that direction
+    if (dir > 0 && OBJECTS[idx].log > targetExp + 0.05) next = idx;
+    if (dir < 0 && OBJECTS[idx].log < targetExp - 0.05) next = idx;
+    next = Math.max(0, Math.min(OBJECTS.length - 1, next));
+    setTarget(OBJECTS[next].log);
+  }
   document.getElementById('btn-prev').addEventListener('click', () => stepObject(-1));
   document.getElementById('btn-next').addEventListener('click', () => stepObject(1));
+
+  autoBtn.addEventListener('click', () => {
+    autoZoom = !autoZoom;
+    autoBtn.setAttribute('aria-pressed', String(autoZoom));
+    autoBtn.textContent = autoZoom ? '여행 중지' : '자동 여행';
+    if (autoZoom && targetExp >= MAX_EXP - 0.3) {
+      targetExp = MIN_EXP;
+      currentExp = MIN_EXP;
+    }
+  });
 
   /* Deep link: ./#10^21.0 opens at that scale */
   function expFromHash() {
     const m = decodeURIComponent(window.location.hash).match(/^#10\^(-?\d+(?:\.\d+)?)$/);
     if (!m) return null;
     const v = Number(m[1]);
-    return Number.isFinite(v) ? Math.max(-15, Math.min(26.94, v)) : null;
+    return Number.isFinite(v) ? clampExp(v) : null;
   }
   const hashExp = expFromHash();
   if (hashExp !== null) {
-    targetExp = hashExp;
     currentExp = hashExp;
-    slider.value = String(hashExp);
+    setTarget(hashExp);
+  } else {
+    setTarget(currentExp);
   }
   window.addEventListener('hashchange', () => {
     const v = expFromHash();
-    if (v !== null) { targetExp = v; slider.value = String(v); }
+    if (v !== null) { stopAuto(); setTarget(v); }
   });
 
   /* Personal record: explored range of scales */
@@ -919,126 +1206,131 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveRange(); });
 
   document.getElementById('btn-share').addEventListener('click', () => {
-    const obj = nearestObject(currentExp);
+    const obj = OBJECTS[focusIndex(currentExp)];
     const exp = currentExp.toFixed(1);
     const url = new URL(`./#10^${exp}`, window.location.href).href;
     const text = `지금 10^${exp}m 크기, '${obj.name}'(${obj.size})를 보고 있어요. 양성자부터 우주 끝까지 줌해 보세요.`;
     window.WonderLab.share({ title: '우주 스케일 무한 줌', text, url });
   });
 
-  autoBtn.addEventListener('click', () => {
-    autoZoom = !autoZoom;
-    autoBtn.setAttribute('aria-pressed', String(autoZoom));
-    autoBtn.textContent = autoZoom ? '여행 중지' : '자동 여행';
-    if (autoZoom && targetExp >= 26.5) {
-      targetExp = -15;
-      currentExp = -15;
-    }
-  });
+  /* ---------- info dock ---------- */
+  let lastFocus = -1;
+  let lastExpText = '';
+  function updateInfo(exp) {
+    const expText = `10${toSup(exp.toFixed(1))} m`;
+    if (expText !== lastExpText) { hudExp.textContent = expText; lastExpText = expText; }
+    const idx = focusIndex(exp);
+    if (idx === lastFocus) return;
+    lastFocus = idx;
+    const obj = OBJECTS[idx];
+    infoEra.textContent = obj.era;
+    infoName.textContent = obj.name;
+    infoSize.textContent = obj.size;
+    infoRatio.textContent = formatHumanRatio(obj.log);
+    infoFact.textContent = obj.fact;
 
-  /* Main 60fps Render Loop */
+    let bestPill = null;
+    let bestDiff = Infinity;
+    jumpPills.forEach((p) => {
+      const d = Math.abs(Number(p.dataset.exp) - exp);
+      if (d < bestDiff) { bestDiff = d; bestPill = p; }
+    });
+    jumpPills.forEach((p) => p.classList.toggle('is-active', p === bestPill));
+  }
+
+  /* ---------- main loop ---------- */
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lastTs = 0;
   function render(ts) {
     if (!lastTs) lastTs = ts;
     const dt = Math.min((ts - lastTs) / 1000, 0.05);
     lastTs = ts;
+    const animTs = reduceMotion ? 0 : ts;
 
     if (autoZoom) {
-      targetExp = Math.min(26.94, targetExp + dt * 1.15);
-      slider.value = String(targetExp.toFixed(2));
-      if (targetExp >= 26.94) {
-        autoZoom = false;
-        autoBtn.setAttribute('aria-pressed', 'false');
-        autoBtn.textContent = '자동 여행';
-      }
+      // Slow down near each object so there's time to see it
+      const near = OBJECTS.reduce((m, o) => Math.min(m, Math.abs(o.log - targetExp)), Infinity);
+      const speed = near < 0.12 ? 0.35 : 1.1;
+      setTarget(targetExp + dt * speed);
+      if (targetExp >= MAX_EXP - 0.01) stopAuto();
     }
 
-    currentExp += (targetExp - currentExp) * Math.min(1, dt * 8);
+    currentExp += (targetExp - currentExp) * Math.min(1, dt * 7);
     if (Math.abs(targetExp - currentExp) < 0.0005) currentExp = targetExp;
     if (currentExp < seenMin) seenMin = currentExp;
     if (currentExp > seenMax) seenMax = currentExp;
-
     updateInfo(currentExp);
 
-    const cx = cw / 2;
-    const cy = ch * 0.44;
-    const baseR = Math.min(cw, ch) * 0.23;
+    const ppm = viewSpan / Math.pow(10, currentExp); // pixels per metre
+    const camX = cameraX(currentExp);
+    const diag = Math.hypot(cw, ch);
 
-    // Deep atmospheric backdrop
+    // Backdrop
+    const [inner, outer] = bgAt(currentExp);
     const bgGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(cw, ch) * 0.8);
-    if (currentExp < -6) {
-      bgGrad.addColorStop(0, '#072238');
-      bgGrad.addColorStop(1, '#020710');
-    } else if (currentExp < 6) {
-      bgGrad.addColorStop(0, '#0c1830');
-      bgGrad.addColorStop(1, '#03060f');
-    } else {
-      bgGrad.addColorStop(0, '#120c26');
-      bgGrad.addColorStop(1, '#020308');
-    }
+    bgGrad.addColorStop(0, `rgb(${inner.join(',')})`);
+    bgGrad.addColorStop(1, `rgb(${outer.join(',')})`);
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, cw, ch);
 
-    // Parallax warp starfield
-    const starAlpha = currentExp > 4 ? 0.9 : 0.3;
-    const warp = ((currentExp * 0.12) % 1 + 1) % 1;
-    stars.forEach((s) => {
-      const depth = ((s.z - warp) % 1 + 1) % 1;
-      const scale = 0.45 + (1 - depth) * 1.1;
-      const sx = cx + s.x * cw * scale;
-      const sy = cy + s.y * ch * scale;
-      const tw = 0.45 + 0.55 * Math.sin(ts * 0.0018 + s.p);
-      ctx.fillStyle = s.tint;
-      ctx.globalAlpha = starAlpha * tw * (1 - depth * 0.6);
-      ctx.beginPath(); ctx.arc(sx, sy, s.r, 0, Math.PI * 2); ctx.fill();
-    });
-    ctx.globalAlpha = 1;
-
-    // Subtle precision observatory reticle + logarithmic rings
-    ctx.strokeStyle = 'rgba(148, 184, 255, 0.08)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(cx - 26, cy); ctx.lineTo(cx + 26, cy);
-    ctx.moveTo(cx, cy - 26); ctx.lineTo(cx, cy + 26);
-    ctx.stroke();
-
-    const frac = ((currentExp % 1) + 1) % 1;
-    ctx.strokeStyle = 'rgba(148, 184, 255, 0.13)';
-    for (let k = -1; k <= 3; k++) {
-      const ringR = baseR * Math.pow(10, k - frac);
-      if (ringR > 6 && ringR < Math.max(cw, ch) * 1.2) {
-        ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI * 2); ctx.stroke();
-      }
+    // Starfield only once we're in space; slow parallax tied to the zoom
+    const starAlpha = Math.max(0, Math.min(0.9, (currentExp - 5) / 3));
+    if (starAlpha > 0.01) {
+      const warp = ((currentExp * 0.12) % 1 + 1) % 1;
+      stars.forEach((s) => {
+        const depth = ((s.z - warp) % 1 + 1) % 1;
+        const scale = 0.45 + (1 - depth) * 1.1;
+        const tw = reduceMotion ? 0.8 : 0.45 + 0.55 * Math.sin(ts * 0.0018 + s.p);
+        ctx.fillStyle = s.tint;
+        ctx.globalAlpha = starAlpha * tw * (1 - depth * 0.6);
+        ctx.beginPath(); ctx.arc(cx + s.x * cw * scale, cy + s.y * ch * scale, s.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
     }
 
-    // Draw larger objects behind smaller objects
+    // Axis line the line-up sits on
+    ctx.strokeStyle = 'rgba(148,184,255,0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(cw, cy); ctx.stroke();
+
+    // Objects, biggest first so smaller ones stay on top
+    const focus = focusIndex(currentExp);
+    const labels = [];
+    const pointerXs = [];
     for (let i = OBJECTS.length - 1; i >= 0; i--) {
       const obj = OBJECTS[i];
-      const rel = obj.log - currentExp;
-      if (rel < -2.3 || rel > 1.95) continue;
-      const r = baseR * Math.pow(10, rel);
-      if (r < 1.5) continue;
+      const r = 0.5 * SIZE[i] * ppm;
+      if (r < 0.25 || r > diag * 2.4) continue;
+      const sx = cx + (POS[i] - camX) * ppm;
+      const reach = r * Math.max(1.5, obj.ext || 1);
+      if (sx + reach < -20 || sx - reach > cw + 20) continue;
 
-      let alpha = 1;
-      if (rel < -1.1) alpha = Math.max(0, (rel + 2.3) / 1.2);
-      if (rel > 0.65) alpha = Math.max(0, 1 - (rel - 0.65) / 1.1);
+      // Fade out once we're well inside something
+      const alpha = r > diag * 0.9 ? Math.max(0, 1 - (r / diag - 0.9) / 1.5) : 1;
+      if (alpha <= 0.01) continue;
 
       ctx.save();
       ctx.globalAlpha = alpha;
-      drawObject(obj, r, cx, cy, ts);
-
-      if (r > 24 && r < Math.min(cw, ch) * 0.44) {
-        ctx.font = '700 13px "Noto Sans KR", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.lineWidth = 3.5;
-        ctx.strokeStyle = 'rgba(2, 6, 16, 0.85)';
-        ctx.strokeText(obj.name, cx, cy + r + 22);
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillText(obj.name, cx, cy + r + 22);
+      if (r < 3) {
+        ctx.fillStyle = obj.color;
+        ctx.beginPath(); ctx.arc(sx, cy, Math.max(1.2, r), 0, Math.PI * 2); ctx.fill();
+      } else {
+        drawObject(obj, r, sx, cy, animTs);
       }
       ctx.restore();
-    }
 
+      const near = Math.abs(i - focus) <= 2;
+      if (r >= 18 && r < Math.min(cw, ch) * 0.48) {
+        labels.push(() => label(obj.name, fmtLength(SIZE[i]), sx, cy + r * 1.08 + 20, alpha));
+      } else if (r < 18 && near && sx > 40 && sx < cw - 40 && !pointerXs.some((x) => Math.abs(x - sx) < 110)) {
+        // Tiny neighbours get a leader label, but never two stacked on the same spot
+        pointerXs.push(sx);
+        labels.push(() => pointer(`${obj.name} ${fmtLength(SIZE[i])}`, sx, cy - Math.max(r, 2), 0.9));
+      }
+    }
+    labels.forEach((fn) => fn());
+
+    scaleBar(ppm);
     requestAnimationFrame(render);
   }
 

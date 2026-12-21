@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>심해 잠수: 0m에서 마리아나 해구 10,928m까지</title>
-  <meta name="description" content="아래로 스크롤하며 햇살 가득한 해수면(0m)부터 타이타닉(3,800m), 에베레스트보다 깊은 마리아나 해구 바닥(10,928m)까지 내려가는 인터랙티브 심해 탐험 도감입니다.">
+  <title>심해 잠수: 0m에서 마리아나 해구 10,935m까지</title>
+  <meta name="description" content="스크롤 1픽셀이 언제나 같은 깊이인 실제 비율 잠수. 햇빛이 사라지는 200m, 완전한 어둠의 1,000m, 타이타닉의 3,800m를 지나 마리아나 해구 바닥까지 탐조등 하나로 내려갑니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="심해 잠수: 0m에서 마리아나 해구 10,928m까지">
-  <meta property="og:description" content="아래로 스크롤하며 햇살 가득한 해수면(0m)부터 타이타닉(3,800m), 에베레스트보다 깊은 마리아나 해구 바닥(10,928m)까지 내려가는 인터랙티브 심해 탐험 도감입니다.">
+  <meta property="og:title" content="심해 잠수: 0m에서 마리아나 해구 10,935m까지">
+  <meta property="og:description" content="스크롤 1픽셀이 언제나 같은 깊이인 실제 비율 잠수. 햇빛이 사라지는 200m, 완전한 어둠의 1,000m, 타이타닉의 3,800m를 지나 마리아나 해구 바닥까지 탐조등 하나로 내려갑니다.">
   <meta property="og:image" content="../og/deep-sea.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="심해 잠수: 0m에서 마리아나 해구 10,928m까지">
-  <meta name="twitter:description" content="아래로 스크롤하며 햇살 가득한 해수면(0m)부터 타이타닉(3,800m), 에베레스트보다 깊은 마리아나 해구 바닥(10,928m)까지 내려가는 인터랙티브 심해 탐험 도감입니다.">
+  <meta name="twitter:title" content="심해 잠수: 0m에서 마리아나 해구 10,935m까지">
+  <meta name="twitter:description" content="스크롤 1픽셀이 언제나 같은 깊이인 실제 비율 잠수. 햇빛이 사라지는 200m, 완전한 어둠의 1,000m, 타이타닉의 3,800m를 지나 마리아나 해구 바닥까지 탐조등 하나로 내려갑니다.">
   <meta name="twitter:image" content="../og/deep-sea.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,84 +27,107 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <!-- Fixed Full-Viewport Ocean Canvas -->
+  <!-- Layer 0: water colour, sun rays, marine snow -->
   <canvas id="ocean-canvas" aria-hidden="true"></canvas>
-  <!-- Abyssal Submarine Spotlight Overlay -->
-  <div class="spotlight" id="spotlight" aria-hidden="true"></div>
 
-  <!-- Sticky Submarine Telemetry HUD -->
+  <!-- Sticky telemetry HUD -->
   <header class="hud">
     <div class="wrap hud__top">
       <div class="hud__left">
-        <span class="zone-badge" id="hud-zone">표층대</span>
+        <span class="zone-badge" id="hud-zone">해수면</span>
         <strong class="mono hud__depth" id="hud-depth">0 m</strong>
       </div>
       <div class="hud__metrics mono">
-        <span><small>수압</small> <strong id="hud-atm">1.0 atm</strong></span>
-        <span><small>수온</small> <strong id="hud-temp">22.0°C</strong></span>
+        <span title="수압"><small>수압</small> <strong id="hud-atm">1 기압</strong></span>
+        <span title="수온"><small>수온</small> <strong id="hud-temp">20.0°C</strong></span>
+        <span title="해수면 대비 햇빛 세기"><small>햇빛</small> <strong id="hud-light">100%</strong></span>
       </div>
       <div class="hud__btns">
-        <button class="hud-btn" type="button" id="btn-sonar" aria-pressed="false" title="소나 핑 & 심해 음향">소나</button>
-        <button class="hud-btn" type="button" id="btn-light" aria-pressed="true" title="심해 탐조등 켜기/끄기">탐조등</button>
+        <button class="hud-btn" type="button" id="btn-sonar" aria-pressed="false" title="소나 핑: 주변을 잠깐 비추고 소리를 냅니다">소나</button>
+        <button class="hud-btn" type="button" id="btn-light" aria-pressed="true" title="탐조등 켜기/끄기">탐조등</button>
         <button class="hud-btn" type="button" id="btn-share" title="지금 수심 공유하기">공유</button>
       </div>
     </div>
 
-    <nav class="zone-nav" aria-label="수심 구간 빠른 이동">
+    <nav class="zone-nav" aria-label="수심 빠른 이동">
       <div class="wrap zone-nav__row">
-        <button class="z-pill is-active" type="button" data-depth="0">해수면 0m</button>
-        <button class="z-pill" type="button" data-depth="200">중층 200m</button>
-        <button class="z-pill" type="button" data-depth="1000">점심해 1,000m</button>
+        <button class="z-pill is-active" type="button" data-depth="0">해수면</button>
+        <button class="z-pill" type="button" data-depth="200">햇빛 1% 200m</button>
+        <button class="z-pill" type="button" data-depth="1000">완전한 어둠 1,000m</button>
         <button class="z-pill" type="button" data-depth="3800">타이타닉 3,800m</button>
         <button class="z-pill" type="button" data-depth="6000">초심해 6,000m</button>
-        <button class="z-pill" type="button" data-depth="10928">해구 바닥</button>
+        <button class="z-pill" type="button" data-depth="10935">해구 바닥</button>
       </div>
     </nav>
   </header>
 
-  <!-- Right Vertical Depth Ruler (Desktop) -->
+  <!-- Right progress rail -->
   <aside class="depth-rail" aria-hidden="true">
-    <div class="depth-rail__track">
-      <div class="depth-rail__fill" id="rail-fill"></div>
-    </div>
+    <div class="depth-rail__track"><div class="depth-rail__fill" id="rail-fill"></div></div>
     <span class="mono depth-rail__label" id="rail-pct">0%</span>
   </aside>
 
+  <!-- The submersible (fixed at the "reading line") -->
+  <div class="sub" id="sub" aria-hidden="true">
+    <svg viewBox="0 0 120 64">
+      <defs>
+        <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#d97706"/>
+        </linearGradient>
+      </defs>
+      <rect x="40" y="6" width="26" height="12" rx="4" fill="#f59e0b"/>
+      <rect x="14" y="16" width="84" height="34" rx="17" fill="url(#hull)"/>
+      <circle cx="82" cy="33" r="10" fill="#0c4a6e" stroke="#fef3c7" stroke-width="3"/>
+      <circle cx="79" cy="30" r="3" fill="#7dd3fc"/>
+      <rect x="4" y="27" width="12" height="12" rx="3" fill="#92400e"/>
+      <rect x="96" y="40" width="12" height="6" rx="3" fill="#fef9c3"/>
+      <path d="M30 50l-6 8M56 50v8M80 50l6 8" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
+
   <main>
-    <!-- Surface Hero -->
+    <!-- Above the water -->
     <section class="hero" id="surface">
       <div class="wrap hero__inner">
-        <span class="hero__eyebrow mono">DEPTH 0 M · SURFACE</span>
+        <span class="hero__eyebrow mono">DEPTH 0 M · 출항 준비</span>
         <h1 class="hero__title">지구에서 가장 깊은<br>바다 아래로.</h1>
-        <p class="hero__lead">아래로 스크롤하면 잠수정이 하강합니다. 햇살이 사라지는 200m를 지나, 1,094기압의 마리아나 해구 바닥까지 내려가 보세요.</p>
+        <p class="hero__lead">이 페이지는 실제 비율입니다. 화면을 1픽셀 내릴 때마다 정확히 같은 깊이만큼 내려갑니다. 햇빛은 200m에서 거의 사라지고, 1,000m부터는 탐조등이 비추는 곳만 보입니다.</p>
         <div class="hero__actions">
-          <button class="dive-btn" type="button" id="btn-start-dive">잠수 시작하기 ↓</button>
+          <button class="dive-btn" type="button" id="btn-start-dive">잠수 시작 ↓</button>
           <button class="dive-btn dive-btn--ghost" type="button" id="btn-auto-dive" aria-pressed="false">자동 잠수</button>
         </div>
+        <p class="hero__hint">PC에서는 마우스로, 휴대폰에서는 화면을 눌러 탐조등을 비출 수 있어요.</p>
       </div>
+      <div class="waves" aria-hidden="true"></div>
     </section>
 
-    <!-- Continuous Depth Timeline -->
-    <section class="abyss" id="abyss" aria-label="심해 수심별 탐험 목록"></section>
+    <!-- The water column: everything inside is positioned by depth -->
+    <section class="column" id="column" aria-label="수심별 탐사 기록"></section>
 
-    <!-- Challenger Deep Floor Finale -->
+    <!-- Challenger Deep -->
     <section class="floor" id="challenger-deep" aria-labelledby="floor-title">
       <div class="wrap floor__card">
-        <span class="mono floor__tag">10,928 M · CHALLENGER DEEP</span>
-        <h2 class="floor__title" id="floor-title">지구에서 가장 깊은 바닥에 도달했습니다.</h2>
-        <p class="floor__desc">이곳의 수압은 <strong>1,093.8 기압</strong>으로, 손톱 크기 면적에 중형 승용차 한 대가 올라앉은 무게와 같습니다. 1960년 트리에스테호와 2012년 제임스 카메론 감독이 이곳에 도달했습니다.</p>
+        <span class="mono floor__tag">10,935 M · CHALLENGER DEEP</span>
+        <h2 class="floor__title" id="floor-title">지구에서 가장 깊은 바닥에 닿았습니다.</h2>
+        <p class="floor__desc">이곳의 수압은 약 <strong>1,070기압</strong>. 손톱(1cm²) 하나 위에 1톤이 넘게 얹힌 셈입니다. 1960년 트리에스테호 이후 이곳에 직접 내려온 사람은 아직 수십 명뿐입니다.</p>
         <div class="floor__stats mono">
-          <div><span>도달 수심</span><strong>10,928 m</strong></div>
-          <div><span>수압</span><strong>1,093.8 atm</strong></div>
-          <div><span>수온</span><strong>1.8 °C</strong></div>
+          <div><span>내려온 깊이</span><strong>10,935 m</strong></div>
+          <div><span>수압</span><strong>약 1,070 기압</strong></div>
+          <div><span>수온</span><strong>약 2.5 °C</strong></div>
         </div>
-        <button class="dive-btn" type="button" id="btn-resurface">수면(0m)으로 급부상 ↑</button>
+        <div class="floor__actions">
+          <button class="dive-btn" type="button" id="btn-share-floor">바닥 도착 공유</button>
+          <button class="dive-btn dive-btn--ghost" type="button" id="btn-resurface">수면으로 ↑</button>
+        </div>
+        <p class="floor__note">수심 수치는 2021년 이후 측정값(약 10,935m) 기준이며, 측정 방법에 따라 수십 m 차이가 납니다.</p>
       </div>
     </section>
   </main>
 
-  <script src="../hub-back.js" defer></script>
+  <!-- Layer 2: darkness + searchlight (drawn over creatures, under text) -->
+  <canvas id="dark-canvas" aria-hidden="true"></canvas>
 
+  <script src="../hub-back.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
 </html>

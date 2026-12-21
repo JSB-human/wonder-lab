@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>우주 스케일 무한 줌: 양성자에서 관측 가능한 우주까지</title>
-  <meta name="description" content="슬라이더 하나로 10⁻¹⁵m 양성자부터 사람, 롯데월드타워, 지구, 태양, 우리 은하, 930억 광년 우주까지 끊김 없이 줌인·줌아웃하는 스케일 체험 사이트입니다.">
+  <meta name="description" content="모든 것을 실제 크기 비율로 한 줄에 세웠습니다. 10⁻¹⁵m 양성자부터 사람, 롯데월드타워, 지구, 태양, 우리 은하, 930억 광년 우주까지 끊김 없이 줌인·줌아웃하는 스케일 체험 사이트입니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -12,13 +12,13 @@
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="우주 스케일 무한 줌: 양성자에서 관측 가능한 우주까지">
-  <meta property="og:description" content="슬라이더 하나로 10⁻¹⁵m 양성자부터 사람, 롯데월드타워, 지구, 태양, 우리 은하, 930억 광년 우주까지 끊김 없이 줌인·줌아웃하는 스케일 체험 사이트입니다.">
+  <meta property="og:description" content="모든 것을 실제 크기 비율로 한 줄에 세웠습니다. 10⁻¹⁵m 양성자부터 사람, 롯데월드타워, 지구, 태양, 우리 은하, 930억 광년 우주까지 끊김 없이 줌인·줌아웃하는 스케일 체험 사이트입니다.">
   <meta property="og:image" content="../og/cosmic-zoom.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="우주 스케일 무한 줌: 양성자에서 관측 가능한 우주까지">
-  <meta name="twitter:description" content="슬라이더 하나로 10⁻¹⁵m 양성자부터 사람, 롯데월드타워, 지구, 태양, 우리 은하, 930억 광년 우주까지 끊김 없이 줌인·줌아웃하는 스케일 체험 사이트입니다.">
+  <meta name="twitter:description" content="모든 것을 실제 크기 비율로 한 줄에 세웠습니다. 10⁻¹⁵m 양성자부터 사람, 롯데월드타워, 지구, 태양, 우리 은하, 930억 광년 우주까지 끊김 없이 줌인·줌아웃하는 스케일 체험 사이트입니다.">
   <meta name="twitter:image" content="../og/cosmic-zoom.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,20 +74,19 @@
         </div>
       </div>
 
-      <p class="dock__fact" id="info-fact">평균 성인 키 1.7m. 여기서 왼쪽으로 밀면 원자 세계로, 오른쪽으로 밀면 우주 끝까지 날아갑니다.</p>
+      <p class="dock__fact" id="info-fact">여기가 기준점입니다. 아래로 당기면 원자 속으로, 위로 밀면 우주 끝까지 갑니다.</p>
 
       <div class="dock__slider-row">
         <button class="step-btn" type="button" id="btn-prev" aria-label="이전 객체로 줌인">◀</button>
         <label class="slider-wrap" for="zoom-slider">
           <span class="sr-only">스케일 줌 슬라이더</span>
-          <input id="zoom-slider" type="range" min="-15" max="26.94" step="0.01" value="0.23">
+          <input id="zoom-slider" type="range" min="-15" max="27.2" step="0.01" value="0.23" aria-label="크기 배율 (10의 거듭제곱 미터)">
         </label>
         <button class="step-btn" type="button" id="btn-next" aria-label="다음 객체로 줌아웃">▶</button>
       </div>
       <div class="dock__ticks mono">
-        <span>10⁻¹⁵m 양성자</span>
-        <span>1m 인간</span>
-        <span>10²⁷m 우주</span>
+        <span>← 원자 속으로</span>
+        <span>우주 끝으로 →</span>
       </div>
     </div>
   </section>

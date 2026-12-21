@@ -50,20 +50,6 @@ button {
   pointer-events: none;
 }
 
-.spotlight {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 400ms ease;
-  background: radial-gradient(circle 280px at var(--mx, 50%) var(--my, 50%), rgba(120, 235, 255, 0.16), rgba(0, 6, 16, 0.52) 65%, rgba(0, 4, 10, 0.78) 100%);
-}
-
-.spotlight.is-on {
-  opacity: 1;
-}
-
 /* Sticky Submarine HUD */
 .hud {
   position: fixed;
@@ -225,30 +211,67 @@ button {
   color: var(--muted);
 }
 
+/* ---------- layering ----------
+ * 0 ocean canvas · 1 creature art · 2 darkness canvas · 3 text · 4 sub · 20 rail · 30 HUD
+ * <main> must not create a stacking context, or the darkness could not sit between art and text. */
 main {
   position: relative;
-  z-index: 5;
 }
 
-/* Surface Hero */
+#dark-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Submersible at the reading line */
+.sub {
+  position: fixed;
+  left: 62px;
+  top: 40%;
+  z-index: 4;
+  width: 92px;
+  margin: -25px 0 0 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 400ms ease;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
+}
+
+.sub.is-on {
+  opacity: 1;
+}
+
+.sub svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Above the water */
 .hero {
-  min-height: 92svh;
+  position: relative;
+  z-index: 3;
+  min-height: 100svh;
   display: grid;
   align-items: center;
   padding-top: 112px;
-  padding-bottom: 48px;
+  padding-bottom: 80px;
 }
 
 .hero__inner {
   display: grid;
   gap: 18px;
-  max-width: 640px;
+  max-width: 660px;
 }
 
 .hero__eyebrow {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #e0f9ff;
+  color: #0b2a3d;
   letter-spacing: 0.08em;
 }
 
@@ -258,31 +281,47 @@ main {
   font-weight: 900;
   line-height: 1.1;
   letter-spacing: -0.03em;
-  text-shadow: 0 6px 28px rgba(0, 20, 40, 0.35);
+  color: #06263a;
 }
 
 .hero__lead {
   margin: 0;
-  font-size: clamp(0.96rem, 1.8vw, 1.12rem);
-  color: #e4f4ff;
-  max-width: 46ch;
-  text-shadow: 0 2px 12px rgba(0, 20, 40, 0.35);
+  font-size: clamp(0.96rem, 1.8vw, 1.1rem);
+  color: #123a52;
+  max-width: 48ch;
+}
+
+.hero__hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #2f5a73;
 }
 
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  padding-top: 8px;
+  padding-top: 4px;
+}
+
+.waves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 28px;
+  background:
+    radial-gradient(18px 12px at 18px 0, transparent 98%, #0e7fa6 100%) 0 0 / 36px 28px repeat-x;
+  opacity: 0.9;
 }
 
 .dive-btn {
   min-height: 48px;
   padding: 0 22px;
   border-radius: 999px;
-  border: 1px solid var(--cyan);
-  background: var(--cyan);
-  color: #031521;
+  border: 1px solid #06263a;
+  background: #06263a;
+  color: #ffffff;
   font-weight: 800;
   font-size: 0.92rem;
   cursor: pointer;
@@ -294,10 +333,17 @@ main {
   transform: translateY(-1px);
 }
 
+.dive-btn:focus-visible,
+.hud-btn:focus-visible,
+.z-pill:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
 .dive-btn--ghost {
-  background: rgba(4, 22, 36, 0.45);
-  border-color: rgba(255, 255, 255, 0.45);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(6, 38, 58, 0.5);
+  color: #06263a;
 }
 
 .dive-btn--ghost[aria-pressed="true"] {
@@ -306,134 +352,227 @@ main {
   color: #141004;
 }
 
-/* Abyss Timeline */
-.abyss {
+/* ---------- the water column (true scale) ---------- */
+.column {
   position: relative;
   width: 100%;
-  max-width: 920px;
+  max-width: 1040px;
   margin-inline: auto;
-  padding-inline: 18px;
-  padding-bottom: 120px;
 }
 
-/* Zone Divider Banner */
-.zone-divider {
-  margin: 120px 0 48px;
-  padding: 20px 22px;
-  border-top: 2px solid var(--cyan);
-  border-bottom: 1px solid var(--glass-border);
-  background: linear-gradient(90deg, rgba(56, 232, 255, 0.14), rgba(56, 232, 255, 0.02));
-  border-radius: 0 12px 12px 0;
+.thing {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
 }
 
-.zone-divider__depth {
-  display: block;
-  font-size: 0.78rem;
-  color: var(--cyan);
-  margin-bottom: 4px;
+.thing__mark {
+  position: absolute;
+  z-index: 3;
+  left: 56px;
+  top: 0;
+  width: 26px;
+  border-top: 1px solid rgba(56, 232, 255, 0.6);
 }
 
-.zone-divider__title {
-  margin: 0;
-  font-size: clamp(1.3rem, 3.5vw, 1.85rem);
-  font-weight: 900;
-}
-
-.zone-divider__desc {
-  margin: 6px 0 0;
-  font-size: 0.88rem;
-  color: var(--muted);
-}
-
-/* Creature & Landmark Encounter Card */
-.encounter {
-  margin-block: 68px;
+.thing__art {
+  position: absolute;
+  z-index: 1;
+  top: -60px;
+  left: 19%;
+  width: 150px;
+  height: 120px;
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 20px;
-  align-items: center;
-  padding: 20px;
-  border-radius: 16px;
-  background: var(--glass);
+  place-items: center;
+}
+
+.thing__art svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.thing__info {
+  position: absolute;
+  z-index: 3;
+  top: -44px;
+  left: calc(19% + 170px);
+  width: min(400px, calc(100% - 19% - 190px));
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(4, 14, 26, 0.72);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  max-width: 680px;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 500ms ease, transform 500ms ease;
 }
 
-.encounter--right {
-  margin-left: auto;
+.thing.is-seen .thing__info {
+  opacity: 1;
+  transform: none;
 }
 
-.encounter--landmark {
-  border-color: rgba(251, 191, 36, 0.45);
-  background: rgba(24, 18, 8, 0.62);
+.thing--right .thing__art {
+  left: auto;
+  right: 12%;
 }
 
-.encounter__art {
-  width: 120px;
-  height: 100px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.thing--right .thing__info {
+  left: auto;
+  right: calc(12% + 170px);
 }
 
-.encounter__art svg {
-  width: 88px;
-  height: 76px;
+.thing--landmark .thing__info {
+  border-color: rgba(251, 191, 36, 0.5);
+  background: rgba(24, 16, 4, 0.72);
 }
 
-.encounter__meta {
+.thing__meta {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
-.encounter__depth {
-  font-size: 0.85rem;
+.thing__depth {
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--cyan);
 }
 
-.encounter--landmark .encounter__depth {
+.thing--landmark .thing__depth {
   color: var(--amber);
 }
 
-.encounter__kind {
-  font-size: 0.72rem;
-  padding: 2px 7px;
+.thing__kind {
+  font-size: 0.7rem;
+  padding: 1px 7px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.09);
   color: var(--muted);
 }
 
-.encounter__name {
-  margin: 0 0 6px;
-  font-size: clamp(1.1rem, 2.8vw, 1.35rem);
+.thing__name {
+  margin: 0 0 4px;
+  font-size: 1.08rem;
   font-weight: 800;
   color: #ffffff;
 }
 
-.encounter__fact {
+.thing__fact {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   color: var(--muted);
   line-height: 1.55;
 }
 
-/* Challenger Deep Finale */
+.thing__size {
+  margin: 6px 0 0;
+  font-size: 0.74rem;
+  color: #8fb4c9;
+}
+
+/* Glow (bioluminescence) is visible even in total darkness */
+.glow {
+  position: absolute;
+  z-index: 3;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e0fdff 0, #38e8ff 35%, rgba(56, 232, 255, 0) 70%);
+  animation: glow-pulse 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+/* Zone boundaries */
+.zone {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px dashed rgba(56, 232, 255, 0.45);
+}
+
+.zone__body {
+  position: absolute;
+  top: 10px;
+  left: 96px;
+  right: 18px;
+  max-width: 560px;
+}
+
+.zone__title {
+  margin: 0;
+  font-size: clamp(1.2rem, 3.2vw, 1.7rem);
+  font-weight: 900;
+}
+
+.zone__desc {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+/* Quiet messages in the long empty stretches */
+.note {
+  position: absolute;
+  z-index: 3;
+  left: 96px;
+  right: 18px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: rgba(182, 210, 228, 0.7);
+  transform: translateY(-50%);
+}
+
+/* True-scale silhouettes (towers hanging from the surface, Everest rising from the floor) */
+.figure {
+  position: absolute;
+  z-index: 3;
+  right: 4%;
+  width: 84px;
+  pointer-events: none;
+}
+
+.figure svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.figure__label {
+  position: absolute;
+  right: 0;
+  width: 190px;
+  text-align: right;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+/* ---------- Challenger Deep ---------- */
 .floor {
-  padding-block: 60px 100px;
+  position: relative;
+  z-index: 3;
+  padding-block: 46vh 110px;
+  background: linear-gradient(180deg, rgba(28, 22, 14, 0.95) 0, rgba(20, 16, 10, 0.98) 100%);
+  border-top: 2px solid rgba(120, 100, 70, 0.6);
 }
 
 .floor__card {
   padding: 32px 24px;
   border-radius: 18px;
-  background: rgba(5, 12, 22, 0.86);
+  background: rgba(5, 12, 22, 0.9);
   border: 1px solid rgba(56, 232, 255, 0.4);
   text-align: center;
   display: grid;
@@ -481,8 +620,39 @@ main {
 }
 
 .floor__stats strong {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   color: var(--amber);
+}
+
+.floor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.floor .dive-btn {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #031521;
+}
+
+.floor .dive-btn--ghost {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+}
+
+.floor__note {
+  margin: 0;
+  font-size: 0.74rem;
+  color: rgba(182, 210, 228, 0.6);
+}
+
+@media (max-width: 900px) {
+  .hud__metrics span:nth-child(3) {
+    display: none;
+  }
 }
 
 @media (max-width: 720px) {
@@ -494,21 +664,54 @@ main {
     display: none;
   }
 
-  .encounter {
-    grid-template-columns: 84px minmax(0, 1fr);
-    gap: 14px;
-    padding: 14px;
-    margin-block: 44px;
+  .sub {
+    display: none;
   }
 
-  .encounter__art {
+  .thing__mark {
+    left: 44px;
+    width: 14px;
+  }
+
+  .thing__art,
+  .thing--right .thing__art {
+    left: 52px;
+    right: auto;
+    top: -40px;
     width: 84px;
-    height: 84px;
+    height: 70px;
   }
 
-  .encounter__art svg {
-    width: 64px;
-    height: 60px;
+  .thing__info,
+  .thing--right .thing__info {
+    left: 142px;
+    right: 10px;
+    width: auto;
+    top: -40px;
+    padding: 10px 12px;
+  }
+
+  .thing__name {
+    font-size: 0.98rem;
+  }
+
+  .thing__fact {
+    font-size: 0.8rem;
+  }
+
+  .zone__body,
+  .note {
+    left: 54px;
+  }
+
+  .figure {
+    right: 2px;
+    width: 46px;
+  }
+
+  .figure__label {
+    width: 140px;
+    font-size: 0.7rem;
   }
 
   .floor__stats {
@@ -517,8 +720,14 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spotlight,
-  .dive-btn {
+  .dive-btn,
+  .thing__info,
+  .sub {
     transition: none;
+  }
+
+  .glow {
+    animation: none;
+    opacity: 0.8;
   }
 }
