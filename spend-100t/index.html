@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>100조 원 탕진 시뮬레이터 — 재벌 자산 소진 실험실</title>
+  <meta name="description" content="100조 원을 쥐여드립니다. 삼각김밥부터 강남 빌딩, 프리미어리그 구단, 전 국민 용돈까지 마음껏 사고 영수증 이미지로 저장해 보세요.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Sticky Luxury Vault Header -->
+  <header class="vault">
+    <div class="container vault__top">
+      <div class="vault__brand">
+        <span class="vault__mark" aria-hidden="true">₩</span>
+        <div>
+          <span class="vault__title">100조 탕진기</span>
+          <span class="vault__sub" id="vault-kr">남은 자산 100조 원</span>
+        </div>
+      </div>
+
+      <div class="vault__balance-wrap" aria-live="polite">
+        <div class="vault__balance mono" id="balance-display">100,000,000,000,000원</div>
+        <div class="vault__progress">
+          <div class="vault__bar"><div class="vault__bar-fill" id="spent-bar"></div></div>
+          <span class="mono vault__pct" id="spent-pct">0.00% 소진</span>
+        </div>
+      </div>
+
+      <div class="vault__toggles">
+        <button class="pill-btn" type="button" id="interest-btn" aria-pressed="false" title="연 5% 이자(초당 +1.58억 원) 실시간 적립">연 5% 이자</button>
+        <button class="pill-btn" type="button" id="sound-btn" aria-pressed="true" title="효과음 켜기/끄기">소리 켜짐</button>
+      </div>
+    </div>
+
+    <!-- Category & Multiplier Strip -->
+    <div class="vault__subbar">
+      <div class="container subbar__inner">
+        <div class="cat-tabs" role="tablist" aria-label="상품 카테고리">
+          <button class="cat-tab" type="button" role="tab" aria-selected="true" data-cat="all">전체 26</button>
+          <button class="cat-tab" type="button" role="tab" aria-selected="false" data-cat="daily">일상·먹거리</button>
+          <button class="cat-tab" type="button" role="tab" aria-selected="false" data-cat="luxury">테크·명품</button>
+          <button class="cat-tab" type="button" role="tab" aria-selected="false" data-cat="vehicle">탈것·요트</button>
+          <button class="cat-tab" type="button" role="tab" aria-selected="false" data-cat="estate">부동산·구단</button>
+          <button class="cat-tab" type="button" role="tab" aria-selected="false" data-cat="mega">우주·국가급</button>
+        </div>
+
+        <div class="mult-group" role="group" aria-label="한 번에 구매 수량">
+          <span class="mult-label">구매 단위</span>
+          <button class="mult-btn is-active" type="button" data-mult="1">×1</button>
+          <button class="mult-btn" type="button" data-mult="10">×10</button>
+          <button class="mult-btn" type="button" data-mult="100">×100</button>
+          <button class="mult-btn" type="button" data-mult="max">최대</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <!-- Left: Product Catalogue -->
+    <section class="catalogue" aria-label="상품 목록">
+      <div class="catalogue__grid" id="item-grid"></div>
+    </section>
+
+    <!-- Right: Sticky Thermal Paper Receipt (Desktop) -->
+    <aside class="receipt-col" aria-label="실시간 영수증">
+      <div class="receipt" id="desktop-receipt">
+        <div class="receipt__head">
+          <span class="receipt__store">BILLIONAIRE MART</span>
+          <h2 class="receipt__title">자산 탕진 영수증</h2>
+          <span class="receipt__rank" id="rank-badge">아직 한 푼도 안 쓴 부자</span>
+        </div>
+
+        <div class="receipt__body" id="receipt-list">
+          <p class="receipt__empty">왼쪽에서 원하는 물건을 담아보세요.<br>100조 원은 생각보다 훨씬 큽니다.</p>
+        </div>
+
+        <div class="receipt__summary">
+          <div class="sum-row">
+            <span>총 구매 품목</span>
+            <strong class="mono" id="sum-count">0개</strong>
+          </div>
+          <div class="sum-row">
+            <span>총 지출 금액</span>
+            <strong class="mono sum-spent" id="sum-spent">0원</strong>
+          </div>
+          <div class="sum-row sum-row--muted">
+            <span>남은 자산</span>
+            <span class="mono" id="sum-left">100조 원</span>
+          </div>
+        </div>
+
+        <div class="receipt__actions">
+          <button class="r-btn r-btn--gold" type="button" id="btn-save-png">영수증 이미지 저장</button>
+          <div class="receipt__sub-actions">
+            <button class="r-btn" type="button" id="btn-copy">텍스트 복사</button>
+            <button class="r-btn r-btn--danger" type="button" id="btn-reset">전체 환불</button>
+          </div>
+          <p class="receipt__msg" id="receipt-msg" aria-live="polite"></p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mobile Sticky Bottom Bar -->
+  <div class="mobile-bar" id="mobile-bar">
+    <div class="mobile-bar__info">
+      <span class="mobile-bar__k" id="m-rank">아직 한 푼도 안 쓴 부자</span>
+      <strong class="mono mobile-bar__v" id="m-spent">지출 0원 (0개)</strong>
+    </div>
+    <button class="mobile-bar__btn" type="button" id="m-open-receipt">영수증 보기</button>
+  </div>
+
+  <!-- Mobile Receipt Modal Sheet -->
+  <dialog class="receipt-modal" id="receipt-modal" aria-label="모바일 영수증">
+    <div class="receipt-modal__top">
+      <strong>자산 탕진 영수증</strong>
+      <button class="pill-btn pill-btn--dark" type="button" id="m-close-receipt">닫기</button>
+    </div>
+    <div class="receipt-modal__body" id="m-receipt-slot"></div>
+  </dialog>
+
+  <script src="./app.js" defer></script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>

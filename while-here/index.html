@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>당신이 이 페이지를 연 동안: 실시간 세계 & 한국 카운터</title>
+  <meta name="description" content="이 페이지를 연 순간부터 한국에서 소비된 라면과 커피, 지구에 떨어진 번개, 심장 박동, 지구의 우주 이동 거리까지 실시간으로 확인해 보세요.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Sticky Live Clock & Filter Bar -->
+  <header class="topbar">
+    <div class="wrap topbar__row">
+      <div class="brand">
+        <span class="pulse-dot" id="live-dot" aria-hidden="true"></span>
+        <span class="brand__name">지금 이 순간</span>
+      </div>
+      <div class="topbar__clock mono" id="hud-clock">00:00.0</div>
+      <div class="topbar__btns">
+        <button class="t-btn" type="button" id="btn-pause" aria-pressed="false">일시정지</button>
+        <button class="t-btn" type="button" id="btn-reset">초기화</button>
+      </div>
+    </div>
+
+    <div class="topbar__cats">
+      <div class="wrap cat-row" role="tablist" aria-label="카테고리 필터">
+        <button class="c-pill" type="button" role="tab" aria-selected="true" data-cat="all">전체 18</button>
+        <button class="c-pill" type="button" role="tab" aria-selected="false" data-cat="korea">대한민국</button>
+        <button class="c-pill" type="button" role="tab" aria-selected="false" data-cat="earth">지구·자연</button>
+        <button class="c-pill" type="button" role="tab" aria-selected="false" data-cat="cosmos">인체·우주</button>
+        <button class="c-pill" type="button" role="tab" aria-selected="false" data-cat="digital">디지털</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap main">
+    <!-- Hero Stopwatch + Time Jump Controls -->
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="hero__lead">당신이 이 페이지를 연 지</p>
+      <h1 class="hero__timer mono" id="hero-title">0.0초</h1>
+      <p class="hero__sub" id="hero-sub">지금 이 순간에도 지구와 우주, 그리고 대한민국에서는 이만큼의 일이 벌어지고 있습니다.</p>
+
+      <div class="time-jumps" role="group" aria-label="시간 가상 점프">
+        <button class="j-btn is-active" type="button" data-offset="0">실시간</button>
+        <button class="j-btn" type="button" data-offset="60">+1분</button>
+        <button class="j-btn" type="button" data-offset="3600">+1시간</button>
+        <button class="j-btn" type="button" data-offset="86400">+24시간</button>
+        <button class="j-btn" type="button" data-offset="31536000">+1년</button>
+      </div>
+    </section>
+
+    <!-- 18 Live Counter Cards -->
+    <section class="grid" id="counter-grid" aria-label="실시간 통계 카운터 목록"></section>
+
+    <!-- Shareable Snapshot Strip -->
+    <section class="share-box" aria-label="체류 리포트 공유">
+      <div>
+        <h2 class="share-box__title">지금까지의 순간 기록하기</h2>
+        <p class="share-box__desc" id="share-msg">내가 이 페이지에 머문 동안 일어난 일들을 요약 텍스트로 복사할 수 있습니다.</p>
+      </div>
+      <button class="share-btn" type="button" id="btn-share">리포트 복사</button>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>모든 수치는 국제기구·공개 연간 통계를 초당 평균으로 환산한 추정 시뮬레이션입니다.</p>
+  </footer>
+
+  <script src="./app.js" defer></script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>

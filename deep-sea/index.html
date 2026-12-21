@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>심해 잠수: 0m에서 마리아나 해구 10,928m까지</title>
+  <meta name="description" content="아래로 스크롤하며 햇살 가득한 해수면(0m)부터 타이타닉(3,800m), 에베레스트보다 깊은 마리아나 해구 바닥(10,928m)까지 내려가는 인터랙티브 심해 탐험 도감입니다.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Fixed Full-Viewport Ocean Canvas -->
+  <canvas id="ocean-canvas" aria-hidden="true"></canvas>
+  <!-- Abyssal Submarine Spotlight Overlay -->
+  <div class="spotlight" id="spotlight" aria-hidden="true"></div>
+
+  <!-- Sticky Submarine Telemetry HUD -->
+  <header class="hud">
+    <div class="wrap hud__top">
+      <div class="hud__left">
+        <span class="zone-badge" id="hud-zone">표층대</span>
+        <strong class="mono hud__depth" id="hud-depth">0 m</strong>
+      </div>
+      <div class="hud__metrics mono">
+        <span><small>수압</small> <strong id="hud-atm">1.0 atm</strong></span>
+        <span><small>수온</small> <strong id="hud-temp">22.0°C</strong></span>
+      </div>
+      <div class="hud__btns">
+        <button class="hud-btn" type="button" id="btn-sonar" aria-pressed="false" title="소나 핑 & 심해 음향">소나</button>
+        <button class="hud-btn" type="button" id="btn-light" aria-pressed="true" title="심해 탐조등 켜기/끄기">탐조등</button>
+      </div>
+    </div>
+
+    <nav class="zone-nav" aria-label="수심 구간 빠른 이동">
+      <div class="wrap zone-nav__row">
+        <button class="z-pill is-active" type="button" data-depth="0">해수면 0m</button>
+        <button class="z-pill" type="button" data-depth="200">중층 200m</button>
+        <button class="z-pill" type="button" data-depth="1000">점심해 1,000m</button>
+        <button class="z-pill" type="button" data-depth="3800">타이타닉 3,800m</button>
+        <button class="z-pill" type="button" data-depth="6000">초심해 6,000m</button>
+        <button class="z-pill" type="button" data-depth="10928">해구 바닥</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Right Vertical Depth Ruler (Desktop) -->
+  <aside class="depth-rail" aria-hidden="true">
+    <div class="depth-rail__track">
+      <div class="depth-rail__fill" id="rail-fill"></div>
+    </div>
+    <span class="mono depth-rail__label" id="rail-pct">0%</span>
+  </aside>
+
+  <main>
+    <!-- Surface Hero -->
+    <section class="hero" id="surface">
+      <div class="wrap hero__inner">
+        <span class="hero__eyebrow mono">DEPTH 0 M · SURFACE</span>
+        <h1 class="hero__title">지구에서 가장 깊은<br>바다 아래로.</h1>
+        <p class="hero__lead">아래로 스크롤하면 잠수정이 하강합니다. 햇살이 사라지는 200m를 지나, 1,094기압의 마리아나 해구 바닥까지 내려가 보세요.</p>
+        <div class="hero__actions">
+          <button class="dive-btn" type="button" id="btn-start-dive">잠수 시작하기 ↓</button>
+          <button class="dive-btn dive-btn--ghost" type="button" id="btn-auto-dive" aria-pressed="false">자동 잠수</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Continuous Depth Timeline -->
+    <section class="abyss" id="abyss" aria-label="심해 수심별 탐험 목록"></section>
+
+    <!-- Challenger Deep Floor Finale -->
+    <section class="floor" id="challenger-deep" aria-labelledby="floor-title">
+      <div class="wrap floor__card">
+        <span class="mono floor__tag">10,928 M · CHALLENGER DEEP</span>
+        <h2 class="floor__title" id="floor-title">지구에서 가장 깊은 바닥에 도달했습니다.</h2>
+        <p class="floor__desc">이곳의 수압은 <strong>1,093.8 기압</strong>으로, 손톱 크기 면적에 중형 승용차 한 대가 올라앉은 무게와 같습니다. 1960년 트리에스테호와 2012년 제임스 카메론 감독이 이곳에 도달했습니다.</p>
+        <div class="floor__stats mono">
+          <div><span>도달 수심</span><strong>10,928 m</strong></div>
+          <div><span>수압</span><strong>1,093.8 atm</strong></div>
+          <div><span>수온</span><strong>1.8 °C</strong></div>
+        </div>
+        <button class="dive-btn" type="button" id="btn-resurface">수면(0m)으로 급부상 ↑</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js" defer></script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>

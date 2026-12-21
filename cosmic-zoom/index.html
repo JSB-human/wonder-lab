@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>우주 스케일 무한 줌: 양성자에서 관측 가능한 우주까지</title>
+  <meta name="description" content="슬라이더 하나로 10⁻¹⁵m 양성자부터 사람, 롯데월드타워, 지구, 태양, 우리 은하, 930억 광년 우주까지 끊김 없이 줌인·줌아웃하는 스케일 체험 사이트입니다.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Full-Viewport Interactive Scale Canvas -->
+  <canvas id="scale-canvas" aria-label="로그 스케일 우주 크기 비교 인터랙티브 캔버스"></canvas>
+
+  <!-- Top Telemetry Bar -->
+  <header class="hud">
+    <div class="wrap hud__top">
+      <div class="hud__brand">
+        <span class="hud__dot" aria-hidden="true"></span>
+        <span class="hud__title">우주 스케일 줌</span>
+      </div>
+      <div class="hud__scale mono" aria-live="polite">
+        <span id="hud-exp">10⁰.² m</span>
+      </div>
+      <button class="pill-btn" type="button" id="btn-auto" aria-pressed="false">자동 여행</button>
+    </div>
+
+    <nav class="jump-nav" aria-label="스케일 빠른 이동">
+      <div class="wrap jump-nav__row">
+        <button class="j-pill" type="button" data-exp="-10">원자</button>
+        <button class="j-pill" type="button" data-exp="-5.1">세포</button>
+        <button class="j-pill is-active" type="button" data-exp="0.23">인간</button>
+        <button class="j-pill" type="button" data-exp="2.74">타워</button>
+        <button class="j-pill" type="button" data-exp="7.11">지구</button>
+        <button class="j-pill" type="button" data-exp="9.14">태양</button>
+        <button class="j-pill" type="button" data-exp="21.0">은하</button>
+        <button class="j-pill" type="button" data-exp="26.94">우주</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Bottom Info Card + Logarithmic Zoom Slider -->
+  <section class="dock" aria-label="현재 객체 정보 및 줌 조절">
+    <div class="wrap dock__card">
+      <div class="dock__head">
+        <div class="dock__title-wrap">
+          <span class="dock__era" id="info-era">일상 세계</span>
+          <h1 class="dock__name" id="info-name">사람</h1>
+        </div>
+        <div class="dock__nums mono">
+          <strong id="info-size">1.7 m</strong>
+          <span id="info-ratio">기준 크기 (×1)</span>
+        </div>
+      </div>
+
+      <p class="dock__fact" id="info-fact">평균 성인 키 1.7m. 여기서 왼쪽으로 밀면 원자 세계로, 오른쪽으로 밀면 우주 끝까지 날아갑니다.</p>
+
+      <div class="dock__slider-row">
+        <button class="step-btn" type="button" id="btn-prev" aria-label="이전 객체로 줌인">◀</button>
+        <label class="slider-wrap" for="zoom-slider">
+          <span class="sr-only">스케일 줌 슬라이더</span>
+          <input id="zoom-slider" type="range" min="-15" max="26.94" step="0.01" value="0.23">
+        </label>
+        <button class="step-btn" type="button" id="btn-next" aria-label="다음 객체로 줌아웃">▶</button>
+      </div>
+      <div class="dock__ticks mono">
+        <span>10⁻¹⁵m 양성자</span>
+        <span>1m 인간</span>
+        <span>10²⁷m 우주</span>
+      </div>
+    </div>
+  </section>
+
+  <script src="./app.js" defer></script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>

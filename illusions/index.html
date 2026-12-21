@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>착시 연감: 직접 체험하는 17가지 시각 착시</title>
+  <meta name="description" content="폭포 소용돌이, 벤햄의 팽이, 보색 잔상, 체커 그림자, 회전하는 뱀, 스트룹 테스트 등 17가지 착시 현상을 모바일과 데스크톱에서 직접 체험하는 시각 실험실입니다.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip" href="#gallery">실험실로 건너뛰기</a>
+
+  <header class="site-nav">
+    <div class="container site-nav__top">
+      <a class="wordmark" href="#top" aria-label="착시 연감 처음으로">
+        <span class="wordmark__main">착시 연감</span>
+        <span class="num wordmark__count">17</span>
+      </a>
+      <div class="site-nav__actions">
+        <button class="btn btn--sm btn--ghost" type="button" id="theme-toggle" aria-pressed="false">라이트</button>
+        <button class="btn btn--sm btn--ghost" type="button" id="global-pause" aria-pressed="false">멈춤</button>
+        <a class="btn btn--sm btn--primary" href="#measure">오차 측정</a>
+      </div>
+    </div>
+
+    <div class="site-nav__filters">
+      <div class="container">
+        <div class="filter-bar" role="tablist" aria-label="착시 카테고리 필터">
+          <button class="filter-btn" type="button" role="tab" aria-selected="true" data-filter="all">전체 16</button>
+          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="motion">움직임·잔상</button>
+          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="geo">기하·공간</button>
+          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="color">명암·색</button>
+          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="brain">뇌·체험</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="intro" id="top" aria-labelledby="hero-title">
+      <div class="container intro__grid">
+        <h1 id="hero-title">눈이 틀리는 순간.</h1>
+        <p class="lead">직접 밀어 보고 응시하며 뇌의 오차를 확인하는 17가지 시각 실험실입니다. 각 도판의 <strong>확대</strong> 버튼으로 집중 체험할 수 있습니다.</p>
+      </div>
+    </section>
+
+    <!-- Live Interactive Gallery (16 Illusions) -->
+    <section class="gallery-sec" id="gallery" aria-label="인터랙티브 착시 갤러리">
+      <div class="container">
+        <div class="gallery-grid" id="gallery-grid">
+
+          <!-- 01. Spiral Motion Aftereffect -->
+          <article class="sheet card card--dark" data-cat="motion" data-id="spiral">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">01</span>
+                <h2 class="card__title">폭포 최면 소용돌이</h2>
+                <span class="card__tag">움직임 잔상</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout" id="spiral-readout">회전 중</span>
+                <button class="icon-btn" type="button" data-focus="spiral" aria-label="폭포 최면 소용돌이 확대">확대</button>
+              </div>
+            </div>
+            <div class="card__stage">
+              <canvas id="c-spiral" width="600" height="390" role="img" aria-label="회전하는 흑백 소용돌이 착시"></canvas>
+            </div>
+            <div class="card__foot">
+              <p class="card__note">가운데 점을 10초 응시한 뒤 화면이 정지 글자로 바뀌면 글자가 부풀어 오릅니다.</p>
+              <div class="card__controls">
+                <button class="btn btn--sm btn--ink" type="button" id="spiral-test">10초 응시 시작</button>
+                <button class="btn btn--sm btn--ink" type="button" id="spiral-rev">방향 반전</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 02. Negative Color Afterimage -->
+          <article class="sheet card card--dark" data-cat="color" data-id="afterimage">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">02</span>
+                <h2 class="card__title">보색 유령 잔상</h2>
+                <span class="card__tag">색상 순응</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout" id="after-readout">대기</span>
+                <button class="icon-btn" type="button" data-focus="afterimage" aria-label="보색 유령 잔상 확대">확대</button>
+              </div>
+            </div>
+            <div class="card__stage">
+              <canvas id="c-afterimage" width="600" height="390" role="img" aria-label="반전된 청록과 노랑 패턴을 응시하면 흰 배경에 빨강과 파랑 잔상이 보이는 착시"></canvas>
+            </div>
+            <div class="card__foot">
+              <p class="card__note">중앙 검은 점을 10초간 응시하세요. 흰 화면으로 바뀌면 없는 빨강·파랑이 보입니다.</p>
+              <div class="card__controls">
+                <button class="btn btn--sm btn--ink" type="button" id="after-start">10초 응시 시작</button>
+                <button class="btn btn--sm btn--ink" type="button" id="after-blank" aria-pressed="false">흰 화면 전환</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 03. Benham's Top -->
+          <article class="sheet card" data-cat="color" data-id="benham">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">03</span>
+                <h2 class="card__title">벤햄의 팽이</h2>
+                <span class="card__tag">흑백 발색</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout" id="benham-readout">360 RPM</span>
+                <button class="icon-btn" type="button" data-focus="benham" aria-label="벤햄의 팽이 확대">확대</button>
+              </div>
+            </div>
+            <div class="card__stage">
+              <canvas id="c-benham" width="600" height="390" role="img" aria-label="순수 흑백 원판이 회전하면서 갈색 초록 파랑 색이 보이는 벤햄의 팽이 착시"></canvas>
+            </div>
+            <div class="card__foot">
+              <p class="card__note">100% 흑백 원판이지만 회전 속도를 맞추면 고리마다 갈색·초록·파랑이 나타납니다.</p>
+              <div class="card__controls">
+                <label class="range-field" for="benham-speed">
+                  <span>속도</span>
+                  <input id="benham-speed" type="range" min="0" max="100" value="48">
+                </label>
+                <button class="btn btn--sm" type="button" id="benham-dir">역회전</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 04. Spinning 3D Dotted Sphere -->
+          <article class="sheet card card--dark" data-cat="brain" data-id="sphere">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">04</span>
+                <h2 class="card__title">방향이 바뀌는 3D 회전구</h2>
+                <span class="card__tag">양안 착시</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout" id="sphere-readout">모호 모드</span>
+                <button class="icon-btn" type="button" data-focus="sphere" aria-label="3D 회전구 확대">확대</button>
+              </div>
+            </div>
+            <div class="card__stage">
+              <canvas id="c-sphere" width="600" height="390" role="img" aria-label="시계 방향과 반시계 방향이 번갈아 보이는 3D 점 구체 착시"></canvas>
+            </div>
+            <div class="card__foot">
+              <p class="card__note">시계 방향인가요, 반시계인가요? 눈을 깜빡이거나 반대로 떠올리면 회전이 뒤집힙니다.</p>
+              <div class="card__controls">
+                <label class="range-field range-field--ink" for="sphere-speed">
+                  <span>속도</span>
+                  <input id="sphere-speed" type="range" min="10" max="100" value="45">
+                </label>
+                <button class="btn btn--sm btn--ink" type="button" id="sphere-hint" aria-pressed="false">앞뒤 힌트</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 05. Café Wall -->
+          <article class="sheet card" data-cat="geo" data-id="cafewall">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">05</span>
+                <h2 class="card__title">카페 벽 착시</h2>
+                <span class="card__tag">평행 왜곡</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout" id="cw-readout">기울기 0.0°</span>
+                <button class="icon-btn" type="button" data-focus="cafewall" aria-label="카페 벽 착시 확대">확대</button>
+              </div>
+            </div>
+            <div class="card__stage">
+              <canvas id="c-cafewall" width="600" height="390" role="img" aria-label="평행한 회색 줄눈이 기울어져 보이는 카페 벽 착시"></canvas>
+            </div>
+            <div class="card__foot">
+              <p class="card__note">타일이 어긋날수록 가로선이 휘어 보입니다. 보조선을 켜서 완벽한 평행을 확인하세요.</p>
+              <div class="card__controls">
+                <label class="range-field" for="cw-offset">
+                  <span>어긋남</span>
+                  <input id="cw-offset" type="range" min="0" max="100" value="72">
+                </label>
+                <button class="btn btn--sm" type="button" id="cw-guide" aria-pressed="false">보조선</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 06. Checker Shadow -->
+          <article class="sheet card" data-cat="color" data-id="checker">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">06</span>
+                <h2 class="card__title">에델슨 체커 그림자</h2>
+                <span class="card__tag">명암 보정</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout" id="checker-readout">A = B (47%)</span>
+                <button class="icon-btn" type="button" data-focus="checker" aria-label="체커 그림자 확대">확대</button>
+              </div>
+            </div>
+            <div class="card__stage">
+              <canvas id="c-checker" width="600" height="390" role="img" aria-label="밝은 곳 A칸과 그림자 속 B칸이 같은 회색인 체커 그림자 착시"></canvas>
+            </div>
+            <div class="card__foot">
+              <p class="card__note">A와 B는 완전히 같은 회색입니다. 슬라이더로 연결 막대를 펼쳐 직접 확인하세요.</p>
+              <div class="card__controls">
+                <label class="range-field" for="checker-bridge">
+                  <span>연결 막대</span>
+                  <input id="checker-bridge" type="range" min="0" max="100" value="0">
+                </label>
+                <button class="btn btn--sm" type="button" id="checker-toggle" aria-pressed="false">즉시 연결</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 07. Rotating Snakes -->
+          <article class="sheet card card--dark" data-cat="motion" data-id="snakes">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">07</span>
+                <h2 class="card__title">회전하는 뱀</h2>
+                <span class="card__tag">완전 정지</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout">0 px/s</span>
+                <button class="icon-btn" type="button" data-focus="snakes" aria-label="회전하는 뱀 확대">확대</button>
+              </div>
+            </div>
+            <div class="card__stage">
+              <canvas id="c-snakes" width="600" height="390" role="img" aria-label="정지된 그림인데 주변 시야에서 바퀴가 돌아가는 회전하는 뱀 착시"></canvas>
+            </div>
+            <div class="card__foot">
+              <p class="card__note">움직이지 않는 정지 이미지입니다. 한 원을 응시하면 멈추고 시야 밖 원들이 굴러갑니다.</p>
+              <div class="card__controls">
+                <label class="range-field range-field--ink" for="snakes-contrast">
+                  <span>대비</span>
+                  <input id="snakes-contrast" type="range" min="20" max="100" value="100">
+                </label>
+                <button class="btn btn--sm btn--ink" type="button" id="snakes-cross" aria-pressed="false">고정 십자</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 08. Lilac Chaser -->
+          <article class="sheet card card--dark" data-cat="motion" data-id="lilac">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">08</span>
+                <h2 class="card__title">라일락 체이서</h2>
+                <span class="card__tag">트록슬러</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout" id="lilac-readout">110 ms</span>
+                <button class="icon-btn" type="button" data-focus="lilac" aria-label="라일락 체이서 확대">확대</button>
+              </div>
+            </div>
+            <div class="card__stage">
+              <canvas id="c-lilac" width="600" height="390" role="img" aria-label="중앙 십자를 응시하면 초록 잔상 원이 돌고 분홍 원이 사라지는 라일락 체이서"></canvas>
+            </div>
+            <div class="card__foot">
+              <p class="card__note">중앙 십자(+)를 5초 응시하면 없는 초록 원이 돌고 자홍 원들이 전부 사라집니다.</p>
+              <div class="card__controls">
+                <label class="range-field range-field--ink" for="lilac-speed">
+                  <span>속도</span>
+                  <input id="lilac-speed" type="range" min="1" max="100" value="65">
+                </label>
+              </div>
+            </div>
+          </article>
+
+          <!-- 09. Interactive Moiré Waves -->
+          <article class="sheet card" data-cat="geo" data-id="moire">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">09</span>
+                <h2 class="card__title">모아레 간섭 물결</h2>
+                <span class="card__tag">터치·마우스</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout" id="moire-readout">간격 11 px</span>
+                <button class="icon-btn" type="button" data-focus="moire" aria-label="모아레 간섭 물결 확대">확대</button>
+              </div>
+            </div>
+            <div class="card__stage">
+              <canvas class="canvas--touch" id="c-moire" width="600" height="390" role="img" aria-label="겹친 동심원을 움직이면 물결 간섭 무늬가 생기는 모아레 착시"></canvas>
+            </div>
+            <div class="card__foot">
+              <p class="card__note">도판 위를 손가락이나 마우스로 문질러 보세요. 두 원이 겹치며 거대한 물결이 생깁니다.</p>
+              <div class="card__controls">
+                <label class="range-field" for="moire-density">
+                  <span>밀도</span>
+                  <input id="moire-density" type="range" min="6" max="20" value="11">
+                </label>
+                <button class="btn btn--sm" type="button" id="moire-mode">격자 전환</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 10. Motion-Induced Blindness -->
+          <article class="sheet card card--dark" data-cat="brain" data-id="mib">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">10</span>
+                <h2 class="card__title">움직임 유발 실명</h2>
+                <span class="card__tag">시각 소실</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout">고정 점 3</span>
+                <button class="icon-btn" type="button" data-focus="mib" aria-label="움직임 유발 실명 확대">확대</button>
+              </div>
+            </div>
+            <div class="card__stage">
+              <canvas id="c-mib" width="600" height="390" role="img" aria-label="회전 격자 속에서 노란 점 3개가 시야에서 사라지는 움직임 유발 실명 착시"></canvas>
+            </div>
+            <div class="card__foot">
+              <p class="card__note">중앙 자홍색 점에 시선을 고정하세요. 바깥 노란 점 3개가 깜빡이며 사라집니다.</p>
+              <div class="card__controls">
+                <label class="range-field range-field--ink" for="mib-speed">
+                  <span>회전 속도</span>
+                  <input id="mib-speed" type="range" min="10" max="100" value="55">
+                </label>
+              </div>
+            </div>
+          </article>
+
+          <!-- 11. Stroop Brain Game -->
+          <article class="sheet card" data-cat="brain" data-id="stroop">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">11</span>
+                <h2 class="card__title">스트룹 색깔 테스트</h2>
+                <span class="card__tag">미니 게임</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout" id="stroop-score">연속 0회</span>
+              </div>
+            </div>
+            <div class="stroop-stage" aria-live="polite">
+              <p class="stroop-prompt">글자 뜻이 아니라 <strong>잉크 색깔</strong>을 누르세요.</p>
+              <div class="stroop-word" id="stroop-word">빨강</div>
+              <div class="stroop-btns" id="stroop-btns">
+                <button class="btn btn--sm" type="button" data-ink="red">빨강</button>
+                <button class="btn btn--sm" type="button" data-ink="blue">파랑</button>
+                <button class="btn btn--sm" type="button" data-ink="green">초록</button>
+                <button class="btn btn--sm" type="button" data-ink="amber">노랑</button>
+              </div>
+            </div>
+            <div class="card__foot">
+              <p class="card__note" id="stroop-feedback">뇌가 글자를 먼저 읽어버려 반응이 느려집니다. 연속 기록에 도전하세요.</p>
+              <span class="num card__readout" id="stroop-rt">반응 대기</span>
+            </div>
+          </article>
+
+          <!-- 12. Ebbinghaus -->
+          <article class="sheet card" data-cat="geo" data-id="ebbinghaus">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">12</span>
+                <h2 class="card__title">에빙하우스 크기 착시</h2>
+                <span class="card__tag">상대 크기</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout">r = 24 px</span>
+                <button class="icon-btn" type="button" data-focus="ebbinghaus" aria-label="에빙하우스 확대">확대</button>
+              </div>
+            </div>
+            <div class="card__stage">
+              <canvas id="c-ebbinghaus" width="600" height="390" role="img" aria-label="주변 원 크기에 따라 가운데 두 원이 달라 보이는 에빙하우스 착시"></canvas>
+            </div>
+            <div class="card__foot">
+              <p class="card__note">가운데 자홍색 두 원은 똑같습니다. 주변 원을 줄이거나 겹쳐서 확인해 보세요.</p>
+              <div class="card__controls">
+                <label class="range-field" for="ebb-scale">
+                  <span>주변 원</span>
+                  <input id="ebb-scale" type="range" min="0" max="100" value="100">
+                </label>
+                <button class="btn btn--sm" type="button" id="ebb-merge" aria-pressed="false">겹쳐 확인</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 13. Scintillating / Hermann Grid -->
+          <article class="sheet card card--dark" data-cat="color" data-id="grid">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">13</span>
+                <h2 class="card__title">반짝임 격자</h2>
+                <span class="card__tag">측억제</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout" id="grid-readout">반짝임</span>
+                <button class="icon-btn" type="button" data-focus="grid" aria-label="반짝임 격자 확대">확대</button>
+              </div>
+            </div>
+            <div class="card__stage">
+              <canvas id="c-grid" width="600" height="390" role="img" aria-label="흰 교차점에 검은 점이 깜빡이는 반짝임 격자 착시"></canvas>
+            </div>
+            <div class="card__foot">
+              <p class="card__note">시선을 움직이면 교차점마다 없는 검은 점이 깜빡입니다. 한 점만 보면 사라집니다.</p>
+              <div class="card__controls">
+                <label class="range-field range-field--ink" for="grid-dot">
+                  <span>점 크기</span>
+                  <input id="grid-dot" type="range" min="20" max="100" value="60">
+                </label>
+                <button class="btn btn--sm btn--ink" type="button" id="grid-mode" aria-pressed="false">헤르만 전환</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 14. Zöllner -->
+          <article class="sheet card" data-cat="geo" data-id="zollner">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">14</span>
+                <h2 class="card__title">죌너 평행선 착시</h2>
+                <span class="card__tag">각도 왜곡</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout">평행 0.0°</span>
+                <button class="icon-btn" type="button" data-focus="zollner" aria-label="죌너 착시 확대">확대</button>
+              </div>
+            </div>
+            <div class="card__stage">
+              <canvas id="c-zollner" width="600" height="390" role="img" aria-label="짧은 빗금 때문에 세로 평행선이 기울어져 보이는 죌너 착시"></canvas>
+            </div>
+            <div class="card__foot">
+              <p class="card__note">세로선들은 완벽히 평행합니다. 빗금 진하기를 낮추면 곧바로 펴지는 게 보입니다.</p>
+              <div class="card__controls">
+                <label class="range-field" for="zoll-alpha">
+                  <span>빗금</span>
+                  <input id="zoll-alpha" type="range" min="0" max="100" value="100">
+                </label>
+                <button class="btn btn--sm" type="button" id="zoll-guide" aria-pressed="false">보조선</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 15. Ponzo -->
+          <article class="sheet card" data-cat="geo" data-id="ponzo">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">15</span>
+                <h2 class="card__title">폰조 철길 착시</h2>
+                <span class="card__tag">원근 오판</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout">130 px</span>
+                <button class="icon-btn" type="button" data-focus="ponzo" aria-label="폰조 철길 착시 확대">확대</button>
+              </div>
+            </div>
+            <div class="card__stage">
+              <canvas id="c-ponzo" width="600" height="390" role="img" aria-label="수렴하는 철길 때문에 위 막대가 더 길어 보이는 폰조 착시"></canvas>
+            </div>
+            <div class="card__foot">
+              <p class="card__note">원근선 때문에 위쪽 막대가 훨씬 길어 보입니다. 나란히 내려 길이를 비교해 보세요.</p>
+              <div class="card__controls">
+                <label class="range-field" for="ponzo-alpha">
+                  <span>원근선</span>
+                  <input id="ponzo-alpha" type="range" min="0" max="100" value="100">
+                </label>
+                <button class="btn btn--sm" type="button" id="ponzo-compare" aria-pressed="false">나란히 비교</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 16. Kanizsa Triangle -->
+          <article class="sheet card" data-cat="brain" data-id="kanizsa">
+            <div class="card__head">
+              <div class="card__title-wrap">
+                <span class="num card__no">16</span>
+                <h2 class="card__title">카니자 유령 삼각형</h2>
+                <span class="card__tag">주관적 윤곽</span>
+              </div>
+              <div class="card__head-right">
+                <span class="num card__readout" id="kanizsa-readout">회전 0°</span>
+                <button class="icon-btn" type="button" data-focus="kanizsa" aria-label="카니자 삼각형 확대">확대</button>
+              </div>
+            </div>
+            <div class="card__stage">
+              <canvas id="c-kanizsa" width="600" height="390" role="img" aria-label="그려지지 않은 밝은 삼각형이 떠오르는 카니자 착시"></canvas>
+            </div>
+            <div class="card__foot">
+              <p class="card__note">가운데 밝은 삼각형은 그려진 선이 아닙니다. 부채꼴을 돌리면 즉시 사라집니다.</p>
+              <div class="card__controls">
+                <label class="range-field" for="kanizsa-rot">
+                  <span>회전</span>
+                  <input id="kanizsa-rot" type="range" min="0" max="60" value="0">
+                </label>
+                <button class="btn btn--sm" type="button" id="kanizsa-guide" aria-pressed="false">윤곽 표시</button>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 17. Dedicated Test Bench: Müller-Lyer Error Measurement -->
+    <section class="well sec--band-pad" id="measure" aria-labelledby="measure-title">
+      <div class="container">
+        <div class="sec__head sec__head--split">
+          <h2 id="measure-title">당신의 눈은 얼마나 틀릴까.</h2>
+          <p class="lead">17번 실험: 아래 선분의 길이를 위 선분과 같아 보이도록 맞춘 뒤 정답을 확인하세요.</p>
+        </div>
+
+        <div class="measure-layout">
+          <figure class="sheet specimen">
+            <div class="specimen__head">
+              <span class="specimen__title">뮐러 라이어 길이 실험</span>
+              <span class="num specimen__readout" id="ml-readout">측정 대기</span>
+            </div>
+            <div class="specimen__stage">
+              <canvas id="ml-canvas" width="760" height="320" role="img" aria-label="위쪽과 아래쪽 화살표 선분의 길이를 맞춰보는 뮐러 라이어 실험"></canvas>
+            </div>
+            <figcaption class="specimen__bar">
+              <label class="range-field" for="ml-slider">
+                <span>아래 선분</span>
+                <input id="ml-slider" type="range" min="110" max="320" value="180">
+                <span class="num range-field__val" id="ml-slider-val">180 px</span>
+              </label>
+              <div class="specimen__controls">
+                <button class="btn btn--sm btn--primary" type="button" id="ml-check">정답 확인</button>
+                <button class="btn btn--sm" type="button" id="ml-next">새 문제</button>
+              </div>
+            </figcaption>
+          </figure>
+
+          <div class="sheet ledger">
+            <div class="specimen__head">
+              <span class="specimen__title">측정 기록표</span>
+              <span class="num specimen__readout" id="ml-avg">평균 오차 대기</span>
+            </div>
+            <div class="ledger__wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">회차</th>
+                    <th scope="col" class="num">기준</th>
+                    <th scope="col" class="num">선택</th>
+                    <th scope="col" class="num">오차</th>
+                  </tr>
+                </thead>
+                <tbody id="ml-history">
+                  <tr>
+                    <td>예시</td>
+                    <td class="num">200 px</td>
+                    <td class="num">226 px</td>
+                    <td class="num">+13.0%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Focus / Enlarge Modal -->
+  <dialog class="focus-modal" id="focus-modal" aria-labelledby="modal-title">
+    <div class="focus-modal__box">
+      <div class="focus-modal__head">
+        <h2 class="focus-modal__title" id="modal-title">집중 보기</h2>
+        <button class="btn btn--sm" type="button" id="modal-close">닫기</button>
+      </div>
+      <div class="focus-modal__body" id="modal-body"></div>
+    </div>
+  </dialog>
+
+  <footer class="colophon">
+    <div class="container colophon__inner">
+      <div class="colophon__brand">
+        <span class="wordmark__main">착시 연감</span>
+        <p class="colophon__text">모든 17개 도판은 외부 이미지 없이 브라우저 캔버스에서 실시간으로 계산해 그립니다. 눈이 피로하면 상단 '움직임 멈춤' 버튼으로 모든 애니메이션을 정지할 수 있습니다.</p>
+      </div>
+      <nav class="colophon__links" aria-label="하단 이동">
+        <a href="#top">맨 위로</a>
+        <a href="#gallery">착시 갤러리</a>
+        <a href="#measure">오차 측정</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>
