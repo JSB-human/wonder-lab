@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>무한 프랙탈 만델브로트 줌 — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#05070e; --panel:rgba(11,15,26,0.85); --border:rgba(148,163,184,0.24); --ink:#f4f7ff; --muted:#94a3b8; --amber:#fbbf24; --cyan:#38bdf8; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; user-select:none; }
+    canvas { position:fixed; inset:0; width:100%; height:100%; cursor:zoom-in; touch-action:manipulation; }
+    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
+    .hud { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
+    .box { pointer-events:auto; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:8px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .title { font-weight:900; font-size:0.92rem; }
+    .zoom { font-size:0.8rem; color:var(--amber); font-weight:700; }
+    .btn { min-height:34px; padding:0 11px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); font-weight:700; font-size:0.76rem; cursor:pointer; white-space:nowrap; }
+    .btn:hover { border-color:var(--cyan); }
+  </style>
+</head>
+<body>
+  <canvas id="c" aria-label="만델브로트 프랙탈 인터랙티브 캔버스"></canvas>
+  <header class="hud">
+    <div class="box">
+      <span class="title">만델브로트 프랙탈</span>
+      <span class="mono zoom" id="z-read">×1.0</span>
+    </div>
+    <div class="box">
+      <button class="btn" type="button" data-spot="seahorse">해마 계곡</button>
+      <button class="btn" type="button" data-spot="spiral">나선 소용돌이</button>
+      <button class="btn" type="button" id="btn-out">축소 (-)</button>
+      <button class="btn" type="button" id="btn-pal">색상 변경</button>
+      <button class="btn" type="button" id="btn-reset">초기화</button>
+    </div>
+  </header>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+      const zRead = document.getElementById('z-read');
+
+      let cx = -0.5, cy = 0.0, scale = 3.2;
+      let palIdx = 0;
+
+      function colorMap(iter, maxIter) {
+        if (iter >= maxIter) return [5, 7, 14];
+        const t = iter / maxIter;
+        if (palIdx === 0) { // Neon Cosmos
+          return [
+            Math.floor(9 * (1 - t) * t * t * t * 255 * 2.2),
+            Math.floor(15 * (1 - t) * (1 - t) * t * t * 255 * 1.9),
+            Math.floor(8.5 * (1 - t) * (1 - t) * (1 - t) * t * 255 * 2.4)
+          ];
+        }
+        if (palIdx === 1) { // Molten Gold
+          return [
+            Math.min(255, Math.floor(Math.pow(t, 0.45) * 255)),
+            Math.min(255, Math.floor(Math.pow(t, 0.95) * 220)),
+            Math.min(255, Math.floor(Math.pow(t, 2.2) * 160))
+          ];
+        }
+        // Aurora Emerald
+        return [
+          Math.min(255, Math.floor(Math.sin(t * 9) * 100 + 110)),
+          Math.min(255, Math.floor(Math.pow(t, 0.5) * 245)),
+          Math.min(255, Math.floor(Math.cos(t * 6) * 90 + 150))
+        ];
+      }
+
+      function render() {
+        const w = Math.min(720, Math.max(320, Math.floor(window.innerWidth * 0.72)));
+        const h = Math.floor((w * window.innerHeight) / window.innerWidth);
+        canvas.width = w;
+        canvas.height = h;
+
+        const img = ctx.createImageData(w, h);
+        const d = img.data;
+        const zoomFactor = 3.2 / scale;
+        const maxIter = Math.min(420, Math.floor(75 + Math.log10(Math.max(1, zoomFactor)) * 65));
+        const aspect = h / w;
+
+        let idx = 0;
+        for (let py = 0; py < h; py++) {
+          const y0 = cy + (py / h - 0.5) * scale * aspect;
+          for (let px = 0; px < w; px++) {
+            const x0 = cx + (px / w - 0.5) * scale;
+            let x = 0, y = 0, iter = 0;
+            while (x * x + y * y <= 4 && iter < maxIter) {
+              const xt = x * x - y * y + x0;
+              y = 2 * x * y + y0;
+              x = xt;
+              iter++;
+            }
+            const [r, g, b] = colorMap(iter, maxIter);
+            d[idx++] = r; d[idx++] = g; d[idx++] = b; d[idx++] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        zRead.textContent = zoomFactor >= 1000 ? `×${Math.round(zoomFactor).toLocaleString('ko-KR')}` : `×${zoomFactor.toFixed(1)}`;
+      }
+
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const aspect = rect.height / rect.width;
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        cx += nx * scale;
+        cy += ny * scale * aspect;
+        scale *= 0.36;
+        render();
+      });
+
+      document.querySelectorAll('[data-spot]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (b.dataset.spot === 'seahorse') { cx = -0.743643887; cy = 0.131825904; scale = 0.008; }
+          else { cx = -0.1592; cy = 1.0317; scale = 0.045; }
+          render();
+        });
+      });
+      document.getElementById('btn-out').addEventListener('click', () => { scale = Math.min(4.5, scale * 2.6); render(); });
+      document.getElementById('btn-pal').addEventListener('click', () => { palIdx = (palIdx + 1) % 3; render(); });
+      document.getElementById('btn-reset').addEventListener('click', () => { cx = -0.5; cy = 0; scale = 3.2; render(); });
+      window.addEventListener('resize', render);
+
+      render();
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>

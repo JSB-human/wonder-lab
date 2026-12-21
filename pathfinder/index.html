@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A* 길찾기 & 미로 생성기 — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#070a11; --panel:#111726; --border:#25304a; --ink:#f4f7ff; --muted:#91a2c0; --cyan:#38bdf8; --amber:#fbbf24; --green:#22c55e; --coral:#ff5a36; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.45; }
+    .wrap { max-width:940px; margin:0 auto; padding:18px 14px 90px; display:grid; gap:14px; }
+    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
+    header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:8px; }
+    h1 { margin:0; font-size:clamp(1.45rem,4.6vw,2.1rem); font-weight:900; letter-spacing:-0.03em; }
+    .sub { margin:2px 0 0; font-size:0.84rem; color:var(--muted); }
+    .stat { font-size:0.8rem; color:var(--amber); font-weight:700; }
+    .stage { background:#04060b; border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+    canvas { display:block; width:100%; height:auto; aspect-ratio:37/23; touch-action:none; cursor:crosshair; }
+    .bar { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+    .row { display:flex; flex-wrap:wrap; gap:6px; }
+    .btn { min-height:38px; padding:0 13px; border-radius:8px; border:1px solid var(--border); background:#182034; color:var(--ink); font-weight:700; font-size:0.8rem; cursor:pointer; }
+    .btn--go { background:var(--cyan); border-color:var(--cyan); color:#04131d; }
+    .btn--gold { background:var(--amber); border-color:var(--amber); color:#141004; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <h1>A* 길찾기 & 미로 생성기</h1>
+        <p class="sub">벽을 직접 그리거나 미로를 생성한 뒤 최단 경로 탐색을 실행해 보세요.</p>
+      </div>
+      <span class="mono stat" id="stat">대기 중</span>
+    </header>
+
+    <div class="stage">
+      <canvas id="c" width="925" height="575" aria-label="A* 길찾기 및 미로 생성 캔버스"></canvas>
+    </div>
+
+    <section class="bar">
+      <div class="row">
+        <button class="btn btn--go" type="button" id="btn-astar">A* 탐색 시작</button>
+        <button class="btn" type="button" id="btn-bfs">BFS (너비 우선)</button>
+      </div>
+      <div class="row">
+        <button class="btn btn--gold" type="button" id="btn-maze">미로 자동 생성</button>
+        <button class="btn" type="button" id="btn-clear">벽 지우기</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const COLS = 37, ROWS = 23;
+      const START = [1, 1], GOAL = [COLS - 2, ROWS - 2];
+      // 0:empty, 1:wall, 2:visited, 3:path
+      let grid = Array.from({ length: ROWS }, () => new Uint8Array(COLS));
+
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+      const statEl = document.getElementById('stat');
+
+      let animId = null;
+      let drawing = false;
+      let drawVal = 1;
+
+      function resetSearch() {
+        if (animId) { cancelAnimationFrame(animId); animId = null; }
+        for (let y = 0; y < ROWS; y++) {
+          for (let x = 0; x < COLS; x++) {
+            if (grid[y][x] > 1) grid[y][x] = 0;
+          }
+        }
+      }
+
+      function generateMaze() {
+        resetSearch();
+        for (let y = 0; y < ROWS; y++) grid[y].fill(1);
+        const stack = [[1, 1]];
+        grid[1][1] = 0;
+        const dirs = [[0,-2],[2,0],[0,2],[-2,0]];
+        while (stack.length) {
+          const [cx, cy] = stack[stack.length - 1];
+          const shuffled = dirs.slice().sort(() => Math.random() - 0.5);
+          let carved = false;
+          for (const [dx, dy] of shuffled) {
+            const nx = cx + dx, ny = cy + dy;
+            if (nx > 0 && nx < COLS - 1 && ny > 0 && ny < ROWS - 1 && grid[ny][nx] === 1) {
+              grid[cy + dy / 2][cx + dx / 2] = 0;
+              grid[ny][nx] = 0;
+              stack.push([nx, ny]);
+              carved = true;
+              break;
+            }
+          }
+          if (!carved) stack.pop();
+        }
+        // Braid a few loops so A* vs BFS differences shine
+        for (let k = 0; k < 22; k++) {
+          const rx = 2 + Math.floor(Math.random() * (COLS - 4));
+          const ry = 2 + Math.floor(Math.random() * (ROWS - 4));
+          grid[ry][rx] = 0;
+        }
+        grid[START[1]][START[0]] = 0;
+        grid[GOAL[1]][GOAL[0]] = 0;
+        statEl.textContent = '미로 생성 완료';
+        render();
+      }
+
+      function runSearch(useHeuristic) {
+        resetSearch();
+        const key = (x, y) => `${x},${y}`;
+        const h = (x, y) => (useHeuristic ? Math.abs(x - GOAL[0]) + Math.abs(y - GOAL[1]) : 0);
+
+        const open = [[START[0], START[1], 0, h(START[0], START[1])]];
+        const gScore = new Map([[key(START[0], START[1]), 0]]);
+        const parent = new Map();
+        const closed = new Set();
+        const visitedOrder = [];
+        let found = false;
+
+        while (open.length) {
+          open.sort((a, b) => a[3] - b[3]);
+          const [x, y, g] = open.shift();
+          const k = key(x, y);
+          if (closed.has(k)) continue;
+          closed.add(k);
+          visitedOrder.push([x, y]);
+          if (x === GOAL[0] && y === GOAL[1]) { found = true; break; }
+
+          for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+            const nx = x + dx, ny = y + dy;
+            if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || grid[ny][nx] === 1) continue;
+            const nk = key(nx, ny);
+            const ng = g + 1;
+            if (!gScore.has(nk) || ng < gScore.get(nk)) {
+              gScore.set(nk, ng);
+              parent.set(nk, [x, y]);
+              open.push([nx, ny, ng, ng + h(nx, ny)]);
+            }
+          }
+        }
+
+        const path = [];
+        if (found) {
+          let cur = GOAL;
+          while (cur) {
+            path.push(cur);
+            cur = parent.get(key(cur[0], cur[1]));
+          }
+          path.reverse();
+        }
+
+        let vi = 0, pi = 0;
+        const algoName = useHeuristic ? 'A*' : 'BFS';
+        function stepAnim() {
+          for (let k = 0; k < 5 && vi < visitedOrder.length; k++) {
+            const [vx, vy] = visitedOrder[vi++];
+            grid[vy][vx] = 2;
+          }
+          if (vi >= visitedOrder.length) {
+            for (let k = 0; k < 2 && pi < path.length; k++) {
+              const [px, py] = path[pi++];
+              grid[py][px] = 3;
+            }
+          }
+          render();
+          if (vi < visitedOrder.length || pi < path.length) {
+            statEl.textContent = `${algoName} 탐색 중... (${vi}칸)`;
+            animId = requestAnimationFrame(stepAnim);
+          } else {
+            statEl.textContent = found
+              ? `${algoName} 완료 · 탐색 ${visitedOrder.length}칸 · 최단 경로 ${path.length}칸`
+              : '도달 가능한 경로가 없습니다!';
+          }
+        }
+        animId = requestAnimationFrame(stepAnim);
+      }
+
+      function render() {
+        const w = canvas.width, h = canvas.height;
+        const cw = w / COLS, ch = h / ROWS;
+        ctx.fillStyle = '#04060b';
+        ctx.fillRect(0, 0, w, h);
+
+        for (let y = 0; y < ROWS; y++) {
+          for (let x = 0; x < COLS; x++) {
+            const v = grid[y][x];
+            if (x === START[0] && y === START[1]) ctx.fillStyle = '#22c55e';
+            else if (x === GOAL[0] && y === GOAL[1]) ctx.fillStyle = '#ff5a36';
+            else if (v === 1) ctx.fillStyle = '#334155';
+            else if (v === 2) ctx.fillStyle = 'rgba(56,189,248,0.42)';
+            else if (v === 3) ctx.fillStyle = '#fbbf24';
+            else ctx.fillStyle = '#0c111d';
+            ctx.fillRect(x * cw + 1, y * ch + 1, cw - 2, ch - 2);
+          }
+        }
+      }
+
+      function cellFromPtr(e) {
+        const r = canvas.getBoundingClientRect();
+        return [
+          Math.max(0, Math.min(COLS - 1, Math.floor(((e.clientX - r.left) / r.width) * COLS))),
+          Math.max(0, Math.min(ROWS - 1, Math.floor(((e.clientY - r.top) / r.height) * ROWS)))
+        ];
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        resetSearch();
+        canvas.setPointerCapture?.(e.pointerId);
+        const [x, y] = cellFromPtr(e);
+        if ((x === START[0] && y === START[1]) || (x === GOAL[0] && y === GOAL[1])) return;
+        drawing = true;
+        drawVal = grid[y][x] === 1 ? 0 : 1;
+        grid[y][x] = drawVal;
+        render();
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drawing) return;
+        const [x, y] = cellFromPtr(e);
+        if ((x === START[0] && y === START[1]) || (x === GOAL[0] && y === GOAL[1])) return;
+        grid[y][x] = drawVal;
+        render();
+      });
+      window.addEventListener('pointerup', () => { drawing = false; });
+
+      document.getElementById('btn-astar').addEventListener('click', () => runSearch(true));
+      document.getElementById('btn-bfs').addEventListener('click', () => runSearch(false));
+      document.getElementById('btn-maze').addEventListener('click', generateMaze);
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        resetSearch();
+        for (let y = 0; y < ROWS; y++) grid[y].fill(0);
+        statEl.textContent = '벽을 지웠습니다';
+        render();
+      });
+
+      generateMaze();
+      runSearch(true);
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>

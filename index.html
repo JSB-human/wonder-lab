@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>이상한 실험실 — 21가지 인터랙티브 웹 놀이터</title>
+  <title>이상한 실험실 — 24가지 인터랙티브 웹 놀이터</title>
   <meta name="description" content="17가지 시각 착시, 100조 원 탕진기, 마리아나 해구 잠수, 우주 스케일 무한 줌, 완벽한 원 그리기, 소행성 충돌, 연금술까지 12가지 인터랙티브 웹 실험실입니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -32,7 +32,7 @@
       <a class="brand" href="./">
         <span class="brand__dot" aria-hidden="true"></span>
         <span class="brand__name">이상한 실험실</span>
-        <span class="mono brand__count">21</span>
+        <span class="mono brand__count">24</span>
       </a>
       <button class="rand-btn" type="button" id="btn-random">랜덤 체험 열기</button>
     </div>
@@ -40,7 +40,7 @@
 
   <main class="wrap main">
     <section class="hero" aria-labelledby="hero-title">
-      <h1 class="hero__title" id="hero-title">심심할 때 열어보는<br>스물한 가지 웹 실험실.</h1>
+      <h1 class="hero__title" id="hero-title">심심할 때 열어보는<br>스물네 가지 웹 실험실.</h1>
       <p class="hero__lead">시각 착시, 100조 원 탕진, 마리아나 해구 잠수, 우주 스케일 무한 줌, 완벽한 원 그리기, 소행성 충돌, 연금술까지. 로그인 없이 바로 만지고 놀아보세요.</p>
       <div class="progress" id="progress" hidden>
         <div class="progress__bar"><span class="progress__fill" id="progress-fill"></span></div>
@@ -544,11 +544,83 @@
           <p class="tile__rec mono" hidden></p>
         </div>
       </a>
+
+      <!-- 22. Conway's Game of Life -->
+      <a class="tile" href="./game-of-life/" data-slug="game-of-life">
+        <div class="tile__art" aria-hidden="true">
+          <svg viewBox="0 0 320 180">
+            <rect width="320" height="180" fill="#04060b"/>
+            <g fill="#38bdf8">
+              <rect x="82" y="54" width="16" height="16"/><rect x="102" y="74" width="16" height="16"/>
+              <rect x="62" y="94" width="16" height="16"/><rect x="82" y="94" width="16" height="16"/><rect x="102" y="94" width="16" height="16"/>
+            </g>
+            <g fill="#fbbf24">
+              <rect x="186" y="48" width="16" height="16"/><rect x="206" y="48" width="16" height="16"/>
+              <rect x="186" y="68" width="16" height="16"/><rect x="226" y="68" width="16" height="16"/>
+              <rect x="206" y="88" width="16" height="16"/>
+            </g>
+          </svg>
+        </div>
+        <div class="tile__body">
+          <div class="tile__meta">
+            <span class="mono tile__no">22</span>
+            <span class="tile__tag">인공 생명 · 오토마타</span>
+          </div>
+          <h2 class="tile__title">콘웨이의 생명 게임</h2>
+          <p class="tile__desc">4가지 규칙만으로 스스로 번식·이동하는 글라이더 건과 펄서 생태계를 직접 그려보세요.</p>
+          <p class="tile__rec mono" hidden></p>
+        </div>
+      </a>
+
+      <!-- 23. Mandelbrot Fractal -->
+      <a class="tile" href="./mandelbrot/" data-slug="mandelbrot">
+        <div class="tile__art" aria-hidden="true">
+          <svg viewBox="0 0 320 180">
+            <rect width="320" height="180" fill="#05070e"/>
+            <circle cx="172" cy="90" r="46" fill="#080b14" stroke="#38bdf8" stroke-width="3"/>
+            <circle cx="114" cy="90" r="18" fill="#080b14" stroke="#fbbf24" stroke-width="2.5"/>
+            <circle cx="172" cy="36" r="10" fill="#080b14" stroke="#a78bfa" stroke-width="2"/>
+            <circle cx="172" cy="144" r="10" fill="#080b14" stroke="#a78bfa" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="tile__body">
+          <div class="tile__meta">
+            <span class="mono tile__no">23</span>
+            <span class="tile__tag">무한 프랙탈 · 줌</span>
+          </div>
+          <h2 class="tile__title">만델브로트 프랙탈 줌</h2>
+          <p class="tile__desc">원하는 지점을 클릭할수록 끝없이 새로운 수학적 우주가 펼쳐지는 무한 프랙탈 탐험기.</p>
+          <p class="tile__rec mono" hidden></p>
+        </div>
+      </a>
+
+      <!-- 24. A* Pathfinder & Maze -->
+      <a class="tile" href="./pathfinder/" data-slug="pathfinder">
+        <div class="tile__art" aria-hidden="true">
+          <svg viewBox="0 0 320 180">
+            <rect width="320" height="180" fill="#04060b"/>
+            <rect x="44" y="34" width="24" height="24" fill="#22c55e" rx="3"/>
+            <rect x="252" y="122" width="24" height="24" fill="#ff5a36" rx="3"/>
+            <path d="M56 46 H140 V106 H210 V134 H264" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="100" y="64" width="18" height="60" fill="#334155"/>
+            <rect x="172" y="34" width="18" height="54" fill="#334155"/>
+          </svg>
+        </div>
+        <div class="tile__body">
+          <div class="tile__meta">
+            <span class="mono tile__no">24</span>
+            <span class="tile__tag">알고리즘 · 미로</span>
+          </div>
+          <h2 class="tile__title">A* 길찾기 & 미로 생성기</h2>
+          <p class="tile__desc">벽을 그리거나 미로를 자동 생성한 뒤 A*와 BFS 알고리즘이 최단 경로를 찾는 과정을 비교합니다.</p>
+          <p class="tile__rec mono" hidden></p>
+        </div>
+      </a>
     </section>
   </main>
 
   <footer class="wrap footer">
-    <p>이상한 실험실 · 21개 작품 모두 브라우저에서 바로 실행되며, 기록은 이 기기에만 저장됩니다.</p>
+    <p>이상한 실험실 · 24개 작품 모두 브라우저에서 바로 실행되며, 기록은 이 기기에만 저장됩니다.</p>
   </footer>
 
   <script>
