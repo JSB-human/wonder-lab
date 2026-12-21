@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>네온 파동 수조 & 이중 슬릿 — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#04070e; --panel:rgba(10,15,28,0.84); --border:rgba(148,163,184,0.22); --ink:#f4f7ff; --muted:#94a3b8; --cyan:#38bdf8; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; user-select:none; }
+    canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; }
+    .hud { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
+    .box { pointer-events:auto; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:8px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .title { font-weight:900; font-size:0.92rem; }
+    .sub { font-size:0.74rem; color:var(--muted); }
+    .btn { min-height:34px; padding:0 11px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); font-weight:700; font-size:0.76rem; cursor:pointer; white-space:nowrap; }
+    .btn.is-on { background:var(--cyan); border-color:var(--cyan); color:#04131d; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="220" height="140" aria-label="2D 파동 방정식 수조 시뮬레이션"></canvas>
+  <header class="hud">
+    <div class="box">
+      <span class="title">네온 파동 수조</span>
+      <span class="sub">화면을 문질러 물결을 일으키세요</span>
+    </div>
+    <div class="box">
+      <button class="btn is-on" type="button" id="btn-rain">빗방울</button>
+      <button class="btn" type="button" id="btn-slit">이중 슬릿 간섭</button>
+      <button class="btn" type="button" id="btn-theme">색감: 심해</button>
+      <button class="btn" type="button" id="btn-clear">잔잔하게</button>
+    </div>
+  </header>
+
+  <script>
+    (() => {
+      const W = 220, H = 140;
+      let cur = new Float32Array(W * H);
+      let prev = new Float32Array(W * H);
+      const wall = new Uint8Array(W * H);
+
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+      const img = ctx.createImageData(W, H);
+      const d32 = new Uint32Array(img.data.buffer);
+
+      let rain = true;
+      let slitMode = false;
+      let themeIdx = 0;
+      const THEMES = ['심해', '마그마', '오로라'];
+      let drawing = false, px = 0, py = 0;
+
+      const abgr = (r, g, b) => (255 << 24) | (b << 16) | (g << 8) | r;
+
+      function drop(cx, cy, amp = 260, rad = 3) {
+        for (let dy = -rad; dy <= rad; dy++) {
+          for (let dx = -rad; dx <= rad; dx++) {
+            const x = cx + dx, y = cy + dy;
+            if (x > 1 && x < W - 2 && y > 1 && y < H - 2 && dx * dx + dy * dy <= rad * rad) {
+              if (!wall[y * W + x]) cur[y * W + x] = amp;
+            }
+          }
+        }
+      }
+
+      function setupSlit(on) {
+        wall.fill(0);
+        if (!on) return;
+        const bx = Math.floor(W * 0.42);
+        const s1 = Math.floor(H * 0.36);
+        const s2 = Math.floor(H * 0.64);
+        for (let y = 0; y < H; y++) {
+          if (Math.abs(y - s1) <= 5 || Math.abs(y - s2) <= 5) continue;
+          wall[y * W + bx] = 1;
+          wall[y * W + bx + 1] = 1;
+        }
+      }
+
+      function mapPtr(e) {
+        const r = canvas.getBoundingClientRect();
+        px = Math.floor(((e.clientX - r.left) / r.width) * W);
+        py = Math.floor(((e.clientY - r.top) / r.height) * H);
+      }
+      canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture?.(e.pointerId); drawing = true; mapPtr(e); drop(px, py, 320, 4); });
+      canvas.addEventListener('pointermove', (e) => { if (!drawing) return; mapPtr(e); drop(px, py, 220, 3); });
+      window.addEventListener('pointerup', () => { drawing = false; });
+
+      const rainBtn = document.getElementById('btn-rain');
+      rainBtn.addEventListener('click', () => { rain = !rain; rainBtn.classList.toggle('is-on', rain); });
+      const slitBtn = document.getElementById('btn-slit');
+      slitBtn.addEventListener('click', () => {
+        slitMode = !slitMode;
+        slitBtn.classList.toggle('is-on', slitMode);
+        setupSlit(slitMode);
+        cur.fill(0); prev.fill(0);
+      });
+      const themeBtn = document.getElementById('btn-theme');
+      themeBtn.addEventListener('click', () => {
+        themeIdx = (themeIdx + 1) % THEMES.length;
+        themeBtn.textContent = `색감: ${THEMES[themeIdx]}`;
+      });
+      document.getElementById('btn-clear').addEventListener('click', () => { cur.fill(0); prev.fill(0); });
+
+      let frame = 0;
+      function tick() {
+        frame++;
+        if (slitMode) {
+          // Plane wave emitter on the left
+          const val = Math.sin(frame * 0.34) * 260;
+          for (let y = 6; y < H - 6; y++) cur[y * W + 6] = val;
+        } else if (rain && frame % 16 === 0) {
+          drop(10 + Math.floor(Math.random() * (W - 20)), 10 + Math.floor(Math.random() * (H - 20)), 260, 3);
+        }
+
+        // 2D Wave Equation
+        for (let y = 1; y < H - 1; y++) {
+          const row = y * W;
+          for (let x = 1; x < W - 1; x++) {
+            const i = row + x;
+            if (wall[i]) { prev[i] = 0; continue; }
+            const v = ((cur[i - 1] + cur[i + 1] + cur[i - W] + cur[i + W]) * 0.5) - prev[i];
+            prev[i] = v * 0.985;
+          }
+        }
+        const tmp = cur; cur = prev; prev = tmp;
+
+        // Render with caustic shading
+        for (let i = 0; i < W * H; i++) {
+          if (wall[i]) { d32[i] = abgr(220, 232, 248); continue; }
+          const v = cur[i];
+          const c = Math.max(0, Math.min(255, Math.floor(Math.abs(v) * 1.45)));
+          const pos = v > 0;
+          if (themeIdx === 0) {
+            d32[i] = abgr(Math.min(255, 6 + (pos ? c * 0.45 : c * 0.12)), Math.min(255, 14 + (pos ? c * 0.92 : c * 0.45)), Math.min(255, 30 + c));
+          } else if (themeIdx === 1) {
+            d32[i] = abgr(Math.min(255, 22 + c), Math.min(255, 8 + (pos ? c * 0.65 : c * 0.18)), Math.min(255, 10 + (pos ? c * 0.25 : 0)));
+          } else {
+            d32[i] = abgr(Math.min(255, 14 + (pos ? c * 0.35 : c * 0.78)), Math.min(255, 12 + (pos ? c * 0.92 : c * 0.25)), Math.min(255, 28 + c));
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        requestAnimationFrame(tick);
+      }
+
+      drop(Math.floor(W / 2), Math.floor(H / 2), 340, 5);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>미니 태양계 중력 샌드박스 — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#03050c; --panel:rgba(10,14,26,0.85); --border:rgba(148,163,184,0.22); --ink:#f4f7ff; --muted:#94a3b8; --gold:#fbbf24; --cyan:#38bdf8; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; user-select:none; }
+    canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; }
+    .hud { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
+    .box { pointer-events:auto; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:8px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .title { font-weight:900; font-size:0.92rem; }
+    .sub { font-size:0.74rem; color:var(--muted); }
+    .btn { min-height:34px; padding:0 11px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); font-weight:700; font-size:0.76rem; cursor:pointer; white-space:nowrap; }
+    .btn.is-on { background:var(--gold); border-color:var(--gold); color:#141004; }
+    .mono { font-family:"IBM Plex Mono",monospace; }
+  </style>
+</head>
+<body>
+  <canvas id="c" aria-label="N-체 중력 궤도 샌드박스 캔버스"></canvas>
+  <header class="hud">
+    <div class="box">
+      <span class="title">미니 태양계 샌드박스</span>
+      <span class="sub">드래그해서 행성을 새총처럼 발사하세요</span>
+      <span class="mono sub" id="cnt" style="color:#fbbf24">천체 0개</span>
+    </div>
+    <div class="box">
+      <button class="btn is-on" type="button" data-mass="18">지구급</button>
+      <button class="btn" type="button" data-mass="120">목성급</button>
+      <button class="btn" type="button" data-mass="900">항성</button>
+      <button class="btn" type="button" id="btn-solar">태양계</button>
+      <button class="btn" type="button" id="btn-binary">쌍성계</button>
+      <button class="btn" type="button" id="btn-clear">초기화</button>
+    </div>
+  </header>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+      const cntEl = document.getElementById('cnt');
+      let w = 0, h = 0;
+
+      const G = 0.55;
+      let bodies = [];
+      let spawnMass = 18;
+      let drag = null;
+
+      const COLORS = ['#38bdf8', '#34d399', '#f472b6', '#a78bfa', '#fb923c', '#facc15'];
+
+      function radiusOf(m) {
+        return Math.max(4, Math.min(26, Math.pow(m, 0.34) * 2.1));
+      }
+
+      function addBody(x, y, vx, vy, m, color) {
+        bodies.push({
+          x, y, vx, vy, m,
+          r: radiusOf(m),
+          color: color || (m >= 600 ? '#facc15' : COLORS[bodies.length % COLORS.length]),
+          trail: []
+        });
+      }
+
+      function loadSolar() {
+        bodies = [];
+        const cx = w / 2, cy = h / 2;
+        addBody(cx, cy, 0, 0, 1200, '#facc15');
+        [
+          { d: 95, m: 12, c: '#38bdf8' },
+          { d: 155, m: 22, c: '#34d399' },
+          { d: 225, m: 55, c: '#fb923c' },
+          { d: 300, m: 18, c: '#a78bfa' }
+        ].forEach((p, idx) => {
+          const v = Math.sqrt((G * 1200) / p.d);
+          const ang = idx * 1.4;
+          addBody(cx + Math.cos(ang) * p.d, cy + Math.sin(ang) * p.d, -Math.sin(ang) * v, Math.cos(ang) * v, p.m, p.c);
+        });
+      }
+
+      function loadBinary() {
+        bodies = [];
+        const cx = w / 2, cy = h / 2;
+        const sep = 85;
+        const v = Math.sqrt((G * 900) / (sep * 4));
+        addBody(cx - sep, cy, 0, -v, 900, '#facc15');
+        addBody(cx + sep, cy, 0, v, 900, '#38bdf8');
+        addBody(cx, cy - 230, 2.05, 0, 20, '#f472b6');
+        addBody(cx, cy + 250, -1.95, 0, 20, '#34d399');
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (bodies.length === 0) loadSolar();
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture?.(e.pointerId);
+        drag = { sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY };
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        drag.cx = e.clientX; drag.cy = e.clientY;
+      });
+      window.addEventListener('pointerup', () => {
+        if (!drag) return;
+        const vx = (drag.sx - drag.cx) * 0.032;
+        const vy = (drag.sy - drag.cy) * 0.032;
+        addBody(drag.sx, drag.sy, vx, vy, spawnMass);
+        drag = null;
+      });
+
+      document.querySelectorAll('[data-mass]').forEach((b) => {
+        b.addEventListener('click', () => {
+          spawnMass = Number(b.dataset.mass);
+          document.querySelectorAll('[data-mass]').forEach((x) => x.classList.toggle('is-on', x === b));
+        });
+      });
+      document.getElementById('btn-solar').addEventListener('click', loadSolar);
+      document.getElementById('btn-binary').addEventListener('click', loadBinary);
+      document.getElementById('btn-clear').addEventListener('click', () => { bodies = []; });
+
+      function tick() {
+        ctx.fillStyle = '#03050c';
+        ctx.fillRect(0, 0, w, h);
+
+        // N-body gravity + inelastic merge collisions
+        for (let i = 0; i < bodies.length; i++) {
+          for (let j = i + 1; j < bodies.length; j++) {
+            const a = bodies[i], b = bodies[j];
+            if (!a || !b) continue;
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < a.r + b.r) {
+              // Merge into heavier body
+              const totalM = a.m + b.m;
+              const big = a.m >= b.m ? a : b;
+              big.vx = (a.vx * a.m + b.vx * b.m) / totalM;
+              big.vy = (a.vy * a.m + b.vy * b.m) / totalM;
+              big.x = (a.x * a.m + b.x * b.m) / totalM;
+              big.y = (a.y * a.m + b.y * b.m) / totalM;
+              big.m = totalM;
+              big.r = radiusOf(totalM);
+              if (totalM >= 600) big.color = '#facc15';
+              bodies.splice(big === a ? j : i, 1);
+              j--;
+              continue;
+            }
+            const f = (G * a.m * b.m) / (dist * dist + 140);
+            const fx = (f * dx) / dist;
+            const fy = (f * dy) / dist;
+            a.vx += fx / a.m; a.vy += fy / a.m;
+            b.vx -= fx / b.m; b.vy -= fy / b.m;
+          }
+        }
+
+        // Update positions & draw
+        for (const b of bodies) {
+          b.x += b.vx; b.y += b.vy;
+          b.trail.push([b.x, b.y]);
+          if (b.trail.length > 90) b.trail.shift();
+
+          if (b.trail.length > 2) {
+            ctx.strokeStyle = b.color;
+            ctx.globalAlpha = 0.36;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            b.trail.forEach(([tx, ty], idx) => {
+              if (idx === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+            });
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+
+          // Luminous halo for stars
+          if (b.m >= 600) {
+            const g = ctx.createRadialGradient(b.x, b.y, b.r * 0.4, b.x, b.y, b.r * 2.8);
+            g.addColorStop(0, b.color);
+            g.addColorStop(1, 'rgba(250,204,21,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 2.8, 0, Math.PI * 2); ctx.fill();
+          }
+
+          ctx.fillStyle = b.color;
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Slingshot launch preview
+        if (drag) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.moveTo(drag.sx, drag.sy); ctx.lineTo(drag.cx, drag.cy); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(drag.sx, drag.sy, radiusOf(spawnMass), 0, Math.PI * 2); ctx.fill();
+        }
+
+        cntEl.textContent = `천체 ${bodies.length}개`;
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>
