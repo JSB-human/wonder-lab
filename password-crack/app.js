@@ -652,19 +652,18 @@ minji jiwoo seoyeon minjun seojun hayoon doyun`.split(/\s+/);
   function estimate(password) {
     const hangul = /[\u1100-\u11ff\u3131-\u318e\uac00-\ud7a3]/.test(password);
     const keys = hangul ? hangulToKeys(password) : password;
-    const head = keys.slice(0, ANALYZE_MAX);
-    const tail = keys.slice(ANALYZE_MAX);
+    // long inputs are analysed in 64-character chunks (patterns spanning a chunk edge are missed)
     memoBase.clear();
-    const res = mostGuessable(head);
-    let guesses = res.guesses;
-    const sequence = res.sequence;
-    if (tail) {
-      const extra = { pattern: 'brute', i: head.length, j: keys.length - 1, token: tail, truncated: true };
-      extra.guesses = Math.min(1e300, cardinality(tail) ** tail.length);
-      guesses = Math.min(1e300, guesses * extra.guesses);
-      sequence.push(extra);
+    let guesses = 1;
+    const sequence = [];
+    for (let at = 0; at < keys.length; at += ANALYZE_MAX) {
+      const chunk = keys.slice(at, at + ANALYZE_MAX);
+      const res = mostGuessable(chunk);
+      guesses = Math.min(1e300, guesses * res.guesses);
+      res.sequence.forEach((m) => sequence.push({ ...m, i: m.i + at, j: m.j + at }));
     }
-    return { guesses, log10: Math.log10(Math.max(1, guesses)), sequence, keys, hangul, truncated: !!tail };
+    const truncated = keys.length > ANALYZE_MAX;
+    return { guesses, log10: Math.log10(Math.max(1, guesses)), sequence, keys, hangul, truncated };
   }
 
   /* ---------- attack scenarios ---------- */
@@ -851,13 +850,13 @@ minji jiwoo seoyeon minjun seojun hayoon doyun`.split(/\s+/);
 
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mask = (s) => '•'.repeat([...s].length);
-  const guessText = (g) => `${fmtBig(g)}번`;
+  const guessText = (g) => `${fmtBig(g)}${g >= 1e4 ? ' ' : ''}번`;
 
   function renderScenarios(guesses) {
     $('scen-list').innerHTML = scenarios({ gpus, fast }).map((s) => {
       const t = fmtDuration(guesses / s.rate);
       const secs = guesses / s.rate;
-      const tone = secs < DAY ? 'bad' : secs < 100 * YEAR ? 'mid' : 'good';
+      const tone = secs < YEAR ? 'bad' : secs < 1000 * YEAR ? 'mid' : 'good';
       return `<li class="scen scen--${tone}">
         <div class="scen__top"><span class="scen__name">${s.name}</span><strong class="scen__time">${t}</strong></div>
         <p class="scen__note"><span class="mono">${s.rateText}</span> · ${s.note}</p>
@@ -892,7 +891,7 @@ minji jiwoo seoyeon minjun seojun hayoon doyun`.split(/\s+/);
 
     const notes = [];
     if (est.hangul) notes.push('한글로 입력됐어요. 대부분의 사이트는 한글 비밀번호를 받지 않으니, 영문 모드에서 같은 자리를 눌렀을 때의 글자로 분석했어요.');
-    if (est.truncated) notes.push(`앞 ${ANALYZE_MAX}글자까지만 패턴을 찾고, 나머지는 패턴 없는 문자로 셌어요.`);
+    if (est.truncated) notes.push(`길어서 ${ANALYZE_MAX}글자씩 나눠 분석했어요. 나눈 경계에 걸친 패턴은 놓칠 수 있어요.`);
     $('notes').innerHTML = notes.map((t) => `<p>${esc(t)}</p>`).join('');
     $('notes').hidden = !notes.length;
 
@@ -907,7 +906,7 @@ minji jiwoo seoyeon minjun seojun hayoon doyun`.split(/\s+/);
       return `<li class="part" style="--c:${PATTERN_COLOR[m.pattern]}">
         <div class="part__top"><span class="part__tok mono">${show(m.token)}</span>${ko}<span class="part__g mono">${guessText(m.guesses)}</span></div>
         <p class="part__title">${esc(d.title)}</p>
-        <p class="part__text">${esc(visible ? d.text : d.text.replace(/'[^']*'/g, "'••'"))}</p>
+        <p class="part__text">${esc(visible ? d.text : d.text.replace(/'[^']*'/g, "'••'").replace(/\d{1,4}(?=년|월|일)/g, '••'))}</p>
       </li>`;
     }).join('');
     $('parts-math').textContent = est.sequence.length > 1
@@ -973,7 +972,7 @@ minji jiwoo seoyeon minjun seojun hayoon doyun`.split(/\s+/);
     phrase = makePassphrase(words, rng);
     $('pp-words').innerHTML = phrase.words.map((w) => `<span class="pp-word"><b>${esc(w.word)}</b><small class="mono">${esc(w.keys)}</small></span>`).join('');
     $('pp-keys').textContent = phrase.keys;
-    $('pp-bits').textContent = `${PHRASE_WORDS.length.toLocaleString('ko-KR')}^${words} = 약 ${fmtBig(phrase.space)}가지 ≈ ${phrase.bits.toFixed(1)}비트`;
+    $('pp-bits').textContent = `${PHRASE_WORDS.length.toLocaleString('ko-KR')}^${words} = 약 ${fmtBig(phrase.space)} 가지 ≈ ${phrase.bits.toFixed(1)}비트`;
     renderPhraseTimes();
   }
   $('pp-count').addEventListener('input', (e) => {

@@ -3,174 +3,123 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>한국판 무한 조합 연금술 — 이상한 실험실</title>
-  <meta name="description" content="물·불·흙·바람으로 시작해 라면, 치킨, 강남, 야근, 퇴근, 블랙홀까지 숨겨진 도감을 채우세요.">
+  <title>한국식 조합 연금술: 물·불·흙·바람에서 우주정거장까지</title>
+  <meta name="description" content="물·불·흙·바람 네 가지로 시작해 비빔밥, 김장, 한글, 판소리, 우주정거장까지. 원소를 끌어다 겹치거나 두 번 눌러 합치며 290여 개의 도감을 채우는 조합 게임.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="한국판 무한 조합 연금술 — 이상한 실험실">
-  <meta property="og:description" content="물·불·흙·바람으로 시작해 라면, 치킨, 강남, 야근, 퇴근, 블랙홀까지 숨겨진 도감을 채우세요.">
+  <meta property="og:title" content="한국식 조합 연금술: 물·불·흙·바람에서 우주정거장까지">
+  <meta property="og:description" content="물·불·흙·바람 네 가지로 시작해 비빔밥, 김장, 한글, 판소리, 우주정거장까지. 원소를 끌어다 겹치거나 두 번 눌러 합치며 290여 개의 도감을 채우는 조합 게임.">
   <meta property="og:image" content="../og/alchemy.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="한국판 무한 조합 연금술 — 이상한 실험실">
-  <meta name="twitter:description" content="물·불·흙·바람으로 시작해 라면, 치킨, 강남, 야근, 퇴근, 블랙홀까지 숨겨진 도감을 채우세요.">
+  <meta name="twitter:title" content="한국식 조합 연금술: 물·불·흙·바람에서 우주정거장까지">
+  <meta name="twitter:description" content="물·불·흙·바람 네 가지로 시작해 비빔밥, 김장, 한글, 판소리, 우주정거장까지. 원소를 끌어다 겹치거나 두 번 눌러 합치며 290여 개의 도감을 채우는 조합 게임.">
   <meta name="twitter:image" content="../og/alchemy.png">
-  <!-- /wl:meta -->
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#0d1018; --card:#151a28; --border:#27314a; --ink:#f4f6fb; --muted:#94a3b8; --accent:#fbbf24; --mint:#2dd4bf; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.5; }
-    .wrap { max-width:860px; margin:0 auto; padding:22px 16px 90px; display:grid; gap:18px; }
-    .mono { font-family:"IBM Plex Mono",monospace; }
-    header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px; }
-    h1 { margin:0; font-size:clamp(1.6rem,5vw,2.3rem); font-weight:900; letter-spacing:-0.03em; }
-    .prog { font-weight:700; color:var(--accent); font-size:0.95rem; }
-    .cauldron { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; display:grid; gap:14px; text-align:center; }
-    .slots { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; }
-    .slot { min-height:64px; border-radius:12px; border:2px dashed var(--border); background:#0f1420; display:grid; place-items:center; font-weight:800; font-size:1.05rem; cursor:pointer; padding:8px; }
-    .slot.is-filled { border-style:solid; border-color:var(--accent); color:var(--accent); }
-    .plus { font-size:1.5rem; font-weight:900; color:var(--muted); }
-    .result-banner { min-height:42px; display:grid; place-items:center; font-size:0.92rem; font-weight:700; color:var(--mint); }
-    .tools { display:flex; gap:8px; justify-content:center; }
-    .t-btn { min-height:38px; padding:0 14px; border-radius:8px; border:1px solid var(--border); background:#1d2436; color:var(--ink); font-weight:700; font-size:0.82rem; cursor:pointer; }
-    .shelf { display:flex; flex-wrap:wrap; gap:8px; }
-    .el-chip { min-height:42px; padding:0 14px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--ink); font-weight:700; font-size:0.9rem; cursor:pointer; transition:transform 80ms ease, border-color 120ms ease; }
-    .el-chip:hover { border-color:var(--accent); transform:translateY(-1px); }
-    .el-chip.is-new { border-color:var(--mint); box-shadow:0 0 12px rgba(45,212,191,0.3); }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main class="wrap">
-    <header>
-      <div>
-        <h1>한국판 무한 조합 연금술</h1>
-        <p style="margin:4px 0 0;color:#94a3b8;font-size:0.88rem">아래 원소 2개를 차례로 눌러 새로운 개념을 발견하세요.</p>
+  <header class="top">
+    <div class="top__row">
+      <div class="top__title">
+        <span class="eyebrow mono">이상한 실험실 · 조합 도감</span>
+        <h1>한국식 조합 연금술</h1>
       </div>
-      <div class="mono prog" id="prog">4 / 40 발견</div>
-    </header>
+      <div class="top__actions">
+        <button class="btn btn--hint" type="button" id="btn-hint" aria-describedby="hint-out">💡 <span id="hint-label">힌트</span></button>
+        <button class="btn" type="button" id="btn-share">공유</button>
+        <button class="btn btn--ghost" type="button" id="btn-reset" aria-label="진행 기록 처음부터 다시 하기">처음부터</button>
+      </div>
+    </div>
+    <div class="progress" aria-label="발견 진행도">
+      <div class="progress__bar" role="progressbar" id="prog-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="prog-fill"></i></div>
+      <span class="mono progress__num"><strong id="prog-found">4</strong> / <span id="prog-total">0</span> 발견</span>
+    </div>
+  </header>
 
-    <section class="cauldron" aria-label="원소 조합 솥">
-      <div class="slots">
-        <button class="slot" type="button" id="slot-a">첫 번째 원소</button>
-        <span class="plus">+</span>
-        <button class="slot" type="button" id="slot-b">두 번째 원소</button>
+  <main class="lab">
+    <section class="bench" aria-label="실험대">
+      <div class="board" id="board" aria-label="실험대: 원소를 놓고 겹쳐서 합치는 곳">
+        <p class="board__empty" id="board-empty">오른쪽(아래) 원소를 <strong>끌어다 놓고</strong> 서로 겹쳐 보세요.<br>끌기가 불편하면 원소 두 개를 <strong>차례로 눌러도</strong> 합쳐져요.</p>
+        <div class="board__tools">
+          <button class="chip" type="button" id="btn-starters">기본 4원소 놓기</button>
+          <button class="chip" type="button" id="btn-clear">실험대 비우기</button>
+        </div>
       </div>
-      <div class="result-banner" id="msg" aria-live="polite">물, 불, 흙, 바람으로 시작해 보세요!</div>
-      <div class="tools">
-        <button class="t-btn" type="button" id="btn-hint">힌트 보기</button>
-        <button class="t-btn" type="button" id="btn-reset">초기화</button>
+
+      <div class="selbar" id="selbar" aria-live="polite">
+        <div class="selbar__info" id="sel-info">
+          <span class="selbar__hint">원소를 하나 고르면 설명이 여기에 나와요.</span>
+        </div>
+        <div class="selbar__btns" id="sel-btns" hidden>
+          <button class="chip" type="button" id="btn-self">같은 것끼리 합치기</button>
+          <button class="chip" type="button" id="btn-place">실험대에 놓기</button>
+          <button class="chip chip--ghost" type="button" id="btn-cancel">취소</button>
+        </div>
       </div>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <p class="hint-out" id="hint-out" aria-live="polite"></p>
+
+      <details class="goals" id="goals" open>
+        <summary><span>목표</span> <span class="mono" id="goals-count">0 / 0</span></summary>
+        <p class="goals__lead">꼭 하지 않아도 되는 도전 과제예요. 재료를 거슬러 올라가 보세요.</p>
+        <ul class="goals__list" id="goals-list"></ul>
+      </details>
     </section>
 
-    <section class="shelf" id="shelf" aria-label="발견한 원소 도감"></section>
+    <section class="shelf" aria-label="발견한 원소 도감">
+      <div class="shelf__head">
+        <label class="search">
+          <span class="sr-only">원소 이름 검색</span>
+          <input type="search" id="search" placeholder="원소 찾기" autocomplete="off" enterkeyhint="search">
+        </label>
+        <label class="sort">
+          <span class="sr-only">정렬</span>
+          <select id="sort">
+            <option value="new">최근 발견 순</option>
+            <option value="old">발견 순</option>
+            <option value="abc">가나다 순</option>
+          </select>
+        </label>
+      </div>
+      <div class="cats" id="cats" role="group" aria-label="분류로 거르기"></div>
+      <div class="inv" id="inv" role="group" aria-label="가진 원소"></div>
+      <p class="shelf__foot">흐리게 보이는 원소는 더 만들 수 있는 게 없는 원소예요. 진행 상황은 이 기기에만 저장돼요.</p>
+    </section>
   </main>
 
-  <script>
-    (() => {
-      const RECIPES = [
-        ['물', '불', '증기'], ['물', '흙', '진흙'], ['불', '흙', '용암'], ['물', '바람', '비'],
-        ['증기', '바람', '구름'], ['불', '바람', '연기'], ['용암', '물', '돌'], ['구름', '불', '번개'],
-        ['흙', '비', '식물'], ['식물', '시간', '나무'], ['식물', '불', '재'], ['식물', '물', '쌀'],
-        ['돌', '바람', '모래'], ['모래', '불', '유리'], ['돌', '불', '금속'], ['금속', '번개', '전기'],
-        ['진흙', '불', '벽돌'], ['벽돌', '벽돌', '집'], ['집', '집', '서울'], ['서울', '전기', '강남'],
-        ['쌀', '물', '밥'], ['밥', '불', '누룽지'], ['식물', '바람', '밀가루'], ['밀가루', '물', '면'],
-        ['면', '불', '라면'], ['라면', '구름', '야식'], ['식물', '식물', '숲'], ['숲', '불', '숯불'],
-        ['숯불', '야식', '치킨'], ['물', '숯불', '커피'], ['커피', '전기', '개발자'], ['개발자', '커피', '야근'],
-        ['야근', '전기', '월급'], ['월급', '서울', '퇴근'], ['유리', '전기', '스마트폰'], ['스마트폰', '야근', '번아웃'],
-        ['돌', '돌', '산'], ['산', '불', '화산'], ['구름', '구름', '하늘'], ['하늘', '불', '태양'],
-        ['하늘', '돌', '달'], ['태양', '달', '우주'], ['우주', '용암', '블랙홀']
-      ];
+  <div class="found" id="found" hidden>
+    <div class="found__card" role="dialog" aria-modal="false" aria-labelledby="found-name">
+      <span class="found__tag mono" id="found-tag">새로 발견!</span>
+      <div class="found__icon" id="found-icon" aria-hidden="true"></div>
+      <h2 class="found__name" id="found-name"></h2>
+      <p class="found__recipe mono" id="found-recipe"></p>
+      <p class="found__desc" id="found-desc"></p>
+      <button class="btn" type="button" id="found-ok">좋아요</button>
+    </div>
+  </div>
 
-      const BASE = ['물', '불', '흙', '바람'];
-      const ALL_TARGETS = new Set([...BASE, ...RECIPES.map((r) => r[2])]);
-      let found = JSON.parse(localStorage.getItem('wl_alchemy') || 'null') || [...BASE];
-      let selA = null;
-      let selB = null;
-      let latestNew = null;
+  <dialog class="confirm" id="confirm" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title">처음부터 다시 할까요?</h2>
+      <p>지금까지 발견한 <strong id="confirm-n">0</strong>개가 지워지고 물·불·흙·바람만 남아요. 되돌릴 수 없어요.</p>
+      <div class="confirm__btns">
+        <button class="btn btn--ghost" value="cancel" autofocus>그대로 둘게요</button>
+        <button class="btn btn--danger" value="ok">처음부터</button>
+      </div>
+    </form>
+  </dialog>
 
-      const slotA = document.getElementById('slot-a');
-      const slotB = document.getElementById('slot-b');
-      const msg = document.getElementById('msg');
-      const prog = document.getElementById('prog');
-      const shelf = document.getElementById('shelf');
-
-      function lookup(a, b) {
-        const hit = RECIPES.find(([x, y]) => (x === a && y === b) || (x === b && y === a));
-        return hit ? hit[2] : null;
-      }
-
-      function render() {
-        prog.textContent = `${found.length} / ${ALL_TARGETS.size} 발견`;
-        slotA.textContent = selA || '첫 번째 원소';
-        slotB.textContent = selB || '두 번째 원소';
-        slotA.classList.toggle('is-filled', Boolean(selA));
-        slotB.classList.toggle('is-filled', Boolean(selB));
-
-        shelf.innerHTML = '';
-        found.forEach((name) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `el-chip${name === latestNew ? ' is-new' : ''}`;
-          btn.textContent = name;
-          btn.addEventListener('click', () => pick(name));
-          shelf.appendChild(btn);
-        });
-      }
-
-      function pick(name) {
-        if (!selA) {
-          selA = name;
-          msg.textContent = `"${name}" 선택! 합칠 두 번째 원소를 고르세요.`;
-          render();
-          return;
-        }
-        selB = name;
-        const res = lookup(selA, selB);
-        if (res) {
-          if (!found.includes(res)) {
-            found.push(res);
-            latestNew = res;
-            localStorage.setItem('wl_alchemy', JSON.stringify(found));
-            msg.textContent = `새로운 발견!! ${selA} + ${selB} = [ ${res} ]`;
-          } else {
-            msg.textContent = `${selA} + ${selB} = ${res} (이미 발견함)`;
-          }
-        } else {
-          msg.textContent = `${selA} + ${selB} 조합은 아무 일도 일어나지 않았습니다.`;
-        }
-        selA = null;
-        selB = null;
-        render();
-      }
-
-      slotA.addEventListener('click', () => { selA = null; render(); });
-      slotB.addEventListener('click', () => { selB = null; render(); });
-
-      document.getElementById('btn-hint').addEventListener('click', () => {
-        const next = RECIPES.find(([a, b, r]) => found.includes(a) && found.includes(b) && !found.includes(r));
-        if (next) msg.textContent = `힌트: "${next[0]}" + "${next[1]}" 조합을 시도해 보세요!`;
-        else msg.textContent = '모든 원소를 다 발견하셨습니다! 연금술 마스터!';
-      });
-
-      document.getElementById('btn-reset').addEventListener('click', () => {
-        found = [...BASE];
-        selA = selB = latestNew = null;
-        localStorage.removeItem('wl_alchemy');
-        msg.textContent = '도감을 초기화했습니다.';
-        render();
-      });
-
-      render();
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+  <script src="../hub-back.js"></script>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>

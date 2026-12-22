@@ -157,8 +157,9 @@
   }
 
   function fmtRate(r, unit, kind) {
-    const per = (x) => (x >= 100 ? nf(Math.round(x)) : x >= 10 ? nf(x, 1) : nf(x, x >= 1 ? 2 : 3));
+    const per = (x) => (Number.isInteger(x) || x >= 100 ? nf(Math.round(x)) : x >= 10 ? nf(x, 1) : nf(x, x >= 1 ? 2 : 3));
     if (kind === 'won') return `초당 ${fmtWon(r)}`;
+    if (kind === 'km') return r < 1 ? `초당 약 ${nf(Math.round(r * 1000))}m` : `초당 ${per(r)}km`;
     if (unit === '번' && r < 5) return `분당 ${nf(r * 60)}번`;
     if (r < 1) {
       const every = 1 / r;
@@ -346,9 +347,12 @@
     const empty = logList.querySelector('.log__empty');
     if (empty) empty.remove();
     const li = document.createElement('li');
+    li.dataset.sec = String(sec);
     li.innerHTML = `<span class="log__time mono">${fmtClock(sec)}</span><span class="log__text"></span>`;
     li.querySelector('.log__text').textContent = text;
-    logList.prepend(li);
+    // newest first, kept in time order even when catching up after a hidden tab
+    const after = [...logList.children].find((el) => Number(el.dataset.sec) < sec);
+    logList.insertBefore(li, after || null);
     while (logList.children.length > 30) logList.lastElementChild.remove();
   }
 

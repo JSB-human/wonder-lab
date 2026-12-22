@@ -3,136 +3,164 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>내 인생을 점으로 보면 (4,680주) — 이상한 실험실</title>
-  <meta name="description" content="90년 인생을 4,680개의 주간 네모로 펼쳐 남은 주말, 남은 봄, 남은 식사 끼니를 확인하세요.">
+  <title>내 인생을 주 단위로: 한 칸이 한 주인 인생 달력</title>
+  <meta name="description" content="생년월일을 넣으면 지나온 주와 남은 주가 한 칸씩 펼쳐집니다. 2025년 생명표 기대여명, 입학·수능 같은 한국의 인생 단계, 남은 주말·보름달·설날까지 근거와 함께 보여 줘요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="내 인생을 점으로 보면 (4,680주) — 이상한 실험실">
-  <meta property="og:description" content="90년 인생을 4,680개의 주간 네모로 펼쳐 남은 주말, 남은 봄, 남은 식사 끼니를 확인하세요.">
+  <meta property="og:title" content="내 인생을 주 단위로: 한 칸이 한 주인 인생 달력">
+  <meta property="og:description" content="생년월일을 넣으면 지나온 주와 남은 주가 한 칸씩 펼쳐집니다. 2025년 생명표 기대여명, 입학·수능 같은 한국의 인생 단계, 남은 주말·보름달·설날까지 근거와 함께 보여 줘요.">
   <meta property="og:image" content="../og/life-weeks.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="내 인생을 점으로 보면 (4,680주) — 이상한 실험실">
-  <meta name="twitter:description" content="90년 인생을 4,680개의 주간 네모로 펼쳐 남은 주말, 남은 봄, 남은 식사 끼니를 확인하세요.">
+  <meta name="twitter:title" content="내 인생을 주 단위로: 한 칸이 한 주인 인생 달력">
+  <meta name="twitter:description" content="생년월일을 넣으면 지나온 주와 남은 주가 한 칸씩 펼쳐집니다. 2025년 생명표 기대여명, 입학·수능 같은 한국의 인생 단계, 남은 주말·보름달·설날까지 근거와 함께 보여 줘요.">
   <meta name="twitter:image" content="../og/life-weeks.png">
-  <!-- /wl:meta -->
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#faf7f0; --card:#ffffff; --border:#e5dfd2; --ink:#17181c; --muted:#63666e; --accent:#e04f2a; --past:#17181c; --now:#e04f2a; --future:#e2ddd2; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.5; }
-    .wrap { max-width:920px; margin:0 auto; padding:24px 16px 88px; display:grid; gap:20px; }
-    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
-    h1 { margin:0; font-size:clamp(1.7rem,5vw,2.5rem); font-weight:900; letter-spacing:-0.03em; }
-    .lead { margin:6px 0 0; color:var(--muted); font-size:0.92rem; }
-    .controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:14px; }
-    .controls label { font-size:0.86rem; font-weight:700; display:flex; align-items:center; gap:8px; }
-    .controls input { min-height:40px; padding:0 12px; border:1px solid var(--border); border-radius:8px; font:inherit; font-weight:700; }
-    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
-    .stat { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; }
-    .stat span { display:block; font-size:0.75rem; color:var(--muted); }
-    .stat strong { display:block; margin-top:4px; font-size:1.25rem; color:var(--ink); }
-    .stat strong.hi { color:var(--accent); }
-    .board { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; display:grid; gap:10px; }
-    .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:0.78rem; color:var(--muted); }
-    .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
-    canvas { display:block; width:100%; height:auto; }
-    @media (max-width:680px) { .stats { grid-template-columns:repeat(2,1fr); } }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <main class="wrap">
-    <header>
-      <h1>내 인생을 점으로 보면.</h1>
-      <p class="lead">90년 인생은 총 <strong>4,680개의 주(Week)</strong>로 이루어져 있습니다. 가로 1줄이 1년(52주)입니다.</p>
+    <header class="hero">
+      <span class="eyebrow mono">이상한 실험실 · 한 칸 = 한 주</span>
+      <h1>내 인생을 주 단위로.</h1>
+      <p class="lead">가로 한 줄이 한 살, 작은 네모 하나가 한 주예요. 지나온 주는 진하게, 이번 주는 반짝이게, 앞으로의 주는 비워 두었어요. 숫자는 겁주려는 게 아니라, 이번 주를 조금 더 아껴 보자는 뜻이에요.</p>
     </header>
 
-    <div class="controls">
-      <label>생년월일 <input type="date" id="dob" value="1998-05-15"></label>
-      <span class="mono" id="pct-text" style="margin-left:auto;font-weight:700;color:#e04f2a"></span>
-    </div>
+    <section class="card setup" aria-labelledby="setup-title">
+      <h2 class="sr-only" id="setup-title">내 정보</h2>
+      <div class="setup__row">
+        <label class="field">
+          <span class="field__label">생년월일</span>
+          <input type="date" id="dob" min="1900-01-01" required>
+        </label>
 
-    <div class="stats">
-      <div class="stat"><span>살아온 주 (Week)</span><strong class="mono" id="s-lived">-</strong></div>
-      <div class="stat"><span>남은 주말 횟수</span><strong class="mono hi" id="s-left">-</strong></div>
-      <div class="stat"><span>남은 봄(계절)</span><strong class="mono" id="s-springs">-</strong></div>
-      <div class="stat"><span>남은 식사 끼니</span><strong class="mono" id="s-meals">-</strong></div>
-    </div>
+        <fieldset class="seg">
+          <legend class="field__label">성별 <small>(기대여명에만 써요)</small></legend>
+          <label><input type="radio" name="sex" value="all" checked><span>선택 안 함</span></label>
+          <label><input type="radio" name="sex" value="female"><span>여자</span></label>
+          <label><input type="radio" name="sex" value="male"><span>남자</span></label>
+        </fieldset>
 
-    <section class="board" aria-label="90년 인생 4,680주 달력">
-      <div class="legend">
-        <span><i style="background:#17181c"></i>지나온 주</span>
-        <span><i style="background:#e04f2a"></i>바로 이번 주</span>
-        <span><i style="background:#e2ddd2"></i>앞으로 남은 주 (90세 기준)</span>
+        <fieldset class="seg">
+          <legend class="field__label">달력 길이</legend>
+          <label><input type="radio" name="basis" value="stat" checked><span>통계 평균</span></label>
+          <label><input type="radio" name="basis" value="90"><span>90세</span></label>
+          <label><input type="radio" name="basis" value="100"><span>100세</span></label>
+        </fieldset>
       </div>
-      <canvas id="c" width="840" height="1450" role="img" aria-label="4,680개의 점으로 표현된 90년 인생 주간 달력"></canvas>
+      <p class="setup__note">입력한 내용은 서버로 보내지 않고 <strong>이 기기의 브라우저에만</strong> 저장돼요. <button class="linkbtn" type="button" id="btn-forget">저장한 내용 지우기</button></p>
+    </section>
+
+    <p class="example-banner" id="example-banner" hidden>지금은 <strong>예시(1990년 5월 1일생)</strong>를 보여 주고 있어요. 위에 생년월일을 넣으면 내 달력으로 바뀌어요.</p>
+
+    <section class="summary" aria-live="polite">
+      <div class="big">
+        <span class="big__label">지금까지 살아온 주</span>
+        <strong class="big__num mono" id="s-weeks">-</strong>
+        <span class="big__sub" id="s-now">-</span>
+      </div>
+      <div class="big big--soft">
+        <span class="big__label" id="s-left-label">평균대로라면 앞으로</span>
+        <strong class="big__num mono" id="s-left">-</strong>
+        <span class="big__sub" id="s-left-sub">-</span>
+      </div>
+      <div class="lifebar" aria-hidden="true"><i id="s-bar"></i></div>
+      <p class="basis" id="s-basis"></p>
+    </section>
+
+    <section class="card grid-card" aria-labelledby="grid-title">
+      <div class="grid-head">
+        <h2 id="grid-title">한 칸에 한 주</h2>
+        <div class="layers" role="group" aria-label="겹쳐 보기">
+          <button class="layer" type="button" data-layer="school" aria-pressed="true"><i style="--c:var(--school)"></i>학교</button>
+          <button class="layer" type="button" data-layer="avg" aria-pressed="true"><i style="--c:var(--avg)"></i>통계 평균</button>
+          <button class="layer" type="button" data-layer="law" aria-pressed="true"><i style="--c:var(--law)"></i>제도</button>
+          <button class="layer" type="button" data-layer="mine" aria-pressed="true"><i style="--c:var(--mine)"></i>내 이정표</button>
+        </div>
+      </div>
+      <ul class="legend" aria-hidden="true">
+        <li><i class="sw sw--lived"></i>지나온 주</li>
+        <li><i class="sw sw--now"></i>이번 주</li>
+        <li><i class="sw sw--future"></i>앞으로의 주</li>
+        <li><i class="sw sw--e1"></i>초등학교</li>
+        <li><i class="sw sw--e2"></i>중학교</li>
+        <li><i class="sw sw--e3"></i>고등학교</li>
+        <li><i class="sw sw--ring"></i>이정표</li>
+      </ul>
+      <div class="grid-wrap" id="grid-wrap">
+        <canvas id="grid" tabindex="0" role="img" aria-describedby="grid-help"></canvas>
+        <div class="tip" id="tip" role="tooltip" hidden></div>
+      </div>
+      <p class="grid-help" id="grid-help">칸 위에 마우스를 올리거나 눌러 보면 그 주의 날짜와 나이가 나와요. 키보드로는 달력을 선택한 뒤 화살표 키로 움직일 수 있어요.</p>
+      <p class="sr-only" id="grid-live" aria-live="polite"></p>
+    </section>
+
+    <section class="card" aria-labelledby="ms-title">
+      <h2 id="ms-title">인생의 이정표</h2>
+      <p class="card__lead">학교 일정은 법이 정한 기본 입학 나이로 계산했어요(조기·유예 입학, 재수 등은 반영하지 않아요). <span class="tag tag--avg">평균</span> 표시는 요즘 사람들의 평균일 뿐, 꼭 그때 해야 한다는 뜻이 아니에요.</p>
+      <ol class="ms-list" id="ms-list"></ol>
+
+      <form class="add" id="add-form" autocomplete="off">
+        <h3>내 이정표 더하기</h3>
+        <div class="add__row">
+          <label class="field">
+            <span class="field__label">날짜</span>
+            <input type="date" id="add-date" required>
+          </label>
+          <label class="field field--grow">
+            <span class="field__label">무슨 날인가요?</span>
+            <input type="text" id="add-label" maxlength="30" placeholder="예: 첫 출근, 강아지를 만난 날" required>
+          </label>
+          <button class="btn" type="submit">더하기</button>
+        </div>
+        <p class="add__note">내 이정표도 이 기기에만 저장되고, 공유할 때 포함되지 않아요.</p>
+      </form>
+    </section>
+
+    <section aria-labelledby="left-title">
+      <h2 class="section-title" id="left-title">앞으로 남은 것들</h2>
+      <p class="section-lead" id="left-lead"></p>
+      <div class="cards" id="left-cards"></div>
+    </section>
+
+    <section aria-labelledby="past-title">
+      <h2 class="section-title" id="past-title">지금까지 지나온 것들</h2>
+      <div class="cards" id="past-cards"></div>
+    </section>
+
+    <section class="card share" aria-labelledby="share-title">
+      <h2 id="share-title">이번 주를 기록해 두기</h2>
+      <p class="card__lead">공유 문구에는 살아온 주 수만 들어가요. 생년월일은 직접 고를 때만 넣어요.</p>
+      <label class="check"><input type="checkbox" id="share-dob"> 생년월일도 함께 넣기</label>
+      <p class="share__preview" id="share-preview"></p>
+      <button class="btn btn--accent" type="button" id="btn-share">공유하기</button>
+    </section>
+
+    <section class="sources" aria-labelledby="src-title">
+      <h2 id="src-title">근거와 가정</h2>
+      <ul>
+        <li><strong>기대여명</strong>: 국가데이터처, 「2025년 생명표」(2026년 12월 9일 공표), 완전 생명표의 연령별 기대여명(남녀 전체·남자·여자, 0~100세). 만 나이 사이의 값은 앞뒤 나이를 직선으로 이어 계산했어요. 기대여명은 2025년의 연령별 사망 수준이 앞으로도 그대로라고 가정한 <em>평균</em>이고, 한 사람의 수명을 예측하지 않아요.</li>
+        <li><strong>평균 초혼 연령</strong>(남 33.9세, 여 31.6세): 국가데이터처, 「2025년 혼인·이혼 통계」(2026년 3월).</li>
+        <li><strong>첫째 아이 출산 때 평균 나이</strong>(어머니 33.2세, 아버지 35.4세): 국가데이터처, 「2025년 출생 통계」(2026년 8월).</li>
+        <li><strong>초등학교 입학</strong>: 초·중등교육법 제13조(만 6세가 된 날이 속하는 해의 다음 해 3월 1일 입학). 2009학년도부터 1~2월생도 같은 해 출생자와 함께 입학하도록 바뀌었고(교육과학기술부, 2008), 그 전에는 1~2월생이 한 해 먼저 입학했어요.</li>
+        <li><strong>대입 시험</strong>: 대학수학능력시험은 1993년(1994학년도)부터 치러졌고 보통 11월 중순이라, 11월 15일 무렵으로 표시했어요. 그 전은 학력고사·예비고사 시절이라 대략적인 시기만 표시했어요.</li>
+        <li><strong>국민연금 노령연금 지급 개시 나이</strong>: 국민연금공단 안내(1952년생 이전 60세, 1953~56년생 61세, 1957~60년생 62세, 1961~64년생 63세, 1965~68년생 64세, 1969년생부터 65세).</li>
+        <li><strong>정년</strong>: 고령자고용법 제19조(사업주는 정년을 60세 이상으로 정해야 함). <strong>성년</strong>: 민법 제4조(만 19세, 2013년 7월부터). <strong>선거권</strong>: 공직선거법(만 18세, 2020년부터. 그 전에는 2005년부터 만 19세, 그 이전 만 20세). 생일이 언제였는지에 맞춰 그때 기준으로 표시했어요. <strong>경로우대</strong>: 노인복지법(만 65세).</li>
+        <li><strong>설날·추석</strong>: 천문 계산(삭과 절기)으로 음력 날짜를 구했어요. 아주 드물게 하루 차이가 날 수 있어요. <strong>보름달</strong>: 삭망월 평균 29.53일로 나눈 값이에요.</li>
+        <li><strong>심장 박동·호흡·잠</strong>: 평생 평균 분당 80회, 호흡 분당 16회, 하루 8시간 수면으로 가정한 어림값이에요. 실제로는 사람마다, 나이마다 크게 달라요.</li>
+      </ul>
     </section>
   </main>
 
-  <script>
-    (() => {
-      const dobInput = document.getElementById('dob');
-      const canvas = document.getElementById('c');
-      const ctx = canvas.getContext('2d');
-      const TOTAL_YEARS = 90;
-      const COLS = 52;
-      const TOTAL_WEEKS = TOTAL_YEARS * COLS;
-
-      function render() {
-        const dob = new Date(dobInput.value || '1998-05-15');
-        const now = new Date();
-        const livedWeeks = Math.max(0, Math.min(TOTAL_WEEKS, Math.floor((now - dob) / (1000 * 60 * 60 * 24 * 7))));
-        const leftWeeks = Math.max(0, TOTAL_WEEKS - livedWeeks);
-        const pct = (livedWeeks / TOTAL_WEEKS) * 100;
-
-        document.getElementById('pct-text').textContent = `90년 중 ${pct.toFixed(1)}% 진행`;
-        document.getElementById('s-lived').textContent = `${livedWeeks.toLocaleString('ko-KR')}주`;
-        document.getElementById('s-left').textContent = `${leftWeeks.toLocaleString('ko-KR')}번`;
-        document.getElementById('s-springs').textContent = `${Math.floor(leftWeeks / 52)}번`;
-        document.getElementById('s-meals').textContent = `${(leftWeeks * 21).toLocaleString('ko-KR')}끼`;
-
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, w, h);
-
-        const padL = 44;
-        const padT = 18;
-        const cell = (w - padL - 12) / COLS;
-        const box = cell * 0.72;
-
-        ctx.font = '600 11px "IBM Plex Mono",monospace';
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'middle';
-
-        for (let y = 0; y < TOTAL_YEARS; y++) {
-          const py = padT + y * cell;
-          if (y % 5 === 0) {
-            ctx.fillStyle = '#63666e';
-            ctx.fillText(`${y}세`, padL - 8, py + box / 2);
-          }
-          for (let x = 0; x < COLS; x++) {
-            const idx = y * COLS + x;
-            const px = padL + x * cell;
-            if (idx < livedWeeks) ctx.fillStyle = '#17181c';
-            else if (idx === livedWeeks) ctx.fillStyle = '#e04f2a';
-            else ctx.fillStyle = '#e2ddd2';
-            ctx.fillRect(px, py, box, box);
-          }
-        }
-      }
-
-      dobInput.addEventListener('input', render);
-      render();
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+  <script src="../hub-back.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>

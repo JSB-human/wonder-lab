@@ -135,7 +135,7 @@
     { id: 'buenosaires', name: '부에노스아이레스', lat: -34.6037, lon: -58.3816 },
   ];
   const ANTI = 'anti';
-  const GAMMA = 2.5e-4; // illustrative damping (1/s)
+  const GAMMA = 5e-4; // illustrative damping (1/s)
 
   /* ==============================================================
    * FORMAT
@@ -146,7 +146,7 @@
     return h ? `${h}시간 ${m}분 ${r}초` : `${m}분 ${r}초`;
   }
   function clock(sec) {
-    const s = Math.floor(sec);
+    const s = Math.round(sec);
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
     const mm = String(m).padStart(h ? 2 : 1, '0'), ss = String(r).padStart(2, '0');
     return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
@@ -428,7 +428,7 @@
     const lab = (x, y, text, alignRight) => {
       c.font = '700 12px "Noto Sans KR", sans-serif';
       const tw = c.measureText(text).width;
-      const lx = alignRight ? x - tw - 10 : x + 10;
+      const lx = Math.max(6, Math.min(w - tw - 6, alignRight ? x - tw - 10 : x + 10));
       const ly = y - 14;
       c.fillStyle = 'rgba(3,6,13,0.8)';
       c.fillRect(lx - 5, ly - 10, tw + 10, 20);

@@ -273,11 +273,11 @@
     const p = Math.max(0, n - 1 - Math.floor(Math.log10(Math.abs(x))));
     return Number(x.toFixed(Math.min(p, 6))).toLocaleString('ko-KR', { maximumFractionDigits: Math.min(p, 6) });
   };
-  function koBig(x) { // 12345678 -> "1,235만"
-    if (x >= 1e12) return `${sig(x / 1e12)}조`;
-    if (x >= 1e8) return `${sig(x / 1e8)}억`;
-    if (x >= 1e4) return `${sig(x / 1e4)}만`;
-    return sig(x);
+  function koBig(x, n = 3) { // 12345678 -> "1,235만"
+    if (x >= 1e12) return `${sig(x / 1e12, n)}조`;
+    if (x >= 1e8) return `${sig(x / 1e8, n)}억`;
+    if (x >= 1e4) return `${sig(x / 1e4, n)}만`;
+    return sig(x, n);
   }
   function fmtTNT(J) {
     const mt = J / Impact.MT;
@@ -295,7 +295,7 @@
   function fmtYears(y) {
     if (y < 1 / 12) return `약 ${Math.max(1, Math.round(y * 365))}일에 한 번`;
     if (y < 1) return `약 ${Math.round(y * 12)}개월에 한 번`;
-    return `약 ${koBig(y)}년에 한 번`;
+    return `약 ${koBig(y, 2)}년에 한 번`;
   }
   const matName = (rho) => ({ 1000: '혜성 얼음', 2000: '가벼운 암석', 2700: '암석', 3000: '석질', 3300: '석질', 8000: '철' }[rho] || '암석');
 
@@ -507,7 +507,7 @@
         text = `${fmtTNT(blastE)}의 폭발이 하늘에서 일어나 분화구는 생기지 않지만, 유리창은 반경 ${fmtLen(glass)}까지 깨집니다.` +
           (wood > 0 ? ` 반경 ${fmtLen(wood)} 안의 목조 건물은 거의 무너집니다.` : '');
       } else if (blastE > 0.05 * Impact.MT) {
-        text = `${fmtTNT(blastE)}가 높은 하늘에서 풀립니다. 이 모델로는 지상 과압이 유리창 기준(6.9 kPa)에 못 미치지만, 실제 첼랴빈스크에서는 넓은 지역 유리창이 깨졌습니다.`;
+        text = `${fmtTNT(blastE)}가 높은 하늘에서 풀립니다. 이 모델로는 지상 과압이 유리창 기준(6.9 kPa)에 못 미치지만, 비슷한 규모였던 첼랴빈스크(약 500 kt, 고도 약 30 km)에서는 실제로 넓은 지역 유리창이 깨졌습니다. 이렇게 높은 폭발에서는 이 식이 피해를 작게 냅니다.`;
       } else {
         text = '하늘을 가르는 아주 밝은 불덩이(화구)로 보이고, 땅에는 큰 피해가 없습니다. 작은 운석 조각이 떨어질 수 있습니다.';
       }

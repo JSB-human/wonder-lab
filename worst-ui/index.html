@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>지옥의 회원가입: 최악의 UI 챌린지</title>
-  <meta name="description" content="도망가는 확인 버튼, 시소 볼륨 조절기, 끝없이 늘어나는 비밀번호 규칙까지! 6단계 최악의 UI를 뚫고 회원가입에 성공해 보세요.">
+  <meta name="description" content="도망가는 확인 버튼, 시소 볼륨 조절기, 끝없이 늘어나는 비밀번호 규칙, 1900년부터 굴리는 날짜 바퀴까지! 8단계 최악의 UI를 뚫고 회원가입에 성공해 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -12,13 +12,13 @@
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="지옥의 회원가입: 최악의 UI 챌린지">
-  <meta property="og:description" content="도망가는 확인 버튼, 시소 볼륨 조절기, 끝없이 늘어나는 비밀번호 규칙까지! 6단계 최악의 UI를 뚫고 회원가입에 성공해 보세요.">
+  <meta property="og:description" content="도망가는 확인 버튼, 시소 볼륨 조절기, 끝없이 늘어나는 비밀번호 규칙, 1900년부터 굴리는 날짜 바퀴까지! 8단계 최악의 UI를 뚫고 회원가입에 성공해 보세요.">
   <meta property="og:image" content="../og/worst-ui.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="지옥의 회원가입: 최악의 UI 챌린지">
-  <meta name="twitter:description" content="도망가는 확인 버튼, 시소 볼륨 조절기, 끝없이 늘어나는 비밀번호 규칙까지! 6단계 최악의 UI를 뚫고 회원가입에 성공해 보세요.">
+  <meta name="twitter:description" content="도망가는 확인 버튼, 시소 볼륨 조절기, 끝없이 늘어나는 비밀번호 규칙, 1900년부터 굴리는 날짜 바퀴까지! 8단계 최악의 UI를 뚫고 회원가입에 성공해 보세요.">
   <meta name="twitter:image" content="../og/worst-ui.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,227 +33,282 @@
         <span class="badge-warn">UX 지옥</span>
         <span class="hud__title">지옥의 회원가입</span>
       </div>
-      <div class="hud__stats" aria-live="polite">
-        <span class="stat"><span class="stat__k">단계</span> <strong class="mono" id="hud-stage">1/6</strong></span>
+      <div class="hud__stats">
+        <span class="stat"><span class="stat__k">단계</span> <strong class="mono" id="hud-stage">0/8</strong></span>
         <span class="stat"><span class="stat__k">시간</span> <strong class="mono" id="hud-time">00:00.0</strong></span>
         <span class="stat"><span class="stat__k">빡침</span> <strong class="mono stat__rage" id="hud-rage">0</strong></span>
       </div>
     </div>
-    <nav class="stage-nav" aria-label="단계 빠른 이동">
-      <div class="wrap stage-nav__row" id="stage-nav">
-        <button class="stage-pill is-active" type="button" data-goto="0">1. 전화번호</button>
-        <button class="stage-pill" type="button" data-goto="1">2. 비밀번호</button>
-        <button class="stage-pill" type="button" data-goto="2">3. 볼륨 시소</button>
-        <button class="stage-pill" type="button" data-goto="3">4. 약관 동의</button>
-        <button class="stage-pill" type="button" data-goto="4">5. 생년월일</button>
-        <button class="stage-pill" type="button" data-goto="5">6. 최종 버튼</button>
-      </div>
+    <nav class="stage-nav" aria-label="진행 단계">
+      <ol class="wrap stage-nav__row" id="stage-nav">
+        <li class="stage-pill" data-pill="0">1 인증번호</li>
+        <li class="stage-pill" data-pill="1">2 전화번호</li>
+        <li class="stage-pill" data-pill="2">3 비밀번호</li>
+        <li class="stage-pill" data-pill="3">4 볼륨</li>
+        <li class="stage-pill" data-pill="4">5 로봇 확인</li>
+        <li class="stage-pill" data-pill="5">6 약관</li>
+        <li class="stage-pill" data-pill="6">7 생년월일</li>
+        <li class="stage-pill" data-pill="7">8 가입 완료</li>
+      </ol>
     </nav>
   </header>
 
   <main class="wrap main">
-    <!-- STAGE 1: Slot Machine Phone Verification -->
-    <section class="card stage-panel" data-stage="0" aria-labelledby="s1-title">
+    <p class="visually-hidden" id="sr-status" aria-live="polite"></p>
+
+    <!-- INTRO -->
+    <section class="card" id="intro-panel" aria-labelledby="intro-title">
+      <div class="card__top">
+        <span class="step-chip mono">WELCOME</span>
+        <h1 class="card__title" id="intro-title">회원가입은 3분이면 끝나요. 아마도.</h1>
+        <p class="card__desc">세상에서 가장 불친절한 가입 양식 8단계를 통과하세요. 짜증 나게 만들었지만 <strong>불가능한 단계는 없습니다.</strong> 마우스, 터치, 키보드 모두 끝까지 갈 수 있어요.</p>
+      </div>
+      <ul class="intro-list">
+        <li>시계는 <strong>도전 시작</strong>을 누르는 순간부터 돕니다.</li>
+        <li>실수하거나 함정에 걸리면 <strong>빡침</strong>이 올라가고, 등급이 떨어집니다.</li>
+        <li>끝나면 단계별 기록표와 인내심 등급을 받습니다.</li>
+      </ul>
+      <p class="best-line" id="intro-best" hidden></p>
+      <div class="card__actions">
+        <button class="btn btn--primary btn--big" type="button" id="start-btn">도전 시작</button>
+      </div>
+    </section>
+
+    <!-- STAGE 1: Slot machine verification code -->
+    <section class="card stage-panel" data-stage="0" hidden aria-labelledby="s1-title">
       <div class="card__top">
         <span class="step-chip mono">STAGE 01</span>
-        <h1 class="card__title" id="s1-title">슬롯머신 본인 인증</h1>
-        <p class="card__desc">키패드가 고장 났습니다. 돌아가는 슬롯을 타이밍 맞춰 멈춰서 아래 인증번호를 완성하세요.</p>
+        <h2 class="card__title" id="s1-title" tabindex="-1">슬롯머신 본인 인증</h2>
+        <p class="card__desc">인증번호 입력 칸이 고장 났습니다. 돌아가는 숫자를 타이밍 맞춰 멈춰 아래 인증번호를 완성하세요.</p>
       </div>
-
       <div class="target-banner">
-        <span>목표 인증번호</span>
-        <strong class="mono target-code" id="s1-target">010-4829</strong>
+        <span>문자로 받은 인증번호</span>
+        <strong class="mono target-code" id="s1-target">0000</strong>
       </div>
-
       <div class="slot-grid" id="s1-slots">
-        <div class="slot-box" data-idx="0">
-          <div class="slot-digit mono" id="slot-d0">0</div>
-          <button class="btn btn--sm btn--yellow" type="button" data-slot-btn="0">멈춤</button>
-        </div>
-        <div class="slot-box" data-idx="1">
-          <div class="slot-digit mono" id="slot-d1">0</div>
-          <button class="btn btn--sm btn--yellow" type="button" data-slot-btn="1">멈춤</button>
-        </div>
-        <div class="slot-box" data-idx="2">
-          <div class="slot-digit mono" id="slot-d2">0</div>
-          <button class="btn btn--sm btn--yellow" type="button" data-slot-btn="2">멈춤</button>
-        </div>
-        <div class="slot-box" data-idx="3">
-          <div class="slot-digit mono" id="slot-d3">0</div>
-          <button class="btn btn--sm btn--yellow" type="button" data-slot-btn="3">멈춤</button>
-        </div>
+        <div class="slot-box" data-idx="0"><div class="slot-digit mono" id="slot-d0" aria-hidden="true">0</div><button class="btn btn--sm btn--yellow" type="button" data-slot-btn="0" aria-label="첫째 자리 멈춤">멈춤</button></div>
+        <div class="slot-box" data-idx="1"><div class="slot-digit mono" id="slot-d1" aria-hidden="true">0</div><button class="btn btn--sm btn--yellow" type="button" data-slot-btn="1" aria-label="둘째 자리 멈춤">멈춤</button></div>
+        <div class="slot-box" data-idx="2"><div class="slot-digit mono" id="slot-d2" aria-hidden="true">0</div><button class="btn btn--sm btn--yellow" type="button" data-slot-btn="2" aria-label="셋째 자리 멈춤">멈춤</button></div>
+        <div class="slot-box" data-idx="3"><div class="slot-digit mono" id="slot-d3" aria-hidden="true">0</div><button class="btn btn--sm btn--yellow" type="button" data-slot-btn="3" aria-label="넷째 자리 멈춤">멈춤</button></div>
       </div>
-
       <div class="card__actions">
-        <p class="taunt" id="s1-taunt">팁: 숫자가 어긋나면 '멈춤'을 다시 눌러 재도전하세요.</p>
+        <p class="taunt" id="s1-taunt" aria-live="polite">숫자가 어긋나면 '다시'를 눌러 재도전하세요.</p>
         <div class="btn-row">
-          <button class="btn btn--ghost" type="button" id="s1-slow">속도 늦추기 (자존심 -1)</button>
-          <button class="btn btn--primary" type="button" id="s1-next" disabled>다음 단계</button>
+          <button class="btn btn--ghost" type="button" id="s1-slow">속도 늦추기 (빡침 +1)</button>
         </div>
       </div>
     </section>
 
-    <!-- STAGE 2: Escalating Password Game -->
-    <section class="card stage-panel" data-stage="1" hidden aria-labelledby="s2-title">
+    <!-- STAGE 2: Phone number by sliders -->
+    <section class="card stage-panel" data-stage="1" hidden aria-labelledby="s2p-title">
       <div class="card__top">
         <span class="step-chip mono">STAGE 02</span>
-        <h2 class="card__title" id="s2-title">끝없이 늘어나는 비밀번호</h2>
-        <p class="card__desc">보안팀의 깐깐한 규칙을 모두 만족하는 비밀번호를 만드세요. 규칙을 맞출 때마다 새 규칙이 추가됩니다.</p>
+        <h2 class="card__title" id="s2p-title" tabindex="-1">슬라이더 전화번호</h2>
+        <p class="card__desc">숫자 키패드는 '구식'이라 없앴습니다. 슬라이더 두 개로 휴대폰 번호를 맞추세요. 하나는 거꾸로 가고, 하나는 갈수록 빨라집니다. 끝자리는 ± 버튼으로 다듬으세요.</p>
       </div>
+      <div class="target-banner">
+        <span>내 번호</span>
+        <strong class="mono target-code" id="s2p-target">010-0000-0000</strong>
+      </div>
+      <div class="phone-now mono" aria-live="polite" id="s2p-now">010-0000-0000</div>
+      <div class="phone-field">
+        <label class="field-label" for="s2p-a">가운데 네 자리 <span class="hint">(오른쪽으로 밀면 작아집니다)</span></label>
+        <div class="phone-row">
+          <button class="btn btn--sm btn--ghost step-btn" type="button" data-phone="a" data-dir="-1" aria-label="가운데 네 자리 1 줄이기">−</button>
+          <input class="range" id="s2p-a" type="range" min="0" max="9999" step="1" value="0">
+          <button class="btn btn--sm btn--ghost step-btn" type="button" data-phone="a" data-dir="1" aria-label="가운데 네 자리 1 늘리기">+</button>
+        </div>
+      </div>
+      <div class="phone-field">
+        <label class="field-label" for="s2p-b">끝 네 자리 <span class="hint">(제곱 눈금입니다. 행운을 빌어요)</span></label>
+        <div class="phone-row">
+          <button class="btn btn--sm btn--ghost step-btn" type="button" data-phone="b" data-dir="-1" aria-label="끝 네 자리 1 줄이기">−</button>
+          <input class="range" id="s2p-b" type="range" min="0" max="1000" step="1" value="0">
+          <button class="btn btn--sm btn--ghost step-btn" type="button" data-phone="b" data-dir="1" aria-label="끝 네 자리 1 늘리기">+</button>
+        </div>
+      </div>
+      <div class="card__actions">
+        <p class="taunt" id="s2p-taunt" aria-live="polite">± 버튼은 꾹 누르면 점점 빨라집니다.</p>
+        <div class="btn-row">
+          <button class="btn btn--primary" type="button" id="s2p-submit">이 번호로 인증</button>
+        </div>
+      </div>
+    </section>
 
+    <!-- STAGE 3: Escalating password -->
+    <section class="card stage-panel" data-stage="2" hidden aria-labelledby="s2-title">
+      <div class="card__top">
+        <span class="step-chip mono">STAGE 03</span>
+        <h2 class="card__title" id="s2-title" tabindex="-1">끝없이 늘어나는 비밀번호</h2>
+        <p class="card__desc">보안팀의 깐깐한 규칙을 모두 만족하는 비밀번호를 만드세요. 규칙을 맞출 때마다 새 규칙이 생깁니다. 그리고 보안팀은 마음이 자주 바뀝니다.</p>
+      </div>
       <div class="pw-input-wrap">
-        <label class="field-label" for="s2-input">비밀번호 입력</label>
-        <input class="text-input" id="s2-input" type="text" autocomplete="off" spellcheck="false" placeholder="여기에 입력하세요...">
+        <label class="field-label" for="s2-input">비밀번호 (다 보이게 해 드렸어요. 이것도 보안 정책입니다)</label>
+        <input class="text-input" id="s2-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="여기에 입력하세요" aria-describedby="s2-rules">
         <div class="pw-meta mono">
           <span id="s2-len">0자</span>
           <span id="s2-sum">숫자 합: 0</span>
         </div>
       </div>
-
-      <ul class="rule-list" id="s2-rules" aria-live="polite"></ul>
-
+      <ul class="rule-list" id="s2-rules"></ul>
       <div class="card__actions">
-        <p class="taunt" id="s2-taunt">규칙 1개부터 가볍게 시작해 볼까요?</p>
-        <button class="btn btn--primary" type="button" id="s2-next" disabled>다음 단계</button>
+        <p class="taunt" id="s2-taunt" aria-live="polite">규칙 1개부터 가볍게 시작해 볼까요?</p>
       </div>
     </section>
 
-    <!-- STAGE 3: Physics Seesaw Volume Control -->
-    <section class="card stage-panel" data-stage="2" hidden aria-labelledby="s3-title">
-      <div class="card__top">
-        <span class="step-chip mono">STAGE 03</span>
-        <h2 class="card__title" id="s3-title">시소 물리 볼륨 조절기</h2>
-        <p class="card__desc">알림음 볼륨을 정확히 <strong>70% ~ 76%</strong> 구간에 <strong>1.2초</strong> 동안 멈춰 세우세요.</p>
-      </div>
-
-      <div class="seesaw-wrap">
-        <div class="seesaw-hud mono">
-          <span>현재 볼륨 <strong id="s3-vol">50%</strong></span>
-          <span>유지 <strong id="s3-hold">0.0 / 1.2초</strong></span>
-        </div>
-        <canvas id="s3-canvas" width="600" height="240" role="img" aria-label="기울여서 볼륨 구슬을 목표 구간에 맞추는 물리 시소"></canvas>
-        <div class="seesaw-btns">
-          <button class="btn btn--yellow" type="button" id="s3-left">◀ 왼쪽</button>
-          <button class="btn btn--ghost" type="button" id="s3-flat">수평</button>
-          <button class="btn btn--yellow" type="button" id="s3-right">오른쪽 ▶</button>
-        </div>
-      </div>
-
-      <div class="card__actions">
-        <p class="taunt" id="s3-taunt">버튼을 꾹 누르거나 톡톡 눌러 구슬 속도를 제어하세요.</p>
-        <button class="btn btn--primary" type="button" id="s3-next" disabled>다음 단계</button>
-      </div>
-    </section>
-
-    <!-- STAGE 4: Cursed Terms of Service & Dodging Checkbox -->
-    <section class="card stage-panel" data-stage="3" hidden aria-labelledby="s4-title">
+    <!-- STAGE 4: Seesaw volume -->
+    <section class="card stage-panel" data-stage="3" hidden aria-labelledby="s3-title">
       <div class="card__top">
         <span class="step-chip mono">STAGE 04</span>
-        <h2 class="card__title" id="s4-title">도망가는 약관 동의</h2>
-        <p class="card__desc">약관을 맨 끝까지 읽고, 아래 동의 체크박스를 선택하세요.</p>
+        <h2 class="card__title" id="s3-title" tabindex="-1">시소 물리 볼륨 조절기</h2>
+        <p class="card__desc">알림음 볼륨을 <strong>70% ~ 76%</strong> 구간에 <strong>1.2초</strong> 동안 머물게 하세요. 판을 기울이면 구슬이 굴러갑니다.</p>
       </div>
-
-      <div class="tos-box" id="s4-tos" tabindex="0">
-        <p><strong>제1조 (목적)</strong> 이 약관은 사용자의 인내심을 시험하고 소소한 웃음을 유발하기 위해 작성되었습니다.</p>
-        <p><strong>제2조 (버튼의 자유권)</strong> 본 사이트의 모든 버튼과 체크박스는 사용자의 손가락을 피해 도망갈 권리를 가집니다.</p>
-        <p><strong>제3조 (야식 조항)</strong> 회원가입을 완료한 자는 오늘 밤 치킨이나 라면이 땡길 수 있음을 인정합니다.</p>
-        <p><strong>제4조 (분노 면책)</strong> 슬롯머신에서 숫자 하나 차이로 미끄러져도 키보드나 스마트폰을 던지지 않기로 약속합니다.</p>
-        <p><strong>제5조 (비밀번호의 비밀)</strong> 숫자 합이 25가 되는 비밀번호는 외우지 않으셔도 됩니다. 어차피 저장 안 합니다.</p>
-        <p><strong>제6조 (끝까지 읽음 확인)</strong> 여기까지 스크롤하셨군요! 이제 아래 체크박스를 잡아보세요.</p>
+      <div class="seesaw-wrap">
+        <div class="seesaw-hud mono">
+          <span>현재 볼륨 <strong id="s3-vol">42%</strong></span>
+          <span>유지 <strong id="s3-hold">0.0 / 1.2초</strong></span>
+        </div>
+        <canvas id="s3-canvas" width="600" height="240" role="img" aria-label="판을 기울여 볼륨 구슬을 목표 구간에 맞추는 시소"></canvas>
+        <div class="seesaw-btns">
+          <button class="btn btn--yellow hold-btn" type="button" id="s3-left">◀ 왼쪽으로 기울이기</button>
+          <button class="btn btn--ghost" type="button" id="s3-flat">수평</button>
+          <button class="btn btn--yellow hold-btn" type="button" id="s3-right">오른쪽으로 기울이기 ▶</button>
+        </div>
+        <p class="hint-line">버튼을 꾹 누르고 있으면 계속 기울어집니다. 키보드는 ← → 키를 누르고 있으면 됩니다.</p>
       </div>
-
-      <div class="dodge-arena" id="s4-arena">
-        <label class="dodge-check" id="s4-check-wrap">
-          <input type="checkbox" id="s4-checkbox" disabled>
-          <span>위 약관에 모두 동의합니다</span>
-        </label>
-      </div>
-
       <div class="card__actions">
-        <p class="taunt" id="s4-taunt">먼저 약관 상자를 맨 아래까지 스크롤하세요.</p>
-        <button class="btn btn--primary" type="button" id="s4-next" disabled>다음 단계</button>
+        <p class="taunt" id="s3-taunt" aria-live="polite">살짝 기울였다가 수평으로 돌리는 게 요령입니다.</p>
       </div>
     </section>
 
-    <!-- STAGE 5: Cursed Date Picker -->
-    <section class="card stage-panel" data-stage="4" hidden aria-labelledby="s5-title">
+    <!-- STAGE 5: Absurd CAPTCHA -->
+    <section class="card stage-panel" data-stage="4" hidden aria-labelledby="s5c-title">
       <div class="card__top">
         <span class="step-chip mono">STAGE 05</span>
-        <h2 class="card__title" id="s5-title">지옥의 생년월일 선택기</h2>
-        <p class="card__desc">테스트 계정 생일인 <strong>2000년 1월 1일</strong>을 정확히 맞추세요. 하루 버튼은 1일씩만 움직입니다.</p>
+        <h2 class="card__title" id="s5c-title" tabindex="-1">로봇이 아님을 증명하세요</h2>
+        <p class="card__desc">저희 캡차는 사람만 풀 수 있습니다. 사람도 잘 못 풉니다. <strong>3문제</strong>를 맞히세요.</p>
       </div>
-
-      <div class="date-display mono" id="s5-date">2026년 12월 21일</div>
-
-      <div class="date-controls">
-        <button class="btn btn--ghost" type="button" id="s5-prev-day">◀ 하루 전</button>
-        <button class="btn btn--yellow" type="button" id="s5-roulette">🎲 연도 룰렛 (-6년 ~ +3년)</button>
-        <button class="btn btn--ghost" type="button" id="s5-next-day">하루 뒤 ▶</button>
+      <div class="captcha">
+        <div class="captcha__head mono"><span id="s5c-count">문제 1 / 3</span><span class="captcha__logo">I'm not a robot™ (아마도)</span></div>
+        <p class="captcha__q" id="s5c-q">문제</p>
+        <div class="captcha__opts" id="s5c-opts" role="group" aria-labelledby="s5c-q"></div>
       </div>
-
-      <div class="date-controls date-controls--sub">
-        <button class="btn btn--sm btn--ghost" type="button" id="s5-prev-month">-1개월</button>
-        <button class="btn btn--sm btn--ghost" type="button" id="s5-next-month">+1개월</button>
-        <button class="btn btn--sm btn--ghost" type="button" id="s5-warp">2000년 근처로 점프</button>
-      </div>
-
       <div class="card__actions">
-        <p class="taunt" id="s5-taunt">하루씩 누르면 9,851번 눌러야 합니다. 룰렛을 써보세요!</p>
-        <button class="btn btn--primary" type="button" id="s5-next" disabled>다음 단계</button>
+        <p class="taunt" id="s5c-taunt" aria-live="polite">천천히 읽으세요. 문제는 생각보다 정직합니다.</p>
       </div>
     </section>
 
-    <!-- STAGE 6: Final Boss Runaway Submit Button -->
-    <section class="card stage-panel" data-stage="5" hidden aria-labelledby="s6-title">
+    <!-- STAGE 6: ToS + double negatives + dodging submit -->
+    <section class="card stage-panel" data-stage="5" hidden aria-labelledby="s4-title">
+      <div class="card__top">
+        <span class="step-chip mono">STAGE 06</span>
+        <h2 class="card__title" id="s4-title" tabindex="-1">이중부정 약관 동의</h2>
+        <p class="card__desc">약관을 끝까지 읽은 뒤, <strong>필수 약관에는 동의하고, 광고 수신은 거부하고, 모두 이해했다고 확인</strong>하세요.</p>
+      </div>
+      <div class="tos-box" id="s4-tos" tabindex="0" role="region" aria-label="이용약관 전문 (끝까지 스크롤)">
+        <p><strong>제1조 (목적)</strong> 이 약관은 이용자의 인내심을 시험하고 소소한 웃음을 유발하기 위해 작성되었습니다.</p>
+        <p><strong>제2조 (버튼의 자유권)</strong> 본 사이트의 모든 버튼은 이용자의 손가락을 피해 도망갈 권리를 가집니다. 다만 세 번 이상 도망가면 지쳐서 쉽니다.</p>
+        <p><strong>제3조 (야식 조항)</strong> 회원가입을 완료한 자는 오늘 밤 치킨이나 라면이 땡길 수 있음을 인정합니다.</p>
+        <p><strong>제4조 (분노 면책)</strong> 슬롯머신에서 숫자 하나 차이로 미끄러져도 기기를 던지지 않기로 약속합니다.</p>
+        <p><strong>제5조 (비밀번호의 비밀)</strong> 방금 만든 비밀번호는 외우지 않으셔도 됩니다. 어차피 저장하지 않습니다. 실제로 아무것도 저장하거나 전송하지 않습니다.</p>
+        <p><strong>제6조 (문장 해석)</strong> 아래 체크 항목은 한국어 문법을 정확히 지켜 작성되었습니다. 정확히 지켰다는 것이 쉽다는 뜻은 아닙니다.</p>
+        <p><strong>제7조 (스크롤 확인)</strong> 여기까지 읽으셨군요. 이제 아래 항목을 하나씩 소리 내어 읽어 보세요.</p>
+      </div>
+      <fieldset class="neg-list" id="s4-checks" disabled>
+        <legend class="visually-hidden">동의 항목</legend>
+        <label class="neg-item"><input type="checkbox" id="s4-c1" checked><span>필수 이용약관에 동의하지 <strong>않습니다</strong>.</span></label>
+        <label class="neg-item"><input type="checkbox" id="s4-c2" checked><span>광고성 정보 수신을 거부하지 <strong>않겠습니다</strong>.</span></label>
+        <label class="neg-item"><input type="checkbox" id="s4-c3"><span>위 내용을 이해하지 못한 것이 <strong>아님을</strong> 확인합니다.</span></label>
+      </fieldset>
+      <div class="dodge-arena" id="s4-arena">
+        <button class="btn btn--primary dodge-btn" type="button" id="s4-submit" disabled>동의하고 계속</button>
+      </div>
+      <div class="card__actions">
+        <p class="taunt" id="s4-taunt" aria-live="polite">먼저 약관 상자를 맨 아래까지 스크롤하세요.</p>
+      </div>
+    </section>
+
+    <!-- STAGE 7: Date drum since 1900 -->
+    <section class="card stage-panel" data-stage="6" hidden aria-labelledby="s5-title">
+      <div class="card__top">
+        <span class="step-chip mono">STAGE 07</span>
+        <h2 class="card__title" id="s5-title" tabindex="-1">1900년부터 굴리는 생년월일</h2>
+        <p class="card__desc">공정하게 1900년 1월 1일부터 모든 날짜를 하루씩 보여 드립니다. 테스트 계정 생일 <strong id="s5-target">2000년 1월 1일</strong>에 맞추세요. 세게 휙 끌면 몇 년씩, 천천히 끌면 하루씩 움직입니다.</p>
+      </div>
+      <div class="drum" id="s5-drum" tabindex="0" role="slider" aria-label="생년월일 (위아래 화살표로 하루씩, Page Up/Down으로 1년씩)" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="0" aria-valuetext="1900년 1월 1일">
+        <div class="drum__row drum__row--far mono" data-off="-2"></div>
+        <div class="drum__row drum__row--near mono" data-off="-1"></div>
+        <div class="drum__row drum__row--now mono" data-off="0"></div>
+        <div class="drum__row drum__row--near mono" data-off="1"></div>
+        <div class="drum__row drum__row--far mono" data-off="2"></div>
+        <span class="drum__grip" aria-hidden="true">↕ 끌거나 휠을 굴리세요</span>
+      </div>
+      <div class="date-controls">
+        <button class="btn btn--ghost" type="button" id="s5-prev">◀ 하루 전</button>
+        <button class="btn btn--ghost" type="button" id="s5-next">하루 뒤 ▶</button>
+      </div>
+      <div class="card__actions">
+        <p class="taunt" id="s5-taunt" aria-live="polite">목표까지 하루씩 누르면 한참 걸립니다. 휙 끌어 보세요.</p>
+        <div class="btn-row">
+          <button class="btn btn--primary" type="button" id="s5-confirm">이 날짜로 확인</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 8: Runaway submit button -->
+    <section class="card stage-panel" data-stage="7" hidden aria-labelledby="s6-title">
       <div class="card__top">
         <span class="step-chip mono">FINAL BOSS</span>
-        <h2 class="card__title" id="s6-title">도망가는 '가입 완료' 버튼</h2>
-        <p class="card__desc">진짜 <strong>가입 완료</strong> 버튼을 <strong>5번</strong> 잡아서 체력을 0으로 만들면 회원가입이 끝납니다!</p>
+        <h2 class="card__title" id="s6-title" tabindex="-1">도망가는 '가입 완료' 버튼</h2>
+        <p class="card__desc">빨간 <strong>가입 완료</strong> 버튼을 <strong>5번</strong> 눌러 체력을 0으로 만드세요. 회색 버튼은 전부 함정입니다.</p>
       </div>
-
       <div class="boss-hp">
         <span>버튼 체력</span>
-        <div class="hp-bar"><div class="hp-bar__fill" id="s6-hp-fill"></div></div>
+        <div class="hp-bar" role="progressbar" aria-label="버튼 체력" aria-valuemin="0" aria-valuemax="5" aria-valuenow="5" id="s6-hp-bar"><div class="hp-bar__fill" id="s6-hp-fill"></div></div>
         <strong class="mono" id="s6-hp-text">5 / 5</strong>
       </div>
-
       <div class="boss-arena" id="s6-arena">
         <button class="btn btn--primary boss-btn" type="button" id="s6-real-btn">가입 완료</button>
       </div>
-
       <div class="card__actions">
-        <p class="taunt" id="s6-taunt">가짜 버튼을 누르면 빡침 카운트가 올라갑니다. 조심하세요!</p>
+        <p class="taunt" id="s6-taunt" aria-live="polite">마우스를 가까이 대면 도망갑니다. 몇 번 도망가면 지쳐서 멈춰요.</p>
       </div>
     </section>
 
-    <!-- VICTORY CERTIFICATE -->
+    <!-- VICTORY -->
     <section class="card card--victory" id="victory-panel" hidden aria-labelledby="v-title">
       <div class="card__top">
         <span class="step-chip step-chip--green mono">CLEAR!</span>
-        <h2 class="card__title" id="v-title">축하합니다! 지옥의 회원가입 완료</h2>
-        <p class="card__desc">이 끔찍한 UI를 전부 뚫고 살아남으셨습니다. 당신의 인내심 성적표입니다.</p>
+        <h2 class="card__title" id="v-title" tabindex="-1">축하합니다! 지옥의 회원가입 완료</h2>
+        <p class="card__desc">이 끔찍한 양식을 전부 뚫고 살아남으셨습니다. 당신의 인내심 성적표입니다.</p>
       </div>
-
       <div class="cert-grid">
         <div class="cert-box">
           <span class="cert-k">인내심 등급</span>
           <strong class="cert-grade mono" id="v-grade">S+</strong>
-          <span class="cert-sub" id="v-grade-label">강철 멘탈 보살</span>
+          <span class="cert-sub" id="v-grade-label">강철 멘탈</span>
         </div>
         <div class="cert-box">
           <span class="cert-k">총 소요 시간</span>
           <strong class="cert-val mono" id="v-time">00:00.0</strong>
         </div>
         <div class="cert-box">
-          <span class="cert-k">총 빡침 횟수</span>
+          <span class="cert-k">총 빡침</span>
           <strong class="cert-val mono" id="v-rage">0회</strong>
         </div>
       </div>
-
+      <div class="splits">
+        <h3 class="splits__title">단계별 기록</h3>
+        <table class="splits__table">
+          <thead><tr><th scope="col">단계</th><th scope="col" class="r">시간</th><th scope="col" class="r">빡침</th></tr></thead>
+          <tbody id="v-splits"></tbody>
+        </table>
+        <p class="splits__note" id="v-worst"></p>
+      </div>
       <div class="card__actions">
-        <p class="taunt" id="v-copy-msg">친구에게 기록을 보내서 도전장을 던져보세요!</p>
+        <p class="taunt is-ok" id="v-copy-msg">친구에게 기록을 보내서 도전장을 던져 보세요!</p>
         <div class="btn-row">
-          <button class="btn btn--yellow" type="button" id="v-copy">기록 복사하기</button>
+          <button class="btn btn--yellow" type="button" id="v-copy">기록 공유하기</button>
           <button class="btn btn--primary" type="button" id="v-restart">처음부터 다시 도전</button>
         </div>
       </div>
@@ -261,7 +316,7 @@
   </main>
 
   <footer class="wrap footer">
-    <p>지옥의 회원가입 · 모든 입력값은 브라우저에만 머물며 어디로도 전송되지 않습니다.</p>
+    <p>지옥의 회원가입 · 진짜 가입이 아닙니다. 입력한 값은 어디에도 저장·전송되지 않고, 기록(시간·등급)만 이 브라우저에 남습니다.</p>
   </footer>
 
   <script src="../hub-back.js" defer></script>
