@@ -4,33 +4,52 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>픽셀 원소 물리 샌드박스 — 이상한 실험실</title>
+  <meta name="description" content="모래·물·불·나무·화약·용암·얼음·산성액을 뿌려 타고 폭발하고 증발하는 실시간 물리 놀이.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="픽셀 원소 물리 샌드박스 — 이상한 실험실">
+  <meta property="og:description" content="모래·물·불·나무·화약·용암·얼음·산성액을 뿌려 타고 폭발하고 증발하는 실시간 물리 놀이.">
+  <meta property="og:image" content="../og/sand-alchemy.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="픽셀 원소 물리 샌드박스 — 이상한 실험실">
+  <meta name="twitter:description" content="모래·물·불·나무·화약·용암·얼음·산성액을 뿌려 타고 폭발하고 증발하는 실시간 물리 놀이.">
+  <meta name="twitter:image" content="../og/sand-alchemy.png">
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#080a0f; --panel:#111622; --border:#232d42; --ink:#f4f6fb; --muted:#8fa0bd; --accent:#f59e0b; }
+    :root { --bg:#07090f; --panel:#111622; --border:#232e45; --ink:#f4f6fb; --muted:#8fa0bd; --accent:#f59e0b; --mint:#2dd4bf; }
     *, *::before, *::after { box-sizing:border-box; }
     html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.45; }
-    .wrap { max-width:940px; margin:0 auto; padding:18px 14px 88px; display:grid; gap:14px; }
+    .wrap { max-width:960px; margin:0 auto; padding:18px 14px 90px; display:grid; gap:12px; }
     .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
     header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:8px; }
     h1 { margin:0; font-size:clamp(1.45rem,4.6vw,2.1rem); font-weight:900; letter-spacing:-0.03em; }
     .sub { margin:2px 0 0; font-size:0.84rem; color:var(--muted); }
-    .fps { font-size:0.78rem; color:var(--accent); font-weight:700; }
-    .stage-box { background:#04060a; border:1px solid var(--border); border-radius:14px; overflow:hidden; box-shadow:0 12px 36px rgba(0,0,0,0.45); }
-    canvas { display:block; width:100%; height:auto; aspect-ratio:10/7; image-rendering:pixelated; touch-action:none; cursor:crosshair; }
+    .hud-right { display:flex; align-items:center; gap:10px; font-size:0.78rem; }
+    .badge { color:var(--accent); font-weight:700; }
+    .rx-log { color:var(--mint); font-weight:700; min-height:1.2em; }
+    .stage-box { position:relative; background:#04060a; border:1px solid var(--border); border-radius:14px; overflow:hidden; box-shadow:0 12px 36px rgba(0,0,0,0.48); }
+    canvas { display:block; width:100%; height:auto; aspect-ratio:10/7; image-rendering:pixelated; touch-action:none; cursor:none; }
     .toolbar { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:12px; display:grid; gap:10px; }
     .palette { display:grid; grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); gap:6px; }
-    .el-btn { min-height:40px; padding:0 8px; border-radius:9px; border:1px solid var(--border); background:#171d2c; color:var(--ink); font-weight:700; font-size:0.8rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:transform 80ms ease, border-color 120ms ease; }
+    .el-btn { min-height:40px; padding:0 8px; border-radius:9px; border:1px solid var(--border); background:#171d2c; color:var(--ink); font-weight:700; font-size:0.78rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:transform 80ms ease, border-color 120ms ease; }
     .el-btn i { width:10px; height:10px; border-radius:3px; display:inline-block; flex-shrink:0; }
-    .el-btn.is-active { border-color:#fff; background:#252f46; box-shadow:0 0 0 1px rgba(255,255,255,0.25); }
-    .controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:6px; border-top:1px solid var(--border); }
-    .brush { display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--muted); flex:1; min-width:170px; }
+    .el-btn.is-active { border-color:#fff; background:#252f46; box-shadow:0 0 0 1px rgba(255,255,255,0.3); }
+    .controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:8px; border-top:1px solid var(--border); }
+    .brush { display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--muted); flex:1; min-width:160px; }
     .brush input { flex:1; accent-color:var(--accent); height:32px; cursor:pointer; }
     .act-row { display:flex; flex-wrap:wrap; gap:6px; }
-    .act-btn { min-height:36px; padding:0 12px; border-radius:8px; border:1px solid var(--border); background:#182032; color:var(--ink); font-weight:700; font-size:0.78rem; cursor:pointer; }
-    .act-btn:hover { border-color:var(--accent); }
-    .tips { font-size:0.76rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px 16px; }
+    .act-btn { min-height:36px; padding:0 11px; border-radius:8px; border:1px solid var(--border); background:#182032; color:var(--ink); font-weight:700; font-size:0.76rem; cursor:pointer; }
+    .act-btn.is-on { background:var(--accent); border-color:var(--accent); color:#141004; }
+    .tips { font-size:0.75rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 14px; }
   </style>
 </head>
 <body>
@@ -38,19 +57,23 @@
     <header>
       <div>
         <h1>픽셀 원소 물리 샌드박스</h1>
-        <p class="sub">손가락이나 마우스로 원소를 뿌려 반응을 관찰하세요.</p>
+        <p class="sub">11가지 원소를 뿌려 연소·폭발·증발·식물 성장 반응을 실험하세요.</p>
       </div>
-      <span class="mono fps" id="stat">입자 0개</span>
+      <div class="hud-right">
+        <span class="rx-log" id="rx-log">준비 완료</span>
+        <span class="mono badge" id="stat">입자 0개</span>
+      </div>
     </header>
 
     <div class="stage-box">
-      <canvas id="c" width="200" height="140" aria-label="픽셀 물리 샌드박스 캔버스"></canvas>
+      <canvas id="c" width="220" height="154" aria-label="픽셀 물리 샌드박스 캔버스"></canvas>
     </div>
 
     <section class="toolbar" aria-label="원소 선택 및 도구">
-      <div class="palette" id="palette">
+      <div class="palette">
         <button class="el-btn is-active" type="button" data-el="1"><i style="background:#eab308"></i>모래</button>
         <button class="el-btn" type="button" data-el="2"><i style="background:#38bdf8"></i>물</button>
+        <button class="el-btn" type="button" data-el="12"><i style="background:#22c55e"></i>식물</button>
         <button class="el-btn" type="button" data-el="3"><i style="background:#92400e"></i>나무</button>
         <button class="el-btn" type="button" data-el="4"><i style="background:#ff5a26"></i>불</button>
         <button class="el-btn" type="button" data-el="5"><i style="background:#64748b"></i>화약</button>
@@ -64,28 +87,32 @@
       <div class="controls">
         <label class="brush">
           <span>브러시</span>
-          <input id="brush" type="range" min="1" max="8" value="3">
+          <input id="brush" type="range" min="1" max="9" value="3">
           <strong class="mono" id="brush-val">3</strong>
         </label>
         <div class="act-row">
-          <button class="act-btn" type="button" id="btn-scene">화산 샘플</button>
+          <button class="act-btn" type="button" data-scene="volcano">화산</button>
+          <button class="act-btn" type="button" data-scene="garden">폭포 정원</button>
+          <button class="act-btn" type="button" data-scene="fort">화약 성채</button>
+          <button class="act-btn" type="button" id="btn-sound">소리 끔</button>
           <button class="act-btn" type="button" id="btn-pause">일시정지</button>
           <button class="act-btn" type="button" id="btn-clear">비우기</button>
         </div>
       </div>
       <div class="tips">
-        <span>반응: 불 + 나무 → 연소</span>
-        <span>불/용암 + 화약 → 폭발</span>
+        <span>식물 + 물 → 성장</span>
+        <span>불 + 나무/식물 → 연소</span>
+        <span>불/용암 + 화약 → 대폭발</span>
         <span>용암 + 물 → 돌 + 증기</span>
-        <span>산성액 → 나무·돌 용해</span>
+        <span>산성액 → 고체 용해</span>
       </div>
     </section>
   </main>
 
   <script>
     (() => {
-      const W = 200, H = 140;
-      // 0:empty, 1:sand, 2:water, 3:wood, 4:fire, 5:gunpowder, 6:lava, 7:ice, 8:acid, 9:stone, 10:steam, 11:smoke
+      const W = 220, H = 154;
+      // 0:empty, 1:sand, 2:water, 3:wood, 4:fire, 5:gunpowder, 6:lava, 7:ice, 8:acid, 9:stone, 10:steam, 11:smoke, 12:plant
       const grid = new Uint8Array(W * H);
       const life = new Uint8Array(W * H);
       const shade = new Uint8Array(W * H);
@@ -96,15 +123,36 @@
       const imgData = ctx.createImageData(W, H);
       const data32 = new Uint32Array(imgData.data.buffer);
       const statEl = document.getElementById('stat');
+      const rxLog = document.getElementById('rx-log');
 
-      let currentEl = 1;
-      let brushSize = 3;
-      let paused = false;
-      let drawing = false;
-      let ptrX = 0, ptrY = 0;
+      let currentEl = 1, brushSize = 3, paused = false, soundOn = false;
+      let drawing = false, hover = false, ptrX = 0, ptrY = 0;
+      let audioCtx = null, lastLogAt = 0;
 
       const idx = (x, y) => y * W + x;
       const inB = (x, y) => x >= 0 && x < W && y >= 0 && y < H;
+
+      function logRx(msg) {
+        const now = performance.now();
+        if (now - lastLogAt > 900) { rxLog.textContent = msg; lastLogAt = now; }
+      }
+
+      function boomSound() {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(32, now + 0.22);
+          g.gain.setValueAtTime(0.09, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(g).connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.25);
+        } catch {}
+      }
 
       function setCell(x, y, type, l = 0) {
         if (!inB(x, y)) return;
@@ -122,15 +170,15 @@
       }
 
       function explode(cx, cy, rad) {
+        boomSound();
+        logRx('화약 대폭발!');
         for (let dy = -rad; dy <= rad; dy++) {
           for (let dx = -rad; dx <= rad; dx++) {
             if (dx * dx + dy * dy <= rad * rad) {
               const nx = cx + dx, ny = cy + dy;
               if (inB(nx, ny)) {
                 const i = idx(nx, ny);
-                if (grid[i] !== 9 || Math.random() < 0.35) {
-                  setCell(nx, ny, Math.random() < 0.65 ? 4 : 11);
-                }
+                if (grid[i] !== 9 || Math.random() < 0.4) setCell(nx, ny, Math.random() < 0.7 ? 4 : 11);
               }
             }
           }
@@ -145,7 +193,7 @@
               const x = cx + dx, y = cy + dy;
               if (!inB(x, y)) continue;
               if (currentEl === 0 || grid[idx(x, y)] === 0 || currentEl === 4) {
-                if (currentEl === 0 || currentEl === 3 || currentEl === 7 || currentEl === 9 || Math.random() < 0.65) {
+                if (currentEl === 0 || currentEl === 3 || currentEl === 7 || currentEl === 9 || currentEl === 12 || Math.random() < 0.65) {
                   setCell(x, y, currentEl);
                 }
               }
@@ -154,120 +202,128 @@
         }
       }
 
-      function loadVolcanoScene() {
+      function loadScene(name) {
         grid.fill(0); life.fill(0);
-        // Stone volcano cone
-        for (let y = 55; y < H; y++) {
-          const half = Math.floor((y - 45) * 0.72);
-          for (let x = 100 - half; x <= 100 + half; x++) {
-            if (Math.abs(x - 100) < 9 && y < 110) setCell(x, y, 6);
-            else if (inB(x, y)) setCell(x, y, 9);
+        if (name === 'volcano') {
+          for (let y = 58; y < H; y++) {
+            const half = Math.floor((y - 48) * 0.72);
+            for (let x = 110 - half; x <= 110 + half; x++) {
+              if (Math.abs(x - 110) < 10 && y < 120) setCell(x, y, 6);
+              else if (inB(x, y)) setCell(x, y, 9);
+            }
           }
-        }
-        // Water pool on left, wooden house + gunpowder cache on right
-        for (let y = 118; y < H; y++) {
-          for (let x = 6; x < 42; x++) setCell(x, y, 2);
-        }
-        for (let y = 112; y < H; y++) {
-          for (let x = 160; x < 186; x++) {
-            if (y === 112 || x === 160 || x === 185) setCell(x, y, 3);
-            else if (y > 125) setCell(x, y, 5);
+          for (let y = 130; y < H; y++) for (let x = 6; x < 44; x++) setCell(x, y, 2);
+          for (let y = 122; y < H; y++) for (let x = 175; x < 204; x++) {
+            if (y === 122 || x === 175 || x === 203) setCell(x, y, 3);
+            else if (y > 136) setCell(x, y, 5);
           }
+          logRx('화산 샘플 로드됨');
+        } else if (name === 'garden') {
+          for (let x = 0; x < 70; x++) for (let y = 54; y < 60; y++) setCell(x, y, 9);
+          for (let x = 5; x < 64; x++) for (let y = 26; y < 54; y++) setCell(x, y, 2);
+          for (let x = 0; x < W; x++) for (let y = 144; y < H; y++) setCell(x, y, 1);
+          for (let x = 78; x < 195; x += 22) {
+            for (let y = 134; y < 144; y++) setCell(x, y, 12);
+          }
+          logRx('폭포 정원: 식물이 물을 마시며 자랍니다');
+        } else if (name === 'fort') {
+          for (let y = 90; y < H; y++) {
+            for (let x = 50; x < 170; x++) {
+              if (y === 90 || x === 50 || x === 169 || x === 110) setCell(x, y, 3);
+              else if (y > 112) setCell(x, y, 5);
+            }
+          }
+          logRx('화약 성채: 불씨 하나만 던져보세요!');
         }
       }
 
       function step() {
         updated.fill(0);
         for (let y = H - 1; y >= 0; y--) {
-          const leftToRight = (y % 2 === 0) ? Math.random() < 0.5 : true;
+          const ltr = (y % 2 === 0) ? Math.random() < 0.5 : true;
           for (let xi = 0; xi < W; xi++) {
-            const x = leftToRight ? xi : (W - 1 - xi);
+            const x = ltr ? xi : (W - 1 - xi);
             const i = idx(x, y);
             const t = grid[i];
             if (t === 0 || t === 3 || t === 9 || updated[i]) continue;
 
-            // Sand (1) & Gunpowder (5)
+            // Plant (12): absorbs nearby water and grows upward!
+            if (t === 12) {
+              for (const [dx, dy] of [[0,1],[0,-1],[1,0],[-1,0]]) {
+                const nx = x + dx, ny = y + dy;
+                if (inB(nx, ny) && grid[idx(nx, ny)] === 2 && Math.random() < 0.14) {
+                  setCell(nx, ny, 12);
+                  const gx = x + Math.floor(Math.random() * 3) - 1, gy = y - 1;
+                  if (inB(gx, gy) && grid[idx(gx, gy)] === 0) setCell(gx, gy, 12);
+                  logRx('식물이 물을 마시고 성장 중!');
+                  break;
+                }
+              }
+              continue;
+            }
+
             if (t === 1 || t === 5) {
               if (y + 1 < H) {
                 const below = idx(x, y + 1);
                 if (grid[below] === 0 || grid[below] === 2 || grid[below] === 8) { swap(i, below); continue; }
                 const d = Math.random() < 0.5 ? -1 : 1;
-                if (inB(x + d, y + 1) && (grid[idx(x + d, y + 1)] === 0 || grid[idx(x + d, y + 1)] === 2)) {
-                  swap(i, idx(x + d, y + 1)); continue;
-                }
-                if (inB(x - d, y + 1) && (grid[idx(x - d, y + 1)] === 0 || grid[idx(x - d, y + 1)] === 2)) {
-                  swap(i, idx(x - d, y + 1)); continue;
-                }
+                if (inB(x + d, y + 1) && (grid[idx(x + d, y + 1)] === 0 || grid[idx(x + d, y + 1)] === 2)) { swap(i, idx(x + d, y + 1)); continue; }
+                if (inB(x - d, y + 1) && (grid[idx(x - d, y + 1)] === 0 || grid[idx(x - d, y + 1)] === 2)) { swap(i, idx(x - d, y + 1)); continue; }
               }
-            }
-            // Water (2), Lava (6), Acid (8)
-            else if (t === 2 || t === 6 || t === 8) {
-              // Reactions with neighbors
-              const dirs = [[0,1],[0,-1],[1,0],[-1,0]];
+            } else if (t === 2 || t === 6 || t === 8) {
               let reacted = false;
-              for (const [dx, dy] of dirs) {
+              for (const [dx, dy] of [[0,1],[0,-1],[1,0],[-1,0]]) {
                 const nx = x + dx, ny = y + dy;
                 if (!inB(nx, ny)) continue;
-                const ni = idx(nx, ny);
-                const nt = grid[ni];
+                const nt = grid[idx(nx, ny)];
                 if (t === 6) {
-                  if (nt === 2 || nt === 7) { setCell(x, y, 9); setCell(nx, ny, 10); reacted = true; break; }
-                  if (nt === 3 && Math.random() < 0.08) setCell(nx, ny, 4);
-                  if (nt === 5) { explode(nx, ny, 9); reacted = true; break; }
+                  if (nt === 2 || nt === 7) { setCell(x, y, 9); setCell(nx, ny, 10); logRx('용암 + 물 → 돌 & 증기!'); reacted = true; break; }
+                  if ((nt === 3 || nt === 12) && Math.random() < 0.1) setCell(nx, ny, 4);
+                  if (nt === 5) { explode(nx, ny, 10); reacted = true; break; }
                 } else if (t === 8) {
-                  if ((nt === 3 || nt === 9 || nt === 1 || nt === 7) && Math.random() < 0.14) {
+                  if ((nt === 3 || nt === 9 || nt === 1 || nt === 7 || nt === 12) && Math.random() < 0.15) {
                     setCell(nx, ny, 11);
-                    if (Math.random() < 0.55) { setCell(x, y, 0); reacted = true; break; }
+                    if (Math.random() < 0.5) { setCell(x, y, 0); logRx('산성액 부식 중!'); reacted = true; break; }
                   }
                 }
               }
               if (reacted) continue;
-              if (t === 6 && Math.random() < 0.35) continue; // Lava is viscous
-
+              if (t === 6 && Math.random() < 0.35) continue;
               if (y + 1 < H && grid[idx(x, y + 1)] === 0) { swap(i, idx(x, y + 1)); continue; }
               const d = Math.random() < 0.5 ? -1 : 1;
               if (inB(x + d, y + 1) && grid[idx(x + d, y + 1)] === 0) { swap(i, idx(x + d, y + 1)); continue; }
               if (inB(x + d, y) && grid[idx(x + d, y)] === 0) { swap(i, idx(x + d, y)); continue; }
               if (inB(x - d, y) && grid[idx(x - d, y)] === 0) { swap(i, idx(x - d, y)); continue; }
-            }
-            // Fire (4)
-            else if (t === 4) {
-              if (life[i] <= 1) { setCell(x, y, Math.random() < 0.3 ? 11 : 0); continue; }
+            } else if (t === 4) {
+              if (life[i] <= 1) { setCell(x, y, Math.random() < 0.32 ? 11 : 0); continue; }
               life[i]--;
               for (const [dx, dy] of [[0,1],[0,-1],[1,0],[-1,0]]) {
                 const nx = x + dx, ny = y + dy;
                 if (!inB(nx, ny)) continue;
                 const nt = grid[idx(nx, ny)];
-                if (nt === 3 && Math.random() < 0.09) setCell(nx, ny, 4);
-                else if (nt === 5) { explode(nx, ny, 9); break; }
+                if ((nt === 3 || nt === 12) && Math.random() < 0.11) setCell(nx, ny, 4);
+                else if (nt === 5) { explode(nx, ny, 10); break; }
                 else if (nt === 7 && Math.random() < 0.25) setCell(nx, ny, 2);
                 else if (nt === 2) { setCell(x, y, 10); break; }
               }
-              const nx = x + Math.floor(Math.random() * 3) - 1;
-              const ny = y - 1;
+              const nx = x + Math.floor(Math.random() * 3) - 1, ny = y - 1;
               if (inB(nx, ny) && grid[idx(nx, ny)] === 0) swap(i, idx(nx, ny));
-            }
-            // Steam (10) & Smoke (11)
-            else if (t === 10 || t === 11) {
+            } else if (t === 10 || t === 11) {
               if (life[i] <= 1) { setCell(x, y, 0); continue; }
               life[i]--;
-              const nx = x + Math.floor(Math.random() * 3) - 1;
-              const ny = y - (Math.random() < 0.75 ? 1 : 0);
+              const nx = x + Math.floor(Math.random() * 3) - 1, ny = y - (Math.random() < 0.75 ? 1 : 0);
               if (inB(nx, ny) && grid[idx(nx, ny)] === 0) swap(i, idx(nx, ny));
             }
-            // Ice (7): slowly melts next to lava/fire (handled above)
           }
         }
       }
 
-      // ABGR 32-bit helper (little-endian)
       const abgr = (r, g, b) => (255 << 24) | (b << 16) | (g << 8) | r;
 
       function render() {
         let count = 0;
         for (let i = 0; i < W * H; i++) {
-          const t = grid[i];
-          const s = shade[i];
+          const t = grid[i], s = shade[i];
           if (t === 0) { data32[i] = abgr(7, 10, 16); continue; }
           count++;
           if (t === 1) data32[i] = abgr(215 + s, 168 + (s >> 1), 42);
@@ -281,8 +337,14 @@
           else if (t === 9) data32[i] = abgr(110 + s, 118 + s, 132 + s);
           else if (t === 10) data32[i] = abgr(180 + s, 200 + s, 220);
           else if (t === 11) data32[i] = abgr(65 + s, 70 + s, 80 + s);
+          else if (t === 12) data32[i] = abgr(34, 175 + s, 72 + (s >> 1));
         }
         ctx.putImageData(imgData, 0, 0);
+        if (hover) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(ptrX, ptrY, brushSize + 0.5, 0, Math.PI * 2); ctx.stroke();
+        }
         statEl.textContent = `입자 ${count.toLocaleString('ko-KR')}개`;
       }
 
@@ -291,8 +353,10 @@
         ptrX = Math.floor(((e.clientX - rect.left) / rect.width) * W);
         ptrY = Math.floor(((e.clientY - rect.top) / rect.height) * H);
       }
-      canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture?.(e.pointerId); drawing = true; mapPtr(e); paint(ptrX, ptrY); });
-      canvas.addEventListener('pointermove', (e) => { if (!drawing) return; mapPtr(e); paint(ptrX, ptrY); });
+      canvas.addEventListener('pointerenter', () => { hover = true; });
+      canvas.addEventListener('pointerleave', () => { hover = false; });
+      canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture?.(e.pointerId); drawing = true; hover = true; mapPtr(e); paint(ptrX, ptrY); });
+      canvas.addEventListener('pointermove', (e) => { mapPtr(e); if (drawing) paint(ptrX, ptrY); });
       window.addEventListener('pointerup', () => { drawing = false; });
 
       document.querySelectorAll('[data-el]').forEach((b) => {
@@ -301,14 +365,15 @@
           document.querySelectorAll('[data-el]').forEach((x) => x.classList.toggle('is-active', x === b));
         });
       });
+      document.querySelectorAll('[data-scene]').forEach((b) => b.addEventListener('click', () => loadScene(b.dataset.scene)));
 
-      const bIn = document.getElementById('brush');
-      const bVal = document.getElementById('brush-val');
+      const bIn = document.getElementById('brush'), bVal = document.getElementById('brush-val');
       bIn.addEventListener('input', () => { brushSize = Number(bIn.value); bVal.textContent = String(brushSize); });
-      document.getElementById('btn-clear').addEventListener('click', () => { grid.fill(0); life.fill(0); });
-      document.getElementById('btn-scene').addEventListener('click', loadVolcanoScene);
+      document.getElementById('btn-clear').addEventListener('click', () => { grid.fill(0); life.fill(0); logRx('캔버스 비움'); });
       const pBtn = document.getElementById('btn-pause');
-      pBtn.addEventListener('click', () => { paused = !paused; pBtn.textContent = paused ? '재개' : '일시정지'; });
+      pBtn.addEventListener('click', () => { paused = !paused; pBtn.classList.toggle('is-on', paused); pBtn.textContent = paused ? '재개' : '일시정지'; });
+      const sBtn = document.getElementById('btn-sound');
+      sBtn.addEventListener('click', () => { soundOn = !soundOn; sBtn.classList.toggle('is-on', soundOn); sBtn.textContent = soundOn ? '소리 켬' : '소리 끔'; });
 
       function loop() {
         if (drawing) paint(ptrX, ptrY);
@@ -316,8 +381,7 @@
         render();
         requestAnimationFrame(loop);
       }
-
-      loadVolcanoScene();
+      loadScene('volcano');
       requestAnimationFrame(loop);
     })();
   </script>

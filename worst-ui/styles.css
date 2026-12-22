@@ -944,6 +944,13 @@ button, input {
   transition: left 160ms cubic-bezier(0.16, 1, 0.3, 1), top 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* 가운데 정렬(translate -50%)을 유지한 채 눌림 효과: 기본 .btn:active가 정렬을 지워
+   누르는 순간 버튼이 튀어 클릭이 사라지던 문제 방지 */
+.dodge-btn:active:not(:disabled),
+.boss-btn:active:not(:disabled) {
+  transform: translate(calc(-50% + 2px), calc(-50% + 2px));
+}
+
 .dodge-btn.is-tired,
 .boss-btn.is-tired {
   box-shadow: 0 0 0 4px var(--yellow);

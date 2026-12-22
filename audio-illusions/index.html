@@ -4,6 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>청각 착시 & 내 귀 나이 테스트 — 이상한 실험실</title>
+  <meta name="description" content="끝없이 올라가는 셰퍼드 톤, 가청 주파수 귀 나이 측정, 바이노럴 뇌파, 무음 120 BPM 박자 테스트.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="청각 착시 &amp; 내 귀 나이 테스트 — 이상한 실험실">
+  <meta property="og:description" content="끝없이 올라가는 셰퍼드 톤, 가청 주파수 귀 나이 측정, 바이노럴 뇌파, 무음 120 BPM 박자 테스트.">
+  <meta property="og:image" content="../og/audio-illusions.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="청각 착시 &amp; 내 귀 나이 테스트 — 이상한 실험실">
+  <meta name="twitter:description" content="끝없이 올라가는 셰퍼드 톤, 가청 주파수 귀 나이 측정, 바이노럴 뇌파, 무음 120 BPM 박자 테스트.">
+  <meta name="twitter:image" content="../og/audio-illusions.png">
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -112,6 +129,21 @@
         <div class="btn-row">
           <button class="btn" type="button" id="bm-start">4박자 가이드 시작</button>
           <button class="btn btn--cyan" type="button" id="bm-tap" disabled>박자 탭!</button>
+        </div>
+      </section>
+
+      <!-- 5. Focus Noise Generator (White / Pink / Brown) -->
+      <section class="card" style="grid-column:1 / -1">
+        <div class="card__head">
+          <h2 class="card__title">05. 집중 컬러 노이즈 믹서 (화이트 · 핑크 · 브라운)</h2>
+          <span class="badge">실시간 합성</span>
+        </div>
+        <p class="card__desc">공부·작업할 때 듣기 좋은 컬러 노이즈를 실시간으로 합성합니다. 브라운 노이즈는 깊은 빗소리·폭포수처럼 편안합니다.</p>
+        <div class="btn-row">
+          <button class="btn btn--mint" type="button" id="nz-white">화이트 노이즈</button>
+          <button class="btn btn--mint" type="button" id="nz-pink">핑크 노이즈</button>
+          <button class="btn btn--mint" type="button" id="nz-brown">브라운 노이즈 (추천)</button>
+          <button class="btn" type="button" id="nz-stop">노이즈 끄기</button>
         </div>
       </section>
     </div>
@@ -365,6 +397,52 @@
           bmMsg.textContent = avg < 25 ? '프로 드러머급 절대 박자!' : (avg < 60 ? '꽤 정확한 리듬감입니다!' : '박자가 살짝 밀리거나 당겨졌어요.');
         }
       });
+
+      /* 5. COLOR NOISE GENERATOR (White / Pink / Brown) */
+      let nzSrc = null, nzGain = null;
+      const nzBtns = {
+        white: document.getElementById('nz-white'),
+        pink: document.getElementById('nz-pink'),
+        brown: document.getElementById('nz-brown')
+      };
+      function stopNoise() {
+        if (nzSrc) { try { nzSrc.stop(); } catch {} nzSrc = null; }
+        if (nzGain) { nzGain.disconnect(); nzGain = null; }
+        Object.values(nzBtns).forEach((b) => b.classList.remove('is-on'));
+      }
+      function startNoise(type) {
+        stopNoise();
+        const ac = getCtx();
+        const len = ac.sampleRate * 2;
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const out = buf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, last = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          if (type === 'white') out[i] = w * 0.25;
+          else if (type === 'pink') {
+            b0 = 0.99765 * b0 + w * 0.099046;
+            b1 = 0.96300 * b1 + w * 0.2965164;
+            b2 = 0.57000 * b2 + w * 1.0526913;
+            out[i] = (b0 + b1 + b2 + w * 0.1848) * 0.09;
+          } else {
+            last = (last + 0.02 * w) / 1.02;
+            out[i] = last * 1.4;
+          }
+        }
+        nzSrc = ac.createBufferSource();
+        nzSrc.buffer = buf;
+        nzSrc.loop = true;
+        nzGain = ac.createGain();
+        nzGain.gain.value = 0.28;
+        nzSrc.connect(nzGain).connect(ac.destination);
+        nzSrc.start();
+        nzBtns[type].classList.add('is-on');
+      }
+      nzBtns.white.addEventListener('click', () => startNoise('white'));
+      nzBtns.pink.addEventListener('click', () => startNoise('pink'));
+      nzBtns.brown.addEventListener('click', () => startNoise('brown'));
+      document.getElementById('nz-stop').addEventListener('click', stopNoise);
     })();
   </script>
   <script src="../hub-back.js" defer></script>

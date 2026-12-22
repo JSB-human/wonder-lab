@@ -4,6 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>몬티 홀 확률 역설 실험실 — 이상한 실험실</title>
+  <meta name="description" content="직접 문을 골라보고 1,000번 자동 시뮬레이션으로 왜 바꾸는 쪽이 66.7%인지 눈으로 확인하세요.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="몬티 홀 확률 역설 실험실 — 이상한 실험실">
+  <meta property="og:description" content="직접 문을 골라보고 1,000번 자동 시뮬레이션으로 왜 바꾸는 쪽이 66.7%인지 눈으로 확인하세요.">
+  <meta property="og:image" content="../og/monty-hall.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="몬티 홀 확률 역설 실험실 — 이상한 실험실">
+  <meta name="twitter:description" content="직접 문을 골라보고 1,000번 자동 시뮬레이션으로 왜 바꾸는 쪽이 66.7%인지 눈으로 확인하세요.">
+  <meta name="twitter:image" content="../og/monty-hall.png">
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -56,8 +73,10 @@
       <div class="actions">
         <button class="btn btn--gold" type="button" id="btn-again" hidden>한 판 더 하기</button>
         <button class="btn btn--green" type="button" id="btn-sim">1,000번 자동 시뮬레이션</button>
+        <button class="btn" type="button" id="btn-mode100">100개의 문 체감 (99%!)</button>
         <button class="btn" type="button" id="btn-reset">기록 초기화</button>
       </div>
+      <p id="mode100-msg" style="margin:0;text-align:center;font-size:0.84rem;color:#38bdf8;min-height:1.3em"></p>
     </section>
 
     <section class="stats" aria-label="실시간 승률 통계">
@@ -154,6 +173,15 @@
         }
         updateStats();
         promptEl.textContent = '1,000번 자동 시뮬레이션 완료! 바꾸는 쪽이 정확히 2배 유리합니다.';
+      });
+      document.getElementById('btn-mode100').addEventListener('click', () => {
+        let winSwitch = 0;
+        for (let k = 0; k < 1000; k++) {
+          const c = Math.floor(Math.random() * 100);
+          const p = Math.floor(Math.random() * 100);
+          if (p !== c) winSwitch++;
+        }
+        document.getElementById('mode100-msg').textContent = `100개의 문 중 1개를 고르고 진행자가 염소 98개를 열면? 바꾸기 승률 ${(winSwitch / 10).toFixed(1)}% (1,000회 중 ${winSwitch}승)!`;
       });
       document.getElementById('btn-reset').addEventListener('click', () => {
         swWin = swTot = stWin = stTot = 0;

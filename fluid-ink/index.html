@@ -4,6 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>네온 파동 수조 & 이중 슬릿 — 이상한 실험실</title>
+  <meta name="description" content="손가락으로 물결을 일으키고, 이중 슬릿 파동 간섭 무늬와 빗방울·마그마·오로라 색감을 감상하세요.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="네온 파동 수조 &amp; 이중 슬릿 — 이상한 실험실">
+  <meta property="og:description" content="손가락으로 물결을 일으키고, 이중 슬릿 파동 간섭 무늬와 빗방울·마그마·오로라 색감을 감상하세요.">
+  <meta property="og:image" content="../og/fluid-ink.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="네온 파동 수조 &amp; 이중 슬릿 — 이상한 실험실">
+  <meta name="twitter:description" content="손가락으로 물결을 일으키고, 이중 슬릿 파동 간섭 무늬와 빗방울·마그마·오로라 색감을 감상하세요.">
+  <meta name="twitter:image" content="../og/fluid-ink.png">
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -29,9 +46,11 @@
     </div>
     <div class="box">
       <button class="btn is-on" type="button" id="btn-rain">빗방울</button>
-      <button class="btn" type="button" id="btn-slit">이중 슬릿 간섭</button>
+      <button class="btn" type="button" id="btn-wall">벽 그리기</button>
+      <button class="btn" type="button" id="btn-slit">이중 슬릿</button>
+      <button class="btn" type="button" id="btn-dual">2점 간섭</button>
       <button class="btn" type="button" id="btn-theme">색감: 심해</button>
-      <button class="btn" type="button" id="btn-clear">잔잔하게</button>
+      <button class="btn" type="button" id="btn-clear">초기화</button>
     </div>
   </header>
 
@@ -49,6 +68,8 @@
 
       let rain = true;
       let slitMode = false;
+      let dualMode = false;
+      let drawWallMode = false;
       let themeIdx = 0;
       const THEMES = ['심해', '마그마', '오로라'];
       let drawing = false, px = 0, py = 0;
@@ -84,15 +105,43 @@
         px = Math.floor(((e.clientX - r.left) / r.width) * W);
         py = Math.floor(((e.clientY - r.top) / r.height) * H);
       }
-      canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture?.(e.pointerId); drawing = true; mapPtr(e); drop(px, py, 320, 4); });
-      canvas.addEventListener('pointermove', (e) => { if (!drawing) return; mapPtr(e); drop(px, py, 220, 3); });
+      function paintWall(cx, cy, rad = 2) {
+        for (let dy = -rad; dy <= rad; dy++) {
+          for (let dx = -rad; dx <= rad; dx++) {
+            const x = cx + dx, y = cy + dy;
+            if (x > 2 && x < W - 3 && y > 2 && y < H - 3 && dx * dx + dy * dy <= rad * rad) {
+              wall[y * W + x] = 1;
+              cur[y * W + x] = 0;
+              prev[y * W + x] = 0;
+            }
+          }
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture?.(e.pointerId); drawing = true; mapPtr(e);
+        if (drawWallMode) paintWall(px, py); else drop(px, py, 320, 4);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drawing) return; mapPtr(e);
+        if (drawWallMode) paintWall(px, py); else drop(px, py, 220, 3);
+      });
       window.addEventListener('pointerup', () => { drawing = false; });
 
       const rainBtn = document.getElementById('btn-rain');
       rainBtn.addEventListener('click', () => { rain = !rain; rainBtn.classList.toggle('is-on', rain); });
+      const wallBtn = document.getElementById('btn-wall');
+      wallBtn.addEventListener('click', () => { drawWallMode = !drawWallMode; wallBtn.classList.toggle('is-on', drawWallMode); });
+      const dualBtn = document.getElementById('btn-dual');
+      dualBtn.addEventListener('click', () => {
+        dualMode = !dualMode;
+        if (dualMode) { slitMode = false; slitBtn.classList.remove('is-on'); setupSlit(false); }
+        dualBtn.classList.toggle('is-on', dualMode);
+      });
       const slitBtn = document.getElementById('btn-slit');
       slitBtn.addEventListener('click', () => {
         slitMode = !slitMode;
+        if (slitMode) { dualMode = false; dualBtn.classList.remove('is-on'); }
         slitBtn.classList.toggle('is-on', slitMode);
         setupSlit(slitMode);
         cur.fill(0); prev.fill(0);
@@ -102,12 +151,16 @@
         themeIdx = (themeIdx + 1) % THEMES.length;
         themeBtn.textContent = `색감: ${THEMES[themeIdx]}`;
       });
-      document.getElementById('btn-clear').addEventListener('click', () => { cur.fill(0); prev.fill(0); });
+      document.getElementById('btn-clear').addEventListener('click', () => { cur.fill(0); prev.fill(0); wall.fill(0); slitMode = false; slitBtn.classList.remove('is-on'); });
 
       let frame = 0;
       function tick() {
         frame++;
-        if (slitMode) {
+        if (dualMode) {
+          const v = Math.sin(frame * 0.36) * 280;
+          cur[Math.floor(H * 0.34) * W + Math.floor(W * 0.32)] = v;
+          cur[Math.floor(H * 0.66) * W + Math.floor(W * 0.32)] = v;
+        } else if (slitMode) {
           // Plane wave emitter on the left
           const val = Math.sin(frame * 0.34) * 260;
           for (let y = 6; y < H - 6; y++) cur[y * W + 6] = val;

@@ -4,6 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>새 떼 군집 AI 시뮬레이터 — 이상한 실험실</title>
+  <meta name="description" content="분리·정렬·응집 세 규칙만으로 살아 움직이는 210마리 새 떼를 먹이·포식자로 조종해 보세요.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="새 떼 군집 AI 시뮬레이터 — 이상한 실험실">
+  <meta property="og:description" content="분리·정렬·응집 세 규칙만으로 살아 움직이는 210마리 새 떼를 먹이·포식자로 조종해 보세요.">
+  <meta property="og:image" content="../og/boids-flock.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="새 떼 군집 AI 시뮬레이터 — 이상한 실험실">
+  <meta name="twitter:description" content="분리·정렬·응집 세 규칙만으로 살아 움직이는 210마리 새 떼를 먹이·포식자로 조종해 보세요.">
+  <meta name="twitter:image" content="../og/boids-flock.png">
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -33,7 +50,9 @@
       <span class="sub">화면을 터치·드래그해 새 떼를 조종해 보세요</span>
     </div>
     <div class="box">
-      <button class="btn is-pred" type="button" id="btn-mode">포인터: 포식자 (피함)</button>
+      <button class="btn is-pred" type="button" id="btn-mode">포인터: 포식자</button>
+      <button class="btn" type="button" id="btn-hawk">AI 매 소환</button>
+      <button class="btn" type="button" id="btn-color">색상: 심해</button>
       <button class="btn" type="button" id="btn-trail">잔상 켜기</button>
     </div>
   </header>
@@ -54,6 +73,14 @@
 
       let mode = 'predator'; // 'predator' | 'food'
       let trails = false;
+      let hawkOn = false;
+      let colorIdx = 0;
+      const COLOR_BASES = [
+        { name: '심해', base: 185, span: 45 },
+        { name: '석양', base: 18, span: 40 },
+        { name: '네온', base: 285, span: 55 }
+      ];
+      const hawk = { x: w * 0.5, y: h * 0.5, vx: 3.2, vy: 1.8 };
       let ptr = { active: false, x: 0, y: 0 };
 
       const sSep = document.getElementById('s-sep');
@@ -84,7 +111,19 @@
       modeBtn.addEventListener('click', () => {
         mode = mode === 'predator' ? 'food' : 'predator';
         modeBtn.className = `btn ${mode === 'predator' ? 'is-pred' : 'is-food'}`;
-        modeBtn.textContent = mode === 'predator' ? '포인터: 포식자 (피함)' : '포인터: 먹이 (모임)';
+        modeBtn.textContent = mode === 'predator' ? '포인터: 포식자' : '포인터: 먹이';
+      });
+      const hawkBtn = document.getElementById('btn-hawk');
+      hawkBtn.addEventListener('click', () => {
+        hawkOn = !hawkOn;
+        hawkBtn.classList.toggle('is-pred', hawkOn);
+        hawkBtn.textContent = hawkOn ? 'AI 매 제거' : 'AI 매 소환';
+      });
+      const colBtn = document.getElementById('btn-color');
+      colBtn.addEventListener('click', () => {
+        colorIdx = (colorIdx + 1) % COLOR_BASES.length;
+        colBtn.textContent = `색상: ${COLOR_BASES[colorIdx].name}`;
+        boids.forEach((b) => { b.hue = COLOR_BASES[colorIdx].base + Math.random() * COLOR_BASES[colorIdx].span; });
       });
       const trailBtn = document.getElementById('btn-trail');
       trailBtn.addEventListener('click', () => {
@@ -135,11 +174,41 @@
             b.vy += sy * 0.12 * wSep + (ay - b.vy) * 0.04 * wAli + cy * wCoh;
           }
 
-          if (ptr.active) {
+          if (hawkOn) {
+          // Autonomous AI Hawk chases nearest boid cluster
+          let tx = 0, ty = 0;
+          for (let k = 0; k < 20; k++) { tx += boids[k].x; ty += boids[k].y; }
+          tx /= 20; ty /= 20;
+          hawk.vx += (tx - hawk.x) * 0.0014;
+          hawk.vy += (ty - hawk.y) * 0.0014;
+          const hs = Math.hypot(hawk.vx, hawk.vy);
+          if (hs > 4.6) { hawk.vx = (hawk.vx / hs) * 4.6; hawk.vy = (hawk.vy / hs) * 4.6; }
+          hawk.x = (hawk.x + hawk.vx + w) % w;
+          hawk.y = (hawk.y + hawk.vy + h) % h;
+          const ha = Math.atan2(hawk.vy, hawk.vx);
+          ctx.save();
+          ctx.translate(hawk.x, hawk.y);
+          ctx.rotate(ha);
+          ctx.fillStyle = '#ff5a36';
+          ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-9, 8); ctx.lineTo(-4, 0); ctx.lineTo(-9, -8); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+
+        if (ptr.active) {
             const dx = b.x - ptr.x, dy = b.y - ptr.y;
             const d = Math.hypot(dx, dy);
             if (d > 1 && d < 170) {
               const f = (1 - d / 170) * (mode === 'predator' ? 0.85 : -0.38);
+              b.vx += (dx / d) * f;
+              b.vy += (dy / d) * f;
+            }
+          }
+
+          if (hawkOn) {
+            const dx = b.x - hawk.x, dy = b.y - hawk.y;
+            const d = Math.hypot(dx, dy);
+            if (d > 1 && d < 145) {
+              const f = (1 - d / 145) * 1.1;
               b.vx += (dx / d) * f;
               b.vy += (dy / d) * f;
             }
@@ -166,6 +235,26 @@
           ctx.lineTo(-5, -3.8);
           ctx.closePath();
           ctx.fill();
+          ctx.restore();
+        }
+
+        if (hawkOn) {
+          // Autonomous AI Hawk chases nearest boid cluster
+          let tx = 0, ty = 0;
+          for (let k = 0; k < 20; k++) { tx += boids[k].x; ty += boids[k].y; }
+          tx /= 20; ty /= 20;
+          hawk.vx += (tx - hawk.x) * 0.0014;
+          hawk.vy += (ty - hawk.y) * 0.0014;
+          const hs = Math.hypot(hawk.vx, hawk.vy);
+          if (hs > 4.6) { hawk.vx = (hawk.vx / hs) * 4.6; hawk.vy = (hawk.vy / hs) * 4.6; }
+          hawk.x = (hawk.x + hawk.vx + w) % w;
+          hawk.y = (hawk.y + hawk.vy + h) % h;
+          const ha = Math.atan2(hawk.vy, hawk.vx);
+          ctx.save();
+          ctx.translate(hawk.x, hawk.y);
+          ctx.rotate(ha);
+          ctx.fillStyle = '#ff5a36';
+          ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-9, 8); ctx.lineTo(-4, 0); ctx.lineTo(-9, -8); ctx.closePath(); ctx.fill();
           ctx.restore();
         }
 

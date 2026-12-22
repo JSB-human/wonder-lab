@@ -4,6 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>인간 감각 한계 테스트관 — 이상한 실험실</title>
+  <meta name="description" content="번개 반응속도, 절대 색감 찾기, 눈 감고 5.00초 맞추기, 침팬지 순간 기억력 4종 종합 측정.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="인간 감각 한계 테스트관 — 이상한 실험실">
+  <meta property="og:description" content="번개 반응속도, 절대 색감 찾기, 눈 감고 5.00초 맞추기, 침팬지 순간 기억력 4종 종합 측정.">
+  <meta property="og:image" content="../og/human-benchmark.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="인간 감각 한계 테스트관 — 이상한 실험실">
+  <meta name="twitter:description" content="번개 반응속도, 절대 색감 찾기, 눈 감고 5.00초 맞추기, 침팬지 순간 기억력 4종 종합 측정.">
+  <meta name="twitter:image" content="../og/human-benchmark.png">
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -49,11 +66,12 @@
       <p class="lead">반응속도 · 절대 색감 · 체내 시계 · 침팬지 기억력 4가지를 한 번에 측정합니다.</p>
     </header>
 
-    <div class="summary">
+    <div class="summary" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
       <div class="sum"><span>반응속도</span><strong class="mono" id="s-rx">미측정</strong></div>
       <div class="sum"><span>절대 색감</span><strong class="mono" id="s-col">미측정</strong></div>
       <div class="sum"><span>5초 시계</span><strong class="mono" id="s-clk">미측정</strong></div>
       <div class="sum"><span>침팬지 기억</span><strong class="mono" id="s-chp">미측정</strong></div>
+      <div class="sum"><span>5초 광클</span><strong class="mono" id="s-cps">미측정</strong></div>
     </div>
 
     <div class="tabs" role="tablist">
@@ -61,6 +79,7 @@
       <button class="tab" type="button" data-tab="col">2. 절대 색감</button>
       <button class="tab" type="button" data-tab="clk">3. 눈 감고 5.00초</button>
       <button class="tab" type="button" data-tab="chp">4. 침팬지 기억력</button>
+      <button class="tab" type="button" data-tab="cps">5. 5초 광클 (CPS)</button>
     </div>
 
     <!-- 1. Reaction Speed -->
@@ -100,6 +119,21 @@
       <div class="chimp-grid" id="chp-grid"></div>
       <button class="btn" type="button" id="chp-new">새 라운드</button>
     </section>
+
+    <!-- 5. 5-Second Click Speed (CPS) -->
+    <section class="panel" data-panel="cps" hidden>
+      <div class="rx-pad" id="cps-pad">
+        <div>
+          <div class="rx-big mono" id="cps-num">0회 (0.0 CPS)</div>
+          <p id="cps-msg" style="margin:6px 0 0;color:#cbd5e1;font-size:0.86rem">여기를 빠르게 연타하세요! 첫 클릭과 동시에 5초 카운트가 시작됩니다.</p>
+        </div>
+      </div>
+      <button class="btn" type="button" id="cps-reset">다시 재기</button>
+    </section>
+
+    <div style="display:flex;justify-content:flex-end">
+      <button class="btn btn--go" type="button" id="btn-copy-all">종합 성적표 복사</button>
+    </div>
   </main>
 
   <script>
@@ -281,6 +315,48 @@
       }
       document.getElementById('chp-new').addEventListener('click', startChimp);
       startChimp();
+
+      /* 5. 5-SECOND CPS TEST */
+      const cpsPad = document.getElementById('cps-pad');
+      const cpsNum = document.getElementById('cps-num');
+      const cpsMsg = document.getElementById('cps-msg');
+      const sCps = document.getElementById('s-cps');
+      let cpsState = 'idle', cpsCount = 0, cpsStart = 0, cpsBest = 0;
+
+      cpsPad.addEventListener('pointerdown', () => {
+        if (cpsState === 'done') return;
+        if (cpsState === 'idle') {
+          cpsState = 'run';
+          cpsCount = 1;
+          cpsStart = performance.now();
+          cpsPad.className = 'rx-pad is-go';
+          setTimeout(() => {
+            cpsState = 'done';
+            cpsPad.className = 'rx-pad';
+            const cps = cpsCount / 5;
+            cpsNum.textContent = `${cpsCount}회 (${cps.toFixed(1)} CPS)`;
+            cpsMsg.textContent = cps >= 8 ? '초당 8회 이상! 손가락 모터 장착 수준!' : '종료! 아래 다시 재기 버튼으로 재도전하세요.';
+            if (cps > cpsBest) { cpsBest = cps; sCps.textContent = `${cps.toFixed(1)} CPS`; }
+          }, 5000);
+        } else {
+          cpsCount++;
+        }
+        const elapsed = Math.max(0.2, (performance.now() - cpsStart) / 1000);
+        cpsNum.textContent = `${cpsCount}회 (${(cpsCount / elapsed).toFixed(1)} CPS)`;
+      });
+      document.getElementById('cps-reset').addEventListener('click', () => {
+        cpsState = 'idle'; cpsCount = 0;
+        cpsPad.className = 'rx-pad';
+        cpsNum.textContent = '0회 (0.0 CPS)';
+        cpsMsg.textContent = '여기를 빠르게 연타하세요! 첫 클릭과 동시에 5초 카운트가 시작됩니다.';
+      });
+
+      /* Copy Full Report */
+      const copyAll = document.getElementById('btn-copy-all');
+      copyAll.addEventListener('click', async () => {
+        const txt = `[인간 감각 한계 성적표]\n- 번개 반응속도: ${sRx.textContent}\n- 절대 색감: ${sCol.textContent}\n- 5초 시계: ${sClk.textContent}\n- 침팬지 기억력: ${sChp.textContent}\n- 5초 광클: ${sCps.textContent}`;
+        try { await navigator.clipboard.writeText(txt); copyAll.textContent = '복사 완료!'; setTimeout(() => { copyAll.textContent = '종합 성적표 복사'; }, 1600); } catch {}
+      });
     })();
   </script>
   <script src="../hub-back.js" defer></script>

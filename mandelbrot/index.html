@@ -4,6 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>무한 프랙탈 만델브로트 줌 — 이상한 실험실</title>
+  <meta name="description" content="원하는 지점을 클릭할수록 끝없이 새로운 수학적 우주가 펼쳐지는 무한 프랙탈 탐험기.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="무한 프랙탈 만델브로트 줌 — 이상한 실험실">
+  <meta property="og:description" content="원하는 지점을 클릭할수록 끝없이 새로운 수학적 우주가 펼쳐지는 무한 프랙탈 탐험기.">
+  <meta property="og:image" content="../og/mandelbrot.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="무한 프랙탈 만델브로트 줌 — 이상한 실험실">
+  <meta name="twitter:description" content="원하는 지점을 클릭할수록 끝없이 새로운 수학적 우주가 펼쳐지는 무한 프랙탈 탐험기.">
+  <meta name="twitter:image" content="../og/mandelbrot.png">
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -30,9 +47,11 @@
     </div>
     <div class="box">
       <button class="btn" type="button" data-spot="seahorse">해마 계곡</button>
+      <button class="btn" type="button" data-spot="elephant">코끼리 계곡</button>
       <button class="btn" type="button" data-spot="spiral">나선 소용돌이</button>
       <button class="btn" type="button" id="btn-out">축소 (-)</button>
       <button class="btn" type="button" id="btn-pal">색상 변경</button>
+      <button class="btn" type="button" id="btn-save">PNG 저장</button>
       <button class="btn" type="button" id="btn-reset">초기화</button>
     </div>
   </header>
@@ -89,13 +108,14 @@
           for (let px = 0; px < w; px++) {
             const x0 = cx + (px / w - 0.5) * scale;
             let x = 0, y = 0, iter = 0;
-            while (x * x + y * y <= 4 && iter < maxIter) {
+            while (x * x + y * y <= 16 && iter < maxIter) {
               const xt = x * x - y * y + x0;
               y = 2 * x * y + y0;
               x = xt;
               iter++;
             }
-            const [r, g, b] = colorMap(iter, maxIter);
+            const smooth = iter < maxIter ? iter + 1 - Math.log(Math.log(Math.hypot(x, y))) / Math.LN2 : maxIter;
+            const [r, g, b] = colorMap(Math.max(0, smooth), maxIter);
             d[idx++] = r; d[idx++] = g; d[idx++] = b; d[idx++] = 255;
           }
         }
@@ -117,9 +137,16 @@
       document.querySelectorAll('[data-spot]').forEach((b) => {
         b.addEventListener('click', () => {
           if (b.dataset.spot === 'seahorse') { cx = -0.743643887; cy = 0.131825904; scale = 0.008; }
+          else if (b.dataset.spot === 'elephant') { cx = 0.2817179219; cy = 0.5771052841; scale = 0.012; }
           else { cx = -0.1592; cy = 1.0317; scale = 0.045; }
           render();
         });
+      });
+      document.getElementById('btn-save').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.download = 'mandelbrot-fractal.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
       });
       document.getElementById('btn-out').addEventListener('click', () => { scale = Math.min(4.5, scale * 2.6); render(); });
       document.getElementById('btn-pal').addEventListener('click', () => { palIdx = (palIdx + 1) % 3; render(); });

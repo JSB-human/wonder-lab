@@ -293,7 +293,7 @@
         text: () => (changed ? '특수문자(!, @, #, ?)를 정확히 2개 넣으세요. (방금 바뀐 규칙)' : '특수문자(!, @, #, ?)를 정확히 1개만 넣으세요.'),
         check: (v) => specials(v) === (changed ? 2 : 1)
       },
-      { id: 8, text: () => `올해 연도 끝 두 자리 "${yearShort}"를 넣으세요. (숫자 합 25는 계속 지켜야 해요)`, check: (v) => v.includes(yearShort) }
+      { id: 8, text: () => `올해 연도 끝 두 자리 "${yearShort}"${'2459'.includes(yearShort.slice(-1)) ? '를' : '을'} 넣으세요. (숫자 합 25는 계속 지켜야 해요)`, check: (v) => v.includes(yearShort) }
     ];
     let unlocked = 1;
     let lastFailCount = 0;

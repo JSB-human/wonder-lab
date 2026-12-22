@@ -4,6 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>콘웨이의 생명 게임 — 이상한 실험실</title>
+  <meta name="description" content="4가지 규칙만으로 스스로 번식·이동하는 글라이더 건과 펄서 생태계를 직접 그려보세요.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="콘웨이의 생명 게임 — 이상한 실험실">
+  <meta property="og:description" content="4가지 규칙만으로 스스로 번식·이동하는 글라이더 건과 펄서 생태계를 직접 그려보세요.">
+  <meta property="og:image" content="../og/game-of-life.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="콘웨이의 생명 게임 — 이상한 실험실">
+  <meta name="twitter:description" content="4가지 규칙만으로 스스로 번식·이동하는 글라이더 건과 펄서 생태계를 직접 그려보세요.">
+  <meta name="twitter:image" content="../og/game-of-life.png">
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -42,7 +59,9 @@
     <section class="bar">
       <div class="row">
         <button class="btn is-on" type="button" id="btn-run">일시정지</button>
-        <button class="btn" type="button" id="btn-step">1세대 진행</button>
+        <button class="btn" type="button" id="btn-step">1세대</button>
+        <button class="btn" type="button" id="btn-rule">규칙: Conway</button>
+        <button class="btn" type="button" id="btn-spd">속도: 보통</button>
         <button class="btn" type="button" id="btn-clear">비우기</button>
       </div>
       <div class="row">
@@ -66,6 +85,9 @@
       const runBtn = document.getElementById('btn-run');
 
       let running = true, gen = 0, drawing = false;
+      let ruleIdx = 0; // 0:Conway(B3/S23), 1:HighLife(B36/S23), 2:Seeds(B2/S)
+      const RULES = ['Conway', 'HighLife', 'Seeds'];
+      let stepDelay = 75;
       const idx = (x, y) => ((y + ROWS) % ROWS) * COLS + ((x + COLS) % COLS);
 
       function clear() { grid.fill(0); age.fill(0); gen = 0; }
@@ -111,10 +133,12 @@
             }
             const i = idx(x, y);
             if (grid[i]) {
-              if (n === 2 || n === 3) { next[i] = 1; age[i] = Math.min(60, age[i] + 1); }
+              const survive = ruleIdx === 2 ? false : (n === 2 || n === 3);
+              if (survive) { next[i] = 1; age[i] = Math.min(60, age[i] + 1); }
               else { next[i] = 0; age[i] = 0; }
-            } else if (n === 3) {
-              next[i] = 1; age[i] = 1;
+            } else {
+              const born = ruleIdx === 0 ? (n === 3) : (ruleIdx === 1 ? (n === 3 || n === 6) : (n === 2));
+              if (born) { next[i] = 1; age[i] = 1; }
             }
           }
         }
@@ -158,6 +182,16 @@
         runBtn.classList.toggle('is-on', running);
         runBtn.textContent = running ? '일시정지' : '재생';
       });
+      const ruleBtn = document.getElementById('btn-rule');
+      ruleBtn.addEventListener('click', () => {
+        ruleIdx = (ruleIdx + 1) % RULES.length;
+        ruleBtn.textContent = `규칙: ${RULES[ruleIdx]}`;
+      });
+      const spdBtn = document.getElementById('btn-spd');
+      spdBtn.addEventListener('click', () => {
+        stepDelay = stepDelay === 75 ? 20 : 75;
+        spdBtn.textContent = stepDelay === 20 ? '속도: 초고속' : '속도: 보통';
+      });
       document.getElementById('btn-step').addEventListener('click', () => { step(); render(); });
       document.getElementById('btn-clear').addEventListener('click', () => { clear(); render(); });
       document.getElementById('p-gun').addEventListener('click', () => { loadGun(); render(); });
@@ -167,7 +201,7 @@
       loadGun();
       let last = 0;
       function loop(ts) {
-        if (running && ts - last > 75) { last = ts; step(); }
+        if (running && ts - last > stepDelay) { last = ts; step(); }
         render();
         requestAnimationFrame(loop);
       }
