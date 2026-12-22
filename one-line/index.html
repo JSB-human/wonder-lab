@@ -1,91 +1,43 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>한붓그리기 네온 퍼즐 — 이상한 실험실</title>
-  <meta name="description" content="모든 선을 중복 없이 단 한 번에 이어 그리는 그래프 이론 기반 한붓그리기.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>첫눈 제설차 — 이상한 실험실</title>
+  <meta name="description" content="눈 덮인 마을의 모든 길을 한 번씩만 지나 치우는 한붓그리기. 외길과 왕복길이 섞인 마을 열여덟 곳, 날마다 바뀌는 오늘의 마을이 있습니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="한붓그리기 네온 퍼즐 — 이상한 실험실">
-  <meta property="og:description" content="모든 선을 중복 없이 단 한 번에 이어 그리는 그래프 이론 기반 한붓그리기.">
+  <meta property="og:title" content="첫눈 제설차 — 이상한 실험실">
+  <meta property="og:description" content="눈 덮인 마을의 모든 길을 한 번씩만 지나 치우는 한붓그리기. 외길과 왕복길이 섞인 마을 열여덟 곳, 날마다 바뀌는 오늘의 마을이 있습니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/one-line.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/one-line/">
   <link rel="canonical" href="https://lab.jsbean.art/one-line/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="한붓그리기 네온 퍼즐 — 이상한 실험실">
-  <meta name="twitter:description" content="모든 선을 중복 없이 단 한 번에 이어 그리는 그래프 이론 기반 한붓그리기.">
+  <meta name="twitter:title" content="첫눈 제설차 — 이상한 실험실">
+  <meta name="twitter:description" content="눈 덮인 마을의 모든 길을 한 번씩만 지나 치우는 한붓그리기. 외길과 왕복길이 섞인 마을 열여덟 곳, 날마다 바뀌는 오늘의 마을이 있습니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/one-line.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
-  h1{font-size:21px;font-weight:900}
-  .sub{font-size:12px;color:#94a3b8;margin:4px 0 12px;text-align:center}
-  canvas{width:min(360px,92vw);aspect-ratio:1/1;background:#0e1526;border:1px solid rgba(255,255,255,.14);border-radius:18px;touch-action:none}
-  .bar{display:flex;gap:8px;margin-top:12px}
-  button{background:#152038;color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 14px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
-  button.on{background:#22c55e;color:#052e16}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sunflower:wght@500;700&family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-<h1>한붓그리기 네온 퍼즐</h1>
-<p class="sub" id="msg">모든 선을 중복 없이 한 번에 이어 그려보세요!</p>
-<canvas id="cv" width="360" height="360"></canvas>
-<div class="bar">
-  <button id="b-reset">↺ 다시 그리기</button>
-  <button id="b-next" class="on">다음 도형</button>
-</div>
-<script>
-const LEVELS = [
-  { name:'집 모양 (오일러 경로)', pts:[[180,60],[90,150],[270,150],[90,290],[270,290]], edges:[[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[1,4],[2,3]] },
-  { name:'모래시계 이중삼각형', pts:[[90,80],[270,80],[180,180],[90,280],[270,280]], edges:[[0,1],[0,2],[1,2],[2,3],[2,4],[3,4]] },
-  { name:'다이아몬드 별', pts:[[180,50],[300,180],[180,310],[60,180],[180,180]], edges:[[0,1],[1,2],[2,3],[3,0],[0,4],[1,4],[2,4],[3,4]] }
-];
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let lv = 0, used = new Set(), curNode = -1;
-
-function key(a, b) { return a < b ? `${a}-${b}` : `${b}-${a}`; }
-function load(i) { lv = i % LEVELS.length; used.clear(); curNode = -1; draw(); }
-
-function draw() {
-  const L = LEVELS[lv];
-  ctx.fillStyle = '#0e1526'; ctx.fillRect(0, 0, 360, 360);
-  for (const [a, b] of L.edges) {
-    const done = used.has(key(a, b));
-    ctx.strokeStyle = done ? '#38bdf8' : 'rgba(255,255,255,0.22)';
-    ctx.lineWidth = done ? 6 : 4; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(L.pts[a][0], L.pts[a][1]); ctx.lineTo(L.pts[b][0], L.pts[b][1]); ctx.stroke();
-  }
-  L.pts.forEach(([x, y], i) => {
-    ctx.fillStyle = i === curNode ? '#fde047' : '#e2e8f0';
-    ctx.beginPath(); ctx.arc(x, y, i === curNode ? 13 : 10, 0, Math.PI * 2); ctx.fill();
-  });
-  const win = used.size === L.edges.length;
-  document.getElementById('msg').textContent = win ? `🎉 ${L.name} 클리어!` : `${L.name} · 남은 선 ${L.edges.length - used.size}개`;
-}
-
-cv.addEventListener('pointerdown', (e) => {
-  const r = cv.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * 360, y = ((e.clientY - r.top) / r.height) * 360;
-  const L = LEVELS[lv];
-  const hit = L.pts.findIndex(([px, py]) => Math.hypot(px - x, py - y) < 28);
-  if (hit < 0) return;
-  if (curNode < 0) { curNode = hit; draw(); return; }
-  const k = key(curNode, hit);
-  const exists = L.edges.some(([a, b]) => key(a, b) === k);
-  if (exists && !used.has(k)) { used.add(k); curNode = hit; draw(); }
-});
-document.getElementById('b-reset').onclick = () => load(lv);
-document.getElementById('b-next').onclick = () => load(lv + 1);
-load(0);
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <canvas class="k-fill" id="cv" tabindex="0" role="application" aria-label="눈 덮인 마을. 화살표로 갈 길을 고르고, 출발 전에는 스페이스로 출발할 교차로를 바꿉니다"></canvas>
+  <header class="head"><h1>첫눈 제설차</h1><p class="lead" id="lead"></p><button type="button" class="where" id="b-map"><b id="w-name"></b><span id="w-left"></span></button></header>
+  <section class="foot">
+    <p class="say" id="say" aria-live="polite"></p>
+    <div class="acts"><button class="k-btn" type="button" id="b-undo">되돌리기</button><button class="k-btn" type="button" id="b-re">처음부터</button><button class="k-btn" type="button" id="b-hint">길 묻기</button><button class="k-btn" type="button" id="b-odd" aria-pressed="false">홀수 교차로</button><button class="k-btn" type="button" id="mute"></button></div>
+  </section>
+  <dialog class="sheet" id="sheet"><h2 id="s-title"></h2><p id="s-body"></p><div class="k-row" id="s-acts"></div><div class="maps" id="maps"></div></dialog>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

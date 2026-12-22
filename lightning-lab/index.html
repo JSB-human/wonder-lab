@@ -1,102 +1,45 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>번개 프랙탈 생성기 — 이상한 실험실</title>
-  <meta name="description" content="탭하는 지점으로 1억 볼트 프랙탈 번개와 천둥소리가 내리꽂힙니다.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>번개와 천둥 사이 — 이상한 실험실</title>
+  <meta name="description" content="번쩍한 뒤 천둥이 들릴 때까지 세어 번개까지의 거리를 재고, 마을에 피뢰침을 세워 벼락을 막아 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="번개 프랙탈 생성기 — 이상한 실험실">
-  <meta property="og:description" content="탭하는 지점으로 1억 볼트 프랙탈 번개와 천둥소리가 내리꽂힙니다.">
+  <meta property="og:title" content="번개와 천둥 사이 — 이상한 실험실">
+  <meta property="og:description" content="번쩍한 뒤 천둥이 들릴 때까지 세어 번개까지의 거리를 재고, 마을에 피뢰침을 세워 벼락을 막아 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/lightning-lab.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/lightning-lab/">
   <link rel="canonical" href="https://lab.jsbean.art/lightning-lab/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="번개 프랙탈 생성기 — 이상한 실험실">
-  <meta name="twitter:description" content="탭하는 지점으로 1억 볼트 프랙탈 번개와 천둥소리가 내리꽂힙니다.">
+  <meta name="twitter:title" content="번개와 천둥 사이 — 이상한 실험실">
+  <meta name="twitter:description" content="번쩍한 뒤 천둥이 들릴 때까지 세어 번개까지의 거리를 재고, 마을에 피뢰침을 세워 벼락을 막아 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/lightning-lab.png">
-  <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#040610;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{pointer-events:auto;background:rgba(8,12,24,.84);backdrop-filter:blur(10px);border:1px solid rgba(125,211,252,.25);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900;color:#7dd3fc}
-  .sub{font-size:11px;color:#94a3b8}
-  button{pointer-events:auto;background:#38bdf8;color:#061222;border:none;border-radius:10px;padding:8px 13px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-</style>
+  <!-- /wl:meta -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
-<div class="hud">
-  <div class="card"><h1>번개 프랙탈 (리히텐베르크)</h1><p class="sub">화면을 탭하는 지점으로 1억 볼트 프랙탈 번개가 내리꽂힙니다!</p></div>
-  <button id="b-storm">⚡ 뇌우 자동 발사</button>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, bolts = [], flash = 0, storm = false, ac = null;
-
-function thunder() {
-  try {
-    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-    const buf = ac.createBuffer(1, ac.sampleRate * 0.45, ac.sampleRate);
-    const ch = buf.getChannelData(0);
-    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 2);
-    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-    f.type = 'lowpass'; f.frequency.value = 260; g.gain.value = 0.25;
-    src.buffer = buf; src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
-  } catch {}
-}
-
-function makeBolt(x1, y1, x2, y2, disp, depth) {
-  if (depth === 0) return [[x1, y1, x2, y2]];
-  const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * disp;
-  const my = (y1 + y2) / 2 + (Math.random() - 0.5) * disp * 0.4;
-  let segs = [...makeBolt(x1, y1, mx, my, disp * 0.55, depth - 1), ...makeBolt(mx, my, x2, y2, disp * 0.55, depth - 1)];
-  if (Math.random() < 0.32 && depth > 2) {
-    segs = segs.concat(makeBolt(mx, my, mx + (Math.random() - 0.5) * 180, my + 80 + Math.random() * 120, disp * 0.4, depth - 2));
-  }
-  return segs;
-}
-
-function strike(tx, ty) {
-  const sx = tx + (Math.random() - 0.5) * 200;
-  bolts.push({ segs: makeBolt(sx, 0, tx, ty, 130, 5), life: 1, hue: 195 + Math.random() * 45 });
-  flash = 0.35; thunder();
-}
-
-cv.addEventListener('pointerdown', (e) => strike(e.clientX, e.clientY));
-function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
-
-function loop() {
-  if (storm && Math.random() < 0.04) strike(Math.random() * W, H * (0.65 + Math.random() * 0.3));
-  ctx.fillStyle = `rgba(4,6,16,${0.25})`; ctx.fillRect(0, 0, W, H);
-  if (flash > 0.01) { ctx.fillStyle = `rgba(186,230,253,${flash})`; ctx.fillRect(0, 0, W, H); flash *= 0.78; }
-  for (let i = bolts.length - 1; i >= 0; i--) {
-    const b = bolts[i]; b.life -= 0.045;
-    ctx.strokeStyle = `hsla(${b.hue},95%,85%,${b.life})`;
-    ctx.shadowColor = `hsl(${b.hue},95%,65%)`; ctx.shadowBlur = 16; ctx.lineWidth = 2.2 * b.life + 0.6;
-    ctx.beginPath();
-    for (const [x1, y1, x2, y2] of b.segs) { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
-    ctx.stroke(); ctx.shadowBlur = 0;
-    if (b.life <= 0) bolts.splice(i, 1);
-  }
-  requestAnimationFrame(loop);
-}
-
-document.getElementById('b-storm').onclick = (e) => { storm = !storm; e.currentTarget.textContent = storm ? '⏹ 뇌우 정지' : '⚡ 뇌우 자동 발사'; };
-window.addEventListener('resize', resize);
-resize(); strike(W / 2, H * 0.78); loop();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+<canvas id="gl" class="k-fill" aria-hidden="true"></canvas>
+  <canvas id="ov" class="k-fill" tabindex="0" aria-label="폭풍이 오는 들판. 누르면 그 자리에 번개가 칩니다."></canvas>
+  <header class="top"><div><h1>번개와 천둥 사이</h1><p id="msg" aria-live="polite"></p></div><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <p class="clock" id="clock" aria-hidden="true"></p>
+  <section class="bar">
+    <div class="log" id="log" hidden></div>
+    <div class="rod" id="rod" hidden><label><span>고른 피뢰침 높이 <b id="hv"></b></span><input id="h" type="range" min="4" max="26" value="12"></label></div>
+    <div class="row"><button class="k-btn" id="b-mode" type="button">피뢰침 세우기</button><button class="k-btn k-btn--go" id="b-go" type="button">거리 재기 시작</button></div>
+  </section>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

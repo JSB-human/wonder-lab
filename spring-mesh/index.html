@@ -1,101 +1,47 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>젤리 스프링 물리 장난감 — 이상한 실험실</title>
-  <meta name="description" content="탱글탱글한 네온 젤리 블록을 잡고 던지며 스프링 탄성을 만져보세요.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>접시 위 푸딩 — 이상한 실험실</title>
+  <meta name="description" content="푸딩과 젤리, 도토리묵을 손가락으로 찌르고 잡아당겨 보세요. 접시를 흔들어 가장 크게 출렁이는 박자도 찾아봅니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="젤리 스프링 물리 장난감 — 이상한 실험실">
-  <meta property="og:description" content="탱글탱글한 네온 젤리 블록을 잡고 던지며 스프링 탄성을 만져보세요.">
+  <meta property="og:title" content="접시 위 푸딩 — 이상한 실험실">
+  <meta property="og:description" content="푸딩과 젤리, 도토리묵을 손가락으로 찌르고 잡아당겨 보세요. 접시를 흔들어 가장 크게 출렁이는 박자도 찾아봅니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/spring-mesh.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/spring-mesh/">
   <link rel="canonical" href="https://lab.jsbean.art/spring-mesh/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="젤리 스프링 물리 장난감 — 이상한 실험실">
-  <meta name="twitter:description" content="탱글탱글한 네온 젤리 블록을 잡고 던지며 스프링 탄성을 만져보세요.">
+  <meta name="twitter:title" content="접시 위 푸딩 — 이상한 실험실">
+  <meta name="twitter:description" content="푸딩과 젤리, 도토리묵을 손가락으로 찌르고 잡아당겨 보세요. 접시를 흔들어 가장 크게 출렁이는 박자도 찾아봅니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/spring-mesh.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#060914;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{pointer-events:auto;background:rgba(10,15,28,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900}
-  .sub{font-size:11px;color:#94a3b8}
-  button{pointer-events:auto;background:#ec4899;color:#fff;border:none;border-radius:10px;padding:8px 13px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@700&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
-<div class="hud">
-  <div class="card"><h1>젤리 스프링 물리 장난감</h1><p class="sub">탱글탱글한 네온 젤리 블록을 잡고 던지거나 튕겨보세요!</p></div>
-  <button id="b-jump">⬆️ 젤리 점프!</button>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, pts = [], springs = [], grab = null, px = 0, py = 0;
-
-function buildJelly() {
-  pts = []; springs = [];
-  const cols = 6, rows = 6, sp = 34, sx = W / 2 - (cols - 1) * sp / 2, sy = H * 0.35;
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-    pts.push({ x: sx + x * sp, y: sy + y * sp, vx: 0, vy: 0 });
-  }
-  const add = (a, b) => springs.push({ a, b, len: Math.hypot(pts[a].x - pts[b].x, pts[a].y - pts[b].y) });
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-    const i = y * cols + x;
-    if (x < cols - 1) add(i, i + 1);
-    if (y < rows - 1) add(i, i + cols);
-    if (x < cols - 1 && y < rows - 1) { add(i, i + cols + 1); add(i + 1, i + cols); }
-  }
-}
-function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; buildJelly(); }
-
-cv.addEventListener('pointerdown', (e) => {
-  cv.setPointerCapture(e.pointerId); px = e.clientX; py = e.clientY;
-  let best = null, bd = 60;
-  for (const p of pts) { const d = Math.hypot(p.x - px, p.y - py); if (d < bd) { bd = d; best = p; } }
-  grab = best;
-});
-cv.addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; });
-cv.addEventListener('pointerup', () => { grab = null; });
-
-function loop() {
-  ctx.fillStyle = '#060914'; ctx.fillRect(0, 0, W, H);
-  for (let sub = 0; sub < 4; sub++) {
-    for (const s of springs) {
-      const a = pts[s.a], b = pts[s.b], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
-      const f = (d - s.len) * 0.085, fx = (dx / d) * f, fy = (dy / d) * f;
-      a.vx += fx; a.vy += fy; b.vx -= fx; b.vy -= fy;
-    }
-    if (grab) { grab.vx += (px - grab.x) * 0.25; grab.vy += (py - grab.y) * 0.25; }
-    for (const p of pts) {
-      p.vy += 0.22; p.vx *= 0.96; p.vy *= 0.96;
-      p.x += p.vx; p.y += p.vy;
-      if (p.y > H - 26) { p.y = H - 26; p.vy *= -0.5; p.vx *= 0.85; }
-      if (p.x < 14) { p.x = 14; p.vx *= -0.6; } if (p.x > W - 14) { p.x = W - 14; p.vx *= -0.6; }
-    }
-  }
-  ctx.strokeStyle = 'rgba(244,114,182,0.55)'; ctx.lineWidth = 2;
-  for (const s of springs) { const a = pts[s.a], b = pts[s.b]; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-  for (const p of pts) { ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill(); }
-  requestAnimationFrame(loop);
-}
-
-document.getElementById('b-jump').onclick = () => { for (const p of pts) { p.vy -= 14; p.vx += (Math.random() - 0.5) * 6; } };
-window.addEventListener('resize', resize);
-resize(); loop();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+<canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="접시 위 푸딩. 끌면 늘어나고 톡 누르면 출렁입니다. 키보드는 화살표로 접시를 밀고 스페이스로 위에서 누릅니다."></canvas>
+  <header class="top"><h1>접시 위 푸딩</h1><p id="say" aria-live="polite">톡 누르거나, 쥐고 당겼다 놓아 보세요. 접시를 끌어도 됩니다.</p></header>
+  <div class="side"><button class="k-btn" id="b-mute" type="button">소리 켜짐</button><button class="k-btn" id="b-new" type="button">다시 담기</button></div>
+  <section class="shake" id="shake" hidden aria-label="접시 흔들기">
+    <div class="shake__h"><label for="hz">접시를 1초에 <b id="hzv" class="k-num"></b>번</label><span id="ampv" class="k-num"></span></div>
+    <canvas id="plot" role="img" aria-label="흔드는 박자마다 푸딩 꼭대기가 얼마나 출렁였는지 찍은 점"></canvas>
+    <input id="hz" type="range" min="10" max="90" value="14">
+    <button class="k-btn k-btn--go" id="b-ans" type="button">이 박자예요</button>
+    <p class="fine">단단함은 실제 음식을 잰 값이 아니라 손맛에 맞춘 값이에요.</p>
+  </section>
+  <nav class="foot" aria-label="디저트와 흔들기"><div class="seg" id="kind" role="radiogroup" aria-label="접시에 담을 것"></div><button class="k-btn" id="b-shake" type="button" aria-pressed="false">접시 흔들기</button></nav>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

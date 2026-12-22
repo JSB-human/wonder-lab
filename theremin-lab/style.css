@@ -1,0 +1,13 @@
+:root {
+  --k-bg: #571019; --k-ink: #fbeed8; --k-dim: #eccfae; --k-line: rgba(251, 220, 170, .4); --k-panel: rgba(48, 10, 14, .92); --k-accent: #e2b254; --k-on-accent: #2b1204; --k-radius: 3px;
+  --k-font: "Hahmlet", "Noto Serif KR", serif;
+}
+.top { position: fixed; left: 26px; right: 24px; top: 18px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; } .top .k-btn { pointer-events: auto; }
+h1 { font-size: 25px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; text-shadow: 0 2px 8px #2b0509; } #say { font-size: 15px; margin-top: 4px; color: #fbe5c5; max-width: 40em; text-shadow: 0 1px 5px #2b0509; }
+.bar { position: fixed; right: 24px; bottom: 12px; display: flex; gap: 16px; align-items: center; } .acts { display: flex; gap: 8px; } .bar .k-btn { font-size: 14.5px; }
+#songs .k-btn[aria-checked="true"] { background: #e2b254; color: #2b1204; border-color: transparent; }
+.tone { display: flex; align-items: center; gap: 9px; padding: 0 12px; background: var(--k-panel); border: 1px solid var(--k-line); border-radius: 3px; font-size: 14px; } .tone span { white-space: nowrap; } .tone input { width: 90px; }
+@media (max-width: 1080px) {
+  .top { left: 14px; right: 10px; top: max(10px, env(safe-area-inset-top)); } h1 { font-size: 19px; } #say { font-size: 13px; line-height: 1.4; margin-top: 2px; } .top .k-btn { padding: 0 11px; font-size: 13px; }
+  .bar { left: 8px; right: 8px; bottom: calc(var(--k-dock) - 2px); flex-direction: column; align-items: stretch; gap: 6px; } #songs { justify-content: safe center; gap: 6px; } #songs .k-btn { padding: 0 11px; } .acts .k-btn, .tone { flex: 1; } .tone input { width: 100%; min-width: 0; }
+}

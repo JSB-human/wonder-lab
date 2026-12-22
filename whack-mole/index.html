@@ -1,77 +1,48 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>네온 두더지 잡기 러시 — 이상한 실험실</title>
-  <meta name="description" content="30초 안에 튀어나오는 네온 외계인과 3점 황금 왕관을 빠르게 두드리세요!">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>두더지네 텃밭 — 이상한 실험실</title>
+  <meta name="description" content="두더지가 캐 올린 채소를 받아 저녁 반찬을 차리는 점토 텃밭. 잠든 두더지는 깨우지 마세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="네온 두더지 잡기 러시 — 이상한 실험실">
-  <meta property="og:description" content="30초 안에 튀어나오는 네온 외계인과 3점 황금 왕관을 빠르게 두드리세요!">
+  <meta property="og:title" content="두더지네 텃밭 — 이상한 실험실">
+  <meta property="og:description" content="두더지가 캐 올린 채소를 받아 저녁 반찬을 차리는 점토 텃밭. 잠든 두더지는 깨우지 마세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/whack-mole.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/whack-mole/">
   <link rel="canonical" href="https://lab.jsbean.art/whack-mole/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="네온 두더지 잡기 러시 — 이상한 실험실">
-  <meta name="twitter:description" content="30초 안에 튀어나오는 네온 외계인과 3점 황금 왕관을 빠르게 두드리세요!">
+  <meta name="twitter:title" content="두더지네 텃밭 — 이상한 실험실">
+  <meta name="twitter:description" content="두더지가 캐 올린 채소를 받아 저녁 반찬을 차리는 점토 텃밭. 잠든 두더지는 깨우지 마세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/whack-mole.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
-  h1{font-size:22px;font-weight:900}
-  .meta{font-family:"IBM Plex Mono",monospace;font-size:14px;color:#fde047;margin:10px 0 14px}
-  .grid{width:min(340px,90vw);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .hole{border-radius:18px;background:#121b2e;border:2px solid rgba(255,255,255,.12);font-size:40px;cursor:pointer;display:grid;place-items:center;transition:.08s}
-  .hole.up{background:#312e81;border-color:#818cf8;box-shadow:0 0 22px rgba(129,140,248,.55)}
-  .hole.gold{background:#713f12;border-color:#fde047}
-  button.go{margin-top:16px;background:#f43f5e;color:#fff;border:none;border-radius:12px;padding:10px 24px;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-<h1>네온 두더지 잡기 러시</h1>
-<p class="meta" id="meta">SCORE 0 · TIME 30s</p>
-<div class="grid" id="grid"></div>
-<button class="go" id="b-go">▶ 30초 시작</button>
-<script>
-const grid = document.getElementById('grid'), holes = [];
-let score = 0, time = 30, t1 = null, t2 = null, active = -1, isGold = false;
-
-for (let i = 0; i < 9; i++) {
-  const b = document.createElement('button'); b.className = 'hole';
-  b.onclick = () => {
-    if (i !== active) return;
-    score += isGold ? 3 : 1; active = -1;
-    b.className = 'hole'; b.textContent = '💥';
-    setTimeout(() => { if (active !== i) b.textContent = ''; }, 180);
-    document.getElementById('meta').textContent = `SCORE ${score} · TIME ${time}s`;
-  };
-  grid.appendChild(b); holes.push(b);
-}
-function pop() {
-  holes.forEach((h) => { h.className = 'hole'; h.textContent = ''; });
-  active = Math.floor(Math.random() * 9); isGold = Math.random() < 0.2;
-  holes[active].className = 'hole ' + (isGold ? 'gold' : 'up');
-  holes[active].textContent = isGold ? '👑' : '👾';
-}
-document.getElementById('b-go').onclick = () => {
-  clearInterval(t1); clearInterval(t2); score = 0; time = 30;
-  document.getElementById('meta').textContent = 'SCORE 0 · TIME 30s';
-  pop(); t1 = setInterval(pop, 620);
-  t2 = setInterval(() => {
-    time--; document.getElementById('meta').textContent = `SCORE ${score} · TIME ${time}s`;
-    if (time <= 0) { clearInterval(t1); clearInterval(t2); active = -1; holes.forEach((h) => { h.className = 'hole'; h.textContent = ''; }); document.getElementById('meta').textContent = `종료! 최종 ${score}점`; }
-  }, 1000);
-};
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <canvas id="cv" class="k-fill" aria-label="두더지 텃밭. 두더지가 든 채소를 눌러 받으세요. 숫자와 글자 키로도 칸을 고를 수 있습니다."></canvas>
+  <header class="top">
+    <div class="stat"><b class="k-num" id="score">0</b><span id="streak"></span></div>
+    <div class="want" id="want" aria-live="polite"><h2 id="dish"></h2><div class="slots" id="slots"></div></div>
+    <div class="right"><b class="k-num" id="time">70</b><button class="k-btn" id="b-pause">멈춤</button><button class="k-btn" id="b-mute"></button></div>
+  </header>
+  <section class="card" id="card" aria-live="polite">
+    <h1 id="c-title">두더지네 텃밭</h1>
+    <p id="c-body"></p>
+    <ul class="menu" id="menu"></ul>
+    <div class="k-row" id="c-acts"></div>
+  </section>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

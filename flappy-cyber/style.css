@@ -1,0 +1,12 @@
+:root { --k-bg: #b98a56; --k-ink: #1f3f94; --k-dim: #4a5a86; --k-line: #1f3f94; --k-panel: #fffef8; --k-accent: #ffe95c; --k-on-accent: #1f3f94; --k-radius: 3px 14px 5px 12px / 12px 4px 13px 5px; --k-font: "Gowun Dodum", system-ui, sans-serif; --pen: "Nanum Pen Script", "Gowun Dodum", cursive; }
+.tools { position: fixed; z-index: 2; right: 14px; top: 44px; display: flex; gap: 7px; }
+.k-btn { border: 2px solid var(--k-line); font-family: var(--pen); font-size: 23px; font-weight: 400; padding: 0 15px; }
+.k-btn[aria-pressed="true"] { background: var(--k-panel); color: var(--k-ink); border-color: var(--k-line); }
+.k-btn--go { background: var(--k-accent); border-color: var(--k-line); }
+.card { position: fixed; z-index: 3; left: 50%; top: 40%; transform: translate(-50%, -50%) rotate(-1.6deg); width: min(400px, calc(100vw - 36px)); padding: 26px 24px 24px; text-align: center; background: #fff3a0; color: #26365f; box-shadow: 0 1px 1px rgba(60, 40, 10, .3), 4px 14px 22px rgba(60, 40, 10, .3); }
+.card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26px; background: rgba(160, 130, 20, .12); }
+.card h1 { font: 400 58px/1 var(--pen); color: #1f3f94; }
+.card p { font: 400 25px/1.25 var(--pen); margin-top: 8px; white-space: pre-line; }
+.card .k-row { justify-content: center; margin-top: 16px; }
+@media (max-width: 560px) { .tools { top: 38px; right: 10px; } .card h1 { font-size: 50px; } .card p { font-size: 23px; } }
+@media (max-height: 520px) { .card { top: 46%; padding: 16px 18px; } .card h1 { font-size: 40px; } .card p { font-size: 20px; margin-top: 4px; } .card .k-row { margin-top: 10px; } }

@@ -52,3 +52,4 @@ h1 { font: 400 28px/1.1 var(--head); color: #ffd25e; text-shadow: 0 3px 0 #7a241
 }
 @media (max-width: 380px) { .tools .k-btn { font-size: 12px; padding: 0 8px; } }
 @media (max-height: 460px) { .cap { font-size: 16px; } .desk { gap: 6px; bottom: 10px; left: auto; right: 10px; transform: none; width: calc(100vw - 330px); } .tools { display: none; } .board { width: 320px; } }
+@media (max-width: 380px) { .tools { gap: 5px; } .tools .k-btn { letter-spacing: -.06em; white-space: nowrap; } }

@@ -1,72 +1,59 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>실시간 ASCII 아트 변환기 — 이상한 실험실</title>
-  <meta name="description" content="한글·영문을 입력하면 픽셀을 스캔해 즉시 복사 가능한 ASCII 아트로 바꿉니다.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>타자기로 그리는 그림 — 이상한 실험실</title>
+  <meta name="description" content="글이나 사진을 한글과 영문 글자로 바꿔 타자기가 한 줄씩 쳐 줍니다. 사진은 기기 안에서만 다루고, 글로 복사하거나 그림으로 저장할 수 있어요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="실시간 ASCII 아트 변환기 — 이상한 실험실">
-  <meta property="og:description" content="한글·영문을 입력하면 픽셀을 스캔해 즉시 복사 가능한 ASCII 아트로 바꿉니다.">
+  <meta property="og:title" content="타자기로 그리는 그림 — 이상한 실험실">
+  <meta property="og:description" content="글이나 사진을 한글과 영문 글자로 바꿔 타자기가 한 줄씩 쳐 줍니다. 사진은 기기 안에서만 다루고, 글로 복사하거나 그림으로 저장할 수 있어요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/ascii-art.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/ascii-art/">
   <link rel="canonical" href="https://lab.jsbean.art/ascii-art/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="실시간 ASCII 아트 변환기 — 이상한 실험실">
-  <meta name="twitter:description" content="한글·영문을 입력하면 픽셀을 스캔해 즉시 복사 가능한 ASCII 아트로 바꿉니다.">
+  <meta name="twitter:title" content="타자기로 그리는 그림 — 이상한 실험실">
+  <meta name="twitter:description" content="글이나 사진을 한글과 영문 글자로 바꿔 타자기가 한 줄씩 쳐 줍니다. 사진은 기기 안에서만 다루고, 글로 복사하거나 그림으로 저장할 수 있어요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/ascii-art.png">
-  <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#050812;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 12px 86px}
-  h1{font-size:21px;font-weight:900}
-  .sub{font-size:12px;color:#94a3b8;margin:4px 0 14px;text-align:center}
-  .bar{display:flex;gap:8px;margin-bottom:12px;width:min(540px,94vw)}
-  input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0f172a;color:#fff;font:700 15px "Noto Sans KR",sans-serif}
-  button{background:#10b981;color:#052e16;border:none;border-radius:10px;padding:9px 14px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer}
-  pre{width:min(620px,96vw);overflow-x:auto;background:#0a1020;border:1px solid rgba(52,211,153,.35);border-radius:14px;padding:14px;font:700 9px/1.05 "IBM Plex Mono",monospace;color:#34d399;text-align:center}
-</style>
+  <!-- /wl:meta -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Courier+Prime:wght@700&family=Nanum+Gothic+Coding:wght@700&family=Song+Myung&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<h1>실시간 ASCII 아트 변환기</h1>
-<p class="sub">한글·영문·이모지를 입력하면 즉시 픽셀 스캔해 ASCII 텍스트 아트로 변환합니다</p>
-<div class="bar">
-  <input id="txt" type="text" value="WONDER" maxlength="10">
-  <button id="b-copy">📋 복사</button>
-</div>
-<pre id="out"></pre>
-<script>
-const cv = document.createElement('canvas'); cv.width = 72; cv.height = 22;
-const ctx = cv.getContext('2d'), chars = ' .:-=+*#%@';
-
-function render() {
-  const s = document.getElementById('txt').value || 'LAB';
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
-  ctx.fillStyle = '#fff'; ctx.font = '900 16px "Noto Sans KR",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(s, cv.width / 2, cv.height / 2 + 1);
-  const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
-  let out = '';
-  for (let y = 0; y < cv.height; y++) {
-    for (let x = 0; x < cv.width; x++) {
-      const lum = d[(y * cv.width + x) * 4];
-      out += chars[Math.floor((lum / 255) * (chars.length - 1))];
-    }
-    out += '\n';
-  }
-  document.getElementById('out').textContent = out;
-}
-document.getElementById('txt').oninput = render;
-document.getElementById('b-copy').onclick = () => { navigator.clipboard?.writeText(document.getElementById('out').textContent); };
-render();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <canvas id="stage" class="k-fill" tabindex="0" role="img" aria-label="타자기에 끼운 종이. 고른 그림이 글자로 한 줄씩 찍힙니다."></canvas>
+  <header class="top">
+    <h1>타자기로 그리는 그림</h1>
+    <p id="say" role="status">종이를 꾹 누르면 원본이 비쳐요.</p>
+  </header>
+  <form class="desk" id="desk" aria-label="그림 고르기와 타자 설정">
+    <div class="tabs" role="radiogroup" aria-label="무엇을 칠까요" id="tabs">
+      <button type="button" role="radio" data-m="art">본보기</button><button type="button" role="radio" data-m="text">글</button><button type="button" role="radio" data-m="photo">사진</button>
+    </div>
+    <div class="slot">
+      <div class="k-strip" id="arts" role="radiogroup" aria-label="본보기 그림"></div>
+      <label class="line" id="f-text"><span class="k-sr">크게 칠 글</span><input id="text" type="text" maxlength="18" value="안녕" autocomplete="off" enterkeyhint="done"></label>
+      <div class="line" id="f-photo"><label class="k-btn pick" for="file">사진 고르기</label><input id="file" class="k-sr" type="file" accept="image/*"><span class="tiny">기기 밖으로 보내지 않아요</span></div>
+    </div>
+    <fieldset><legend>활자</legend><div class="k-strip" id="sets" role="radiogroup" aria-label="활자 종류"></div></fieldset>
+    <label class="line" id="f-my"><span>채울 문장</span><input id="my" type="text" maxlength="30" value="고마워요" autocomplete="off"></label>
+    <div class="slides">
+      <label><span>한 줄 글자 수 <b class="k-num" id="o-cols"></b></span><input id="cols" type="range" min="30" max="150" step="2"></label>
+      <label><span>진하기</span><input id="ink" type="range" min="0" max="100" value="50"></label>
+    </div>
+    <div class="btns"><div class="k-row two"><button class="k-btn" id="b-red" type="button" aria-pressed="true">빨강 리본</button><button class="k-btn" id="b-inv" type="button" aria-pressed="false">밝기 뒤집기</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div>
+    <div class="k-row out"><button class="k-btn k-btn--go" id="b-copy" type="button">글자로 복사</button><button class="k-btn" id="b-png" type="button">그림 저장</button><button class="k-btn" id="b-txt" type="button">txt 저장</button><button class="k-btn" id="b-again" type="button">다시 치기</button></div></div>
+  </form>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

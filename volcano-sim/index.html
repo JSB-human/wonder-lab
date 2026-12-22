@@ -1,112 +1,47 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>화산 용암 분출 물리 — 이상한 실험실</title>
-  <meta name="description" content="화면을 탭해 마그마와 화산재를 하늘 높이 뿜어내는 화산 대폭발 시뮬레이터.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>화산 단면도 — 이상한 실험실</title>
+  <meta name="description" content="마그마의 끈적임과 가스 양을 정해 밀어 올리면 여섯 가지 방식으로 분화하고, 터질 때마다 산에 새 층이 쌓입니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="화산 용암 분출 물리 — 이상한 실험실">
-  <meta property="og:description" content="화면을 탭해 마그마와 화산재를 하늘 높이 뿜어내는 화산 대폭발 시뮬레이터.">
+  <meta property="og:title" content="화산 단면도 — 이상한 실험실">
+  <meta property="og:description" content="마그마의 끈적임과 가스 양을 정해 밀어 올리면 여섯 가지 방식으로 분화하고, 터질 때마다 산에 새 층이 쌓입니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/volcano-sim.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/volcano-sim/">
   <link rel="canonical" href="https://lab.jsbean.art/volcano-sim/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="화산 용암 분출 물리 — 이상한 실험실">
-  <meta name="twitter:description" content="화면을 탭해 마그마와 화산재를 하늘 높이 뿜어내는 화산 대폭발 시뮬레이터.">
+  <meta name="twitter:title" content="화산 단면도 — 이상한 실험실">
+  <meta name="twitter:description" content="마그마의 끈적임과 가스 양을 정해 밀어 올리면 여섯 가지 방식으로 분화하고, 터질 때마다 산에 새 층이 쌓입니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/volcano-sim.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#0b0608;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none}
-  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{pointer-events:auto;background:rgba(20,10,12,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,140,80,.25);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900;color:#fb923c}
-  .sub{font-size:11px;color:#cbd5e1}
-  .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
-  button{background:#281414;color:#fde68a;border:1px solid rgba(251,146,60,.35);border-radius:10px;padding:7px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-  button.on{background:#ea580c;color:#fff}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Nanum+Gothic:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
-<div class="hud">
-  <div class="card"><h1>화산 용암 분출 물리</h1><p class="sub">화면을 탭하거나 대폭발 버튼으로 마그마와 화산재를 뿜어내세요</p></div>
-  <div class="btns">
-    <button id="b-boom" class="on">🌋 대분화!</button>
-    <button id="b-auto">자동 분출: ON</button>
-  </div>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, lava = [], ash = [], autoOn = true, shake = 0;
-
-function erupt(n = 45, pow = 1) {
-  shake = Math.min(14, pow * 8);
-  const vx0 = W / 2, vy0 = H * 0.62;
-  for (let i = 0; i < n; i++) {
-    const ang = -Math.PI / 2 + (Math.random() - 0.5) * 0.9;
-    const sp = (4 + Math.random() * 10) * pow;
-    lava.push({ x: vx0 + (Math.random() - 0.5) * 26, y: vy0, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 2.5 + Math.random() * 4.5, heat: 1 });
-  }
-  for (let i = 0; i < Math.floor(n / 2); i++) {
-    ash.push({ x: vx0 + (Math.random() - 0.5) * 40, y: vy0 - 10, vx: (Math.random() - 0.5) * 2, vy: -1.5 - Math.random() * 2.5, r: 10 + Math.random() * 18, a: 0.45 });
-  }
-}
-
-cv.addEventListener('pointerdown', () => erupt(55, 1.15));
-function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
-
-function loop() {
-  if (autoOn && Math.random() < 0.08) erupt(8, 0.85);
-  ctx.save();
-  if (shake > 0.2) { ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake *= 0.86; }
-  ctx.fillStyle = 'rgba(11,6,8,0.28)'; ctx.fillRect(0, 0, W, H);
-
-  // Ash clouds
-  for (let i = ash.length - 1; i >= 0; i--) {
-    const a = ash[i]; a.x += a.vx; a.y += a.vy; a.r += 0.35; a.a -= 0.005;
-    ctx.fillStyle = `rgba(120,100,105,${Math.max(0, a.a)})`;
-    ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
-    if (a.a <= 0) ash.splice(i, 1);
-  }
-
-  // Volcano cone
-  const cx = W / 2, topY = H * 0.62;
-  ctx.fillStyle = '#1c1214';
-  ctx.beginPath(); ctx.moveTo(cx - 260, H); ctx.lineTo(cx - 32, topY); ctx.lineTo(cx + 32, topY); ctx.lineTo(cx + 260, H); ctx.fill();
-  ctx.fillStyle = '#f97316';
-  ctx.beginPath(); ctx.ellipse(cx, topY, 28, 7, 0, 0, Math.PI * 2); ctx.fill();
-
-  // Lava bombs
-  for (let i = lava.length - 1; i >= 0; i--) {
-    const p = lava[i];
-    p.vy += 0.24; p.x += p.vx; p.y += p.vy; p.heat -= 0.006;
-    if (p.y > H - 4) { p.y = H - 4; p.vy *= -0.3; p.vx *= 0.7; }
-    ctx.fillStyle = p.heat > 0.65 ? '#fef08a' : p.heat > 0.35 ? '#f97316' : '#dc2626';
-    ctx.shadowColor = '#f97316'; ctx.shadowBlur = 10;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-    ctx.shadowBlur = 0;
-    if (p.heat <= 0) lava.splice(i, 1);
-  }
-  ctx.restore();
-  requestAnimationFrame(loop);
-}
-
-document.getElementById('b-boom').onclick = () => erupt(95, 1.45);
-document.getElementById('b-auto').onclick = (e) => { autoOn = !autoOn; e.currentTarget.textContent = '자동 분출: ' + (autoOn ? 'ON' : 'OFF'); };
-window.addEventListener('resize', resize);
-resize(); erupt(50, 1.1); loop();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+<canvas id="cv" class="k-fill" tabindex="0" aria-label="화산섬의 단면. 누르고 있으면 마그마가 차오릅니다. 스페이스를 누르고 있어도 됩니다."></canvas>
+  <header class="top"><div><h1>화산 단면도</h1><p id="msg" aria-live="polite"></p></div><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <ul class="plates" id="plates" aria-label="여섯 가지 분화"></ul>
+  <section class="mix">
+    <p class="mix__r" id="read"></p>
+    <label><span>이산화규소 <b id="sv"></b></span><input id="s" type="range" min="48" max="74" value="52"><small><i>묽게</i><i>끈적하게</i></small></label>
+    <label><span>녹아 있는 물 <b id="gv"></b></span><input id="g" type="range" min="3" max="60" value="22"><small><i>가스 적게</i><i>가스 많게</i></small></label>
+    <div class="row"><button class="k-btn" id="b-sea" type="button" aria-pressed="false">바닷물 들이기</button><button class="k-btn" id="b-new" type="button">새 섬</button></div>
+    <p class="note">분화 종류의 경계와 온도·점도는 단순한 어림값이에요.</p>
+    <button class="k-btn k-btn--go" id="b-push" type="button">꾹 눌러 밀어 올리기</button>
+  </section>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

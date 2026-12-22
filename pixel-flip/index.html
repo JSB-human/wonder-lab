@@ -1,101 +1,57 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>4프레임 도트 애니메이션 스튜디오 — 이상한 실험실</title>
-  <meta name="description" content="어니언 스킨을 보며 4프레임 움직이는 픽셀 애니메이션을 만드는 100번 기념작!">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>종이 플립북 — 이상한 실험실</title>
+  <meta name="description" content="색연필로 한 장씩 그리고 엄지로 촤르륵 넘기면 그림이 움직여요. 움직이는 그림(GIF)으로 저장하거나, 인쇄해서 진짜 플립북으로 묶을 수 있어요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="4프레임 도트 애니메이션 스튜디오 — 이상한 실험실">
-  <meta property="og:description" content="어니언 스킨을 보며 4프레임 움직이는 픽셀 애니메이션을 만드는 100번 기념작!">
+  <meta property="og:title" content="종이 플립북 — 이상한 실험실">
+  <meta property="og:description" content="색연필로 한 장씩 그리고 엄지로 촤르륵 넘기면 그림이 움직여요. 움직이는 그림(GIF)으로 저장하거나, 인쇄해서 진짜 플립북으로 묶을 수 있어요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/pixel-flip.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/pixel-flip/">
   <link rel="canonical" href="https://lab.jsbean.art/pixel-flip/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="4프레임 도트 애니메이션 스튜디오 — 이상한 실험실">
-  <meta name="twitter:description" content="어니언 스킨을 보며 4프레임 움직이는 픽셀 애니메이션을 만드는 100번 기념작!">
+  <meta name="twitter:title" content="종이 플립북 — 이상한 실험실">
+  <meta name="twitter:description" content="색연필로 한 장씩 그리고 엄지로 촤르륵 넘기면 그림이 움직여요. 움직이는 그림(GIF)으로 저장하거나, 인쇄해서 진짜 플립북으로 묶을 수 있어요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/pixel-flip.png">
-  <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
-  h1{font-size:20px;font-weight:900}
-  .sub{font-size:12px;color:#fbbf24;margin:4px 0 12px;text-align:center}
-  canvas{width:min(320px,88vw);aspect-ratio:1/1;image-rendering:pixelated;background:#0e1526;border:1px solid rgba(251,191,36,.4);border-radius:16px;touch-action:none;cursor:crosshair}
-  .bar{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;justify-content:center}
-  button{background:#152038;color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-  button.on{background:#fbbf24;color:#1c1917;border-color:#fde047}
-</style>
+  <!-- /wl:meta -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Jua&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<h1>🏆 100번 기념: 4프레임 도트 애니메이터</h1>
-<p class="sub">어니언 스킨(이전 프레임 잔상)을 보며 4프레임 움직이는 픽셀 GIF를 만들어보세요!</p>
-<canvas id="cv" width="320" height="320"></canvas>
-<div class="bar" id="frames"></div>
-<div class="bar">
-  <button id="b-play" class="on">▶ 재생</button>
-  <button id="b-col">🎨 색: 시안</button>
-  <button id="b-clr">🗑 현재 프레임 비우기</button>
-</div>
-<script>
-const N = 12, cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-const frames = Array.from({ length: 4 }, () => new Array(N * N).fill(null));
-const COLS = [['시안','#38bdf8'],['핑크','#f43f5e'],['골드','#fbbf24'],['라임','#22c55e'],['지우개',null]];
-let cur = 0, ci = 0, playing = false, timer = null, down = false;
-
-// Starter bouncing neon slime animation
-[[5,8],[6,8],[4,9],[5,9],[6,9],[7,9]].forEach(([x,y]) => { frames[0][y*N+x]='#38bdf8'; });
-[[5,6],[6,6],[4,7],[5,7],[6,7],[7,7]].forEach(([x,y]) => { frames[1][y*N+x]='#38bdf8'; });
-[[5,4],[6,4],[4,5],[5,5],[6,5],[7,5]].forEach(([x,y]) => { frames[2][y*N+x]='#fbbf24'; });
-[[5,6],[6,6],[4,7],[5,7],[6,7],[7,7]].forEach(([x,y]) => { frames[3][y*N+x]='#38bdf8'; });
-
-function draw() {
-  const s = 320 / N;
-  ctx.fillStyle = '#0e1526'; ctx.fillRect(0, 0, 320, 320);
-  const prev = frames[(cur + 3) % 4];
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    if (!playing && prev[y * N + x]) { ctx.fillStyle = prev[y * N + x]; ctx.globalAlpha = 0.2; ctx.fillRect(x * s, y * s, s, s); ctx.globalAlpha = 1; }
-    if (frames[cur][y * N + x]) { ctx.fillStyle = frames[cur][y * N + x]; ctx.fillRect(x * s + 1, y * s + 1, s - 2, s - 2); }
-  }
-  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-  for (let i = 1; i < N; i++) { ctx.beginPath(); ctx.moveTo(i * s, 0); ctx.lineTo(i * s, 320); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * s); ctx.lineTo(320, i * s); ctx.stroke(); }
-  document.querySelectorAll('#frames button').forEach((b, i) => b.classList.toggle('on', i === cur));
-}
-
-function paint(e) {
-  if (playing) return;
-  const r = cv.getBoundingClientRect();
-  const x = Math.max(0, Math.min(N - 1, Math.floor(((e.clientX - r.left) / r.width) * N)));
-  const y = Math.max(0, Math.min(N - 1, Math.floor(((e.clientY - r.top) / r.height) * N)));
-  frames[cur][y * N + x] = COLS[ci][1]; draw();
-}
-cv.addEventListener('pointerdown', (e) => { down = true; cv.setPointerCapture(e.pointerId); paint(e); });
-cv.addEventListener('pointermove', (e) => { if (down) paint(e); });
-cv.addEventListener('pointerup', () => { down = false; });
-
-const fEl = document.getElementById('frames');
-for (let i = 0; i < 4; i++) {
-  const b = document.createElement('button'); b.textContent = `F${i + 1}`;
-  b.onclick = () => { cur = i; draw(); };
-  fEl.appendChild(b);
-}
-document.getElementById('b-play').onclick = (e) => {
-  playing = !playing; e.currentTarget.textContent = playing ? '⏸ 정지' : '▶ 재생';
-  if (playing) timer = setInterval(() => { cur = (cur + 1) % 4; draw(); }, 180);
-  else { clearInterval(timer); draw(); }
-};
-document.getElementById('b-col').onclick = (e) => { ci = (ci + 1) % COLS.length; e.currentTarget.textContent = '🎨 색: ' + COLS[ci][0]; };
-document.getElementById('b-clr').onclick = () => { frames[cur].fill(null); draw(); };
-draw();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="플립북 종이. 끌어서 그립니다. 스페이스로 넘기고, 왼쪽 오른쪽 화살표로 한 장씩 옮깁니다."></canvas>
+  <div class="ui">
+    <header><h1>종이 플립북</h1><p id="say" role="status"></p><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+    <div id="spot" aria-hidden="true"></div>
+    <div class="tools" aria-label="그리는 도구"><div class="pens" id="pens" role="radiogroup" aria-label="색연필"></div><div class="mini k-strip"><button class="k-btn" id="b-w" type="button" aria-label="굵기">보통</button><button class="k-btn" id="b-er" type="button" aria-pressed="false">지우개</button><button class="k-btn" id="b-undo" type="button">되돌리기</button><button class="k-btn" id="b-copy" type="button" aria-label="이 장을 베껴 다음 장 만들기">베끼기</button><button class="k-btn" id="b-new" type="button" aria-label="빈 장 넣기">빈 장</button><button class="k-btn" id="b-del" type="button" aria-label="이 장 빼기">빼기</button></div></div>
+    <div class="reel"><div class="k-strip" id="reel" role="listbox" aria-label="장 고르기"></div></div>
+    <aside>
+      <button class="k-btn k-btn--go" id="b-play" type="button">촤르륵 넘기기</button>
+      <label class="speed"><span>1초에 <b class="k-num" id="o-fps">12</b>장</span><input id="fps" type="range" min="4" max="24" value="12"></label>
+      <button class="k-btn" id="b-onion" type="button" aria-pressed="true">앞 장 비쳐 보기</button>
+      <button class="k-btn" id="b-more" type="button" aria-expanded="false" aria-controls="more">책꽂이와 저장</button>
+    </aside>
+  </div>
+  <section class="more" id="more" hidden aria-label="책꽂이와 저장">
+    <div class="more__h"><h2>책꽂이</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div>
+    <div id="books"></div>
+    <p class="fine">본보기를 꺼내면 지금 그린 책은 ‘내 책’에 남아요.</p>
+    <h2>저장</h2>
+    <div class="k-row"><button class="k-btn" id="b-gif" type="button">움직이는 그림(GIF)</button><button class="k-btn" id="b-print" type="button">인쇄해서 묶을 종이</button></div>
+    <p class="fine">인쇄용 종이는 A4 비율이에요. 번호대로 오려 위쪽을 집게로 묶으면 진짜로 넘길 수 있어요.</p>
+  </section>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

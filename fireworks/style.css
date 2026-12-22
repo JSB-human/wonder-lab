@@ -37,3 +37,4 @@ body.show .score { opacity: 1; }
 }
 @media (max-height: 700px) and (max-width: 860px) { .shell canvas { height: 28px; width: 28px; } .shell { min-height: 46px; } #hint { display: none; } }
 @media (max-width: 860px) { .mix:has(#word:not([hidden])) { gap: 4px; } .mix:has(#word:not([hidden])) .colors button { width: 27px; } #word-in { width: 84px; } }
+@media (max-width: 380px) { .mix { gap: 3px; } .colors { flex: 1; min-width: 0; } .colors button { flex: 1; width: auto; min-width: 0; } .mini { min-width: 50px; padding: 0 4px; font-size: 14px; } }

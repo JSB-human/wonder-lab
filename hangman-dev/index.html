@@ -3,77 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>개발자 영단어 행맨 — 이상한 실험실</title>
-  <meta name="description" content="한글 힌트를 보고 ALGORITHM·QUANTUM 등 IT 영단어를 맞추는 행맨 게임.">
+<title>고무 오리와 개발 낱말 — 이상한 실험실</title>
+<meta name="description" content="틀릴 때마다 욕조 물이 빠져요. 오리가 바닥에 닿기 전에 개발 낱말을 맞혀 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="개발자 영단어 행맨 — 이상한 실험실">
-  <meta property="og:description" content="한글 힌트를 보고 ALGORITHM·QUANTUM 등 IT 영단어를 맞추는 행맨 게임.">
+  <meta property="og:title" content="고무 오리와 개발 낱말 — 이상한 실험실">
+  <meta property="og:description" content="틀릴 때마다 욕조 물이 빠져요. 오리가 바닥에 닿기 전에 개발 낱말을 맞혀 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/hangman-dev.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/hangman-dev/">
   <link rel="canonical" href="https://lab.jsbean.art/hangman-dev/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="개발자 영단어 행맨 — 이상한 실험실">
-  <meta name="twitter:description" content="한글 힌트를 보고 ALGORITHM·QUANTUM 등 IT 영단어를 맞추는 행맨 게임.">
+  <meta name="twitter:title" content="고무 오리와 개발 낱말 — 이상한 실험실">
+  <meta name="twitter:description" content="틀릴 때마다 욕조 물이 빠져요. 오리가 바닥에 닿기 전에 개발 낱말을 맞혀 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/hangman-dev.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 12px 86px}
-  h1{font-size:21px;font-weight:900}
-  .hint{font-size:13px;color:#93c5fd;margin:8px 0}
-  .word{font:700 30px "IBM Plex Mono",monospace;letter-spacing:8px;margin:14px 0;color:#fde047}
-  .kb{width:min(460px,96vw);display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-  .kb button{width:38px;height:42px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:#152038;color:#fff;font:700 15px "IBM Plex Mono",monospace;cursor:pointer}
-  .kb button:disabled{opacity:.3;cursor:default}
-  .new{margin-top:16px;background:#6366f1;color:#fff;border:none;border-radius:10px;padding:9px 20px;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gothic+A1:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/kit.css">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<h1>개발자 영단어 행맨</h1>
-<p class="hint" id="hint"></p>
-<div class="word" id="word"></div>
-<p style="font-size:13px;color:#fb7185;margin-bottom:14px" id="hp">남은 기회: ❤️❤️❤️❤️❤️❤️</p>
-<div class="kb" id="kb"></div>
-<button class="new" id="b-new">다음 단어</button>
-<script>
-const WORDS = [
-  ['ALGORITHM','문제 해결을 위한 단계적 절차'],['JAVASCRIPT','웹 브라우저의 대표 프로그래밍 언어'],
-  ['QUANTUM','양자 역학·양자 컴퓨터의 핵심 단어'],['FIREWALL','네트워크 보안을 지키는 방화벽'],
-  ['DATABASE','체계적으로 저장된 데이터 집합'],['COMPILER','소스코드를 기계어로 번역하는 도구'],
-  ['RECURSION','함수가 자기 자신을 다시 호출하는 기법'],['ENCRYPTION','데이터를 암호문으로 바꾸는 과정']
-];
-let cur, guessed, lives;
-
-function init() {
-  cur = WORDS[Math.floor(Math.random() * WORDS.length)];
-  guessed = new Set(); lives = 6;
-  document.getElementById('hint').textContent = '힌트: ' + cur[1];
-  render();
-}
-function render() {
-  const disp = [...cur[0]].map((c) => guessed.has(c) ? c : '_').join('');
-  document.getElementById('word').textContent = disp;
-  const win = !disp.includes('_');
-  document.getElementById('hp').textContent = win ? '🎉 정답입니다!' : lives <= 0 ? `💀 실패! 정답: ${cur[0]}` : `남은 기회: ${'❤️'.repeat(lives)}`;
-  const kb = document.getElementById('kb'); kb.innerHTML = '';
-  for (let i = 65; i <= 90; i++) {
-    const ch = String.fromCharCode(i), b = document.createElement('button');
-    b.textContent = ch; b.disabled = guessed.has(ch) || win || lives <= 0;
-    b.onclick = () => { guessed.add(ch); if (!cur[0].includes(ch)) lives--; render(); };
-    kb.appendChild(b);
-  }
-}
-document.getElementById('b-new').onclick = init;
-init();
-</script>
+<body class="k-stage">
+<canvas id="cv" class="k-fill" aria-hidden="true"></canvas>
+<button id="duck" aria-label="고무 오리 누르기"></button>
+<header>
+  <h1>고무 오리와 개발 낱말</h1>
+  <p id="lead">막힐 땐 고무 오리에게 설명해 보세요. 틀리면 물이 빠집니다.</p>
+</header>
+<div id="bar"><label class="k-sr" for="cat">갈래</label><select id="cat"></select><button class="k-btn" id="b-book"></button><button class="k-btn" id="b-mute"></button></div>
+<section id="quiz">
+  <p id="hint"></p>
+  <div id="word" role="status" aria-live="polite"></div>
+</section>
+<section id="desk">
+  <div id="keys" role="group" aria-label="글자 고르기"></div>
+  <div id="card" hidden>
+    <p id="c-how"></p><h2 id="c-w"></h2><p id="c-d"></p>
+    <button class="k-btn k-btn--go" id="b-next">다음 낱말</button>
+  </div>
+</section>
+<section id="book" hidden aria-labelledby="bk-t">
+  <div class="sheet"><div class="top"><h2 id="bk-t"></h2><button class="k-btn" id="b-close">닫기</button></div><div id="list"></div></div>
+</section>
+<p class="k-sr" id="live" aria-live="assertive"></p>
 <script src="../hub-back.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

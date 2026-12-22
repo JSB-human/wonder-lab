@@ -24,3 +24,4 @@ h1 { font: 700 27px/1.2 "Gowun Batang", serif; } h2 { font: 700 15px/1.2 "Gowun 
   .acts { margin-top: 4px; } .acts .k-btn { padding: 0 10px; font-size: 14px; } .acts .k-btn--go { flex: 1 0 100%; min-height: 46px; }
 }
 @media (max-width: 760px) and (max-height: 700px) { #msg { display: none; } .acts .k-btn--go { flex: 1 1 auto; } }
+.panel { pointer-events: none; } .panel > :not(#msg) { pointer-events: auto; }

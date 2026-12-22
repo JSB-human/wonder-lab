@@ -72,4 +72,4 @@ body.is-night h1 { color: #f4e4c4; }
   #book-list { columns: 1; }
   .quest { font-size: 14px; padding-top: 7px; padding-bottom: 8px; }
 }
-
+@media (max-width: 360px) { .shelf { grid-template-columns: repeat(10, minmax(0, 1fr)); } .jar { min-width: 0; } .jar span { min-width: 0; padding: 2px 1px; letter-spacing: -.06em; } .jar i { width: 22px; } .brush { width: 30px; } }

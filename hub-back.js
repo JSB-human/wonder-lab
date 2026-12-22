@@ -25,6 +25,110 @@
     'theremin-lab', 'lofi-mixer', 'piano-roll', 'chladni-art', 'wireframe-3d',
     'neon-sign', 'zen-garden', 'ascii-art', 'raycast-3d', 'pixel-flip'
   ];
+  /* names:start (tools/names.mjs가 생성) */
+  const NAMES = {
+    'illusions': "착시 연감",
+    'spend-100t': "100조 원 탕진기",
+    'deep-sea': "심해 잠수 스크롤",
+    'cosmic-zoom': "우주 스케일 무한 줌",
+    'while-here': "당신이 이 페이지를 연 동안",
+    'worst-ui': "지옥의 회원가입",
+    'perfect-circle': "완벽한 원 그리기",
+    'asteroid': "소행성 충돌 시뮬레이터",
+    'life-weeks': "내 인생을 점으로 보면",
+    'alchemy': "한국판 무한 연금술",
+    'password-crack': "비밀번호 해킹 측정기",
+    'gravity-tunnel': "지구 반대편 중력 터널",
+    'sand-alchemy': "어항 속 연금술",
+    'bounce-synth': "빗물받이",
+    'audio-illusions': "소리 미술관",
+    'chaos-pendulum': "같은 진자 300개",
+    'human-benchmark': "체력장",
+    'boids-flock': "가창오리 군무",
+    'fluid-ink': "물결통",
+    'monty-hall': "몬티 홀 확률 역설",
+    'gravity-sandbox': "중력 항해도",
+    'game-of-life': "생명 게임 관찰실",
+    'mandelbrot': "끝없는 해안선",
+    'pathfinder': "겨울 산 길찾기",
+    'drum-machine': "리듬박스 16",
+    'spirograph': "스파이로그래프 책상",
+    'typing-rain': "비 오는 날의 타자기",
+    'fireworks': "한강 불꽃 연출",
+    'kalimba': "나무 칼림바",
+    'lights-out': "불 끄는 아파트",
+    'pixel-art': "픽셀 공작실",
+    'cloth-sim': "옥상 빨래",
+    'solar-system': "태양계 실시간 오러리",
+    'memory-matrix': "반딧불이 연못",
+    'brick-breaker': "색종이 벽돌깨기",
+    'voronoi-art': "햇빛이 그리는 창",
+    'wave-lab': "푸리에 파형 실험대",
+    'weather-globe': "마을이 든 스노우볼",
+    'color-blind': "다른 색 하나",
+    'snake-neon': "막차 스네이크",
+    'l-system': "먹으로 키우는 나무",
+    'magnet-field': "쇳가루 종이",
+    'constellations': "서울 밤하늘",
+    'cipher-lab': "비밀 암호 해독기",
+    '2048-neon': "도자기 2048",
+    'kaleidoscope': "만화경 통",
+    'domino-chain': "도미노 책상",
+    'moon-phase': "달과 바다",
+    'pitch-trainer': "청음 연습실",
+    'rhythm-tap': "네 줄 리듬",
+    'newton-cradle': "책상 위 뉴턴의 요람",
+    'bubble-lab': "마당 비눗방울",
+    'laser-mirrors': "광학 실험대",
+    'pendulum-wave': "진자 파도",
+    'pool-physics': "파란 당구대",
+    'tornado-sim': "토네이도 몰기",
+    'volcano-sim': "화산 단면도",
+    'wind-tunnel': "소용돌이 풍동",
+    'spring-mesh': "접시 위 푸딩",
+    'ragdoll-play': "나무 인형 극장",
+    'black-hole': "블랙홀 곁의 빛",
+    'galaxy-collide': "은하 던지기",
+    'quake-waves': "진앙을 찾아서",
+    'aurora-wind': "오늘 밤 오로라",
+    'lightning-lab': "번개와 천둥 사이",
+    'mars-terraform': "화성에 물 한 컵",
+    'coral-reef': "살아 있는 산호초",
+    'sundial-3d': "앙부일구",
+    'cloud-maker': "뭉게구름 공작소",
+    'pangaea-drift': "판게아에서 지금까지",
+    'hanoi-tower': "떡집 하노이의 탑",
+    'minesweeper': "꽃게 갯벌",
+    'sudoku-mini': "조각보 스도쿠",
+    'n-back': "약방 서랍",
+    'logic-gates': "스위치와 전구",
+    'monte-carlo': "곡식으로 재는 파이",
+    'one-line': "첫눈 제설차",
+    'peripheral-test': "눈가의 불빛",
+    'dynamic-vision': "지나가는 기차",
+    'stroop-rush': "잉크와 활자",
+    'tetris-neon': "모시 조각보",
+    'flappy-cyber': "낙서장 비행",
+    'space-invaders': "여름밤 개구리",
+    'pong-ai': "동네 탁구장",
+    'whack-mole': "두더지네 텃밭",
+    'tictactoe-ai': "과자 틱택토",
+    'maze-runner': "아침 정원 미로",
+    'dino-jump': "백구 달린다",
+    'hangman-dev': "고무 오리와 개발 낱말",
+    'spin-wheel': "공정한 돌림판",
+    'theremin-lab': "손대지 않는 악기, 테레민",
+    'lofi-mixer': "비 오는 밤의 방",
+    'piano-roll': "자동피아노 두루마리",
+    'chladni-art': "클라드니 모래 무늬",
+    'wireframe-3d': "철사로 엮은 도형",
+    'neon-sign': "골목 네온 공방",
+    'zen-garden': "모래 정원",
+    'ascii-art': "타자기로 그리는 그림",
+    'raycast-3d': "밤의 고택",
+    'pixel-flip': "종이 플립북"
+  };
+  /* names:end */
   const slug = SLUGS.find((s) => window.location.pathname.includes(`/${s}`)) || null;
   const KEY = 'wonderlab:v1';
 
@@ -51,7 +155,7 @@
     display:inline-flex;align-items:center;gap:6px;transition:transform .25s ease,opacity .25s ease}
   .wl-dock.is-hidden{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
   .wl-dock.is-top.is-hidden{transform:translateY(calc(-100% - 24px))}
-  .wl-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:999px;
+  .wl-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px;border-radius:999px;
     background:rgba(20,20,19,.88);color:#fffdf9;border:1px solid rgba(255,253,249,.2);
     -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
     font:700 13px/1 "Pretendard","Noto Sans KR",system-ui,sans-serif;text-decoration:none;
@@ -60,18 +164,33 @@
   .wl-back--next{background:#1b4dff;border-color:rgba(255,255,255,.25);color:#fff}
   .wl-back--icon{padding:0 11px;cursor:pointer}
   .wl-back--fav.is-on{color:#fbbf24;border-color:rgba(251,191,36,.55);background:rgba(45,35,10,.9)}
-  .wl-drawer-bg{position:fixed;inset:0;z-index:10001;background:rgba(4,7,14,.68);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;padding:14px}
+  @media (max-width:360px){.wl-dock{left:8px;gap:4px}.wl-back{padding:0 9px}.wl-back--icon{width:36px;padding:0;justify-content:center}}
+  @media (max-height:500px) and (orientation:landscape){.wl-back:not(.wl-back--icon){padding:0 14px}.wl-back>span:not([aria-hidden]),.wl-back--rand,.wl-back--fav{display:none}}
+  .wl-turn{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;gap:22px;padding:16px;background:rgba(20,20,19,.9);color:#fffdf9;font:600 16px/1.5 "Pretendard","Noto Sans KR",system-ui,sans-serif;text-align:left}
+  .wl-turn i{flex:none;width:38px;height:66px;border:3px solid #fffdf9;border-radius:9px;animation:wl-turn 2.4s ease-in-out infinite}
+  .wl-turn b{display:block;font-size:20px}
+  .wl-turn button{margin-top:12px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,253,249,.5);background:none;color:inherit;font:inherit;cursor:pointer}
+  .wl-turn button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  @keyframes wl-turn{0%,25%{transform:rotate(-90deg)}65%,100%{transform:none}}
+  @media (max-height:500px) and (orientation:landscape) and (pointer:coarse){.wl-turn:not([hidden]){display:flex}}
+  @media (prefers-reduced-motion: reduce){.wl-turn i{animation:none}}
+  .wl-drawer-bg{position:fixed;inset:0;z-index:10001;background:rgba(20,20,19,.5);display:none;align-items:flex-end;justify-content:center;padding:14px}
   .wl-drawer-bg.is-open{display:flex}
-  .wl-drawer{width:min(520px,100%);max-height:76dvh;background:#0d1322;border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 24px 60px rgba(0,0,0,.65);font-family:"Noto Sans KR",system-ui,sans-serif;color:#f4f6fb}
-  .wl-drawer__head{display:flex;justify-content:space-between;align-items:center}
-  .wl-drawer__title{font-weight:900;font-size:15px}
-  .wl-drawer__close{background:#182238;color:#cbd5e1;border:1px solid rgba(255,255,255,.15);border-radius:8px;width:32px;height:32px;cursor:pointer;font-weight:700}
-  .wl-drawer__search{width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#070b14;color:#fff;font:500 13px "Noto Sans KR",sans-serif}
-  .wl-drawer__list{overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-right:2px}
-  .wl-drawer__item{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:#141d32;color:#e2e8f0;text-decoration:none;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.07)}
-  .wl-drawer__item:hover{border-color:#ff5a36;color:#fff}
-  .wl-drawer__item.is-cur{border-color:#38bdf8;background:#132642;color:#7dd3fc}
-  .wl-drawer__no{font-family:"IBM Plex Mono",monospace;font-size:10px;color:#94a3b8}
+  .wl-drawer{box-sizing:border-box;width:min(560px,100%);max-height:min(78dvh,720px);background:#fffdf9;color:#141413;border:1px solid #c2baa8;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(20,20,19,.35);font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;text-align:left}
+  .wl-drawer *{box-sizing:border-box}
+  .wl-drawer__head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .wl-drawer__title{font-weight:800;font-size:17px}
+  .wl-drawer__close{background:none;color:#141413;border:1px solid #c2baa8;border-radius:999px;width:44px;height:44px;cursor:pointer;font:700 16px/1 system-ui,sans-serif}
+  .wl-drawer__search{width:100%;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid #c2baa8;background:#f4f1ea;color:#141413;font:500 16px "Pretendard","Noto Sans KR",sans-serif}
+  .wl-drawer__search::placeholder{color:#6b675f;opacity:1}
+  .wl-drawer__list{overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:6px;min-height:min(300px,40dvh);overscroll-behavior:contain}
+  .wl-drawer__item{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 10px;border-radius:10px;color:#141413;background:#f4f1ea;text-decoration:none;font-size:14px;line-height:1.3;font-weight:600;border:1px solid transparent}
+  .wl-drawer__item:hover{border-color:#141413}
+  .wl-drawer__item.is-cur{background:#141413;color:#fffdf9}
+  .wl-drawer__item:focus-visible,.wl-drawer__close:focus-visible,.wl-drawer__search:focus-visible{outline:2px solid #1b4dff;outline-offset:1px}
+  .wl-drawer__no{font:600 12px "IBM Plex Mono",monospace;opacity:.7;flex:none}
+  .wl-drawer__none{grid-column:1/-1;padding:24px 8px;text-align:center;font-size:14px;color:#4b4a46}
+  @media (max-width:340px){.wl-drawer__list{grid-template-columns:1fr}}
   .wl-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:10000;
     transform:translate(-50%,16px);opacity:0;max-width:min(92vw,420px);padding:12px 16px;border-radius:12px;
     background:#11141c;color:#f4f6fb;border:1px solid rgba(255,255,255,.18);
@@ -107,7 +226,7 @@
 
       const rand = document.createElement('button');
       rand.type = 'button';
-      rand.className = 'wl-back wl-back--icon';
+      rand.className = 'wl-back wl-back--icon wl-back--rand';
       rand.textContent = '🎲';
       rand.title = '랜덤 실험';
       rand.setAttribute('aria-label', '랜덤 실험으로 이동');
@@ -147,41 +266,67 @@
       menu.type = 'button';
       menu.className = 'wl-back wl-back--icon';
       menu.textContent = '☰';
-      menu.title = '100개 실험 빠른 이동';
-      menu.setAttribute('aria-label', '100개 실험 빠른 이동 열기');
+      menu.title = '다른 실험 찾기';
+      menu.setAttribute('aria-label', '다른 실험 찾기 열기');
       dock.appendChild(menu);
 
       // Quick Jump Drawer
       const bg = document.createElement('div');
       bg.className = 'wl-drawer-bg';
-      bg.innerHTML = `<div class="wl-drawer" role="dialog" aria-label="100개 실험 빠른 이동">
+      bg.innerHTML = `<div class="wl-drawer" role="dialog" aria-modal="true" aria-label="다른 실험 찾기">
         <div class="wl-drawer__head">
-          <span class="wl-drawer__title">🧪 이상한 실험실 100개 빠른 이동</span>
+          <span class="wl-drawer__title">다른 실험 찾기</span>
           <button type="button" class="wl-drawer__close" aria-label="닫기">✕</button>
         </div>
-        <input class="wl-drawer__search" type="search" placeholder="실험 이름 또는 번호 검색 (예: 61, tetris, black)...">
+        <input class="wl-drawer__search" type="search" placeholder="이름이나 번호" aria-label="실험 이름이나 번호로 찾기">
         <div class="wl-drawer__list"></div>
       </div>`;
       document.body.appendChild(bg);
       const listEl = bg.querySelector('.wl-drawer__list');
       const searchEl = bg.querySelector('.wl-drawer__search');
-      function renderList(q = '') {
-        const qq = q.trim().toLowerCase();
-        listEl.innerHTML = '';
+      const closeEl = bg.querySelector('.wl-drawer__close');
+      const plain = (t) => t.normalize('NFC').toLowerCase().replace(/\s+/g, '');
+      const renderList = (q = '') => {
+        const qq = plain(q);
+        listEl.replaceChildren();
         SLUGS.forEach((s, idx) => {
           const no = String(idx + 1).padStart(2, '0');
-          if (qq && !s.includes(qq) && !no.includes(qq)) return;
+          if (qq && !plain(NAMES[s]).includes(qq) && !s.includes(qq) && !no.startsWith(qq) && String(idx + 1) !== qq) return;
           const a = document.createElement('a');
           a.className = 'wl-drawer__item' + (s === slug ? ' is-cur' : '');
           a.href = `../${s}/`;
-          a.innerHTML = `<span class="wl-drawer__no">${no}</span><span>${s}</span>`;
+          if (s === slug) a.setAttribute('aria-current', 'page');
+          const n = document.createElement('span'), name = document.createElement('span');
+          n.className = 'wl-drawer__no'; n.textContent = no; name.textContent = NAMES[s];
+          a.append(n, name);
           listEl.appendChild(a);
         });
-      }
-      menu.onclick = () => { renderList(searchEl.value); bg.classList.add('is-open'); searchEl.focus(); };
-      bg.querySelector('.wl-drawer__close').onclick = () => bg.classList.remove('is-open');
-      bg.onclick = (e) => { if (e.target === bg) bg.classList.remove('is-open'); };
+        if (!listEl.children.length) {
+          const none = document.createElement('p');
+          none.className = 'wl-drawer__none'; none.textContent = '맞는 실험이 없어요.';
+          listEl.appendChild(none);
+        }
+      };
+      const closeDrawer = () => { bg.classList.remove('is-open'); menu.focus({ preventScroll: true }); };
+      menu.onclick = () => {
+        renderList(searchEl.value); bg.classList.add('is-open');
+        listEl.querySelector('.is-cur')?.scrollIntoView({ block: 'center' });
+        // 휴대폰에서는 키보드가 목록을 가리지 않게 검색칸을 누를 때만 띄운다
+        (matchMedia('(pointer: coarse)').matches ? closeEl : searchEl).focus({ preventScroll: true });
+      };
+      closeEl.onclick = closeDrawer;
+      bg.onclick = (e) => { if (e.target === bg) closeDrawer(); };
       searchEl.oninput = () => renderList(searchEl.value);
+      // 목록이 열린 동안에는 키 입력이 게임으로 새지 않게 한다
+      bg.addEventListener('keyup', (e) => e.stopPropagation());
+      bg.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Escape') { e.preventDefault(); closeDrawer(); }
+        if (e.key !== 'Tab') return;
+        const all = [closeEl, searchEl, ...listEl.querySelectorAll('a')], first = all[0], last = all[all.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      });
     }
 
     // Keep clear of fixed bars on specific pages
@@ -189,7 +334,7 @@
       dock.style.bottom = 'calc(74px + env(safe-area-inset-bottom, 0px))';
     } else if (slug === 'cosmic-zoom') {
       dock.style.bottom = 'auto';
-      dock.style.top = '102px';
+      dock.style.top = '116px';
       dock.classList.add('is-top');
     }
     document.body.appendChild(dock);
@@ -292,6 +437,20 @@
   window.WonderLab = { slug, share, toast, copyText, record, load, SLUGS };
 
   touchVisit();
-  if (document.body) mountBack();
-  else document.addEventListener('DOMContentLoaded', mountBack);
+  // 조작판이 세로 화면에 맞춰진 작품: 가로로 눕히면 돌려 달라고 알리고, 원하면 그대로 본다
+  const UPRIGHT = '2048-neon audio-illusions aurora-wind brick-breaker chaos-pendulum chladni-art color-blind cosmic-zoom dynamic-vision galaxy-collide gravity-sandbox hangman-dev lofi-mixer mars-terraform moon-phase n-back pitch-trainer pixel-flip quake-waves rhythm-tap snake-neon stroop-rush sundial-3d tetris-neon theremin-lab tornado-sim volcano-sim'.split(' ');
+  function mountTurn() {
+    let seen = false; try { seen = !!sessionStorage.getItem('wl-turn'); } catch { /* 저장이 막힌 브라우저 */ }
+    if (seen || !UPRIGHT.includes(slug)) return;
+    const el = document.createElement('div');
+    el.className = 'wl-turn';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '화면 돌리기 안내');
+    el.innerHTML = '<i aria-hidden="true"></i><div><b>휴대폰을 세로로 돌려 주세요.</b>이 실험은 세로 화면에 맞춰져 있어요.<br><button type="button">그대로 볼게요</button></div>';
+    for (const t of ['pointerdown', 'touchstart', 'mousedown', 'click']) el.addEventListener(t, (e) => e.stopPropagation());
+    el.querySelector('button').onclick = () => { el.hidden = true; try { sessionStorage.setItem('wl-turn', '1'); } catch { /* 위와 같음 */ } };
+    document.body.appendChild(el);
+  }
+
+  if (document.body) { mountBack(); mountTurn(); }
+  else document.addEventListener('DOMContentLoaded', () => { mountBack(); mountTurn(); });
 })();

@@ -1,0 +1,60 @@
+// 홈 카드 그림: 실제 작품 화면을 찍어 thumb/<slug>.jpg (800×450) 로 저장한다.
+//
+//   node tools/thumb.mjs <slug ...>      설치된 Chrome 과 playwright-core 를 쓴다
+import { createServer } from 'node:http';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { dirname, join, extname, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), OUT = join(ROOT, 'thumb');
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json' };
+const click = (text, wait = 1500) => async (page) => { await page.getByRole('button', { name: text }).first().click(); await page.waitForTimeout(wait); };
+const scroll = (y) => async (page) => { await page.evaluate((v) => scrollTo({ top: v, behavior: 'instant' }), y); await page.waitForTimeout(1200); };
+// 요소 둘레를 16:9 로 잘라 찍는다. w 는 잘라 낼 너비(px)
+const around = (sel, w, before) => async (page) => {
+  await before?.(page);
+  const c = await page.evaluate((q) => { const e = document.querySelector(q); e.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, sel);
+  await page.waitForTimeout(1200);
+  const h = w * 9 / 16; return { x: Math.min(1280 - w, Math.max(0, c[0] - w / 2)), y: Math.min(720 - h, Math.max(0, c[1] - h / 2)), width: w, height: h };
+};
+const hide = (sel, wait = 300) => async (page) => { await page.addStyleTag({ content: `${sel}{display:none!important}` }); await page.waitForTimeout(wait); };
+const circle = async (page) => { const P = (a, k = 1) => [640 + Math.cos(a) * 205 * k, 350 + Math.sin(a) * 205 * k]; await page.mouse.move(...P(-1.5)); await page.mouse.down(); for (let i = 1; i <= 90; i++) await page.mouse.move(...P(-1.5 + i / 90 * 6.283, 1 + Math.sin(i / 9) * 0.012)); await page.mouse.up(); await page.waitForTimeout(1600); };
+// 시작 카드가 그림을 가리는 작품, 눌러야 볼거리가 나오는 작품, 일부만 크게 보여 줄 작품
+const PREP = {
+  'tetris-neon': hide('.card'), 'flappy-cyber': hide('.card'), 'whack-mole': click('밭으로 가기', 5200),
+  'space-invaders': click('연못으로', 2600), 'dino-jump': click('달리기', 900), 'raycast-3d': click('들어가기', 6500), 'pong-ai': click(/총무님/, 3600),
+  'lightning-lab': async (p) => { await p.mouse.click(794, (await p.evaluate(() => __lab.hy())) + 14); await p.waitForTimeout(290); },
+  'deep-sea': scroll(4300), 'illusions': around('#c-spiral', 1240), 'life-weeks': around('.grid-card', 860),
+  'asteroid': around('#map', 720), 'gravity-tunnel': around('#earth', 620),
+  'cosmic-zoom': async (p) => { await p.locator('[data-exp="9.14"]').click(); await p.waitForTimeout(3500); return { x: 240, y: 110, width: 800, height: 450 }; },
+  'perfect-circle': circle
+};
+
+const server = createServer(async (req, res) => {
+  let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (/[\\/]$/.test(p)) p = join(p, 'index.html');
+  try { const body = await readFile(join(ROOT, p)); res.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream' }); res.end(body); } catch { res.writeHead(404); res.end(); }
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${server.address().port}`, jobs = process.argv.slice(2);
+if (!jobs.length) { console.log('찍을 작품 이름을 적어 주세요.'); process.exit(1); }
+await mkdir(OUT, { recursive: true });
+const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] });
+await Promise.all(Array.from({ length: 3 }, async () => {
+  for (let slug; (slug = jobs.shift());) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, locale: 'ko-KR' });
+    page.setDefaultTimeout(6000);
+    try {
+      await page.goto(`${base}/${slug}/`);
+      await page.addStyleTag({ content: '.wl-dock,.wl-toast{display:none!important}' });
+      await page.waitForTimeout(2500);
+      const clip = await PREP[slug]?.(page);
+      const png = (await page.screenshot(clip ? { clip } : {})).toString('base64');
+      const jpg = await page.evaluate(async (d) => { const i = new Image(); i.src = `data:image/png;base64,${d}`; await i.decode(); const c = document.createElement('canvas'); c.width = 800; c.height = 450; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, 800, 450); return c.toDataURL('image/jpeg', 0.8).split(',')[1]; }, png);
+      await writeFile(join(OUT, `${slug}.jpg`), Buffer.from(jpg, 'base64'));
+    } catch (e) { console.log(`실패 ${slug}: ${e.message.split('\n')[0]}`); process.exitCode = 1; }
+    await page.close();
+  }
+}));
+await browser.close(); server.close();

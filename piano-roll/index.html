@@ -1,108 +1,53 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>네온 피아노 롤 스튜디오 AAA — 이상한 실험실</title>
-  <meta name="description" content="펜타토닉 8음계 16스텝 그리드를 찍어 나만의 신스 멜로디를 작곡하세요.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>자동피아노 두루마리 — 이상한 실험실</title>
+  <meta name="description" content="종이에 구멍을 뚫으면 피아노가 저절로 쳐요. 바흐와 베토벤의 두루마리를 걸어 보고, 뒤집거나 거꾸로 감아 듣고, 내 두루마리를 링크로 보낼 수 있어요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="네온 피아노 롤 스튜디오 AAA — 이상한 실험실">
-  <meta property="og:description" content="펜타토닉 8음계 16스텝 그리드를 찍어 나만의 신스 멜로디를 작곡하세요.">
+  <meta property="og:title" content="자동피아노 두루마리 — 이상한 실험실">
+  <meta property="og:description" content="종이에 구멍을 뚫으면 피아노가 저절로 쳐요. 바흐와 베토벤의 두루마리를 걸어 보고, 뒤집거나 거꾸로 감아 듣고, 내 두루마리를 링크로 보낼 수 있어요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/piano-roll.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/piano-roll/">
   <link rel="canonical" href="https://lab.jsbean.art/piano-roll/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="네온 피아노 롤 스튜디오 AAA — 이상한 실험실">
-  <meta name="twitter:description" content="펜타토닉 8음계 16스텝 그리드를 찍어 나만의 신스 멜로디를 작곡하세요.">
+  <meta name="twitter:title" content="자동피아노 두루마리 — 이상한 실험실">
+  <meta name="twitter:description" content="종이에 구멍을 뚫으면 피아노가 저절로 쳐요. 바흐와 베토벤의 두루마리를 걸어 보고, 뒤집거나 거꾸로 감아 듣고, 내 두루마리를 링크로 보낼 수 있어요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/piano-roll.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#060914;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 10px 84px}
-  h1{font-size:20px;font-weight:900;margin-bottom:4px}
-  .sub{font-size:12px;color:#94a3b8;margin-bottom:12px;text-align:center}
-  .grid{width:min(640px,96vw);display:grid;grid-template-columns:repeat(16,1fr);gap:3px;background:#0e1526;padding:8px;border-radius:14px;border:1px solid rgba(56,189,248,.28)}
-  .c{aspect-ratio:1/1.2;border:none;border-radius:4px;background:#192338;cursor:pointer;transition:.08s}
-  .c.on{background:#38bdf8;box-shadow:0 0 10px #38bdf8}
-  .c.cur{outline:2px solid #fde047}
-  .bar{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;justify-content:center;align-items:center}
-  button.b{background:#152038;color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-  button.b.on{background:#22c55e;color:#052e16}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<h1>네온 피아노 롤 스튜디오 AAA</h1>
-<p class="sub">3가지 신스 음색 · BPM 템포 · 3곡 프리셋으로 나만의 루프를 작곡하세요</p>
-<div class="grid" id="grid"></div>
-<div class="bar">
-  <button class="b on" id="b-play">▶ 재생</button>
-  <button class="b" id="b-inst">🎹 음색: 신스 리드</button>
-  <button class="b" id="b-bpm">⏱️ 120 BPM</button>
-  <button class="b" id="b-song">🎵 프리셋: 별빛</button>
-  <button class="b" id="b-rand">🎲 랜덤</button>
-  <button class="b" id="b-clr">🗑 비우기</button>
-</div>
-<script>
-const FREQS = [659.3, 587.3, 523.3, 440.0, 392.0, 329.6, 293.7, 261.6];
-const INSTS = [['신스 리드','triangle'],['8비트 칩튠','square'],['부드러운 벨','sine']];
-const SONGS = [
-  ['별빛', [[7,0],[5,2],[4,4],[2,6],[0,8],[2,10],[4,12],[5,14]]],
-  ['사이버 펑크', [[7,0],[7,2],[4,3],[5,4],[7,6],[2,8],[4,10],[5,12],[4,14],[2,15]]],
-  ['로파이 칠', [[7,0],[5,0],[4,4],[2,4],[6,8],[4,8],[5,12],[3,12]]]
-];
-const mat = Array.from({ length: 8 }, () => new Array(16).fill(0));
-const grid = document.getElementById('grid');
-let step = 0, timer = null, ac = null, instIdx = 0, bpm = 120, songIdx = 0;
-
-function tone(f) {
-  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-  const o = ac.createOscillator(), g = ac.createGain();
-  o.type = INSTS[instIdx][1]; o.frequency.value = f;
-  g.gain.setValueAtTime(0.11, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.18);
-  o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.19);
-}
-function draw() {
-  grid.innerHTML = '';
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) {
-    const b = document.createElement('button');
-    b.className = 'c' + (mat[r][c] ? ' on' : '') + (timer && c === step ? ' cur' : '');
-    if (mat[r][c]) b.style.background = `hsl(${190 + r * 18},90%,60%)`;
-    b.onclick = () => { mat[r][c] ^= 1; if (mat[r][c]) tone(FREQS[r]); draw(); };
-    grid.appendChild(b);
-  }
-}
-function loadSong(idx) {
-  for (let r = 0; r < 8; r++) mat[r].fill(0);
-  SONGS[idx][1].forEach(([r, c]) => { mat[r][c] = 1; });
-  draw();
-}
-function startTimer() {
-  clearInterval(timer);
-  timer = setInterval(() => {
-    for (let r = 0; r < 8; r++) if (mat[r][step]) tone(FREQS[r]);
-    draw(); step = (step + 1) % 16;
-  }, 60000 / bpm / 2);
-}
-
-document.getElementById('b-play').onclick = (e) => {
-  if (timer) { clearInterval(timer); timer = null; e.currentTarget.textContent = '▶ 재생'; draw(); return; }
-  e.currentTarget.textContent = '⏹ 정지'; startTimer();
-};
-document.getElementById('b-inst').onclick = (e) => { instIdx = (instIdx + 1) % INSTS.length; e.currentTarget.textContent = '🎹 음색: ' + INSTS[instIdx][0]; };
-document.getElementById('b-bpm').onclick = (e) => { bpm = bpm === 120 ? 148 : bpm === 148 ? 92 : 120; e.currentTarget.textContent = `⏱️ ${bpm} BPM`; if (timer) startTimer(); };
-document.getElementById('b-song').onclick = (e) => { songIdx = (songIdx + 1) % SONGS.length; e.currentTarget.textContent = '🎵 프리셋: ' + SONGS[songIdx][0]; loadSong(songIdx); };
-document.getElementById('b-rand').onclick = () => { for (let r = 0; r < 8; r++) mat[r].fill(0); for (let c = 0; c < 16; c++) if (Math.random() < 0.72) mat[Math.floor(Math.random() * 8)][c] = 1; draw(); };
-document.getElementById('b-clr').onclick = () => { for (let r = 0; r < 8; r++) mat[r].fill(0); draw(); };
-loadSong(0);
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="자동피아노. 화살표로 칸을 옮기고 엔터로 구멍을 뚫거나 메웁니다. 스페이스로 연주하고 멈춥니다. A부터 K까지 글자판으로 건반을 칩니다."></canvas>
+  <header class="top"><h1>자동피아노 두루마리</h1><p id="say" role="status"></p><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <nav class="bar" aria-label="연주와 두루마리">
+    <button class="k-btn k-btn--go" id="b-play" type="button">연주</button>
+    <button class="k-btn" id="b-home" type="button">처음으로</button>
+    <label class="tempo"><span>빠르기</span><input id="tempo" type="range" min="40" max="160" step="1"><b class="k-num" id="o-tempo"></b></label>
+    <button class="k-btn" id="b-undo" type="button">되돌리기</button>
+    <button class="k-btn" id="b-rolls" type="button" aria-expanded="false" aria-controls="rolls">두루마리 상자</button>
+    <span class="oct"><button class="k-btn" id="b-low" type="button">낮은 쪽</button><button class="k-btn" id="b-high" type="button">높은 쪽</button></span>
+  </nav>
+  <section class="cab" id="rolls" hidden aria-label="두루마리 상자">
+    <div class="cab__h"><h2>두루마리 상자</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div>
+    <div id="list"></div>
+    <h2>끼우는 방법 바꾸기</h2>
+    <div class="k-row"><button class="k-btn" id="b-flip" type="button">좌우 뒤집기</button><button class="k-btn" id="b-back" type="button">거꾸로 감기</button><button class="k-btn" id="b-rec" type="button" aria-pressed="false">치면서 뚫기</button><button class="k-btn" id="b-link" type="button">링크 보내기</button></div>
+    <p class="fine">좌우를 뒤집으면 높은 음과 낮은 음이 서로 바뀌어요. 실제 자동피아노는 88건반이고, 여기서는 가운데 49건반만 다뤄요.</p>
+  </section>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

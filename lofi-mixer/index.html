@@ -1,96 +1,40 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>로파이(Lo-Fi) 백색소음 믹서 — 이상한 실험실</title>
-  <meta name="description" content="빗소리·밤바람·모닥불·우주 드론을 원하는 비율로 섞어 듣는 힐링 믹서.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>비 오는 밤의 방 — 이상한 실험실</title>
+  <meta name="description" content="창문을 열면 빗소리, 턴테이블을 돌리면 느린 음악, 고양이를 쓰다듬으면 고롱고롱. 방 안 물건을 만져 소리를 섞고 잠들기 타이머를 맞춰 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="로파이(Lo-Fi) 백색소음 믹서 — 이상한 실험실">
-  <meta property="og:description" content="빗소리·밤바람·모닥불·우주 드론을 원하는 비율로 섞어 듣는 힐링 믹서.">
+  <meta property="og:title" content="비 오는 밤의 방 — 이상한 실험실">
+  <meta property="og:description" content="창문을 열면 빗소리, 턴테이블을 돌리면 느린 음악, 고양이를 쓰다듬으면 고롱고롱. 방 안 물건을 만져 소리를 섞고 잠들기 타이머를 맞춰 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/lofi-mixer.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/lofi-mixer/">
   <link rel="canonical" href="https://lab.jsbean.art/lofi-mixer/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="로파이(Lo-Fi) 백색소음 믹서 — 이상한 실험실">
-  <meta name="twitter:description" content="빗소리·밤바람·모닥불·우주 드론을 원하는 비율로 섞어 듣는 힐링 믹서.">
+  <meta name="twitter:title" content="비 오는 밤의 방 — 이상한 실험실">
+  <meta name="twitter:description" content="창문을 열면 빗소리, 턴테이블을 돌리면 느린 음악, 고양이를 쓰다듬으면 고롱고롱. 방 안 물건을 만져 소리를 섞고 잠들기 타이머를 맞춰 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/lofi-mixer.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#090b16;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 14px 86px}
-  .wrap{width:min(480px,94vw)}
-  h1{font-size:22px;font-weight:900}
-  .sub{font-size:12px;color:#94a3b8;margin:4px 0 16px}
-  .card{background:#12182b;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;margin-bottom:10px}
-  .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:14px;font-weight:700}
-  input[type=range]{width:100%;accent-color:#a855f7}
-  button{width:100%;background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;border:none;border-radius:14px;padding:13px;font:900 15px "Noto Sans KR",sans-serif;cursor:pointer;margin-top:8px}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Dongle:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div class="wrap">
-  <h1>로파이(Lo-Fi) 백색소음 믹서</h1>
-  <p class="sub">집중·수면·코딩을 위한 빗소리·바람·모닥불·우주 드론 실시간 합성 믹서</p>
-  <div id="channels"></div>
-  <button id="b-toggle">🎧 사운드 믹서 켜기</button>
-</div>
-<script>
-const CH = [
-  { id:'rain', name:'🌧️ 창밖 빗소리', freq:1400, type:'bandpass', val:0.45 },
-  { id:'wind', name:'🍃 밤바람 소리', freq:360, type:'lowpass', val:0.25 },
-  { id:'cafe', name:'🔥 따뜻한 모닥불', freq:720, type:'bandpass', val:0.2 },
-  { id:'drone', name:'🌌 깊은 우주 드론 (110Hz)', drone:true, val:0.15 }
-];
-const box = document.getElementById('channels');
-let ac = null, nodes = [], playing = false;
-
-CH.forEach((c, idx) => {
-  const d = document.createElement('div'); d.className = 'card';
-  d.innerHTML = `<div class="row"><span>${c.name}</span><span id="v${idx}">${Math.round(c.val * 100)}%</span></div>
-    <input type="range" min="0" max="1" step="0.01" value="${c.val}">`;
-  const inp = d.querySelector('input');
-  inp.oninput = () => {
-    c.val = parseFloat(inp.value);
-    document.getElementById('v' + idx).textContent = Math.round(c.val * 100) + '%';
-    if (nodes[idx] && playing) nodes[idx].gain.setTargetAtTime(c.val * (c.drone ? 0.14 : 0.22), ac.currentTime, 0.08);
-  };
-  box.appendChild(d);
-});
-
-document.getElementById('b-toggle').onclick = (e) => {
-  playing = !playing;
-  e.currentTarget.textContent = playing ? '🔇 사운드 믹서 끄기' : '🎧 사운드 믹서 켜기';
-  if (playing && !ac) {
-    ac = new (window.AudioContext || window.webkitAudioContext)();
-    const buf = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate);
-    const data = buf.getChannelData(0); for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    CH.forEach((c) => {
-      const g = ac.createGain(); g.gain.value = 0; g.connect(ac.destination);
-      if (c.drone) {
-        const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = 110; o.connect(g); o.start();
-      } else {
-        const s = ac.createBufferSource(); s.buffer = buf; s.loop = true;
-        const f = ac.createBiquadFilter(); f.type = c.type; f.frequency.value = c.freq;
-        s.connect(f); f.connect(g); s.start();
-      }
-      nodes.push(g);
-    });
-  }
-  if (ac && ac.state === 'suspended') ac.resume();
-  CH.forEach((c, idx) => {
-    if (nodes[idx]) nodes[idx].gain.setTargetAtTime(playing ? c.val * (c.drone ? 0.14 : 0.22) : 0, ac.currentTime, 0.12);
-  });
-};
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="비 오는 밤의 방. 물건을 누르면 소리가 켜지고 꺼지며, 위아래로 끌면 크기가 바뀝니다. 소리 목록 단추에서 글자로도 조절할 수 있습니다."></canvas>
+  <header class="top"><div><h1>비 오는 밤의 방</h1><p id="say" role="status"></p></div><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <nav class="bar" aria-label="방 다루기"><div class="k-strip" id="sets" role="group" aria-label="섞어 둔 방"></div><div class="acts"><button class="k-btn" id="b-disc" type="button">판 바꾸기</button><button class="k-btn" id="b-timer" type="button">잠들기 타이머</button><button class="k-btn" id="b-list" type="button" aria-expanded="false" aria-controls="list">소리 목록</button></div></nav>
+  <section class="list" id="list" hidden aria-label="소리 목록"><div class="list__h"><h2>소리 목록</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div><div id="rows"></div><button class="k-btn" id="b-bg" type="button" aria-pressed="false">다른 화면에서도 계속 듣기</button><p class="fine">녹음 파일은 하나도 없어요. 음악도 빗소리도 지금 이 기기가 만들어 내는 소리예요. 음악은 매번 조금씩 다르게 흘러가요.</p></section>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

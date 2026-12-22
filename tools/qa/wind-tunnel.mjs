@@ -1,0 +1,14 @@
+export async function play({ page, check, mobile, shot }) {
+  const get = (f, a) => page.evaluate(f, a), wait = (ms) => page.waitForTimeout(ms), until = (f, a, t = 25000) => page.waitForFunction(f, a, { timeout: t, polling: 200 });
+  await until(() => __lab.S.warm <= 0); await get(() => __lab.run(12000)); await wait(300);
+  const c = await get(() => ({ cd: __lab.S.cd, cl: __lab.S.cl, st: __lab.S.st, amp: __lab.S.amp, g: { ...__lab.G }, f: __lab.f32 })); console.log('  cylinder Re150', JSON.stringify(c));
+  // 알려진 값: Re 150 원기둥 St 0.18, Cd 1.33 (막힘 때문에 조금 커진다)
+  check(c.st > 0.165 && c.st < 0.23, `스트로할 수 ${c.st}`); check(c.cd > 1.2 && c.cd < 1.75, `항력 ${c.cd}`); check(Math.abs(c.cl) < 0.15, `평균 양력 ${c.cl}`); await shot('street');
+  await page.locator('#r-re').fill('25'); await get(() => __lab.run(16000)); await wait(300); check(await get(() => __lab.S.amp < 0.05 && !__lab.S.st), `느린 흐름은 박자가 없다`); await shot('slow');
+  await page.locator('#r-re').fill('200'); await page.click('#shapes button:nth-child(3)'); await page.locator('#r-an').fill('10'); await get(() => __lab.run(9000)); await wait(200); check(await get(() => __lab.S.cl > 0.3), `날개 양력 ${await get(() => __lab.S.cl)}`); await page.click('#b-view'); await wait(200); await shot('wing'); await page.click('#b-view');
+  const b = await page.locator('#flow').boundingBox(); await page.click('#shapes button:nth-child(6)'); await page.mouse.move(b.x + b.width * 0.3, b.y + b.height * 0.35); await page.mouse.down(); await page.mouse.move(b.x + b.width * 0.36, b.y + b.height * 0.62, { steps: 8 }); await page.mouse.up(); await wait(2600); check(await get(() => __lab.S.ext > 20 && __lab.S.edited), '직접 그리기'); await shot('drawn');
+  // 저항 줄이기: 유선형으로 살 붙이기
+  await page.click('#b-game'); await get(() => __lab.advance(1600)); await until(() => __lab.S.game.base !== null); const base = await get(() => __lab.S.game.base); const L = await get(() => { const { G } = __lab, r = document.querySelector('#flow').getBoundingClientRect(); return { x: r.x, y: r.y, s: r.width / G.nx, cx: G.cx, cy: G.cy, D: G.D }; }), X = (u) => L.x + (L.cx + u * L.D) * L.s, Y = (v) => L.y + (L.cy + v * L.D) * L.s;
+  for (const v of [-0.3, -0.15, 0, 0.15, 0.3]) { await page.mouse.move(X(-0.35 + Math.abs(v)), Y(v)); await page.mouse.down(); await page.mouse.move(X(2.4 - Math.abs(v) * 6), Y(v * 0.6), { steps: 4 }); await page.mouse.up(); } await wait(600); await shot('game'); await get(() => __lab.advance(1500)); await until(() => __lab.S.game.last !== null && __lab.S.game.done === __lab.S.settle); await shot('result');
+  const r = await get(() => ({ last: __lab.S.game.last, best: WonderLab.load()['wind-tunnel'].best?.cd })); console.log('  fairing', base, JSON.stringify(r)); check(r.last < base * 0.6 && r.best > 0, '저항 줄이기'); await page.click('#b-game');
+}

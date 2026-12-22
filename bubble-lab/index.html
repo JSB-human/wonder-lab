@@ -1,138 +1,52 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>네온 비눗방울 물리 — 이상한 실험실</title>
-  <meta name="description" content="드래그로 무지개 비눗방울을 불고 터치해 톡톡 터뜨리는 탄성 충돌 놀이터.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>마당 비눗방울 — 이상한 실험실</title>
+  <meta name="description" content="햇빛 드는 마당에서 비눗방울을 불어요. 막 두께로 계산한 무지갯빛이 흐르고, 얇아지면 검게 변하다 터집니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="네온 비눗방울 물리 — 이상한 실험실">
-  <meta property="og:description" content="드래그로 무지개 비눗방울을 불고 터치해 톡톡 터뜨리는 탄성 충돌 놀이터.">
+  <meta property="og:title" content="마당 비눗방울 — 이상한 실험실">
+  <meta property="og:description" content="햇빛 드는 마당에서 비눗방울을 불어요. 막 두께로 계산한 무지갯빛이 흐르고, 얇아지면 검게 변하다 터집니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/bubble-lab.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/bubble-lab/">
   <link rel="canonical" href="https://lab.jsbean.art/bubble-lab/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="네온 비눗방울 물리 — 이상한 실험실">
-  <meta name="twitter:description" content="드래그로 무지개 비눗방울을 불고 터치해 톡톡 터뜨리는 탄성 충돌 놀이터.">
+  <meta name="twitter:title" content="마당 비눗방울 — 이상한 실험실">
+  <meta name="twitter:description" content="햇빛 드는 마당에서 비눗방울을 불어요. 막 두께로 계산한 무지갯빛이 흐르고, 얇아지면 검게 변하다 터집니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/bubble-lab.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#050814;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none}
-  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{pointer-events:auto;background:rgba(9,14,28,.84);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900}
-  .sub{font-size:11px;color:#94a3b8}
-  .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
-  button{background:rgba(18,26,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-  button.on{background:#ec4899;border-color:#f472b6;color:#fff}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
-<div class="hud">
-  <div class="card"><h1>네온 비눗방울 물리</h1><p class="sub" id="st">드래그로 비눗방울을 불고, 터치해 톡톡 터뜨려보세요 · 0개</p></div>
-  <div class="btns">
-    <button id="b-mode" class="on">🫧 불기 모드</button>
-    <button id="b-burst">✨ 20개 생성</button>
-    <button id="b-clear">🗑 비우기</button>
-  </div>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, bubbles = [], pops = [], popMode = false, down = false, ac = null;
-
-function popSound(r) {
-  try {
-    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.frequency.setValueAtTime(520 - r * 4, ac.currentTime);
-    o.frequency.exponentialRampToValueAtTime(1100, ac.currentTime + 0.05);
-    g.gain.setValueAtTime(0.1, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.06);
-    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.06);
-  } catch {}
-}
-
-function addBubble(x, y, r = 16 + Math.random() * 28) {
-  if (bubbles.length > 90) bubbles.shift();
-  bubbles.push({ x, y, vx: (Math.random() - 0.5) * 1.8, vy: -0.6 - Math.random() * 1.4, r, hue: Math.random() * 360, ph: Math.random() * 6.28 });
-}
-function popAt(x, y) {
-  for (let i = bubbles.length - 1; i >= 0; i--) {
-    const b = bubbles[i];
-    if (Math.hypot(b.x - x, b.y - y) <= b.r + 8) {
-      popSound(b.r);
-      for (let k = 0; k < 10; k++) {
-        const a = (k / 10) * Math.PI * 2;
-        pops.push({ x: b.x + Math.cos(a) * b.r, y: b.y + Math.sin(a) * b.r, vx: Math.cos(a) * 3, vy: Math.sin(a) * 3, life: 1, c: `hsl(${b.hue},90%,70%)` });
-      }
-      bubbles.splice(i, 1);
-      return true;
-    }
-  }
-  return false;
-}
-
-cv.addEventListener('pointerdown', (e) => {
-  down = true; cv.setPointerCapture(e.pointerId);
-  if (popMode) popAt(e.clientX, e.clientY);
-  else if (!popAt(e.clientX, e.clientY)) addBubble(e.clientX, e.clientY);
-});
-cv.addEventListener('pointermove', (e) => {
-  if (!down) return;
-  if (popMode) popAt(e.clientX, e.clientY);
-  else if (Math.random() < 0.35) addBubble(e.clientX, e.clientY, 12 + Math.random() * 20);
-});
-cv.addEventListener('pointerup', () => { down = false; });
-
-function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
-function loop() {
-  ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, W, H);
-  for (let i = 0; i < bubbles.length; i++) {
-    const b = bubbles[i];
-    b.ph += 0.04; b.x += b.vx + Math.sin(b.ph) * 0.3; b.y += b.vy;
-    if (b.x < b.r) { b.x = b.r; b.vx *= -0.8; } if (b.x > W - b.r) { b.x = W - b.r; b.vx *= -0.8; }
-    if (b.y < b.r) { b.y = b.r; b.vy *= -0.8; } if (b.y > H - b.r) { b.y = H - b.r; b.vy *= -0.8; }
-    for (let j = i + 1; j < bubbles.length; j++) {
-      const o = bubbles[j], dx = o.x - b.x, dy = o.y - b.y, d = Math.hypot(dx, dy) || 1, minD = b.r + o.r;
-      if (d < minD) {
-        const push = (minD - d) * 0.08, nx = dx / d, ny = dy / d;
-        b.vx -= nx * push; b.vy -= ny * push; o.vx += nx * push; o.vy += ny * push;
-      }
-    }
-    const g = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.35, 2, b.x, b.y, b.r);
-    g.addColorStop(0, 'rgba(255,255,255,0.65)');
-    g.addColorStop(0.55, `hsla(${b.hue},90%,65%,0.12)`);
-    g.addColorStop(0.92, `hsla(${(b.hue + 60) % 360},95%,70%,0.55)`);
-    g.addColorStop(1, 'rgba(255,255,255,0.85)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-  }
-  for (let i = pops.length - 1; i >= 0; i--) {
-    const p = pops[i]; p.x += p.vx; p.y += p.vy; p.life -= 0.05;
-    ctx.fillStyle = p.c; ctx.globalAlpha = Math.max(0, p.life);
-    ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
-    if (p.life <= 0) pops.splice(i, 1);
-  }
-  ctx.globalAlpha = 1;
-  document.getElementById('st').textContent = `드래그로 불기 · 터치로 톡톡 터뜨리기 · ${bubbles.length}개`;
-  requestAnimationFrame(loop);
-}
-
-document.getElementById('b-mode').onclick = (e) => { popMode = !popMode; e.currentTarget.textContent = popMode ? '💥 터뜨리기 모드' : '🫧 불기 모드'; };
-document.getElementById('b-burst').onclick = () => { for (let i = 0; i < 20; i++) addBubble(Math.random() * W, H * 0.75 + Math.random() * 80); };
-document.getElementById('b-clear').onclick = () => { bubbles = []; };
-window.addEventListener('resize', resize);
-resize(); for (let i = 0; i < 16; i++) addBubble(Math.random() * W, Math.random() * H); loop();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+<canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="비눗방울 마당. 누르고 있으면 방울이 커지고 놓으면 날아갑니다. 키보드는 화살표로 고리를 옮기고 스페이스로 붑니다."></canvas>
+  <canvas id="top" class="k-fill" aria-hidden="true"></canvas>
+  <header class="top">
+    <div><h1>마당 비눗방울</h1><p id="say" aria-live="polite">누르고 있으면 커지고, 놓으면 날아가요. 쓸면 작은 방울이 줄줄이 나옵니다.</p></div>
+    <button class="k-btn" id="b-mute" type="button">소리 켜짐</button>
+  </header>
+  <nav class="tray" aria-label="비눗물과 바람">
+    <div class="mix" id="mix" role="radiogroup" aria-label="비눗물"></div>
+    <label class="wind"><span>바람</span><input id="wind" type="range" min="0" max="100" value="28"></label>
+    <button class="k-btn" id="b-note" type="button" aria-expanded="false">관찰 수첩 <b id="cnt" class="k-num">0/6</b></button>
+  </nav>
+  <section class="note" id="note" hidden aria-label="관찰 수첩">
+    <div class="note__h"><h2>관찰 수첩</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div>
+    <ul id="finds"></ul>
+    <p class="fine">색은 막 앞뒤에서 반사된 빛의 간섭을 파장별로 더해 얻었어요. 막이 흐르고 마르는 속도와 비눗물별 차이는 보기 좋게 빠르고 단순하게 바꿨습니다.</p>
+  </section>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

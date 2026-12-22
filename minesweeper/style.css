@@ -1,0 +1,27 @@
+:root { --k-bg: #cfc5b6; --k-ink: #22262a; --k-dim: #474a4b; --k-line: rgba(34, 38, 42, .34); --k-panel: #f2efe6; --k-accent: #c43d22; --k-on-accent: #fff; --k-radius: 8px 6px 9px 5px; --k-font: "IBM Plex Sans KR", system-ui, sans-serif; --t: "Gasoek One", "IBM Plex Sans KR", sans-serif; }
+html { overflow: hidden; }
+#cv { outline: none; cursor: pointer; }
+.room { position: relative; height: 100dvh; display: grid; grid-template: "head slot side" 100% / 204px minmax(0, 1fr) 222px; gap: 0 26px; padding: 0 26px; align-items: center; pointer-events: none; }
+.room button { pointer-events: auto; }
+.head { grid-area: head; align-self: start; padding-top: 58px; }
+h1 { font: 400 50px/1.12 var(--t); color: #20262b; word-break: keep-all; text-shadow: 0 1px 0 rgba(255, 255, 255, .45); }
+.lead { margin-top: 14px; font-size: 16px; font-weight: 600; color: #20262b; }
+.nums { margin: 34px 0 0; display: grid; gap: 14px; } .nums dt { font-size: 14px; font-weight: 600; color: #2c3135; } .nums dd { margin: 0; font: 400 40px/1.1 var(--t); color: #20262b; }
+#slot { grid-area: slot; align-self: stretch; margin: 24px 0 72px; }
+.side { grid-area: side; display: grid; gap: 12px; }
+.say { background: #f2efe6; border-radius: 4px 9px 6px 8px; padding: 12px 14px; font-size: 15px; font-weight: 600; line-height: 1.55; box-shadow: 0 3px 9px rgba(40, 32, 24, .35); min-height: 6.9em; }
+.tool, .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .acts #b-hint { grid-column: 1 / -1; }
+.k-btn { box-shadow: 0 2px 5px rgba(40, 32, 24, .35); border-color: rgba(34, 38, 42, .22); font-size: 15px; } .tool .k-btn { min-height: 54px; font-size: 17px; }
+.tool #t-dig[aria-pressed="true"] { color: #fff; } .tool #t-flag[aria-pressed="true"] { background: #b5331a; color: #fff; } #mute[aria-pressed="true"] { background: var(--k-panel); color: var(--k-ink); }
+.bag { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 14px; font-weight: 700; } .bag span { display: inline-flex; align-items: center; gap: 3px; } .bag canvas { width: 32px; height: 32px; }
+.sheet { border: 0; padding: 24px; width: min(480px, calc(100vw - 20px)); max-height: calc(100dvh - 24px); overflow: auto; background: #f2efe6; color: var(--k-ink); border-radius: 12px 8px 14px 7px; box-shadow: 0 24px 60px rgba(20, 24, 28, .5); }
+.sheet::backdrop { background: rgba(38, 46, 52, .42); } .sheet h2 { font: 400 30px/1.2 var(--t); } .sheet p { margin-top: 8px; } .sheet .k-row { margin-top: 14px; } .sheet .k-btn { box-shadow: none; border-color: var(--k-line); }
+.pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; } .pick .k-btn { flex-direction: column; min-height: 78px; gap: 3px; padding: 6px; background: #fffdf8; } .pick b { font: 400 18px/1.2 var(--t); } .pick small { font-size: 13px; font-weight: 600; color: var(--k-dim); line-height: 1.35; }
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .room { grid-template: "head" auto "slot" minmax(0, 1fr) "side" auto / minmax(0, 1fr); gap: 8px; padding: 8px 8px var(--k-dock); }
+  .head { padding: 0 4px; display: flex; align-items: center; justify-content: space-between; } h1 { font-size: 26px; } .lead { display: none; } .nums { margin: 0; display: flex; gap: 16px; } .nums dt { font-size: 13px; line-height: 1.1; } .nums dd { font-size: 21px; }
+  #slot { margin: 0; } .side { gap: 7px; } .say { min-height: 3.7em; padding: 7px 11px; font-size: 14px; line-height: 1.45; } .tool .k-btn { min-height: 48px; } .tool, .acts { gap: 7px; }
+  .acts { grid-template-columns: 1.3fr 1fr 1fr; } .acts #b-hint { grid-column: auto; } .acts .k-btn { padding: 0 4px; font-size: 14px; } .bag { display: none; }
+}
+@media (min-width: 560px) and (max-height: 480px) { .room { grid-template: "head slot side" 100% / 130px minmax(0, 1fr) 190px; padding: 0 10px; gap: 0 12px; } .head { padding-top: 10px; display: block; } h1 { font-size: 25px; } .nums { display: grid; gap: 6px; margin-top: 10px; } #slot { margin: 8px 0; } .lead { display: none; } .acts { grid-template-columns: 1fr 1fr; } .acts #b-hint { grid-column: 1 / -1; } }
+@media (max-width: 480px) and (max-height: 620px) { .room { gap: 6px; padding-top: 5px; } .side { grid-template-columns: repeat(5, 1fr); gap: 5px; } .say { grid-column: 1 / -1; font-size: 13px; padding: 5px 9px; min-height: 3.6em; } .tool, .acts { display: contents; } .side .k-btn, .side .tool .k-btn { min-height: 46px; padding: 0 2px; font-size: 13px; white-space: normal; } }

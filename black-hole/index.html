@@ -1,156 +1,55 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>블랙홀 중력렌즈 (가르강튀아 AAA) — 이상한 실험실</title>
-  <meta name="description" content="블랙홀을 드래그해 배경 별빛이 아인슈타인 링으로 휘어지는 모습을 관찰하세요.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>블랙홀 곁의 빛 — 이상한 실험실</title>
+  <meta name="description" content="블랙홀 둘레에서 휘는 빛을 한 줄기씩 추적한 화면입니다. 아무 데나 눌러 그 빛이 온 길을 보고, 직접 빛을 던져 별을 맞혀 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="블랙홀 중력렌즈 (가르강튀아 AAA) — 이상한 실험실">
-  <meta property="og:description" content="블랙홀을 드래그해 배경 별빛이 아인슈타인 링으로 휘어지는 모습을 관찰하세요.">
+  <meta property="og:title" content="블랙홀 곁의 빛 — 이상한 실험실">
+  <meta property="og:description" content="블랙홀 둘레에서 휘는 빛을 한 줄기씩 추적한 화면입니다. 아무 데나 눌러 그 빛이 온 길을 보고, 직접 빛을 던져 별을 맞혀 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/black-hole.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/black-hole/">
   <link rel="canonical" href="https://lab.jsbean.art/black-hole/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="블랙홀 중력렌즈 (가르강튀아 AAA) — 이상한 실험실">
-  <meta name="twitter:description" content="블랙홀을 드래그해 배경 별빛이 아인슈타인 링으로 휘어지는 모습을 관찰하세요.">
+  <meta name="twitter:title" content="블랙홀 곁의 빛 — 이상한 실험실">
+  <meta name="twitter:description" content="블랙홀 둘레에서 휘는 빛을 한 줄기씩 추적한 화면입니다. 아무 데나 눌러 그 빛이 온 길을 보고, 직접 빛을 던져 별을 맞혀 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/black-hole.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#020308;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{pointer-events:auto;background:rgba(8,10,18,.84);backdrop-filter:blur(12px);border:1px solid rgba(251,191,36,.28);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900;color:#fde68a}
-  .sub{font-size:11px;color:#cbd5e1;margin-top:2px}
-  .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
-  button{background:rgba(28,20,14,.9);color:#fde68a;border:1px solid rgba(251,191,36,.35);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-  button.on{background:#f59e0b;color:#1c1917;border-color:#fde047}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600&family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
-<div class="hud">
-  <div class="card">
-    <h1>블랙홀 중력렌즈 (가르강튀아 AAA)</h1>
-    <p class="sub" id="st">빈 우주를 탭해 별을 던져 블랙홀에 빨려드는 조석 파괴를 관찰하세요</p>
-  </div>
-  <div class="btns">
-    <button id="b-mass">질량: 1.0× M☉</button>
-    <button id="b-dop" class="on">도플러 편이: ON</button>
-    <button id="b-feed">🌟 별 10개 투하</button>
-    <button id="b-tilt">시점 기울기</button>
-  </div>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, bx = 0, by = 0, mass = 1, tilt = 0.28, doppler = true, eaten = 0;
-let stars = [], disk = [], prey = [], sparks = [];
-
-function resize() {
-  W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
-  bx = W / 2; by = H / 2;
-  stars = Array.from({ length: 420 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.5 + 0.4, c: Math.random() < 0.25 ? '#93c5fd' : '#fff' }));
-  disk = Array.from({ length: 480 }, () => ({ a: Math.random() * 6.28, r: 48 + Math.pow(Math.random(), 1.3) * 140, s: 0.014 + Math.random() * 0.028, sz: Math.random() * 2.2 + 0.8 }));
-}
-function spawnPrey(x, y) {
-  const dx = bx - x, dy = by - y, d = Math.hypot(dx, dy) + 1;
-  // Launch tangentially so it spirals in!
-  prey.push({ x, y, vx: (-dy / d) * 4.2 + (Math.random() - 0.5), vy: (dx / d) * 4.2 + (Math.random() - 0.5), c: `hsl(${190 + Math.random() * 160},95%,75%)`, trail: [] });
-}
-cv.addEventListener('pointerdown', (e) => spawnPrey(e.clientX, e.clientY));
-
-function loop() {
-  ctx.fillStyle = 'rgba(2,3,8,0.34)'; ctx.fillRect(0, 0, W, H);
-  const er = 46 * mass;
-
-  // Background stars with Einstein Ring lensing
-  for (const s of stars) {
-    const dx = s.x - bx, dy = s.y - by, d = Math.hypot(dx, dy) + 1;
-    const shift = (er * er * 1.15) / (d + 16);
-    const lx = s.x + (dx / d) * shift, ly = s.y + (dy / d) * shift;
-    if (Math.hypot(lx - bx, ly - by) < er * 0.84) continue;
-    ctx.fillStyle = s.c;
-    ctx.beginPath(); ctx.arc(lx, ly, s.r * Math.min(2.6, 1 + shift / 36), 0, Math.PI * 2); ctx.fill();
-  }
-
-  // Back half of gravitational-bent upper/lower halo (Gargantua signature!)
-  const halo = ctx.createRadialGradient(bx, by, er * 0.85, bx, by, er * 2.1);
-  halo.addColorStop(0, 'rgba(255,230,170,0.75)'); halo.addColorStop(0.28, 'rgba(249,115,22,0.38)'); halo.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(bx, by, er * 2.1, 0, Math.PI * 2); ctx.fill();
-
-  // Back accretion disk
-  for (const p of disk) {
-    p.a += p.s * (90 / p.r);
-    if (Math.sin(p.a) > 0) continue;
-    const x = bx + Math.cos(p.a) * p.r * mass;
-    const y = by + Math.sin(p.a) * p.r * tilt * mass - Math.abs(Math.sin(p.a)) * (er * 0.55) * (70 / p.r);
-    const leftSide = Math.cos(p.a) < 0;
-    ctx.fillStyle = doppler && leftSide ? 'rgba(186,230,253,0.75)' : `hsla(${28 + (p.r - 48) * 0.12},95%,68%,0.75)`;
-    ctx.fillRect(x, y, p.sz * 1.6, p.sz);
-  }
-
-  // Event horizon black core + crisp photon sphere
-  ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(bx, by, er * 0.82, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = 'rgba(254,240,138,0.85)'; ctx.lineWidth = 2.2;
-  ctx.beginPath(); ctx.arc(bx, by, er * 0.86, 0, Math.PI * 2); ctx.stroke();
-
-  // Front accretion disk
-  for (const p of disk) {
-    if (Math.sin(p.a) <= 0) continue;
-    const x = bx + Math.cos(p.a) * p.r * mass;
-    const y = by + Math.sin(p.a) * p.r * tilt * mass;
-    const leftSide = Math.cos(p.a) < 0;
-    ctx.fillStyle = doppler && leftSide ? 'rgba(224,242,254,0.92)' : `hsla(${34 + (p.r - 48) * 0.1},98%,72%,0.88)`;
-    ctx.fillRect(x, y, p.sz * 2.1, p.sz * 1.1);
-  }
-
-  // Orbiting / Swallowed Stars (Tidal disruption)
-  for (let i = prey.length - 1; i >= 0; i--) {
-    const o = prey[i], dx = bx - o.x, dy = by - o.y, d2 = dx * dx + dy * dy + 80, d = Math.sqrt(d2);
-    const f = (1600 * mass) / d2;
-    o.vx += (dx / d) * f; o.vy += (dy / d) * f;
-    o.vx *= 0.996; o.vy *= 0.996;
-    o.x += o.vx; o.y += o.vy;
-    o.trail.push([o.x, o.y]); if (o.trail.length > 26) o.trail.shift();
-    ctx.strokeStyle = o.c; ctx.lineWidth = 2.2;
-    ctx.beginPath(); o.trail.forEach(([tx, ty], k) => k === 0 ? ctx.moveTo(tx, ty) : ctx.lineTo(tx, ty)); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(o.x, o.y, 3.5, 0, Math.PI * 2); ctx.fill();
-    if (d < er * 0.9) {
-      eaten++; document.getElementById('st').textContent = `삼킨 별: ${eaten}개 · 사건의 지평선 반지름 ${Math.round(er)}km (가상)`;
-      for (let k = 0; k < 14; k++) {
-        const a = Math.random() * 6.28, sp = 2 + Math.random() * 5;
-        sparks.push({ x: o.x, y: o.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: '#fde047' });
-      }
-      prey.splice(i, 1);
-    }
-  }
-  for (let i = sparks.length - 1; i >= 0; i--) {
-    const sp = sparks[i]; sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.04;
-    ctx.fillStyle = sp.c; ctx.globalAlpha = Math.max(0, sp.life);
-    ctx.fillRect(sp.x, sp.y, 2.5, 2.5);
-    if (sp.life <= 0) sparks.splice(i, 1);
-  }
-  ctx.globalAlpha = 1;
-  requestAnimationFrame(loop);
-}
-
-document.getElementById('b-mass').onclick = (e) => { mass = mass === 1 ? 1.45 : mass === 1.45 ? 0.72 : 1; e.currentTarget.textContent = `질량: ${mass.toFixed(1)}× M☉`; };
-document.getElementById('b-dop').onclick = (e) => { doppler = !doppler; e.currentTarget.textContent = '도플러 편이: ' + (doppler ? 'ON' : 'OFF'); e.currentTarget.classList.toggle('on', doppler); };
-document.getElementById('b-feed').onclick = () => { for (let i = 0; i < 10; i++) spawnPrey(Math.random() * W, Math.random() * H); };
-document.getElementById('b-tilt').onclick = () => { tilt = tilt === 0.28 ? 0.55 : tilt === 0.55 ? 0.14 : 0.28; };
-window.addEventListener('resize', resize);
-resize(); loop();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+<canvas id="gl" class="k-fill" tabindex="0" aria-label="블랙홀. 끌어서 돌려 보고, 누르면 그 자리의 빛이 온 길을 보여 줍니다. 화살표 키로도 돌립니다."></canvas>
+  <canvas id="ov" class="k-fill" hidden tabindex="0" aria-label="빛 던지기 판. 위아래로 끌거나 화살표 키로 높이를 맞추고 스페이스로 던집니다."></canvas>
+  <header class="top">
+    <div><h1>블랙홀 곁의 빛</h1><p id="msg" aria-live="polite"></p></div>
+    <button class="k-btn" id="b-mute" type="button">소리 켜짐</button>
+  </header>
+  <aside class="path" id="path" hidden><canvas id="mini" role="img" aria-label="누른 빛이 지나온 길"></canvas><p id="pathmsg"></p></aside>
+  <section class="look" id="look">
+    <p class="fact" id="fact"></p>
+    <div class="k-row"><label class="sel"><span>블랙홀</span><select id="mass"></select></label>
+      <button class="k-btn" id="b-disk" type="button" aria-pressed="true">원반</button>
+      <button class="k-btn" id="b-dop" type="button" aria-pressed="true">도플러 밝기</button></div>
+  </section>
+  <section class="aim" id="aim" hidden>
+    <p class="fact" id="aimfact"></p>
+    <label class="fine"><span>곱게 조절</span><input id="fine" type="range" min="-300" max="300" value="0"></label>
+    <div class="k-row"><button class="k-btn" id="b-prev" type="button">앞 별</button><button class="k-btn" id="b-skip" type="button">다음 별</button></div>
+  </section>
+  <nav class="mode"><button class="k-btn" id="b-mode" type="button">빛 던지기</button><button class="k-btn k-btn--go" id="b-fire" type="button" hidden>던지기</button></nav>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

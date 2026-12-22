@@ -3,79 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>N-Back 작업기억 트레이너 — 이상한 실험실</title>
-  <meta name="description" content="방금 켜진 위치가 2턴 전과 같은지 판별하는 검증된 작업기억 집중력 훈련.">
+<title>약방 서랍 — 이상한 실험실</title>
+<meta name="description" content="약장 서랍이 하나씩 열려요. 두 번 전에 열린 그 서랍이면 알려 주세요. 익숙해지면 세 번 전으로 갑니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="N-Back 작업기억 트레이너 — 이상한 실험실">
-  <meta property="og:description" content="방금 켜진 위치가 2턴 전과 같은지 판별하는 검증된 작업기억 집중력 훈련.">
+  <meta property="og:title" content="약방 서랍 — 이상한 실험실">
+  <meta property="og:description" content="약장 서랍이 하나씩 열려요. 두 번 전에 열린 그 서랍이면 알려 주세요. 익숙해지면 세 번 전으로 갑니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/n-back.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/n-back/">
   <link rel="canonical" href="https://lab.jsbean.art/n-back/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="N-Back 작업기억 트레이너 — 이상한 실험실">
-  <meta name="twitter:description" content="방금 켜진 위치가 2턴 전과 같은지 판별하는 검증된 작업기억 집중력 훈련.">
+  <meta name="twitter:title" content="약방 서랍 — 이상한 실험실">
+  <meta name="twitter:description" content="약장 서랍이 하나씩 열려요. 두 번 전에 열린 그 서랍이면 알려 주세요. 익숙해지면 세 번 전으로 갑니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/n-back.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
-  h1{font-size:21px;font-weight:900}
-  .sub{font-size:12px;color:#94a3b8;margin:4px 0 12px;text-align:center}
-  .meta{font-family:"IBM Plex Mono",monospace;font-size:13px;color:#93c5fd;margin-bottom:12px}
-  .grid{width:min(300px,84vw);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#0e1526;padding:10px;border-radius:16px;border:1px solid rgba(255,255,255,.14)}
-  .c{border-radius:10px;background:#192338;transition:.15s}
-  .c.lit{background:#38bdf8;box-shadow:0 0 24px rgba(56,189,248,.8)}
-  .bar{display:flex;gap:8px;margin-top:16px}
-  button{background:#152038;color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:11px 18px;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer;min-height:44px}
-  button.match{background:#22c55e;color:#052e16;border-color:#86efac}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/kit.css">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<h1>2-Back 작업기억 트레이너</h1>
-<p class="sub">방금 켜진 위치가 <strong>2턴 전</strong>과 같으면 [일치!] 버튼을 누르세요</p>
-<p class="meta" id="meta">정답 0 · 오답 0 · 턴 0</p>
-<div class="grid" id="grid"></div>
-<div class="bar">
-  <button id="b-start">▶ 시작</button>
-  <button id="b-match" class="match">⚡ 2턴 전과 일치!</button>
-</div>
-<script>
-const gridEl = document.getElementById('grid');
-for (let i = 0; i < 9; i++) { const d = document.createElement('div'); d.className = 'c'; gridEl.appendChild(d); }
-let hist = [], timer = null, hits = 0, misses = 0, answered = false;
-
-function step() {
-  const cells = gridEl.children;
-  for (const c of cells) c.classList.remove('lit');
-  let pos = Math.floor(Math.random() * 9);
-  if (hist.length >= 2 && Math.random() < 0.36) pos = hist[hist.length - 2];
-  hist.push(pos); answered = false;
-  cells[pos].classList.add('lit');
-  setTimeout(() => cells[pos].classList.remove('lit'), 700);
-  document.getElementById('meta').textContent = `정답 ${hits} · 오답 ${misses} · 턴 ${hist.length}`;
-}
-
-document.getElementById('b-start').onclick = (e) => {
-  if (timer) { clearInterval(timer); timer = null; e.currentTarget.textContent = '▶ 시작'; return; }
-  hist = []; hits = 0; misses = 0; step();
-  timer = setInterval(step, 1750);
-  e.currentTarget.textContent = '⏹ 정지';
-};
-document.getElementById('b-match').onclick = () => {
-  if (!timer || answered || hist.length < 3) return;
-  answered = true;
-  if (hist[hist.length - 1] === hist[hist.length - 3]) hits++; else misses++;
-  document.getElementById('meta').textContent = `정답 ${hits} · 오답 ${misses} · 턴 ${hist.length}`;
-};
-</script>
+<body class="k-stage">
+<canvas id="room" class="k-fill" aria-hidden="true"></canvas>
+<canvas id="cv" class="k-fill" role="img" aria-label="서랍 아홉 개짜리 약장. 쉬는 동안 서랍을 누르면 안을 볼 수 있어요."></canvas>
+<header>
+  <h1>약방 서랍</h1>
+  <p id="lead"></p>
+</header>
+<div id="how" aria-hidden="true"></div>
+<section id="set">
+  <div class="step" role="group" aria-label="몇 번 전과 견줄지"><button class="k-btn" id="b-less" aria-label="한 단계 쉽게">−</button><output id="n-now" aria-live="polite"></output><button class="k-btn" id="b-more" aria-label="한 단계 어렵게">+</button></div>
+  <button class="k-btn" id="b-dual" aria-pressed="false">약재도 함께 기억하기</button>
+  <button class="k-btn k-btn--go" id="b-go">서랍 열기 시작</button>
+  <button class="k-btn" id="b-mute"></button>
+</section>
+<section id="play" hidden>
+  <p id="turn" class="k-num"></p>
+  <div id="ans"><button class="same" id="b-pos"><b>같은 서랍</b><small id="k-pos"></small></button><button class="same" id="b-herb" hidden><b>같은 약재</b><small>L 또는 →</small></button></div>
+  <button class="k-btn" id="b-stop">그만하기</button>
+</section>
+<section id="res" hidden aria-labelledby="r-title">
+  <div class="paper">
+    <h2 id="r-title"></h2>
+    <p id="r-txt"></p>
+    <div id="rows"></div>
+    <p class="key"><span class="c-hit">맞힘</span><span class="c-miss">놓침</span><span class="c-false">헛짚음</span></p>
+    <div class="k-row"><button class="k-btn k-btn--go" id="b-next"></button><button class="k-btn" id="b-back">약장으로</button><button class="k-btn" id="b-share">결과 보내기</button></div>
+    <p class="fine">한 판의 결과일 뿐, 기억력이나 지능을 재는 검사가 아니에요.</p>
+  </div>
+</section>
+<p class="k-sr" id="live" aria-live="polite"></p>
 <script src="../hub-back.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

@@ -52,7 +52,7 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
 .top__actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .btn {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 12px;
   border: 1px solid var(--line-2);
@@ -120,7 +120,7 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
 .board__tools { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 2; }
 
 .chip {
-  min-height: 34px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 99px;
   border: 1px solid var(--line-2);
@@ -139,7 +139,7 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 12px 0 8px;
   border-radius: 12px;
   border: 1px solid var(--line-2);
@@ -237,7 +237,7 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
 .search { flex: 1; }
 .search input, .sort select {
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 10px;
   border: 1px solid var(--line-2);
@@ -249,7 +249,7 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
 .cats::-webkit-scrollbar { display: none; }
 .cat {
   flex: none;
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 10px;
   border-radius: 99px;
   border: 1px solid var(--line-2);
@@ -349,14 +349,14 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
   .selbar__info { flex: none; }
   .selbar__text strong { font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .selbar__btns { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .selbar__btns .chip { min-height: 30px; }
+  .selbar__btns .chip { min-height: 44px; }
   .selbar__hint { text-align: center; width: 100%; }
   .shelf { order: 5; padding: 10px; gap: 8px; }
   .goals { order: 6; margin-top: 6px; }
 
   .selbar__icon { font-size: 1.5rem; }
   .selbar__text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .search input, .sort select { min-height: 38px; }
+  .search input, .sort select { min-height: 44px; }
   .inv { min-height: 150px; max-height: max(150px, calc(100svh - 33svh - 440px)); }
   .shelf__foot { font-size: 0.7rem; }
 
@@ -377,9 +377,9 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
 }
 
 @media (max-width: 520px) {
-  .top__actions .btn { min-height: 38px; padding: 0 11px; font-size: 0.8rem; }
+  .top__actions .btn { min-height: 44px; padding: 0 11px; font-size: 0.8rem; }
   .board__tools .chip { font-size: 0.72rem; padding: 0 10px; }
-  .el { min-height: 40px; font-size: 0.84rem; }
+  .el { min-height: 44px; font-size: 0.84rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,81 +1,56 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>판게아 대륙이동 타임머신 — 이상한 실험실</title>
-  <meta name="description" content="2억 5천만 년 전 초대륙 판게아에서 현재 6대륙으로 갈라지는 과정을 돌려보세요.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>판게아에서 지금까지 — 이상한 실험실</title>
+  <meta name="description" content="시추한 암석을 문지르면 2억 5천만 년 동안 대륙이 갈라지고 부딪칩니다. 화석을 단서로 판게아를 직접 맞춰 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="판게아 대륙이동 타임머신 — 이상한 실험실">
-  <meta property="og:description" content="2억 5천만 년 전 초대륙 판게아에서 현재 6대륙으로 갈라지는 과정을 돌려보세요.">
+  <meta property="og:title" content="판게아에서 지금까지 — 이상한 실험실">
+  <meta property="og:description" content="시추한 암석을 문지르면 2억 5천만 년 동안 대륙이 갈라지고 부딪칩니다. 화석을 단서로 판게아를 직접 맞춰 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/pangaea-drift.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/pangaea-drift/">
   <link rel="canonical" href="https://lab.jsbean.art/pangaea-drift/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="판게아 대륙이동 타임머신 — 이상한 실험실">
-  <meta name="twitter:description" content="2억 5천만 년 전 초대륙 판게아에서 현재 6대륙으로 갈라지는 과정을 돌려보세요.">
+  <meta name="twitter:title" content="판게아에서 지금까지 — 이상한 실험실">
+  <meta name="twitter:description" content="시추한 암석을 문지르면 2억 5천만 년 동안 대륙이 갈라지고 부딪칩니다. 화석을 단서로 판게아를 직접 맞춰 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/pangaea-drift.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#050b18;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
-  h1{font-size:21px;font-weight:900}
-  .sub{font-size:12px;color:#94a3b8;margin-top:4px;margin-bottom:14px;text-align:center}
-  canvas{width:min(540px,94vw);aspect-ratio:16/10;background:#071b36;border:1px solid rgba(56,189,248,.28);border-radius:18px}
-  .ctrl{width:min(540px,94vw);background:#0f172a;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;margin-top:12px}
-  .era{font:700 20px "IBM Plex Mono",monospace;color:#38bdf8;text-align:center}
-  input[type=range]{width:100%;accent-color:#38bdf8;margin:10px 0}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gothic+A1:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<h1>판게아 대륙이동 타임머신</h1>
-<p class="sub">2억 5천만 년 전 초대륙 판게아에서 현재 6대륙으로 갈라지는 과정을 돌려보세요</p>
-<canvas id="cv" width="560" height="350"></canvas>
-<div class="ctrl">
-  <div class="era" id="era">2억 5,000만 년 전 · 판게아 (페름기)</div>
-  <input id="yr" type="range" min="0" max="100" value="0">
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), yrEl = document.getElementById('yr');
-const CONT = [
-  { name:'북아메리카', p0:[235,120], p1:[115,105], r:[48,34], c:'#22c55e' },
-  { name:'남아메리카', p0:[248,205], p1:[160,235], r:[32,48], c:'#10b981' },
-  { name:'유라시아', p0:[325,118], p1:[395,105], r:[74,38], c:'#34d399' },
-  { name:'아프리카', p0:[295,190], p1:[305,205], r:[40,46], c:'#eab308' },
-  { name:'인도', p0:[325,248], p1:[392,168], r:[18,22], c:'#f97316' },
-  { name:'호주', p0:[360,265], p1:[465,255], r:[30,22], c:'#fb923c' },
-  { name:'남극', p0:[300,295], p1:[280,322], r:[58,16], c:'#e2e8f0' }
-];
-
-function draw() {
-  const t = Number(yrEl.value) / 100;
-  const mya = Math.round(250 * (1 - t));
-  document.getElementById('era').textContent = mya === 0 ? '현재 (0년 전) · 6대륙 완성'
-    : mya > 180 ? `${mya}백만 년 전 · 초대륙 판게아`
-    : mya > 100 ? `${mya}백만 년 전 · 쥐라기 대륙 분리`
-    : `${mya}백만 년 전 · 대서양 확장 & 인도 북상`;
-
-  ctx.fillStyle = '#071b36'; ctx.fillRect(0, 0, cv.width, cv.height);
-  for (const c of CONT) {
-    const x = c.p0[0] + (c.p1[0] - c.p0[0]) * t;
-    const y = c.p0[1] + (c.p1[1] - c.p0[1]) * t;
-    ctx.fillStyle = c.c; ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(x, y, c.r[0], c.r[1], 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#041224'; ctx.font = '900 11px "Noto Sans KR",sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(c.name, x, y + 4);
-  }
-}
-yrEl.oninput = draw;
-draw();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <canvas id="globe" class="k-fill" aria-hidden="true"></canvas>
+  <canvas id="over" class="k-fill" tabindex="0" role="application" aria-label="지구본. 끌거나 화살표 키로 돌리고, 땅을 누르면 핀이 꽂힙니다."></canvas>
+  <section class="say">
+    <h1>판게아에서 지금까지</h1>
+    <p class="when" id="when"></p>
+    <p class="cap" id="cap" aria-live="polite"></p>
+    <p class="pin" id="pin"></p>
+    <ul class="fossil" id="fossil" hidden></ul>
+  </section>
+  <nav class="tools" aria-label="보기">
+    <button class="k-btn k-btn--go" id="b-play" type="button">재생</button>
+    <button class="k-btn" id="b-fossil" type="button" aria-pressed="false">화석 자리</button>
+    <button class="k-btn" id="b-puz" type="button" aria-pressed="false">직접 맞추기</button>
+    <button class="k-btn" id="b-hint" type="button" hidden>자리 보기</button>
+    <button class="k-btn" id="b-mute" type="button"></button>
+  </nav>
+  <section class="core">
+    <canvas id="core" tabindex="0" role="slider" aria-label="시간. 왼쪽이 2억 5천만 년 전, 오른쪽이 지금입니다." aria-valuemin="-250" aria-valuemax="0"></canvas>
+    <p>지금의 해안선을 판 모형(Merdith 외 2021)으로 되돌린 그림이에요. 그때의 해안선과는 달라요.</p>
+  </section>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

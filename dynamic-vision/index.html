@@ -3,71 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>동체시력 순간 포착 테스트 — 이상한 실험실</title>
-  <meta name="description" content="초고속으로 스쳐 지나가는 3자리 숫자를 읽어내는 스포츠 동체시력 테스트.">
+<title>지나가는 기차 — 이상한 실험실</title>
+<meta name="description" content="노란 판의 번호를 읽어 보세요. 맞힐 때마다 다음 기차가 조금 더 빨리 지나갑니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="동체시력 순간 포착 테스트 — 이상한 실험실">
-  <meta property="og:description" content="초고속으로 스쳐 지나가는 3자리 숫자를 읽어내는 스포츠 동체시력 테스트.">
+  <meta property="og:title" content="지나가는 기차 — 이상한 실험실">
+  <meta property="og:description" content="노란 판의 번호를 읽어 보세요. 맞힐 때마다 다음 기차가 조금 더 빨리 지나갑니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/dynamic-vision.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/dynamic-vision/">
   <link rel="canonical" href="https://lab.jsbean.art/dynamic-vision/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="동체시력 순간 포착 테스트 — 이상한 실험실">
-  <meta name="twitter:description" content="초고속으로 스쳐 지나가는 3자리 숫자를 읽어내는 스포츠 동체시력 테스트.">
+  <meta name="twitter:title" content="지나가는 기차 — 이상한 실험실">
+  <meta name="twitter:description" content="노란 판의 번호를 읽어 보세요. 맞힐 때마다 다음 기차가 조금 더 빨리 지나갑니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/dynamic-vision.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
-  h1{font-size:21px;font-weight:900}
-  .sub{font-size:12px;color:#94a3b8;margin:4px 0 14px;text-align:center}
-  .track{width:min(520px,94vw);height:110px;background:#0e1526;border:1px solid rgba(56,189,248,.3);border-radius:16px;position:relative;overflow:hidden;display:flex;align-items:center}
-  .fly{position:absolute;font:700 34px "IBM Plex Mono",monospace;color:#fde047;white-space:nowrap}
-  .row{display:flex;gap:8px;margin-top:14px}
-  input{width:130px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0f172a;color:#fff;font:700 18px "IBM Plex Mono",monospace;text-align:center}
-  button{background:#6366f1;color:#fff;border:none;border-radius:10px;padding:10px 16px;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer;min-height:42px}
-  .msg{margin-top:12px;font-size:14px;font-weight:700;color:#93c5fd;min-height:22px}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/kit.css">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<h1>동체시력 순간 포착 테스트</h1>
-<p class="sub">초고속으로 지나가는 3자리 숫자를 읽고 입력하세요! (레벨이 오를수록 빨라집니다)</p>
-<div class="track" id="track"><span class="fly" id="fly" style="left:-200px">---</span></div>
-<div class="row">
-  <input id="inp" type="tel" maxlength="3" placeholder="숫자 3자리">
-  <button id="b-ok">확인</button>
-  <button id="b-go" style="background:#10b981;color:#052e16">▶ 발사</button>
-</div>
-<p class="msg" id="msg">LV 1 · [발사] 버튼을 눌러 숫자를 포착하세요</p>
-<script>
-let lv = 1, ans = '';
-function fire() {
-  ans = String(100 + Math.floor(Math.random() * 900));
-  const fly = document.getElementById('fly'), w = document.getElementById('track').clientWidth;
-  fly.textContent = ans;
-  const dur = Math.max(180, 950 - lv * 85);
-  fly.animate([{ transform: `translateX(${w + 260}px)` }, { transform: 'translateX(-120px)' }], { duration: dur, easing: 'linear' });
-  document.getElementById('inp').value = ''; document.getElementById('inp').focus();
-  document.getElementById('msg').textContent = `LV ${lv} (속도 ${Math.round(1000 / dur * 100)} km/h급) — 무엇을 보셨나요?`;
-}
-document.getElementById('b-go').onclick = fire;
-document.getElementById('b-ok').onclick = () => {
-  if (!ans) return;
-  if (document.getElementById('inp').value.trim() === ans) {
-    lv++; document.getElementById('msg').textContent = `🎉 정답(${ans})! LV ${lv}로 도전하세요!`; ans = '';
-  } else {
-    document.getElementById('msg').textContent = `아쉬워요! 정답은 ${ans}였습니다. (LV 1로 리셋)`; lv = 1; ans = '';
-  }
-};
-</script>
+<body class="k-stage">
+<canvas id="cv" class="k-fill" role="img" aria-label="들판을 지나는 기차와 작은 간이역"></canvas>
+<header>
+  <h1>지나가는 기차</h1>
+  <p id="lead">노란 판의 번호를 읽어 보세요.</p>
+</header>
+<div id="hud"><p id="no" class="k-num"></p><p id="miss" role="img"></p><button class="k-btn" id="b-mute"></button></div>
+<section id="panel">
+  <div id="flap" role="status" aria-live="polite"></div>
+  <button class="k-btn k-btn--go" id="b-go">첫 기차 부르기</button>
+  <div id="keys" role="group" aria-label="번호 누르기"></div>
+</section>
+<section id="res" hidden>
+  <div class="ticket">
+    <p class="t1">가장 빨랐던 기차</p>
+    <h2 id="r-big"></h2>
+    <p id="r-txt"></p>
+    <p id="r-hz" class="fine"></p>
+    <div class="k-row"><button class="k-btn k-btn--go" id="b-again">다시 부르기</button><button class="k-btn" id="b-share">결과 보내기</button></div>
+  </div>
+</section>
+<p class="k-sr" id="live" aria-live="polite"></p>
 <script src="../hub-back.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

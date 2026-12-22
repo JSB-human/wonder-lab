@@ -1,89 +1,45 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>모래 만다라 젠 가든 — 이상한 실험실</title>
-  <meta name="description" content="고운 모래 위를 5갈래 갈퀴로 빗질하고 돌을 놓으며 마음을 정돈하는 젠 가든.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>모래 정원 — 이상한 실험실</title>
+  <meta name="description" content="갈퀴로 모래에 결을 내고 돌과 이끼를 놓아 보세요. 돌을 톡 누르면 갈퀴가 둘레를 돌고, 해를 옮기면 그림자가 길어집니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="모래 만다라 젠 가든 — 이상한 실험실">
-  <meta property="og:description" content="고운 모래 위를 5갈래 갈퀴로 빗질하고 돌을 놓으며 마음을 정돈하는 젠 가든.">
+  <meta property="og:title" content="모래 정원 — 이상한 실험실">
+  <meta property="og:description" content="갈퀴로 모래에 결을 내고 돌과 이끼를 놓아 보세요. 돌을 톡 누르면 갈퀴가 둘레를 돌고, 해를 옮기면 그림자가 길어집니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/zen-garden.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/zen-garden/">
   <link rel="canonical" href="https://lab.jsbean.art/zen-garden/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="모래 만다라 젠 가든 — 이상한 실험실">
-  <meta name="twitter:description" content="고운 모래 위를 5갈래 갈퀴로 빗질하고 돌을 놓으며 마음을 정돈하는 젠 가든.">
+  <meta name="twitter:title" content="모래 정원 — 이상한 실험실">
+  <meta name="twitter:description" content="갈퀴로 모래에 결을 내고 돌과 이끼를 놓아 보세요. 돌을 톡 누르면 갈퀴가 둘레를 돌고, 해를 옮기면 그림자가 길어집니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/zen-garden.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#181512;color:#f5efe6;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{pointer-events:auto;background:rgba(28,24,20,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,240,220,.16);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900}
-  .sub{font-size:11px;color:#d6cbbd}
-  .btns{pointer-events:auto;display:flex;gap:6px}
-  button{background:#2d261f;color:#f5efe6;border:1px solid rgba(255,240,220,.2);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
-<div class="hud">
-  <div class="card"><h1>모래 만다라 젠 가든</h1><p class="sub">고운 모래 위를 갈퀴로 빗질하며 마음을 차분하게 정돈해보세요</p></div>
-  <div class="btns">
-    <button id="b-stone">+ 돌 놓기</button>
-    <button id="b-clear">↺ 모래 고르기</button>
-  </div>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, down = false, lx = 0, ly = 0;
-
-function smoothSand() {
-  ctx.fillStyle = '#d6c7b2'; ctx.fillRect(0, 0, W, H);
-  for (let i = 0; i < 4000; i++) {
-    ctx.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.22)' : 'rgba(90,70,50,0.12)';
-    ctx.fillRect(Math.random() * W, Math.random() * H, 1.5, 1.5);
-  }
-}
-function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; smoothSand(); }
-
-cv.addEventListener('pointerdown', (e) => { down = true; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', (e) => {
-  if (!down) return;
-  const dx = e.clientX - lx, dy = e.clientY - ly, d = Math.hypot(dx, dy);
-  if (d < 3) return;
-  const nx = -dy / d, ny = dx / d;
-  for (let k = -2; k <= 2; k++) {
-    const ox = nx * k * 9, oy = ny * k * 9;
-    ctx.strokeStyle = '#b4a187'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(lx + ox, ly + oy); ctx.lineTo(e.clientX + ox, e.clientY + oy); ctx.stroke();
-    ctx.strokeStyle = '#ece1d1'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(lx + ox + 2, ly + oy + 2); ctx.lineTo(e.clientX + ox + 2, e.clientY + oy + 2); ctx.stroke();
-  }
-  lx = e.clientX; ly = e.clientY;
-});
-cv.addEventListener('pointerup', () => { down = false; });
-
-document.getElementById('b-stone').onclick = () => {
-  const x = W * (0.2 + Math.random() * 0.6), y = H * (0.25 + Math.random() * 0.5), rx = 20 + Math.random() * 20, ry = 14 + Math.random() * 14;
-  ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x + 5, y + 6, rx, ry, 0.2, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#57534e'; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0.2, 0, Math.PI * 2); ctx.fill();
-};
-document.getElementById('b-clear').onclick = smoothSand;
-window.addEventListener('resize', resize);
-resize();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+<canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="모래 정원. 끌어서 갈퀴질하고, 돌을 누르면 둘레를 한 바퀴 돕니다. 키보드는 화살표로 갈퀴를 옮기고 스페이스를 누른 채 긋습니다."></canvas>
+  <canvas id="top" class="k-fill" aria-hidden="true"></canvas>
+  <header class="tag"><h1>모래 정원</h1><p id="say" aria-live="polite">모래를 끌어 결을 내 보세요. 돌을 톡 누르면 갈퀴가 둘레를 돕니다.</p></header>
+  <div class="cor"><button class="k-btn" id="b-idea" type="button" aria-expanded="false">글감 <b id="cnt" class="k-num"></b></button><button class="k-btn" id="b-save" type="button">사진 저장</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div>
+  <section class="deck" id="deck" aria-label="정원 도구">
+    <div class="tools" id="tools" role="radiogroup" aria-label="도구"></div>
+    <div class="sub"><div class="tines" id="tines" role="radiogroup" aria-label="갈퀴 크기"></div><label class="sun"><span>해</span><input id="sun" type="range" min="0" max="100" value="17" aria-label="해의 자리. 왼쪽이 아침, 오른쪽이 저녁"></label><button class="k-btn" id="b-undo" type="button">되돌리기</button><button class="k-btn" id="b-new" type="button">새 모래</button></div>
+  </section>
+  <section class="idea" id="idea" hidden aria-label="글감"><div class="idea__h"><h2>오늘의 글감</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div><ul id="ideas"></ul><p>꼭 따라 하지 않아도 괜찮아요. 정원은 이 기기에 저절로 남습니다.</p></section>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

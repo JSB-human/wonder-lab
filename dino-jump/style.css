@@ -1,0 +1,23 @@
+:root {
+  --k-bg: #cfe9ea; --k-ink: #20323a; --k-dim: #3d5158; --k-line: transparent; --k-panel: #fffaf0;
+  --k-accent: #d43d2a; --k-on-accent: #fff; --k-radius: 4px; --k-font: "IBM Plex Sans KR", system-ui, sans-serif; --disp: "Black Han Sans", "IBM Plex Sans KR", sans-serif;
+}
+.top { position: fixed; z-index: 2; inset: 0 0 auto; padding: 16px 22px; display: flex; align-items: center; gap: 18px; pointer-events: none; }
+.dist { font-family: var(--disp); line-height: 1; min-width: 118px; }
+.dist b { font-weight: 400; font-size: 46px; } .dist span { font-size: 24px; margin-left: 4px; }
+.meter { width: 132px; height: 18px; border-radius: 9px; background: rgba(255, 250, 240, .75); padding: 4px; }
+.meter i { display: block; height: 100%; width: 100%; border-radius: 5px; background: #d43d2a; transform-origin: left; transform: scaleX(0); transition: transform .15s; }
+.meter.go { outline: 3px solid #d43d2a; }
+.right { margin-left: auto; display: flex; gap: 6px; } .right button { pointer-events: auto; }
+.k-btn[aria-pressed="true"] { background: var(--k-panel); color: var(--k-ink); }
+.k-btn--go { background: var(--k-accent) !important; color: #fff !important; font-size: 17px; padding: 0 24px; min-height: 50px; }
+.card { position: fixed; z-index: 3; left: 6vw; top: 14vh; width: min(620px, 90vw); }
+.card h1 { font-family: var(--disp); font-weight: 400; font-size: clamp(54px, 9.4vw, 124px); line-height: .95; letter-spacing: -.02em; color: #d43d2a; }
+.card p { margin: 14px 0 18px; font-size: 18px; font-weight: 500; line-height: 1.55; white-space: pre-line; }
+.card p { width: fit-content; max-width: 100%; background: rgba(255, 250, 240, .86); padding: 8px 14px; border-radius: 4px; }
+@media (max-width: 700px) {
+  .top { padding: 10px 12px; gap: 10px; } .dist { min-width: 84px; } .dist b { font-size: 34px; } .dist span { font-size: 18px; } .meter { width: 72px; } .right button { padding: 0 11px; font-size: 13px; }
+  .card { left: 16px; top: 76px; width: calc(100vw - 32px); } .card h1 { font-size: 17.5vw; } .card p { font-size: 16px; margin: 10px 0 14px; }
+}
+@media (max-height: 600px) { .card { top: 62px; } .card h1 { font-size: min(17vw, 64px); } .card p { font-size: 15px; margin: 8px 0 10px; } }
+.bone { width: 32px; margin-right: -10px; fill: #fffaf0; filter: drop-shadow(0 1px 0 rgba(32, 50, 58, .45)); } @media (max-width: 700px) { .bone { width: 26px; margin-right: -4px; } } @media (max-width: 359px) { .meter { width: 48px; } .top { gap: 7px; } .dist { min-width: 66px; } .dist b { font-size: 28px; } }

@@ -1,93 +1,43 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>무적 AI 틱택토 — 이상한 실험실</title>
-  <meta name="description" content="절대 지지 않는 완벽한 미니맥스 AI를 상대로 무승부에 도전해 보세요.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>과자 틱택토 — 이상한 실험실</title>
+  <meta name="description" content="소풍 돗자리 위 과자로 두는 틱택토. 병아리, 다람쥐, 끝까지 읽는 부엉이를 상대로 네 가지 규칙을 겨루고, 어느 수에서 갈렸는지 되짚어 봅니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="무적 AI 틱택토 — 이상한 실험실">
-  <meta property="og:description" content="절대 지지 않는 완벽한 미니맥스 AI를 상대로 무승부에 도전해 보세요.">
+  <meta property="og:title" content="과자 틱택토 — 이상한 실험실">
+  <meta property="og:description" content="소풍 돗자리 위 과자로 두는 틱택토. 병아리, 다람쥐, 끝까지 읽는 부엉이를 상대로 네 가지 규칙을 겨루고, 어느 수에서 갈렸는지 되짚어 봅니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/tictactoe-ai.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/tictactoe-ai/">
   <link rel="canonical" href="https://lab.jsbean.art/tictactoe-ai/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="무적 AI 틱택토 — 이상한 실험실">
-  <meta name="twitter:description" content="절대 지지 않는 완벽한 미니맥스 AI를 상대로 무승부에 도전해 보세요.">
+  <meta name="twitter:title" content="과자 틱택토 — 이상한 실험실">
+  <meta name="twitter:description" content="소풍 돗자리 위 과자로 두는 틱택토. 병아리, 다람쥐, 끝까지 읽는 부엉이를 상대로 네 가지 규칙을 겨루고, 어느 수에서 갈렸는지 되짚어 봅니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/tictactoe-ai.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
-  h1{font-size:22px;font-weight:900}
-  .sub{font-size:12px;color:#94a3b8;margin:4px 0 14px;text-align:center}
-  .board{width:min(310px,86vw);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .c{border-radius:14px;border:1px solid rgba(255,255,255,.15);background:#121b2e;font:700 44px "IBM Plex Mono",monospace;cursor:pointer}
-  .msg{margin-top:14px;font-size:15px;font-weight:700;color:#fde047}
-  button.new{margin-top:12px;background:#6366f1;color:#fff;border:none;border-radius:10px;padding:9px 20px;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-<h1>무적 AI 틱택토 (Minimax)</h1>
-<p class="sub">절대 지지 않는 완벽한 미니맥스 AI를 상대로 무승부라도 이끌어내 보세요!</p>
-<div class="board" id="board"></div>
-<p class="msg" id="msg">당신이 X입니다. 원하는 칸을 눌러 시작하세요.</p>
-<button class="new" id="b-new">↺ 다시 대결</button>
-<script>
-const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-let b = new Array(9).fill(''), over = false;
-
-function winner(s) {
-  for (const [x, y, z] of WINS) if (s[x] && s[x] === s[y] && s[x] === s[z]) return s[x];
-  return s.every(Boolean) ? 'D' : null;
-}
-function minimax(s, isAi) {
-  const w = winner(s);
-  if (w === 'O') return 10; if (w === 'X') return -10; if (w === 'D') return 0;
-  let best = isAi ? -99 : 99;
-  for (let i = 0; i < 9; i++) if (!s[i]) {
-    s[i] = isAi ? 'O' : 'X';
-    const v = minimax(s, !isAi);
-    s[i] = '';
-    best = isAi ? Math.max(best, v) : Math.min(best, v);
-  }
-  return best;
-}
-function aiMove() {
-  let best = -99, mv = -1;
-  for (let i = 0; i < 9; i++) if (!b[i]) {
-    b[i] = 'O'; const v = minimax(b, false); b[i] = '';
-    if (v > best) { best = v; mv = i; }
-  }
-  if (mv >= 0) b[mv] = 'O';
-}
-function draw() {
-  const el = document.getElementById('board'); el.innerHTML = '';
-  b.forEach((v, i) => {
-    const c = document.createElement('button'); c.className = 'c';
-    c.textContent = v; c.style.color = v === 'X' ? '#38bdf8' : '#f43f5e';
-    c.onclick = () => {
-      if (over || b[i]) return;
-      b[i] = 'X';
-      if (!winner(b)) aiMove();
-      const w = winner(b);
-      if (w) { over = true; document.getElementById('msg').textContent = w === 'O' ? '🤖 AI 승리!' : w === 'X' ? '🏆 당신의 승리!' : '🤝 완벽한 방어! 무승부!'; }
-      draw();
-    };
-    el.appendChild(c);
-  });
-}
-document.getElementById('b-new').onclick = () => { b.fill(''); over = false; document.getElementById('msg').textContent = '당신이 X입니다. 원하는 칸을 눌러 시작하세요.'; draw(); };
-draw();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <canvas class="k-fill" id="cv" aria-hidden="true"></canvas>
+  <header class="head"><h1>과자 틱택토</h1><p class="rule" id="rule"></p></header>
+  <section class="card" id="card" aria-label="대결표"></section>
+  <div class="grid" id="grid" role="group" aria-label="과자 판"></div>
+  <div class="pick" id="pick" role="group" aria-label="놓을 과자"><button class="k-btn" type="button" id="p1">둥근 과자</button><button class="k-btn" type="button" id="p2">막대 과자</button></div>
+  <section class="foot"><p class="say" id="say" aria-live="polite"></p><div class="acts"><button class="k-btn k-btn--go" type="button" id="b-new">새 판</button><button class="k-btn" type="button" id="b-first"></button><button class="k-btn" type="button" id="b-read" aria-pressed="false">수 읽기</button><button class="k-btn" type="button" id="b-card">대결표</button><button class="k-btn" type="button" id="mute"></button></div></section>
+  <dialog class="sheet" id="sheet"><h2>대결표</h2><div id="card2"></div><div class="k-row"><button class="k-btn" type="button" id="b-share">공유하기</button><button class="k-btn" type="button" id="b-close">닫기</button></div></dialog>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

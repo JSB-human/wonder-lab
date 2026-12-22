@@ -1,0 +1,33 @@
+:root {
+  --k-bg: #0d0b0c; --k-ink: #f3ead9; --k-dim: #cbbfa9; --k-line: #6a6f66; --k-panel: #2c322d; --k-accent: #e7a13a; --k-on-accent: #22160a; --k-radius: 6px;
+  --k-font: "Gothic A1", "Noto Sans KR", sans-serif;
+}
+.top { position: fixed; left: 24px; top: 18px; pointer-events: none; text-shadow: 0 1px 6px #000; }
+h1 { font: 400 26px/1.1 "Do Hyeon", sans-serif; letter-spacing: .01em; }
+#say { font-size: 14px; color: #e2d6c0; margin-top: 5px; max-width: 27em; line-height: 1.45; }
+.box { position: fixed; right: 20px; bottom: 16px; width: min(770px, calc(100vw - 420px)); display: flex; gap: 14px; padding: 14px; background: linear-gradient(#57615a, #434c46); border: 1px solid #1c211d; border-radius: 8px; box-shadow: inset 0 1px 0 #87938a, inset 0 -2px 0 #2c332e, 0 14px 34px rgba(0, 0, 0, .6); }
+.box::before, .box::after { content: ""; position: absolute; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: #22271f; box-shadow: inset 0 1px 0 #9aa49b; } .box::before { left: 5px; } .box::after { right: 5px; }
+.main { flex: 1; min-width: 0; display: grid; gap: 9px; }
+.r1 { display: flex; gap: 8px; } .txt { flex: 1; min-width: 0; }
+#text { width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid #1d211e; border-radius: 6px; background: #f4ecd8; color: #211a12; font: 400 21px "Do Hyeon", sans-serif; }
+.lever { flex: none; width: 74px; display: grid; place-items: center; align-content: center; gap: 8px; border: 1px solid #1c211d; border-radius: 6px; background: #23282a; color: #f3ead9; font-weight: 700; font-size: 14px; cursor: pointer; touch-action: manipulation; }
+.lever i { width: 26px; height: 62px; border-radius: 5px; background: #0f1112; position: relative; box-shadow: inset 0 0 0 1px #000, 0 1px 0 #555; }
+.lever i::after { content: ""; position: absolute; left: 3px; right: 3px; height: 32px; bottom: 3px; border-radius: 4px; background: linear-gradient(#5b2018, #30100c); transition: transform .09s; }
+.lever[aria-pressed="true"] i::after { transform: translateY(-24px); background: linear-gradient(#e8664a, #9a2c17); }
+.gas { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.gas button { min-height: 46px; border: 0; border-radius: 6px; background: #1d2122; color: #f3ead9; font-size: 13px; font-weight: 700; cursor: pointer; padding: 6px 2px 5px; display: grid; justify-items: center; gap: 5px; touch-action: manipulation; }
+.gas i { display: block; width: 72%; height: 8px; border-radius: 4px; background: var(--c); box-shadow: 0 0 7px var(--c), inset 0 1px 1px rgba(255, 255, 255, .8); }
+.gas [aria-checked="true"] { background: #f3ead9; color: #1b1712; }
+#icons .k-btn, #more .k-btn { padding: 0 13px; }
+.k-btn[aria-checked="true"], .k-btn[aria-pressed="true"] { background: #f3ead9; color: #1b1712; }
+.ticket { position: fixed; right: 24px; top: 20px; width: 236px; padding: 16px 16px 14px; background: #f6efdd; color: #2a2118; transform: rotate(1.2deg); box-shadow: 0 10px 24px rgba(0, 0, 0, .55); font-size: 15px; }
+.ticket::before { content: ""; position: absolute; left: 50%; top: -9px; width: 70px; height: 20px; margin-left: -35px; background: rgba(214, 190, 128, .85); }
+.ticket b { font: 400 19px "Do Hyeon", sans-serif; } .ticket p { margin: 3px 0 8px; line-height: 1.45; } .ticket ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 14px; }
+.ticket li::before { content: "□ "; } .ticket li.ok { color: #5d5447; text-decoration: line-through; } .ticket li.ok::before { content: "■ "; }
+@media (max-width: 1000px) {
+  .top { left: 14px; right: 14px; top: max(10px, env(safe-area-inset-top)); } h1 { font-size: 21px; } #say { font-size: 13px; }
+  .box { left: 0; right: 0; bottom: 0; width: auto; border-radius: 8px 8px 0 0; padding: 12px 10px var(--k-dock); gap: 9px; } .box::before, .box::after { display: none; }
+  .lever { width: 56px; } .gas { gap: 4px; } .r1 { gap: 6px; } .r1 .k-btn { padding: 0 9px; font-size: 13px; }
+  .ticket { right: 8px; top: 74px; width: min(310px, calc(100vw - 16px)); padding: 10px 12px; font-size: 14px; } .ticket p { margin: 1px 0 4px; } .ticket ul { display: flex; flex-wrap: wrap; gap: 1px 10px; font-size: 13px; }
+}
+@media (max-width: 360px) { .lever { width: 48px; } .gas button { font-size: 13px; letter-spacing: -.06em; } .r1 .k-btn { padding: 0 6px; } #text { padding: 0 8px; font-size: 18px; } }

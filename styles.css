@@ -699,9 +699,10 @@ button, input, select { font: inherit; color: inherit; }
 .tile__no { font-size: 0.74rem; font-weight: 700; color: var(--vermilion); }
 .tile__tag { font-size: 0.72rem; color: var(--ink-3); font-weight: 600; }
 .tile__title { margin: 0; font-size: 1.06rem; font-weight: 900; letter-spacing: -0.02em; color: var(--ink); }
-.tile__desc { margin: 0; font-size: 0.84rem; color: var(--ink-2); line-height: 1.5; }
+.tile__desc { margin: 0; word-break: keep-all; overflow-wrap: anywhere; font-size: 0.84rem; color: var(--ink-2); line-height: 1.5; }
 .tile__rec { margin: 4px 0 0; font-size: 0.74rem; font-weight: 700; color: var(--emerald); }
 
+.tile__fav::after { content: ""; position: absolute; inset: -7px; }
 .tile__fav {
   position: absolute;
   top: 18px;

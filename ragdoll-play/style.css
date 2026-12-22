@@ -1,0 +1,18 @@
+:root {
+  --k-bg: #5d1512; --k-ink: #2a1a12; --k-dim: #5f4632; --k-line: #b48a4a; --k-panel: #f7ecd2; --k-accent: #1d5e5a; --k-on-accent: #fff8e6; --k-radius: 4px;
+  --k-font: "Gowun Batang", "Noto Serif KR", serif;
+}
+#stage { cursor: grab; outline-offset: -4px; } #stage.is-hold { cursor: grabbing; }
+.top { position: fixed; left: 22px; top: max(16px, env(safe-area-inset-top)); width: 250px; padding: 16px 18px 18px; background: #f7ecd2; border: 1px solid #b48a4a; box-shadow: 0 0 0 4px #f7ecd2, 0 0 0 5px #b48a4a, 0 10px 26px rgba(30, 5, 0, .4); pointer-events: none; }
+h1 { font: 400 29px/1.15 "Song Myung", serif; color: #8a1f1a; } #say { margin-top: 8px; font-size: 15px; font-weight: 700; line-height: 1.55; }
+.mute { position: fixed; right: 18px; top: max(14px, env(safe-area-inset-top)); } .k-btn[aria-pressed="true"] { background: #1d5e5a; color: #fff8e6; } .mute[aria-pressed="true"] { background: var(--k-panel); color: var(--k-ink); border-color: var(--k-line); }
+.foot { position: fixed; right: 18px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; } .foot .k-btn { min-height: 50px; font-size: 15px; }
+.seg { display: flex; background: #f7ecd2; border: 1px solid #b48a4a; } .seg button { min-height: 48px; padding: 0 16px; border: 0; background: none; font-weight: 700; font-size: 15px; cursor: pointer; white-space: nowrap; touch-action: manipulation; } .seg button[aria-checked="true"] { background: #8a1f1a; color: #fff3dc; }
+.card { position: fixed; right: 18px; top: 74px; width: 214px; padding: 12px; background: #f7ecd2; border: 1px solid #b48a4a; box-shadow: 0 10px 26px rgba(30, 5, 0, .4); pointer-events: none; } #pose { width: 100%; height: 226px; } #pinfo { font-size: 14px; font-weight: 700; text-align: center; margin-top: 6px; }
+@media (max-width: 1100px) { .top { width: 210px; } h1 { font-size: 24px; } }
+@media (max-width: 760px) {
+  .top { left: 8px; right: 8px; top: max(8px, env(safe-area-inset-top)); width: auto; padding: 8px 12px 9px; box-shadow: none; min-height: 100px; } h1 { font-size: 22px; line-height: 34px; } #say { font-size: 14px; margin-top: 9px; line-height: 1.45; padding-right: 0; }
+  .mute { right: 14px; top: max(13px, env(safe-area-inset-top)); padding: 0 10px; font-size: 13px; }
+  .foot { left: 8px; right: 8px; bottom: var(--k-dock); display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px; } .seg { grid-column: 1 / -1; } .seg button { flex: 1; min-height: 44px; } .foot .k-btn { min-height: 46px; padding: 0 9px; font-size: 14px; }
+  .card { right: 8px; top: 122px; width: 112px; padding: 6px; } #pose { height: 116px; } #pinfo { font-size: 13px; margin-top: 2px; }
+}

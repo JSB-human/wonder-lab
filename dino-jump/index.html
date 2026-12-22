@@ -1,76 +1,49 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>네온 사이버 러너 점프 — 이상한 실험실</title>
-  <meta name="description" content="장애물을 2단 점프로 뛰어넘으며 최고 이동 거리에 도전하는 스피드 러너.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>백구 달린다 — 이상한 실험실</title>
+  <meta name="description" content="시골길을 달리는 흰 개 백구의 사계절. 장독을 뛰어넘고 빨래 밑을 지나 할머니 댁까지 달려요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="네온 사이버 러너 점프 — 이상한 실험실">
-  <meta property="og:description" content="장애물을 2단 점프로 뛰어넘으며 최고 이동 거리에 도전하는 스피드 러너.">
+  <meta property="og:title" content="백구 달린다 — 이상한 실험실">
+  <meta property="og:description" content="시골길을 달리는 흰 개 백구의 사계절. 장독을 뛰어넘고 빨래 밑을 지나 할머니 댁까지 달려요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/dino-jump.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/dino-jump/">
   <link rel="canonical" href="https://lab.jsbean.art/dino-jump/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="네온 사이버 러너 점프 — 이상한 실험실">
-  <meta name="twitter:description" content="장애물을 2단 점프로 뛰어넘으며 최고 이동 거리에 도전하는 스피드 러너.">
+  <meta name="twitter:title" content="백구 달린다 — 이상한 실험실">
+  <meta name="twitter:description" content="시골길을 달리는 흰 개 백구의 사계절. 장독을 뛰어넘고 빨래 밑을 지나 할머니 댁까지 달려요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/dino-jump.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#050814;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 10px 76px;overflow:hidden}
-  .hud{width:min(560px,95vw);display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:14px;margin-bottom:8px}
-  canvas{width:min(560px,95vw);aspect-ratio:16/8;background:#090f22;border:1px solid rgba(56,189,248,.35);border-radius:16px;touch-action:none}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-<div class="hud"><span>DIST <strong id="sc">0</strong>m</span><span>BEST <strong id="bs">0</strong>m</span><span>탭 / 스페이스 (2단 점프!)</span></div>
-<canvas id="cv" width="560" height="280"></canvas>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let y = 210, vy = 0, jumps = 0, obs = [], score = 0, best = Number(localStorage.getItem('wl_dino_best') || 0), alive = true, tick = 0;
-document.getElementById('bs').textContent = best;
-
-function jump() {
-  if (!alive) { y = 210; vy = 0; jumps = 0; obs = []; score = 0; alive = true; tick = 0; return; }
-  if (jumps < 2) { vy = -9.6; jumps++; }
-}
-cv.addEventListener('pointerdown', jump);
-window.addEventListener('keydown', (e) => { if (e.code === 'Space' || e.key === 'ArrowUp') { e.preventDefault(); jump(); } });
-
-function loop() {
-  ctx.fillStyle = '#090f22'; ctx.fillRect(0, 0, 560, 280);
-  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 232); ctx.lineTo(560, 232); ctx.stroke();
-
-  if (alive) {
-    tick++; score = Math.floor(tick / 4);
-    if (score > best) { best = score; localStorage.setItem('wl_dino_best', best); }
-    vy += 0.52; y += vy;
-    if (y >= 210) { y = 210; vy = 0; jumps = 0; }
-    if (tick % Math.max(46, 85 - Math.floor(score / 40)) === 0) obs.push({ x: 580, h: 24 + Math.random() * 26 });
-    const spd = 5.4 + Math.min(5, score / 220);
-    for (let i = obs.length - 1; i >= 0; i--) {
-      obs[i].x -= spd;
-      if (Math.abs(obs[i].x - 76) < 20 && y + 22 > 232 - obs[i].h) alive = false;
-      if (obs[i].x < -30) obs.splice(i, 1);
-    }
-  }
-  for (const o of obs) { ctx.fillStyle = '#f43f5e'; ctx.fillRect(o.x - 10, 232 - o.h, 20, o.h); }
-  ctx.fillStyle = '#38bdf8'; ctx.fillRect(64, y, 24, 22);
-  if (!alive) { ctx.fillStyle = '#fff'; ctx.font = '900 20px "Noto Sans KR",sans-serif'; ctx.textAlign = 'center'; ctx.fillText('GAME OVER · 탭해서 재시작', 280, 125); }
-  document.getElementById('sc').textContent = score; document.getElementById('bs').textContent = best;
-  requestAnimationFrame(loop);
-}
-loop();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <canvas id="cv" class="k-fill" aria-label="시골길. 누르면 뛰고, 왼쪽을 누르거나 아래로 밀면 몸을 낮춥니다."></canvas>
+  <header class="top">
+    <p class="dist"><b class="k-num" id="dist">0</b><span>m</span></p>
+    <svg class="bone" viewBox="0 0 34 18" aria-hidden="true"><g><circle cx="6" cy="5" r="4"/><circle cx="6" cy="13" r="4"/><circle cx="28" cy="5" r="4"/><circle cx="28" cy="13" r="4"/><rect x="6" y="5" width="22" height="8"/></g></svg>
+    <div class="meter" id="meter" role="img" aria-label="신바람"><i></i></div>
+    <div class="right"><button class="k-btn" id="b-pause">멈춤</button><button class="k-btn" id="b-mute"></button></div>
+  </header>
+  <section class="card" id="card" aria-live="polite">
+    <h1 id="c-title">백구 달린다</h1>
+    <p id="c-body"></p>
+    <div class="k-row" id="c-acts"></div>
+  </section>
+  <p class="k-sr" id="live" aria-live="polite"></p>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

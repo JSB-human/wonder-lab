@@ -116,7 +116,8 @@ function hubCard() {
   const h = 140;
   const gap = 18;
   const x0 = 1200 - 64 - cols * w - (cols - 1) * gap;
-  const thumbs = tiles.slice(0, 8).map((t, i) => {
+  const pick8 = ['black-hole', 'raycast-3d', 'neon-sign', 'coral-reef', 'tetris-neon', 'dino-jump', 'volcano-sim', 'piano-roll'];
+  const thumbs = pick8.map((s) => tiles.find((t) => t.slug === s)).map((t, i) => {
     const x = x0 + (i % cols) * (w + gap);
     const y = 300 + Math.floor(i / cols) * (h + gap);
     const art = t.art.replace('<svg viewBox="0 0 320 180">', `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">`);
@@ -127,7 +128,7 @@ function hubCard() {
   <rect width="1200" height="630" fill="#0b0e14"/>
   ${brandRow(64, 96)}
   <text x="64" y="186" ${FONT} font-size="64" font-weight="900" fill="#f4f6fb" letter-spacing="-1.5">심심할 때 열어보는 ${tiles.length}가지 웹 실험</text>
-  <text x="64" y="240" ${FONT} font-size="26" font-weight="500" fill="#96a4bf">착시, 100조 탕진, 심해 잠수, 우주 줌, 소행성 충돌까지. 로그인 없이 바로.</text>
+  <text x="64" y="240" ${FONT} font-size="26" font-weight="500" fill="#96a4bf">블랙홀, 밤의 한옥, 네온 간판, 산호초, 게임까지. 로그인 없이 바로.</text>
   ${thumbs}
 </svg>`;
 }

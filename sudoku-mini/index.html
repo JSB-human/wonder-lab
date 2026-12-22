@@ -1,99 +1,66 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>미니 스도쿠 4×4 — 이상한 실험실</title>
-  <meta name="description" content="빈 칸을 탭해 1~4 숫자를 중복 없이 채우는 스피드 미니 스도쿠 퍼즐.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>조각보 스도쿠 — 이상한 실험실</title>
+  <meta name="description" content="모시 조각을 이어 붙인 보자기에 숫자를 수놓는 스도쿠. 4×4, 6×6, 9×9 판과 왜 그 숫자인지 설명하는 힌트가 있습니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="미니 스도쿠 4×4 — 이상한 실험실">
-  <meta property="og:description" content="빈 칸을 탭해 1~4 숫자를 중복 없이 채우는 스피드 미니 스도쿠 퍼즐.">
+  <meta property="og:title" content="조각보 스도쿠 — 이상한 실험실">
+  <meta property="og:description" content="모시 조각을 이어 붙인 보자기에 숫자를 수놓는 스도쿠. 4×4, 6×6, 9×9 판과 왜 그 숫자인지 설명하는 힌트가 있습니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/sudoku-mini.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/sudoku-mini/">
   <link rel="canonical" href="https://lab.jsbean.art/sudoku-mini/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="미니 스도쿠 4×4 — 이상한 실험실">
-  <meta name="twitter:description" content="빈 칸을 탭해 1~4 숫자를 중복 없이 채우는 스피드 미니 스도쿠 퍼즐.">
+  <meta name="twitter:title" content="조각보 스도쿠 — 이상한 실험실">
+  <meta name="twitter:description" content="모시 조각을 이어 붙인 보자기에 숫자를 수놓는 스도쿠. 4×4, 6×6, 9×9 판과 왜 그 숫자인지 설명하는 힌트가 있습니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/sudoku-mini.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
-  h1{font-size:22px;font-weight:900}
-  .sub{font-size:12px;color:#94a3b8;margin:4px 0 14px;text-align:center}
-  .board{width:min(320px,88vw);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#0e1526;padding:10px;border-radius:16px;border:1px solid rgba(255,255,255,.14)}
-  .cell{border:none;border-radius:10px;background:#192338;color:#38bdf8;font:700 26px "IBM Plex Mono",monospace;cursor:pointer}
-  .cell.fix{background:#111827;color:#f8fafc;cursor:default}
-  .cell.err{background:#7f1d1d;color:#fecaca}
-  .msg{margin-top:14px;font-size:14px;font-weight:700;color:#fde047;min-height:22px}
-  button.new{margin-top:12px;background:#6366f1;color:#fff;border:none;border-radius:10px;padding:10px 20px;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-<h1>미니 스도쿠 4×4</h1>
-<p class="sub">빈 칸을 탭해 1~4 숫자를 순환시켜 가로·세로·2×2 박스 중복 없이 채우세요</p>
-<div class="board" id="board"></div>
-<p class="msg" id="msg"></p>
-<button class="new" id="b-new">🎲 새 퍼즐</button>
-<script>
-const SOLS = [
-  [1,2,3,4, 3,4,1,2, 2,1,4,3, 4,3,2,1],
-  [2,4,1,3, 3,1,4,2, 1,3,2,4, 4,2,3,1],
-  [4,1,2,3, 2,3,4,1, 1,4,3,2, 3,2,1,4]
-];
-let sol = [], cur = [], fixed = [];
-
-function init() {
-  sol = SOLS[Math.floor(Math.random() * SOLS.length)].slice();
-  // Randomly permute digits 1..4
-  const perm = [1,2,3,4].sort(() => Math.random() - 0.5);
-  sol = sol.map((v) => perm[v - 1]);
-  cur = sol.slice();
-  fixed = new Array(16).fill(true);
-  const blanks = [...Array(16).keys()].sort(() => Math.random() - 0.5).slice(0, 9);
-  blanks.forEach((i) => { cur[i] = 0; fixed[i] = false; });
-  draw();
-}
-
-function hasConflict(idx) {
-  const v = cur[idx]; if (!v) return false;
-  const r = Math.floor(idx / 4), c = idx % 4, br = Math.floor(r / 2) * 2, bc = Math.floor(c / 2) * 2;
-  for (let i = 0; i < 4; i++) {
-    if (i !== c && cur[r * 4 + i] === v) return true;
-    if (i !== r && cur[i * 4 + c] === v) return true;
-  }
-  for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 2; dc++) {
-    const k = (br + dr) * 4 + (bc + dc);
-    if (k !== idx && cur[k] === v) return true;
-  }
-  return false;
-}
-
-function draw() {
-  const b = document.getElementById('board'); b.innerHTML = '';
-  let ok = true;
-  for (let i = 0; i < 16; i++) {
-    const err = hasConflict(i);
-    if (err || !cur[i]) ok = false;
-    const d = document.createElement('button');
-    d.className = 'cell' + (fixed[i] ? ' fix' : '') + (err ? ' err' : '');
-    d.textContent = cur[i] || '';
-    if (!fixed[i]) d.onclick = () => { cur[i] = (cur[i] + 1) % 5; draw(); };
-    b.appendChild(d);
-  }
-  document.getElementById('msg').textContent = ok ? '🎉 스도쿠 완성! 새 퍼즐에 도전해보세요!' : '빈 칸을 탭해 1~4를 입력하세요';
-}
-document.getElementById('b-new').onclick = init;
-init();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <div class="sun" aria-hidden="true"></div>
+  <canvas id="cast" aria-hidden="true"></canvas>
+  <main class="room">
+    <header class="head">
+      <h1>조각보 스도쿠</h1>
+      <p class="lead" id="lead"></p>
+      <p class="clock"><span id="clock" class="k-num">0:00</span><small id="left"></small></p>
+    </header>
+    <div class="hang" id="hang">
+      <div class="cloth" id="cloth"><canvas id="fab" aria-hidden="true"></canvas><div class="grid" id="grid" role="grid" aria-label="스도쿠 판"></div></div>
+    </div>
+    <section class="side">
+      <div class="say" aria-live="polite"><p id="say"></p><button class="k-btn k-btn--go" id="b-step" type="button" hidden></button></div>
+      <div class="pad" id="pad" role="group" aria-label="숫자 넣기"></div>
+      <div class="acts">
+        <button class="k-btn" id="b-memo" type="button" aria-pressed="false">메모</button>
+        <button class="k-btn" id="b-undo" type="button">되돌리기</button>
+        <button class="k-btn" id="b-hint" type="button">힌트</button>
+        <button class="k-btn" id="b-menu" type="button">판·소리</button>
+      </div>
+    </section>
+  </main>
+  <dialog class="sheet" id="sheet" aria-labelledby="s-title">
+    <h2 id="s-title">새 보자기</h2>
+    <p id="s-body"></p>
+    <div class="pick" id="pick"></div>
+    <h3 id="d-head"></h3>
+    <div class="drawer" id="drawer"></div>
+    <div class="k-row"><button class="k-btn" id="mute" type="button"></button><button class="k-btn" id="b-share" type="button">공유하기</button><button class="k-btn" id="b-close" type="button">닫기</button></div>
+  </dialog>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

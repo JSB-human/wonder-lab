@@ -7,7 +7,7 @@ const CW = phone ? 1.72 : 2.5, CH = phone ? 2.0 : 1.62, W = phone ? 42 : 64, H =
 /* areal kg/㎡, EA 실 한 올의 뻣뻣함(N), bend 클수록 흐늘거림, limit 끊어지는 늘어남, slip 집게가 놓치는 늘어남, rip 찢는 소리 높이 */
 const FAB = {
   silk: { name: '비단', care: '비단 100%, 홍화 물들임', areal: .055, EA: 46, bend: 90, shear: 1.6, limit: .46, slip: .8, rip: 5200, trans: 1.25, rough: .42, sheen: 1, thread: '#d8564f', line: '가볍고 잘 흐릅니다. 한번 터지면 길게 갈라집니다.' },
-  cotton: { name: '무명', care: '면 100%, 삶아도 됩니다', areal: .14, EA: 80, bend: 16, shear: .6, limit: .6, slip: .62, rip: 2600, trans: 1.05, rough: .95, sheen: .2, thread: '#e9e6da', line: '적당히 뻣뻣하고 적당히 질깁니다.' },
+  cotton: { name: '무명', care: '면 100%, 삶아도 됩니다', areal: .14, EA: 80, bend: 16, shear: .6, limit: .6, slip: .76, rip: 2600, trans: 1.05, rough: .95, sheen: .2, thread: '#e9e6da', line: '적당히 뻣뻣하고 적당히 질깁니다.' },
   denim: { name: '데님', care: '면 100%, 능직 14온스', areal: .47, EA: 210, bend: .5, shear: .08, limit: .72, slip: .44, rip: 1050, trans: .12, rough: .9, sheen: .1, thread: '#c9d2dc', line: '무겁고 뻣뻣합니다. 찢기 전에 집게가 먼저 튕깁니다.' },
   lace: { name: '레이스', care: '면 레이스, 손세탁', areal: .05, EA: 24, bend: 60, shear: 3, limit: .36, slip: .7, rip: 7600, trans: .8, rough: .8, sheen: .2, thread: '#f6f1e4', line: '구멍이 많아 바람이 새고, 조금만 당겨도 뜯깁니다.' }
 };
@@ -65,7 +65,7 @@ function substep(t, first) {
   if (grab) { const G = grab, m = 7 * h; for (let c = 0; c < 3; c++) { G.at[c] += clamp((G.to[c] - G.at[c]) * 18 * h, -m, m); } G.at[1] = Math.max(G.at[1], .03); for (const q of G.ids) for (let c = 0; c < 3; c++) P[q.id * 3 + c] = G.at[c] + q.o[c]; }
   // 올과 결
   const mp = F.areal * L0 * L0, aS = mp * L0 / (F.EA * h * h); // 반복 계산이 덜 풀려 매단 자리 늘어남이 실제 하중보다 크게 나온다. 바람만 불 때는 그만큼 여유를 둔다
-  spare = grab || balls.length ? 1 : 1.35; let budget = clock - bornAt < 1.2 ? 0 : 5; flip = !flip;
+  spare = grab || balls.some((b) => b.touch > 0) ? 1 : 1.35; let budget = clock - bornAt < 1.2 ? 0 : 5; flip = !flip;
   for (let o = 0; o < NE; o++) {
     const e = flip ? NE - 1 - o : o; if (!ALIVE[e]) continue; const i = EA_[e], j = EB_[e], a = i * 3, b = j * 3, w = IM[i] + IM[j]; const dx = P[b] - P[a], dy = P[b + 1] - P[a + 1], dz = P[b + 2] - P[a + 2], l = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-9, s = l / L0 - 1; STR[e] += (s - STR[e]) * .2; if (STR[e] > LIM[e] * spare && budget > 0 && !(IM[i] + IM[j] === 0)) { budget--; snap(e); continue; } if (!w) continue;
     const q = (l - L0) / l / (w + (s > 0 ? aS : aS + 1.2)); P[a] += dx * q * IM[i]; P[a + 1] += dy * q * IM[i]; P[a + 2] += dz * q * IM[i]; P[b] -= dx * q * IM[j]; P[b + 1] -= dy * q * IM[j]; P[b + 2] -= dz * q * IM[j];

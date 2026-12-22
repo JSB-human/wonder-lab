@@ -3,69 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>주변시(시야각) 민첩성 테스트 — 이상한 실험실</title>
-  <meta name="description" content="중앙 십자를 응시한 채 양옆 주변 시야에 뜨는 불빛을 빠르게 포착하세요.">
+<title>눈가의 불빛 — 이상한 실험실</title>
+<meta name="description" content="등대만 바라보세요. 눈가 어디쯤에서 0.1초 켜졌다 꺼지는 배의 불빛을 알아챌 수 있을까요?">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="주변시(시야각) 민첩성 테스트 — 이상한 실험실">
-  <meta property="og:description" content="중앙 십자를 응시한 채 양옆 주변 시야에 뜨는 불빛을 빠르게 포착하세요.">
+  <meta property="og:title" content="눈가의 불빛 — 이상한 실험실">
+  <meta property="og:description" content="등대만 바라보세요. 눈가 어디쯤에서 0.1초 켜졌다 꺼지는 배의 불빛을 알아챌 수 있을까요?">
   <meta property="og:image" content="https://lab.jsbean.art/og/peripheral-test.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/peripheral-test/">
   <link rel="canonical" href="https://lab.jsbean.art/peripheral-test/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="주변시(시야각) 민첩성 테스트 — 이상한 실험실">
-  <meta name="twitter:description" content="중앙 십자를 응시한 채 양옆 주변 시야에 뜨는 불빛을 빠르게 포착하세요.">
+  <meta name="twitter:title" content="눈가의 불빛 — 이상한 실험실">
+  <meta name="twitter:description" content="등대만 바라보세요. 눈가 어디쯤에서 0.1초 켜졌다 꺼지는 배의 불빛을 알아챌 수 있을까요?">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/peripheral-test.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#050812;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .cross{font-size:36px;color:#f43f5e;font-weight:900;pointer-events:none;user-select:none}
-  .dot{position:fixed;width:36px;height:36px;border-radius:50%;background:#38bdf8;box-shadow:0 0 24px #38bdf8;cursor:pointer;border:2px solid #fff}
-  .hud{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:13px;background:rgba(10,16,30,.82);padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14)}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/kit.css">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div class="hud">
-  <span>중앙 <strong>+</strong> 를 응시하며 주변 불빛을 탭!</span>
-  <span id="st">평균: - ms (0/10)</span>
-</div>
-<div class="cross">+</div>
-<script>
-let times = [], curDot = null, t0 = 0;
-
-function spawn() {
-  if (curDot) curDot.remove();
-  if (times.length >= 10) {
-    const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
-    document.getElementById('st').textContent = `완료! 평균 ${avg} ms (탭하면 재시작)`;
-    times = [];
-    setTimeout(spawn, 1800);
-    return;
-  }
-  const d = document.createElement('button');
-  d.className = 'dot';
-  const side = Math.random() < 0.5 ? 0.08 + Math.random() * 0.2 : 0.72 + Math.random() * 0.2;
-  d.style.left = `${side * window.innerWidth}px`;
-  d.style.top = `${(0.18 + Math.random() * 0.64) * window.innerHeight}px`;
-  t0 = performance.now();
-  d.onclick = () => {
-    times.push(performance.now() - t0);
-    const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
-    document.getElementById('st').textContent = `평균: ${avg} ms (${times.length}/10)`;
-    spawn();
-  };
-  document.body.appendChild(d); curDot = d;
-}
-setTimeout(spawn, 600);
-</script>
+<body class="k-stage">
+<canvas id="sea" class="k-fill" aria-hidden="true"></canvas>
+<canvas id="cv" class="k-fill" role="img" aria-label="밤바다 한가운데 등대와 그 둘레의 배 열두 척"></canvas>
+<header id="head">
+  <h1>눈가의 불빛</h1>
+  <p>가운데 등대에서 눈을 떼지 마세요. 등대가 깜빡이면 배 한 척이 0.1초 동안 답합니다. 어느 배였는지 짚어 주세요.</p>
+</header>
+<nav id="menu">
+  <button class="k-btn k-btn--go" id="b-go">등대 지키기</button>
+  <button class="k-btn" id="b-blind">사라지는 배</button>
+  <button class="k-btn" id="b-mute"></button>
+</nav>
+<div id="boats" role="group" aria-label="불을 켠 배 고르기" hidden></div>
+<div id="mid" hidden><p id="say" role="status"></p><button class="k-btn" id="b-none">못 봤어요</button></div>
+<div id="top" hidden><span id="prog" class="k-num"></span><button class="k-btn" id="b-quit">그만하기</button></div>
+<section id="res" hidden aria-labelledby="r-t">
+  <h2 id="r-t"></h2><p id="r-p"></p><p class="fine" id="r-f"></p>
+  <div class="k-row"><button class="k-btn k-btn--go" id="b-again">다시 지키기</button><button class="k-btn" id="b-back">바다 보기</button><button class="k-btn" id="b-share">결과 보내기</button></div>
+</section>
+<section id="blind" hidden aria-labelledby="bl-t">
+  <h2 id="bl-t">누구에게나 있는 빈자리</h2>
+  <p id="bl-p"></p>
+  <div id="cal"><label for="card">카드나 신분증을 화면에 대고, 네모의 가로 폭을 맞춰 주세요.</label><div id="cardbox" aria-hidden="true"></div><input type="range" id="card" min="180" max="620" step="1"></div>
+  <div class="k-row" role="group" aria-label="뜨고 있을 눈"><button class="k-btn" id="eye-r" aria-pressed="true">오른눈으로 보기</button><button class="k-btn" id="eye-l" aria-pressed="false">왼눈으로 보기</button></div>
+  <div class="k-row"><button class="k-btn k-btn--go" id="bl-go">배 띄우기</button><button class="k-btn" id="bl-x">닫기</button></div>
+</section>
+<div id="blplay" hidden><p id="bl-say" role="status"></p><button class="k-btn k-btn--go" id="bl-mark">사라졌어요</button></div>
 <script src="../hub-back.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

@@ -1,98 +1,50 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>태양풍 오로라 생성기 — 이상한 실험실</title>
-  <meta name="description" content="밤하늘을 문질러 에메랄드·자홍·골드 태양풍 오로라 커튼을 흔들어보세요.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>오늘 밤 오로라 — 이상한 실험실</title>
+  <meta name="description" content="태양풍의 속도와 자기장을 바꿔 설원 위에 오로라를 띄우고, 초록 커튼과 붉은 윗자락을 사진으로 남겨 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="태양풍 오로라 생성기 — 이상한 실험실">
-  <meta property="og:description" content="밤하늘을 문질러 에메랄드·자홍·골드 태양풍 오로라 커튼을 흔들어보세요.">
+  <meta property="og:title" content="오늘 밤 오로라 — 이상한 실험실">
+  <meta property="og:description" content="태양풍의 속도와 자기장을 바꿔 설원 위에 오로라를 띄우고, 초록 커튼과 붉은 윗자락을 사진으로 남겨 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/aurora-wind.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/aurora-wind/">
   <link rel="canonical" href="https://lab.jsbean.art/aurora-wind/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="태양풍 오로라 생성기 — 이상한 실험실">
-  <meta name="twitter:description" content="밤하늘을 문질러 에메랄드·자홍·골드 태양풍 오로라 커튼을 흔들어보세요.">
+  <meta name="twitter:title" content="오늘 밤 오로라 — 이상한 실험실">
+  <meta name="twitter:description" content="태양풍의 속도와 자기장을 바꿔 설원 위에 오로라를 띄우고, 초록 커튼과 붉은 윗자락을 사진으로 남겨 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/aurora-wind.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#020612;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none}
-  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{pointer-events:auto;background:rgba(5,12,24,.8);backdrop-filter:blur(10px);border:1px solid rgba(52,211,153,.25);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900;color:#6ee7b7}
-  .sub{font-size:11px;color:#cbd5e1}
-  .btns{pointer-events:auto;display:flex;gap:6px}
-  button{background:rgba(16,28,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
-<div class="hud">
-  <div class="card"><h1>태양풍 오로라 생성기</h1><p class="sub">밤하늘을 문질러 태양풍 오로라 커튼을 직접 흔들어보세요</p></div>
-  <div class="btns">
-    <button id="b-pal">색상: 에메랄드</button>
-    <button id="b-kp">지자기: Kp 7</button>
-  </div>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, t = 0, mx = 0.5, my = 0.4, pal = 0, kp = 1, stars = [];
-const PALS = [['에메랄드','#10b981','#38bdf8','#a855f7'], ['자홍 폭풍','#ec4899','#8b5cf6','#38bdf8'], ['극지 골드','#34d399','#fbbf24','#f43f5e']];
-
-function resize() {
-  W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
-  stars = Array.from({ length: 180 }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.72, r: Math.random() * 1.4 + 0.3 }));
-}
-cv.addEventListener('pointermove', (e) => { mx = e.clientX / W; my = e.clientY / H; });
-cv.addEventListener('pointerdown', (e) => { mx = e.clientX / W; my = e.clientY / H; });
-
-function loop() {
-  t += 0.015 * kp;
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#020612'); bg.addColorStop(0.75, '#071b2e'); bg.addColorStop(1, '#030812');
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = 'rgba(255,255,255,0.75)';
-  for (const s of stars) ctx.fillRect(s.x, s.y, s.r, s.r);
-
-  const p = PALS[pal];
-  for (let band = 0; band < 3; band++) {
-    for (let x = 0; x < W; x += 6) {
-      const nx = x / W;
-      const wave = Math.sin(nx * 5 + t + band * 1.4 + mx * 3) * 65 + Math.cos(nx * 11 - t * 1.3 + band) * 28;
-      const baseY = H * (0.24 + band * 0.1 + (my - 0.5) * 0.18) + wave;
-      const h = 110 + Math.sin(nx * 7 + t) * 45;
-      const gr = ctx.createLinearGradient(0, baseY - h, 0, baseY + 40);
-      gr.addColorStop(0, 'rgba(0,0,0,0)');
-      gr.addColorStop(0.55, p[band + 1] + '55');
-      gr.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = gr;
-      ctx.fillRect(x, baseY - h, 7, h + 40);
-    }
-  }
-  // Mountain silhouette
-  ctx.fillStyle = '#030711';
-  ctx.beginPath(); ctx.moveTo(0, H);
-  for (let x = 0; x <= W; x += 40) ctx.lineTo(x, H * 0.82 + Math.sin(x * 0.012) * 26 + Math.cos(x * 0.03) * 14);
-  ctx.lineTo(W, H); ctx.fill();
-  requestAnimationFrame(loop);
-}
-
-document.getElementById('b-pal').onclick = (e) => { pal = (pal + 1) % PALS.length; e.currentTarget.textContent = '색상: ' + PALS[pal][0]; };
-document.getElementById('b-kp').onclick = (e) => { kp = kp === 1 ? 2.2 : kp === 2.2 ? 0.5 : 1; e.currentTarget.textContent = '지자기: ' + (kp === 2.2 ? 'Kp 9' : kp === 1 ? 'Kp 7' : 'Kp 4'); };
-window.addEventListener('resize', resize);
-resize(); loop();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+<canvas id="gl" class="k-fill" tabindex="0" aria-label="밤하늘. 끌어서 둘러보고, 누르면 그 자리의 오로라가 부풉니다. 화살표 키로 둘러보고 스페이스로 사진을 찍습니다."></canvas>
+  <header class="top"><div><h1>오늘 밤 오로라</h1><p id="msg" aria-live="polite"></p></div><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <aside class="line" id="line" role="group" aria-label="찍을 사진 여섯 장"></aside>
+  <section class="desk">
+    <div class="desk__top"><p id="read"></p>
+      <label class="place"><span>보는 곳</span><select id="place"></select></label>
+      <button class="k-btn" id="b-eye" type="button" aria-pressed="false">맨눈으로</button></div>
+    <div class="desk__s">
+      <label><span>태양풍 속도 <b id="vv"></b></span><input id="v" type="range" min="280" max="900" step="10"></label>
+      <label><span>입자 수 <b id="vn"></b></span><input id="n" type="range" min="1" max="40"></label>
+      <label><span>자기장 <b id="vb"></b></span><input id="b" type="range" min="-30" max="10"></label>
+      <button class="shut" id="b-shot" type="button">찍기</button>
+    </div>
+  </section>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

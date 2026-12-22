@@ -1,0 +1,12 @@
+import { solve } from '../../chladni-art/plate.js';
+export async function play({ page, check, shot }) {
+  // 네 변이 자유로운 정사각판(푸아송비 0.3)의 알려진 값: 13.47, 19.60, 24.27, 34.80, 34.80, 61.09
+  const known = [13.47, 19.6, 24.27, 34.8, 34.8, 61.09], got = solve({ hold: false }).slice(0, 6).map((m) => m.lam); check(got.every((v, i) => Math.abs(v / known[i] - 1) < 0.003), `고유값 ${got.map((v) => v.toFixed(2))}`);
+  const get = (f, a) => page.evaluate(f, a), b = await page.locator('#plate').boundingBox(); check(await get(() => __lab.TARGETS.every((i) => __lab.recipe(i))), '모든 무늬를 낼 수 있다');
+  // 손가락을 손으로 옮기고 활을 눌러 첫 목표 찾기
+  const go = async () => { const r = await get(() => { const r = __lab.recipe(__lab.TARGETS[__lab.S.aim]); return { f: r.f.map(__lab.toPx), b: __lab.toPx(__lab.bowAt(r.b)), from: __lab.S.fingers.map(__lab.toPx), n: __lab.bowAt(r.b), id: __lab.TARGETS[__lab.S.aim] }; }); await page.click('#b-hint'); const ex = Math.abs(r.n[0]) === 1 ? [r.n[0] * 14, 0] : [0, r.n[1] * 14]; await page.mouse.move(b.x + r.b[0] + ex[0], b.y + r.b[1] + ex[1]); await page.mouse.down(); await page.waitForTimeout(1900); await page.mouse.up(); return r.id; };
+  const p0 = await get(() => __lab.toPx(__lab.S.fingers[1])); await page.mouse.move(b.x + p0[0], b.y + p0[1]); await page.mouse.down(); await page.mouse.move(b.x + p0[0] - 60, b.y + p0[1] + 80, { steps: 4 }); await page.mouse.up(); check(await get(() => __lab.S.fingers[1][0] < 0.88 && __lab.S.fingers[1][1] > -0.8), '손가락 옮기기');
+  for (let i = 0; i < 3; i++) { const id = await go(); check(await get((v) => __lab.S.found.some((f) => f[0] === v), id), `무늬 ${id} 찾기`); await page.waitForTimeout(500); check(await get(() => __lab.quiet() < 0.13), `모래가 선에 모임 ${await get(() => __lab.quiet())}`); if (i === 1) await shot('found'); }
+  await get(() => { __lab.S.aim = 16; }); await page.click('#b-hint'); await get(() => { __lab.S.bow = __lab.recipe(__lab.TARGETS[16]).b; }); await page.click('#b-bow'); await page.waitForTimeout(3600); await shot('high'); check(await get(() => WonderLab.load()['chladni-art'].best.found >= 4), '기록');
+  await page.click('#b-mode'); const hz = await get(() => __lab.LOADS[4].hz); await page.locator('#r-hz').fill(String(Math.round(1000 * Math.log(hz * 1.02 / 45) / Math.log(3000 / 45)) - 16)); await page.waitForTimeout(500); await page.locator('#r-hz').fill(String(Math.round(1000 * Math.log(hz / 45) / Math.log(3000 / 45)))); await page.waitForTimeout(3200); check(await get(() => __lab.S.res > 0.55 && __lab.S.cur), `공명 ${hz} ${await get(() => __lab.S.res)}`); await shot('shaker');
+}

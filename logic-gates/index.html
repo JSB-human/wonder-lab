@@ -3,86 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>논리 게이트 회로 실험실 — 이상한 실험실</title>
-  <meta name="description" content="A/B 스위치와 AND·OR·XOR·NAND·NOR 게이트를 눌러 실시간 진리표를 익히세요.">
+<title>스위치와 전구 — 이상한 실험실</title>
+<meta name="description" content="전선을 끌어다 이어 전구를 켜 보세요. 계단 전등부터 1 더하기 1을 하는 회로까지 열한 가지 과제가 있어요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="논리 게이트 회로 실험실 — 이상한 실험실">
-  <meta property="og:description" content="A/B 스위치와 AND·OR·XOR·NAND·NOR 게이트를 눌러 실시간 진리표를 익히세요.">
+  <meta property="og:title" content="스위치와 전구 — 이상한 실험실">
+  <meta property="og:description" content="전선을 끌어다 이어 전구를 켜 보세요. 계단 전등부터 1 더하기 1을 하는 회로까지 열한 가지 과제가 있어요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/logic-gates.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/logic-gates/">
   <link rel="canonical" href="https://lab.jsbean.art/logic-gates/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="논리 게이트 회로 실험실 — 이상한 실험실">
-  <meta name="twitter:description" content="A/B 스위치와 AND·OR·XOR·NAND·NOR 게이트를 눌러 실시간 진리표를 익히세요.">
+  <meta name="twitter:title" content="스위치와 전구 — 이상한 실험실">
+  <meta name="twitter:description" content="전선을 끌어다 이어 전구를 켜 보세요. 계단 전등부터 1 더하기 1을 하는 회로까지 열한 가지 과제가 있어요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/logic-gates.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
-  h1{font-size:21px;font-weight:900}
-  .sub{font-size:12px;color:#94a3b8;margin:4px 0 16px;text-align:center}
-  .board{width:min(480px,94vw);background:#0f172a;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px}
-  .col{display:flex;flex-direction:column;gap:14px;align-items:center}
-  .sw{width:76px;height:48px;border-radius:12px;border:2px solid #334155;background:#1e293b;color:#94a3b8;font:700 18px "IBM Plex Mono",monospace;cursor:pointer}
-  .sw.on{background:#22c55e;border-color:#86efac;color:#052e16;box-shadow:0 0 18px rgba(34,197,94,.6)}
-  .gate{padding:16px 22px;border-radius:14px;background:#1e1b4b;border:2px solid #818cf8;font:700 20px "IBM Plex Mono",monospace;color:#c7d2fe;cursor:pointer;text-align:center}
-  .bulb{width:64px;height:64px;border-radius:50%;background:#1e293b;border:2px solid #475569;display:grid;place-items:center;font:700 22px "IBM Plex Mono",monospace}
-  .bulb.on{background:#fde047;border-color:#fef08a;color:#422006;box-shadow:0 0 32px #fde047}
-  table{width:min(480px,94vw);margin-top:14px;border-collapse:collapse;font-family:"IBM Plex Mono",monospace;font-size:13px;background:#0f172a;border-radius:12px;overflow:hidden}
-  th,td{padding:8px;text-align:center;border-bottom:1px solid rgba(255,255,255,.08)}
-  tr.cur{background:rgba(56,189,248,.18);color:#7dd3fc;font-weight:700}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gugi&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/kit.css">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<h1>논리 게이트 회로 실험실</h1>
-<p class="sub">입력 A·B 스위치와 게이트(AND/OR/XOR/NAND/NOR)를 탭해 진리표를 확인하세요</p>
-<div class="board">
-  <div class="col">
-    <button class="sw" id="sw-a">A: 0</button>
-    <button class="sw" id="sw-b">B: 0</button>
-  </div>
-  <button class="gate" id="b-gate">AND</button>
-  <div class="col">
-    <div class="bulb" id="bulb">0</div>
-    <span style="font-size:11px;color:#94a3b8">출력 OUT</span>
-  </div>
-</div>
-<table><thead><tr><th>A</th><th>B</th><th id="th-g">AND</th></tr></thead><tbody id="tb"></tbody></table>
-<script>
-const GATES = [
-  { name:'AND', fn:(a,b)=>a&b }, { name:'OR', fn:(a,b)=>a|b },
-  { name:'XOR', fn:(a,b)=>a^b }, { name:'NAND', fn:(a,b)=>+( !(a&b) ) }, { name:'NOR', fn:(a,b)=>+( !(a|b) ) }
-];
-let a = 0, b = 0, gi = 0;
-
-function render() {
-  const g = GATES[gi], out = g.fn(a, b);
-  document.getElementById('sw-a').textContent = `A: ${a}`; document.getElementById('sw-a').classList.toggle('on', !!a);
-  document.getElementById('sw-b').textContent = `B: ${b}`; document.getElementById('sw-b').classList.toggle('on', !!b);
-  document.getElementById('b-gate').textContent = g.name;
-  document.getElementById('th-g').textContent = g.name;
-  const bulb = document.getElementById('bulb'); bulb.textContent = out; bulb.classList.toggle('on', !!out);
-  const tb = document.getElementById('tb'); tb.innerHTML = '';
-  for (const [x, y] of [[0,0],[0,1],[1,0],[1,1]]) {
-    const tr = document.createElement('tr');
-    if (x === a && y === b) tr.className = 'cur';
-    tr.innerHTML = `<td>${x}</td><td>${y}</td><td>${g.fn(x, y)}</td>`;
-    tb.appendChild(tr);
-  }
-}
-document.getElementById('sw-a').onclick = () => { a ^= 1; render(); };
-document.getElementById('sw-b').onclick = () => { b ^= 1; render(); };
-document.getElementById('b-gate').onclick = () => { gi = (gi + 1) % GATES.length; render(); };
-render();
-</script>
+<body class="k-stage">
+<canvas id="cv" class="k-fill" tabindex="0" role="application" aria-label="배선판. 화살표로 단자를 고르고 엔터로 잇습니다. 숫자 키로 스위치를 켜고 끕니다. 지우기 키로 떼어 냅니다."></canvas>
+<header id="side">
+  <h1>스위치와 전구</h1>
+  <div id="ctl"><label class="k-sr" for="lv">과제</label><select id="lv"></select><button class="k-btn" id="b-undo">되돌리기</button><button class="k-btn" id="b-clear">비우기</button><button class="k-btn" id="b-mute"></button></div>
+  <p id="task"></p>
+  <table id="tab" aria-label="진리표"></table>
+  <p id="sum" class="k-num"></p>
+</header>
+<div id="tray" role="group" aria-label="부품 상자. 누르거나 끌어서 배선판에 놓습니다"></div>
+<section id="done" hidden aria-live="polite"><h2 id="d-t"></h2><p id="d-p"></p><div class="k-row"><button class="k-btn k-btn--go" id="b-next">다음 과제</button><button class="k-btn" id="b-stay">더 만져 보기</button></div></section>
+<p class="k-sr" id="live" aria-live="polite"></p>
 <script src="../hub-back.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

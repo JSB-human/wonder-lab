@@ -1,0 +1,13 @@
+export async function play({ page, check, mobile, shot }) {
+  const pt = (i) => page.evaluate((k) => __lab.scr(k), i), bones = () => page.evaluate(() => Math.max(...__lab.BONE.map(([a, b, L]) => Math.abs(Math.hypot(__lab.P[a].x - __lab.P[b].x, __lab.P[a].y - __lab.P[b].y) - L) / L)));
+  // 손을 끌어 올리면 그 자리에 남는다
+  await page.evaluate(() => __lab.touch()); await page.waitForTimeout(700); let p = await pt(10); const k = await page.evaluate(() => __lab.S); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x + 14 * k, p.y - 60 * k, { steps: 10 }); await page.waitForTimeout(400); await shot('drag'); await page.mouse.up(); await page.waitForTimeout(500);
+  const h = await page.evaluate(() => [__lab.P[10].y, __lab.P[1].y, __lab.tie.has(10)]); check(h[0] < h[1] - 5 && h[2], '손 올리기 ' + h); check(await bones() < 0.12, `뼈 길이 ${await bones()}`);
+  // 줄 놓기 → 주저앉음 → 다시 매기
+  await page.click('#b-drop'); await page.waitForTimeout(1300); let y = await page.evaluate(() => __lab.P[1].y); check(y > -65, `주저앉음 ${y}`); await shot('drop'); await page.click('#b-drop'); await page.waitForTimeout(2300); y = await page.evaluate(() => [__lab.P[0].y, __lab.P[1].y, __lab.P[4].y, __lab.P[12].y]); check(y[0] < y[1] && y[1] < y[2] && y[2] < y[3] && Math.abs(y[1] + 84) < 8, '일어서기 ' + y);
+  // 춤: 끈 움직임이 되풀이된다
+  await page.click('#who button:nth-child(3)'); await page.click('#b-loop'); await page.waitForTimeout(400); p = await pt(8); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x - 6 * k, p.y - 40 * k, { steps: 12 }); await page.waitForTimeout(500); await page.mouse.up(); const d = await page.evaluate(() => { const a = __lab.dance.tr.get(8); let lo = 1e9; for (let i = 1; i < a.length; i += 2) lo = Math.min(lo, a[i]); return [lo, __lab.dance.tr.size]; }); check(d[0] < -90 && d[1] >= 5, '춤 기록 ' + d); await page.waitForTimeout(1600); await shot('dance'); await page.click('#b-loop');
+  // 자세 맞추기: 줄을 옮겨 다섯 자세
+  await page.click('#b-pose'); await page.waitForTimeout(500); for (let n = 0; n < 5; n++) { const ok = await page.evaluate(async () => { const L = __lab, G = L.game, i0 = G.i, a = L.POSES[G.order[G.i]].a, Q = L.fk(a), t0 = performance.now(); while (G.on && G.i === i0 && performance.now() - t0 < 5000) { const nx = 0, ny = L.NECK; L.tie.clear(); L.tie.set(0, { x: nx, y: ny - 18 }); for (const i of [7, 8, 9, 10, 11, 12, 13, 14]) L.tie.set(i, { x: Q[i].x + nx, y: Math.min(Q[i].y + ny, -3.5) }); await new Promise((r) => setTimeout(r, 60)); } return !G.on || G.i > i0 ? '' : L.POSES[G.order[i0]].n + JSON.stringify(G.ok); }); check(!ok, `자세 실패 ${ok}`); if (n === 1) await shot('pose'); }
+  check(await page.evaluate(() => WonderLab.load()['ragdoll-play'].best.sec > 0), '기록');
+}

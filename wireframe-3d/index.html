@@ -1,98 +1,41 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>3D 네온 와이어프레임 회전기 — 이상한 실험실</title>
-  <meta name="description" content="정육면체·정팔면체·토러스를 순수 3D 행렬 투영으로 직접 돌려보는 아트 뷰어.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>철사로 엮은 도형 — 이상한 실험실</title>
+  <meta name="description" content="구리 철사로 엮은 다섯 정다면체와 4차원 도형을 손으로 돌려 보세요. 벽에 비친 그림자를 연필 선에 맞추는 그림자 맞추기 여덟 문제도 있어요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="3D 네온 와이어프레임 회전기 — 이상한 실험실">
-  <meta property="og:description" content="정육면체·정팔면체·토러스를 순수 3D 행렬 투영으로 직접 돌려보는 아트 뷰어.">
+  <meta property="og:title" content="철사로 엮은 도형 — 이상한 실험실">
+  <meta property="og:description" content="구리 철사로 엮은 다섯 정다면체와 4차원 도형을 손으로 돌려 보세요. 벽에 비친 그림자를 연필 선에 맞추는 그림자 맞추기 여덟 문제도 있어요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/wireframe-3d.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/wireframe-3d/">
   <link rel="canonical" href="https://lab.jsbean.art/wireframe-3d/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="3D 네온 와이어프레임 회전기 — 이상한 실험실">
-  <meta name="twitter:description" content="정육면체·정팔면체·토러스를 순수 3D 행렬 투영으로 직접 돌려보는 아트 뷰어.">
+  <meta name="twitter:title" content="철사로 엮은 도형 — 이상한 실험실">
+  <meta name="twitter:description" content="구리 철사로 엮은 다섯 정다면체와 4차원 도형을 손으로 돌려 보세요. 벽에 비친 그림자를 연필 선에 맞추는 그림자 맞추기 여덟 문제도 있어요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/wireframe-3d.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#050814;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{pointer-events:auto;background:rgba(9,14,28,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900}
-  .sub{font-size:11px;color:#94a3b8}
-  button{pointer-events:auto;background:#38bdf8;color:#061222;border:none;border-radius:10px;padding:7px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
-<div class="hud">
-  <div class="card"><h1>3D 네온 와이어프레임 회전기</h1><p class="sub">드래그해 4차원 초입방체(테서랙트)·정팔면체·토러스를 직접 돌려보세요</p></div>
-  <button id="b-shape">도형: 정육면체</button>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, rx = 0.5, ry = 0.6, drag = false, lx = 0, ly = 0, shape = 0;
-const NAMES = ['정육면체', '정팔면체', '네온 토러스'];
-
-function getMesh() {
-  if (shape === 0) {
-    const v = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
-    const e = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
-    return { v, e };
-  }
-  if (shape === 1) {
-    const v = [[0,-1.4,0],[1.4,0,0],[0,0,1.4],[-1.4,0,0],[0,0,-1.4],[0,1.4,0]];
-    const e = [[0,1],[0,2],[0,3],[0,4],[5,1],[5,2],[5,3],[5,4],[1,2],[2,3],[3,4],[4,1]];
-    return { v, e };
-  }
-  const v = [], e = [], R = 1.15, r = 0.42, segU = 18, segV = 10;
-  for (let i = 0; i < segU; i++) for (let j = 0; j < segV; j++) {
-    const u = (i / segU) * Math.PI * 2, w = (j / segV) * Math.PI * 2;
-    v.push([(R + r * Math.cos(w)) * Math.cos(u), r * Math.sin(w), (R + r * Math.cos(w)) * Math.sin(u)]);
-    const idx = i * segV + j;
-    e.push([idx, ((i + 1) % segU) * segV + j], [idx, i * segV + ((j + 1) % segV)]);
-  }
-  return { v, e };
-}
-
-function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
-cv.addEventListener('pointerdown', (e) => { drag = true; lx = e.clientX; ly = e.clientY; });
-cv.addEventListener('pointermove', (e) => { if (!drag) return; ry += (e.clientX - lx) * 0.01; rx += (e.clientY - ly) * 0.01; lx = e.clientX; ly = e.clientY; });
-cv.addEventListener('pointerup', () => { drag = false; });
-
-function loop() {
-  if (!drag) { ry += 0.012; rx += 0.006; }
-  ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, W, H);
-  const { v, e } = getMesh(), sc = Math.min(W, H) * 0.34;
-  const proj = v.map(([x, y, z]) => {
-    const x1 = x * Math.cos(ry) - z * Math.sin(ry), z1 = x * Math.sin(ry) + z * Math.cos(ry);
-    const y2 = y * Math.cos(rx) - z1 * Math.sin(rx), z2 = y * Math.sin(rx) + z1 * Math.cos(rx);
-    const k = 3.2 / (3.8 - z2);
-    return [W / 2 + x1 * k * sc, H / 2 + y2 * k * sc];
-  });
-  ctx.strokeStyle = '#38bdf8'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 10; ctx.lineWidth = 2;
-  ctx.beginPath();
-  for (const [a, b] of e) { ctx.moveTo(proj[a][0], proj[a][1]); ctx.lineTo(proj[b][0], proj[b][1]); }
-  ctx.stroke(); ctx.shadowBlur = 0;
-  requestAnimationFrame(loop);
-}
-
-document.getElementById('b-shape').onclick = (e) => { shape = (shape + 1) % NAMES.length; e.currentTarget.textContent = '도형: ' + NAMES[shape]; };
-window.addEventListener('resize', resize);
-resize(); loop();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="철사 도형. 끌거나 화살표 키를 눌러 돌립니다."></canvas>
+  <header class="top"><div><h1>철사로 엮은 도형</h1><p id="say" role="status"></p></div><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <aside class="tag" id="tag" aria-live="polite"><h2 id="name"></h2><dl id="nums"></dl><p id="fact"></p></aside>
+  <div class="meter" id="meter" hidden><span>그림자 일치</span><i><b id="fill"></b></i><strong class="k-num" id="pct">0%</strong></div>
+  <nav class="bar" aria-label="도형 고르기"><label class="turn" id="turn"><span>4차원으로 돌리기</span><input id="w" type="range" min="0" max="360" value="0"></label><div class="k-strip" id="list" role="radiogroup" aria-label="도형"></div><div class="acts"><button class="k-btn" id="b-weave" type="button">다시 엮기</button><button class="k-btn k-btn--go" id="b-play" type="button">그림자 맞추기</button></div></nav>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -1,70 +1,52 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>네온 핑퐁 vs AI — 이상한 실험실</title>
-  <meta name="description" content="갈수록 빨라지는 네온 공을 받아치며 AI 패들과 펼치는 클래식 핑퐁 승부.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>동네 탁구장 — 이상한 실험실</title>
+  <meta name="description" content="진짜 탁구대 크기와 공의 회전을 그대로 계산한 3D 탁구. 휘두르는 방향에 따라 걸고 깎으며 세 사람과 겨뤄요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="네온 핑퐁 vs AI — 이상한 실험실">
-  <meta property="og:description" content="갈수록 빨라지는 네온 공을 받아치며 AI 패들과 펼치는 클래식 핑퐁 승부.">
+  <meta property="og:title" content="동네 탁구장 — 이상한 실험실">
+  <meta property="og:description" content="진짜 탁구대 크기와 공의 회전을 그대로 계산한 3D 탁구. 휘두르는 방향에 따라 걸고 깎으며 세 사람과 겨뤄요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/pong-ai.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/pong-ai/">
   <link rel="canonical" href="https://lab.jsbean.art/pong-ai/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="네온 핑퐁 vs AI — 이상한 실험실">
-  <meta name="twitter:description" content="갈수록 빨라지는 네온 공을 받아치며 AI 패들과 펼치는 클래식 핑퐁 승부.">
+  <meta name="twitter:title" content="동네 탁구장 — 이상한 실험실">
+  <meta name="twitter:description" content="진짜 탁구대 크기와 공의 회전을 그대로 계산한 3D 탁구. 휘두르는 방향에 따라 걸고 깎으며 세 사람과 겨뤄요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/pong-ai.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#050814;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 10px 76px;overflow:hidden}
-  .hud{width:min(540px,95vw);display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:16px;margin-bottom:8px}
-  canvas{width:min(540px,95vw);aspect-ratio:16/10;background:#0a1022;border:1px solid rgba(56,189,248,.35);border-radius:16px;touch-action:none}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-<div class="hud"><span>YOU <strong id="p1" style="color:#38bdf8">0</strong></span><span>네온 핑퐁</span><span>AI <strong id="p2" style="color:#f43f5e">0</strong></span></div>
-<canvas id="cv" width="560" height="350"></canvas>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let py = 175, ay = 175, bx = 280, by = 175, vx = 5.2, vy = 3.2, s1 = 0, s2 = 0;
-
-function move(clientY) { const r = cv.getBoundingClientRect(); py = Math.max(40, Math.min(310, ((clientY - r.top) / r.height) * 350)); }
-cv.addEventListener('pointermove', (e) => move(e.clientY));
-cv.addEventListener('pointerdown', (e) => move(e.clientY));
-
-function resetBall(dir) { bx = 280; by = 175; vx = 5.2 * dir; vy = (Math.random() - 0.5) * 6; }
-
-function loop() {
-  ctx.fillStyle = 'rgba(10,16,34,0.38)'; ctx.fillRect(0, 0, 560, 350);
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.setLineDash([8, 8]);
-  ctx.beginPath(); ctx.moveTo(280, 0); ctx.lineTo(280, 350); ctx.stroke(); ctx.setLineDash([]);
-
-  ay += Math.max(-4.3, Math.min(4.3, (by - ay) * 0.14));
-  bx += vx; by += vy;
-  if (by < 8 || by > 342) vy *= -1;
-  if (bx < 30 && Math.abs(by - py) < 44 && vx < 0) { vx = Math.min(11, -vx * 1.06); vy = (by - py) * 0.16; }
-  if (bx > 530 && Math.abs(by - ay) < 44 && vx > 0) { vx = Math.max(-11, -vx * 1.06); vy = (by - ay) * 0.16; }
-  if (bx < 0) { s2++; document.getElementById('p2').textContent = s2; resetBall(1); }
-  if (bx > 560) { s1++; document.getElementById('p1').textContent = s1; resetBall(-1); }
-
-  ctx.fillStyle = '#38bdf8'; ctx.fillRect(16, py - 38, 10, 76);
-  ctx.fillStyle = '#f43f5e'; ctx.fillRect(534, ay - 38, 10, 76);
-  ctx.fillStyle = '#fff'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 12;
-  ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
-  requestAnimationFrame(loop);
-}
-loop();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <canvas id="cv" class="k-fill" aria-label="탁구대. 라켓을 좌우로 움직여 공을 받고, 위로 쓸면 걸어 치고 아래로 쓸면 깎습니다."></canvas>
+  <div class="board" id="board" aria-live="polite">
+    <div class="side"><span id="n-me">나</span><b class="k-num" id="s-me">0</b></div>
+    <i id="serve" aria-hidden="true"></i>
+    <div class="side side--you"><b class="k-num" id="s-you">0</b><span id="n-you"></span></div>
+  </div>
+  <p class="call" id="call" aria-live="polite"></p>
+  <p class="rally" id="rally"></p>
+  <div class="tools"><button class="k-btn" id="b-menu">상대 바꾸기</button><button class="k-btn" id="b-mute"></button></div>
+  <section class="card" id="card">
+    <h1 id="c-title">동네 탁구장</h1>
+    <p id="c-body"></p>
+    <div class="foes" id="foes"></div>
+    <div class="k-row" id="c-acts"></div>
+    <p class="fine" id="fine">탁구대와 공의 크기, 공기저항, 회전은 실제 값으로 계산해요. 시간만 조금 느리게 흐릅니다.</p>
+  </section>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

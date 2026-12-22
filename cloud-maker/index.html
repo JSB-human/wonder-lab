@@ -1,87 +1,50 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>뭉게구름 & 날씨 생성기 — 이상한 실험실</title>
-  <meta name="description" content="푸른 하늘·분홍 노을·달밤 위에 푹신한 뭉게구름을 직접 그려 띄워보세요.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>뭉게구름 공작소 — 이상한 실험실</title>
+  <meta name="description" content="햇볕으로 땅을 데워 구름을 띄워 보세요. 습도와 위쪽 공기, 바람에 따라 여섯 가지 구름이 생겨요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="뭉게구름 &amp; 날씨 생성기 — 이상한 실험실">
-  <meta property="og:description" content="푸른 하늘·분홍 노을·달밤 위에 푹신한 뭉게구름을 직접 그려 띄워보세요.">
+  <meta property="og:title" content="뭉게구름 공작소 — 이상한 실험실">
+  <meta property="og:description" content="햇볕으로 땅을 데워 구름을 띄워 보세요. 습도와 위쪽 공기, 바람에 따라 여섯 가지 구름이 생겨요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/cloud-maker.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/cloud-maker/">
   <link rel="canonical" href="https://lab.jsbean.art/cloud-maker/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="뭉게구름 &amp; 날씨 생성기 — 이상한 실험실">
-  <meta name="twitter:description" content="푸른 하늘·분홍 노을·달밤 위에 푹신한 뭉게구름을 직접 그려 띄워보세요.">
+  <meta name="twitter:title" content="뭉게구름 공작소 — 이상한 실험실">
+  <meta name="twitter:description" content="햇볕으로 땅을 데워 구름을 띄워 보세요. 습도와 위쪽 공기, 바람에 따라 여섯 가지 구름이 생겨요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/cloud-maker.png">
-  <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#0c4a6e;color:#fff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{pointer-events:auto;background:rgba(15,23,42,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900}
-  .sub{font-size:11px;color:#e2e8f0}
-  .btns{pointer-events:auto;display:flex;gap:6px}
-  button{background:rgba(15,23,42,.8);color:#fff;border:1px solid rgba(255,255,255,.24);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-</style>
+  <!-- /wl:meta -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
-<div class="hud">
-  <div class="card"><h1>뭉게구름 & 날씨 생성기</h1><p class="sub">하늘을 문질러 푹신한 뭉게구름을 직접 그려 띄워보세요</p></div>
-  <div class="btns">
-    <button id="b-sky">☀️ 푸른 하늘</button>
-    <button id="b-clear">🗑 하늘 비우기</button>
-  </div>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, puffs = [], down = false, sky = 0;
-const SKIES = [['☀️ 푸른 하늘','#0284c7','#bae6fd'],['🌅 분홍 노을','#7e22ce','#fda4af'],['🌙 달밤','#0f172a','#334155']];
-
-function addPuff(x, y) {
-  for (let i = 0; i < 4; i++) {
-    puffs.push({ x: x + (Math.random() - 0.5) * 44, y: y + (Math.random() - 0.5) * 24, r: 22 + Math.random() * 28, sp: 0.25 + Math.random() * 0.45 });
-  }
-  if (puffs.length > 220) puffs.splice(0, 4);
-}
-cv.addEventListener('pointerdown', (e) => { down = true; addPuff(e.clientX, e.clientY); });
-cv.addEventListener('pointermove', (e) => { if (down) addPuff(e.clientX, e.clientY); });
-cv.addEventListener('pointerup', () => { down = false; });
-
-function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
-function loop() {
-  const s = SKIES[sky];
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, s[1]); g.addColorStop(1, s[2]);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-
-  for (const p of puffs) {
-    p.x += p.sp; if (p.x - p.r > W) p.x = -p.r;
-    const cg = ctx.createRadialGradient(p.x - p.r * 0.2, p.y - p.r * 0.2, 4, p.x, p.y, p.r);
-    cg.addColorStop(0, sky === 2 ? 'rgba(226,232,240,0.65)' : 'rgba(255,255,255,0.88)');
-    cg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-  }
-  requestAnimationFrame(loop);
-}
-
-document.getElementById('b-sky').onclick = (e) => { sky = (sky + 1) % SKIES.length; e.currentTarget.textContent = SKIES[sky][0]; };
-document.getElementById('b-clear').onclick = () => { puffs = []; };
-window.addEventListener('resize', resize);
-resize(); addPuff(W * 0.35, H * 0.4); addPuff(W * 0.65, H * 0.48); loop();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+<canvas id="gl" class="k-fill" aria-hidden="true"></canvas>
+  <canvas id="cv" class="k-fill" tabindex="0" aria-label="들판과 하늘. 누르고 있으면 그 아래 땅이 데워집니다. 좌우 화살표로 옮기고 스페이스로 데웁니다."></canvas>
+  <header class="top"><div><h1>뭉게구름 공작소</h1><p id="msg" aria-live="polite"></p></div><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <section class="pad">
+    <p class="now" id="now"></p>
+    <ul class="kinds" id="kinds" aria-label="여섯 가지 구름"></ul>
+    <div class="sl">
+      <label><span>땅 가까이 습도 <b id="v-h"></b></span><input id="s-h" type="range" min="35" max="100" value="58"></label>
+      <label><span>위쪽 공기 <b id="v-s"></b></span><input id="s-s" type="range" min="0" max="100" value="45"></label>
+      <label><span>바람 <b id="v-w"></b></span><input id="s-w" type="range" min="0" max="20" value="1"></label>
+    </div>
+    <p class="note" id="note"></p>
+    <div class="row"><button class="k-btn" id="b-hill" type="button" aria-pressed="false">산 세우기</button><button class="k-btn" id="b-clear" type="button">맑게 개기</button></div>
+  </section>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

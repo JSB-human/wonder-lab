@@ -1,69 +1,48 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>클라드니 음향 진동 문양 — 이상한 실험실</title>
-  <meta name="description" content="진동수(n, m)에 따라 모래 입자가 신비로운 기하학 공명 문양으로 정렬됩니다.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>클라드니 모래 무늬 — 이상한 실험실</title>
+  <meta name="description" content="금속판에 모래를 뿌리고 활을 그어 보세요. 실제 판의 고유진동을 풀어, 떨리지 않는 선 위로 모래가 모입니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="클라드니 음향 진동 문양 — 이상한 실험실">
-  <meta property="og:description" content="진동수(n, m)에 따라 모래 입자가 신비로운 기하학 공명 문양으로 정렬됩니다.">
+  <meta property="og:title" content="클라드니 모래 무늬 — 이상한 실험실">
+  <meta property="og:description" content="금속판에 모래를 뿌리고 활을 그어 보세요. 실제 판의 고유진동을 풀어, 떨리지 않는 선 위로 모래가 모입니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/chladni-art.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/chladni-art/">
   <link rel="canonical" href="https://lab.jsbean.art/chladni-art/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="클라드니 음향 진동 문양 — 이상한 실험실">
-  <meta name="twitter:description" content="진동수(n, m)에 따라 모래 입자가 신비로운 기하학 공명 문양으로 정렬됩니다.">
+  <meta name="twitter:title" content="클라드니 모래 무늬 — 이상한 실험실">
+  <meta name="twitter:description" content="금속판에 모래를 뿌리고 활을 그어 보세요. 실제 판의 고유진동을 풀어, 떨리지 않는 선 위로 모래가 모입니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/chladni-art.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#050812;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
-  h1{font-size:21px;font-weight:900}
-  .sub{font-size:12px;color:#94a3b8;margin:4px 0 12px;text-align:center}
-  canvas{width:min(360px,90vw);aspect-ratio:1/1;background:#0a1022;border:1px solid rgba(251,191,36,.35);border-radius:16px}
-  .ctrl{width:min(360px,90vw);background:#0f172a;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;margin-top:12px}
-  .row{display:flex;align-items:center;gap:10px;margin:6px 0;font-family:"IBM Plex Mono",monospace;font-size:12px}
-  input[type=range]{flex:1;accent-color:#fbbf24}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Diphylleia&family=Nanum+Gothic:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<h1>클라드니 음향 진동 문양</h1>
-<p class="sub">철판 위의 모래가 진동수(n, m)에 따라 신비로운 기하학 공명 문양으로 정렬됩니다</p>
-<canvas id="cv" width="360" height="360"></canvas>
-<div class="ctrl">
-  <div class="row"><span>모드 n</span><input id="rn" type="range" min="1" max="8" value="3"><strong id="vn">3</strong></div>
-  <div class="row"><span>모드 m</span><input id="rm" type="range" min="1" max="8" value="5"><strong id="vm">5</strong></div>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-const rn = document.getElementById('rn'), rm = document.getElementById('rm');
-const pts = Array.from({ length: 2400 }, () => ({ x: Math.random(), y: Math.random() }));
-
-function loop() {
-  const n = Number(rn.value), m = Number(rm.value);
-  document.getElementById('vn').textContent = n; document.getElementById('vm').textContent = m;
-  ctx.fillStyle = 'rgba(10,16,34,0.38)'; ctx.fillRect(0, 0, 360, 360);
-  ctx.fillStyle = '#fde68a';
-  for (const p of pts) {
-    const val = Math.cos(n * Math.PI * p.x) * Math.cos(m * Math.PI * p.y) - Math.cos(m * Math.PI * p.x) * Math.cos(n * Math.PI * p.y);
-    const amp = Math.abs(val);
-    p.x = (p.x + (Math.random() - 0.5) * amp * 0.045 + 1) % 1;
-    p.y = (p.y + (Math.random() - 0.5) * amp * 0.045 + 1) % 1;
-    ctx.fillRect(p.x * 360, p.y * 360, 1.8, 1.8);
-  }
-  requestAnimationFrame(loop);
-}
-loop();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <main class="lab">
+    <header><h1>클라드니 모래 무늬</h1><p id="msg" aria-live="polite"></p></header>
+    <section class="plate"><canvas id="plate" tabindex="0" role="application" aria-label="모래를 뿌린 금속판. 판을 누르면 손가락 자리가 옮겨지고, 가장자리 바깥을 누르고 있으면 활을 긋습니다. 스페이스로 활을 긋고 화살표로 활 자리를 옮깁니다."></canvas></section>
+    <section class="side">
+      <div class="goal"><canvas id="aim" role="img" aria-label="찾을 무늬"></canvas><div><b id="aim-t">찾을 무늬</b><span id="aim-s"></span></div><button class="k-btn" id="b-hint" type="button">손가락 힌트</button></div>
+      <label class="dial" for="r-hz" hidden><span>소리 높이</span><input id="r-hz" type="range" min="0" max="1000" step="1" value="420"><output id="o-hz" for="r-hz"></output></label>
+      <div class="k-row a"><button class="k-btn k-btn--go" id="b-bow" type="button">활 긋기</button><button class="k-btn" id="b-sand" type="button">모래 고르기</button></div>
+      <div class="k-row b"><button class="k-btn" id="b-mode" type="button">진동기로 바꾸기</button><button class="k-btn" id="b-mute" type="button"></button></div>
+      <p class="cnt" id="cnt"></p><div class="album" id="album" role="group" aria-label="찾은 무늬"></div>
+      <p class="note">한가운데를 고정한 24cm, 두께 1mm 강철판의 진동을 풀었어요. 손가락과 활의 작용은 단순하게 줄였어요.</p>
+    </section>
+  </main>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

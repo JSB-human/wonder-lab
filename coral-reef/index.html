@@ -1,113 +1,41 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>네온 산호초 생태계 수족관 — 이상한 실험실</title>
-  <meta name="description" content="수면을 탭해 먹이를 뿌리면 형형색색 열대어 떼가 몰려드는 미니 수족관.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>살아 있는 산호초 — 이상한 실험실</title>
+  <meta name="description" content="말미잘 속 흰동가리, 청소를 받으러 줄 서는 물고기, 밤이면 촉수를 펴는 산호까지. 산호초의 낮과 밤을 돌아다니며 관찰 수첩 열 칸을 채워 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="네온 산호초 생태계 수족관 — 이상한 실험실">
-  <meta property="og:description" content="수면을 탭해 먹이를 뿌리면 형형색색 열대어 떼가 몰려드는 미니 수족관.">
+  <meta property="og:title" content="살아 있는 산호초 — 이상한 실험실">
+  <meta property="og:description" content="말미잘 속 흰동가리, 청소를 받으러 줄 서는 물고기, 밤이면 촉수를 펴는 산호까지. 산호초의 낮과 밤을 돌아다니며 관찰 수첩 열 칸을 채워 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/coral-reef.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/coral-reef/">
   <link rel="canonical" href="https://lab.jsbean.art/coral-reef/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="네온 산호초 생태계 수족관 — 이상한 실험실">
-  <meta name="twitter:description" content="수면을 탭해 먹이를 뿌리면 형형색색 열대어 떼가 몰려드는 미니 수족관.">
+  <meta name="twitter:title" content="살아 있는 산호초 — 이상한 실험실">
+  <meta name="twitter:description" content="말미잘 속 흰동가리, 청소를 받으러 줄 서는 물고기, 밤이면 촉수를 펴는 산호까지. 산호초의 낮과 밤을 돌아다니며 관찰 수첩 열 칸을 채워 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/coral-reef.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#03101c;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none}
-  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{pointer-events:auto;background:rgba(4,20,34,.82);backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,.25);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900;color:#67e8f9}
-  .sub{font-size:11px;color:#bae6fd}
-  button{pointer-events:auto;background:#0ea5e9;color:#fff;border:none;border-radius:10px;padding:8px 13px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sunflower:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
-<div class="hud">
-  <div class="card"><h1>네온 산호초 생태계 수족관</h1><p class="sub">수면을 탭해 먹이를 떨어뜨리면 열대어 떼가 몰려듭니다</p></div>
-  <button id="b-fish">+ 열대어 추가</button>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, fish = [], foods = [], corals = [], t = 0;
-
-function resize() {
-  W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
-  corals = Array.from({ length: 18 }, (_, i) => ({ x: (i + 0.5) * (W / 18), h: 50 + Math.random() * 90, hue: [330, 18, 175, 285][i % 4] }));
-  if (!fish.length) for (let i = 0; i < 18; i++) addFish();
-}
-function addFish() {
-  fish.push({ x: Math.random() * W, y: Math.random() * H * 0.7 + 40, vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 1.2, hue: Math.random() * 360, sz: 9 + Math.random() * 8 });
-}
-cv.addEventListener('pointerdown', (e) => {
-  for (let i = 0; i < 5; i++) foods.push({ x: e.clientX + (Math.random() - 0.5) * 30, y: e.clientY + (Math.random() - 0.5) * 16 });
-});
-
-function loop() {
-  t += 0.03;
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#04223a'); g.addColorStop(1, '#020b16');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-
-  // Swaying corals
-  for (const c of corals) {
-    ctx.strokeStyle = `hsl(${c.hue},85%,60%)`; ctx.lineWidth = 7; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(c.x, H);
-    ctx.quadraticCurveTo(c.x + Math.sin(t + c.x) * 16, H - c.h * 0.5, c.x + Math.sin(t * 1.3 + c.x) * 22, H - c.h);
-    ctx.stroke();
-  }
-
-  // Foods
-  ctx.fillStyle = '#fde047';
-  for (let i = foods.length - 1; i >= 0; i--) {
-    foods[i].y += 0.8;
-    ctx.beginPath(); ctx.arc(foods[i].x, foods[i].y, 3.5, 0, Math.PI * 2); ctx.fill();
-    if (foods[i].y > H - 10) foods.splice(i, 1);
-  }
-
-  // Fish
-  for (const f of fish) {
-    if (foods.length) {
-      let nearest = foods[0], bd = 1e9, ni = 0;
-      foods.forEach((fd, idx) => { const d = Math.hypot(fd.x - f.x, fd.y - f.y); if (d < bd) { bd = d; nearest = fd; ni = idx; } });
-      f.vx += ((nearest.x - f.x) / (bd + 1)) * 0.25; f.vy += ((nearest.y - f.y) / (bd + 1)) * 0.25;
-      if (bd < 14) foods.splice(ni, 1);
-    } else {
-      f.vx += (Math.random() - 0.5) * 0.12; f.vy += (Math.random() - 0.5) * 0.08;
-    }
-    const sp = Math.hypot(f.vx, f.vy); if (sp > 3.5) { f.vx = (f.vx / sp) * 3.5; f.vy = (f.vy / sp) * 3.5; }
-    f.x += f.vx; f.y += f.vy;
-    if (f.x < 20) f.vx += 0.3; if (f.x > W - 20) f.vx -= 0.3;
-    if (f.y < 60) f.vy += 0.25; if (f.y > H - 70) f.vy -= 0.25;
-
-    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(Math.atan2(f.vy, f.vx));
-    ctx.fillStyle = `hsl(${f.hue},92%,62%)`;
-    ctx.beginPath(); ctx.ellipse(0, 0, f.sz, f.sz * 0.52, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-f.sz + 2, 0); ctx.lineTo(-f.sz - 7, -f.sz * 0.45); ctx.lineTo(-f.sz - 7, f.sz * 0.45); ctx.fill();
-    ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.arc(f.sz * 0.45, -1.5, 1.8, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-  requestAnimationFrame(loop);
-}
-
-document.getElementById('b-fish').onclick = () => { for (let i = 0; i < 5; i++) addFish(); };
-window.addEventListener('resize', resize);
-resize(); loop();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="산호초 바닷속. 끌거나 좌우 화살표로 둘러보고, 생물을 누르면 이름과 행동을 알려 줍니다. 엔터를 누르면 화면 가운데 가까운 생물을 살펴봅니다."></canvas>
+  <header class="top"><div><h1>살아 있는 산호초</h1><p id="say" role="status"></p></div><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <aside class="card" id="card" aria-live="polite" hidden><h2 id="c-name"></h2><i id="c-sci"></i><p id="c-text"></p></aside>
+  <section class="book" id="book" aria-label="관찰 수첩" hidden><div class="bh"><h2>관찰 수첩</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div><ol id="items"></ol><p class="note">항목을 누르면 그곳으로 가요. 생물의 크기 비율과 밤낮이 바뀌는 속도, 거리는 보기 좋게 줄였어요.</p></section>
+  <nav class="bar" aria-label="바다 조작"><button class="k-btn" id="b-food" type="button">먹이 뿌리기</button><button class="k-btn" id="b-night" type="button">밤으로</button><button class="k-btn" id="b-moon" type="button">산란의 밤</button><button class="k-btn k-btn--go" id="b-book" type="button" aria-expanded="false">수첩 0/10</button></nav>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

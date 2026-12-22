@@ -1,132 +1,48 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>1인칭 3D 레이캐스팅 미로 AAA — 이상한 실험실</title>
-  <meta name="description" content="고전 3D 게임 원리(레이캐스팅)로 구현한 네온 1인칭 3D 미로 탐험기.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>밤의 고택 — 이상한 실험실</title>
+  <meta name="description" content="불 꺼진 한옥을 초롱 하나 들고 걸으며 등불 열 개를 켜는 산책. 창호지 너머로 빛이 번져요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="1인칭 3D 레이캐스팅 미로 AAA — 이상한 실험실">
-  <meta property="og:description" content="고전 3D 게임 원리(레이캐스팅)로 구현한 네온 1인칭 3D 미로 탐험기.">
+  <meta property="og:title" content="밤의 고택 — 이상한 실험실">
+  <meta property="og:description" content="불 꺼진 한옥을 초롱 하나 들고 걸으며 등불 열 개를 켜는 산책. 창호지 너머로 빛이 번져요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/raycast-3d.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://lab.jsbean.art/raycast-3d/">
   <link rel="canonical" href="https://lab.jsbean.art/raycast-3d/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="1인칭 3D 레이캐스팅 미로 AAA — 이상한 실험실">
-  <meta name="twitter:description" content="고전 3D 게임 원리(레이캐스팅)로 구현한 네온 1인칭 3D 미로 탐험기.">
+  <meta name="twitter:title" content="밤의 고택 — 이상한 실험실">
+  <meta name="twitter:description" content="불 꺼진 한옥을 초롱 하나 들고 걸으며 등불 열 개를 켜는 산책. 창호지 너머로 빛이 번져요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/raycast-3d.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#04060e;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 10px 84px}
-  h1{font-size:19px;font-weight:900;margin-bottom:4px}
-  .sub{font-size:12px;color:#94a3b8;margin-bottom:10px}
-  canvas{width:min(540px,96vw);aspect-ratio:16/10;border-radius:16px;border:1px solid rgba(56,189,248,.4);box-shadow:0 0 40px rgba(56,189,248,.16)}
-  .dpad{display:grid;grid-template-columns:repeat(3,68px);gap:8px;margin-top:12px}
-  button{height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#152038;color:#fff;font:700 14px sans-serif;cursor:pointer}
-  button:active{background:#38bdf8;color:#04060e}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Batang&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-<h1>1인칭 3D 레이캐스팅 던전 (AAA)</h1>
-<p class="sub" id="st">우측 상단 미니맵을 보며 초록색 탈출 포털을 찾으세요! (WASD / 방향키 / 버튼)</p>
-<canvas id="cv" width="480" height="300"></canvas>
-<div class="dpad">
-  <div></div><button id="f">▲ 전진</button><div></div>
-  <button id="l">↺ 좌회전</button><button id="b">▼ 후진</button><button id="r">↻ 우회전</button>
-</div>
-<script>
-const MAP = [
-  [1,1,1,1,1,1,1,1,1,1],
-  [1,0,0,0,1,0,0,0,0,1],
-  [1,0,2,0,1,0,2,2,0,1],
-  [1,0,0,0,0,0,0,0,0,1],
-  [1,1,0,2,2,0,1,1,0,1],
-  [1,0,0,0,0,0,0,1,0,1],
-  [1,0,1,2,0,1,0,0,0,1],
-  [1,0,0,0,0,1,0,2,3,1],
-  [1,1,1,1,1,1,1,1,1,1]
-];
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let px = 1.5, py = 1.5, pa = 0.25, won = false;
-const keys = {};
-
-window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; });
-window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
-
-function tryMove(step) {
-  const nx = px + Math.cos(pa) * step, ny = py + Math.sin(pa) * step;
-  const cell = MAP[Math.floor(ny)]?.[Math.floor(nx)];
-  if (cell === 0 || cell === 3) {
-    px = nx; py = ny;
-    if (cell === 3 && !won) { won = true; document.getElementById('st').textContent = '🎉 탈출 포털 도착! 3D 미로를 클리어했습니다!'; }
-  }
-}
-
-function loop() {
-  if (keys['arrowup'] || keys['w']) tryMove(0.055);
-  if (keys['arrowdown'] || keys['s']) tryMove(-0.045);
-  if (keys['arrowleft'] || keys['a']) pa -= 0.045;
-  if (keys['arrowright'] || keys['d']) pa += 0.045;
-
-  const W = cv.width, H = cv.height;
-  const sky = ctx.createLinearGradient(0, 0, 0, H / 2);
-  sky.addColorStop(0, '#040814'); sky.addColorStop(1, '#101d38');
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H / 2);
-  const fl = ctx.createLinearGradient(0, H / 2, 0, H);
-  fl.addColorStop(0, '#0b1224'); fl.addColorStop(1, '#1e293b');
-  ctx.fillStyle = fl; ctx.fillRect(0, H / 2, W, H / 2);
-
-  for (let x = 0; x < W; x += 2) {
-    const rayAng = pa - 0.55 + (x / W) * 1.1;
-    let dist = 0, hit = 0, hx = 0, hy = 0;
-    const dx = Math.cos(rayAng), dy = Math.sin(rayAng);
-    while (dist < 12 && !hit) {
-      dist += 0.03; hx = px + dx * dist; hy = py + dy * dist;
-      hit = MAP[Math.floor(hy)]?.[Math.floor(hx)] || 0;
-    }
-    const perp = dist * Math.cos(rayAng - pa);
-    const h = Math.min(H * 1.2, (H * 0.95) / (perp + 0.01));
-    const shade = Math.max(0.15, 1 - perp / 9.5);
-    const stripe = ((Math.floor(hx * 6) + Math.floor(hy * 6)) % 2 === 0) ? 1 : 0.84;
-    const s = shade * stripe;
-    ctx.fillStyle = hit === 3 ? `rgba(34,197,94,${s})` : hit === 2 ? `rgba(244,63,94,${s})` : `rgba(56,189,248,${s})`;
-    ctx.fillRect(x, (H - h) / 2, 2, h);
-  }
-
-  // Minimap top-right
-  const ms = 11, ox = W - MAP[0].length * ms - 10, oy = 10;
-  ctx.fillStyle = 'rgba(4,6,14,0.78)'; ctx.fillRect(ox - 4, oy - 4, MAP[0].length * ms + 8, MAP.length * ms + 8);
-  for (let y = 0; y < MAP.length; y++) for (let x = 0; x < MAP[0].length; x++) {
-    ctx.fillStyle = MAP[y][x] === 3 ? '#22c55e' : MAP[y][x] === 2 ? '#f43f5e' : MAP[y][x] === 1 ? '#334155' : '#0b1020';
-    ctx.fillRect(ox + x * ms, oy + y * ms, ms - 1, ms - 1);
-  }
-  ctx.fillStyle = '#fde047';
-  ctx.beginPath(); ctx.arc(ox + px * ms, oy + py * ms, 3, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = 'rgba(253,224,71,0.65)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(ox + px * ms, oy + py * ms); ctx.lineTo(ox + (px + Math.cos(pa) * 1.4) * ms, oy + (py + Math.sin(pa) * 1.4) * ms); ctx.stroke();
-
-  requestAnimationFrame(loop);
-}
-
-const holdBtn = (id, fn) => {
-  const el = document.getElementById(id); let iv = null;
-  el.addEventListener('pointerdown', (e) => { e.preventDefault(); fn(); iv = setInterval(fn, 35); });
-  const stop = () => clearInterval(iv);
-  el.addEventListener('pointerup', stop); el.addEventListener('pointerleave', stop);
-};
-holdBtn('f', () => tryMove(0.08)); holdBtn('b', () => tryMove(-0.07));
-holdBtn('l', () => { pa -= 0.08; }); holdBtn('r', () => { pa += 0.08; });
-loop();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <canvas id="cv" class="k-fill" aria-label="밤의 한옥. 바닥을 누르면 그곳으로 걸어가고, 등을 누르면 불을 켭니다. 화살표와 WASD로도 움직입니다."></canvas>
+  <div class="place" id="place" aria-live="polite"></div>
+  <div class="side"><canvas id="map" aria-label="지나온 곳이 그려지는 집 그림"></canvas><p id="count"></p><button class="k-btn" id="b-mute"></button></div>
+  <p class="note" id="note" aria-live="polite"></p>
+  <button class="act" id="act" hidden>불 켜기</button>
+  <div class="stick" id="stick" aria-hidden="true"><i></i></div>
+  <section class="card" id="card">
+    <h1 id="c-title">밤의 고택</h1>
+    <p id="c-body"></p>
+    <div class="k-row" id="c-acts"></div>
+    <p class="fine" id="fine">여러 한옥의 방 배치를 섞어 지어낸 집이에요. 빛은 화면의 점마다 등까지 선을 그어 계산합니다.</p>
+  </section>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

@@ -1,0 +1,16 @@
+:root {
+  --k-bg: #1c2b33; --k-ink: #f8ead0; --k-dim: #d3c6ae; --k-line: rgba(248, 226, 188, .34); --k-panel: rgba(38, 29, 23, .9); --k-accent: #f0b45c; --k-on-accent: #2a1a08; --k-radius: 22px;
+  --k-font: "Gowun Dodum", "Noto Sans KR", sans-serif;
+}
+.top { position: fixed; left: 26px; right: 24px; top: 16px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; } .top .k-btn { pointer-events: auto; }
+h1 { font: 700 46px/.8 "Dongle", sans-serif; letter-spacing: .01em; text-shadow: 0 2px 10px rgba(8, 16, 20, .7); } #say { font-size: 15px; margin-top: 6px; color: #f2e3c6; text-shadow: 0 1px 6px #0c151a, 0 0 2px #0c151a; max-width: 336px; }
+.bar { position: fixed; right: 24px; bottom: 12px; display: flex; gap: 18px; align-items: center; } .acts { display: flex; gap: 8px; } .bar .k-btn { font-size: 14.5px; }
+#sets .k-btn { background: rgba(240, 180, 92, .94); color: #2a1a08; border-color: transparent; } #sets .k-btn[aria-pressed="true"] { background: #fff0d4; box-shadow: inset 0 0 0 2px #a5621b; }
+.list { position: fixed; z-index: 10001; right: 24px; bottom: 70px; width: min(390px, calc(100vw - 16px)); max-height: calc(100dvh - 90px); overflow: auto; display: grid; gap: 10px; padding: 18px; background: #2c211a; border: 1px solid rgba(248, 226, 188, .3); border-radius: 20px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55); overscroll-behavior: contain; } .list__h { display: flex; justify-content: space-between; align-items: center; } h2 { font: 700 32px/.9 "Dongle", sans-serif; }
+#rows { display: grid; gap: 2px; } #rows label { display: grid; grid-template-columns: 92px 1fr 38px; align-items: center; gap: 10px; min-height: 40px; font-size: 15px; } #rows b { font-weight: 400; text-align: right; font-size: 14px; color: #d3c6ae; }
+.fine { font-size: 13.5px; color: #d3c6ae; } .k-btn[aria-pressed="true"] { background: #f8ead0; color: #2a1a08; }
+@media (max-width: 1040px) {
+  .top { left: 14px; right: 10px; top: max(10px, env(safe-area-inset-top)); } h1 { font-size: 38px; } #say { font-size: 13.5px; margin-top: 3px; max-width: 17em; line-height: 1.4; } .top .k-btn { padding: 0 12px; font-size: 13px; }
+  .bar { left: 8px; right: 8px; bottom: calc(var(--k-dock) - 2px); flex-direction: column; align-items: stretch; gap: 7px; } #sets { justify-content: safe center; } #sets .k-btn { padding: 0 13px; } .acts { gap: 6px; } .acts .k-btn { flex: 1; padding: 0 4px; font-size: 14px; }
+  .list { left: 8px; right: 8px; bottom: 8px; width: auto; padding: 14px; }
+}

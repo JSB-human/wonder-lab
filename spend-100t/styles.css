@@ -166,7 +166,7 @@ button, input {
 }
 
 .pill-btn {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--vault-border);
   border-radius: 999px;
@@ -224,7 +224,7 @@ button, input {
 
 .cat-tab {
   flex: 0 0 auto;
-  min-height: 34px;
+  min-height: 44px;
   padding: 0 13px;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -260,7 +260,7 @@ button, input {
 }
 
 .mult-btn {
-  min-height: 30px;
+  min-height: 44px;
   padding: 0 9px;
   border: 1px solid var(--vault-border);
   border-radius: 6px;
@@ -404,7 +404,7 @@ button, input {
 }
 
 .c-btn {
-  min-height: 40px;
+  min-height: 44px;
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
   font-weight: 700;
@@ -445,7 +445,7 @@ button, input {
 .qty-input {
   width: 100%;
   min-width: 0;
-  min-height: 40px;
+  min-height: 44px;
   text-align: center;
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
@@ -600,7 +600,7 @@ button, input {
 }
 
 .r-btn {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--rule);
   border-radius: var(--radius-sm);
@@ -791,8 +791,8 @@ button, input {
 }
 
 .r-line__x {
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -975,7 +975,7 @@ button, input {
   }
 
   .mobile-bar__btn {
-    min-height: 42px;
+    min-height: 44px;
     padding: 0 16px;
     border: 0;
     border-radius: 10px;
@@ -1056,7 +1056,7 @@ button, input {
   }
 
   .pill-btn {
-    min-height: 32px;
+    min-height: 44px;
     padding: 0 10px;
     font-size: 0.72rem;
   }

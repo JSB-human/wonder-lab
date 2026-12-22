@@ -204,7 +204,7 @@ th.num {
 
 .filter-btn {
   flex: 0 0 auto;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 var(--space-md);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-pill);
@@ -269,7 +269,7 @@ th.num {
 }
 
 .btn--sm {
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 var(--space-sm);
 }
 
@@ -313,7 +313,7 @@ th.num {
 }
 
 .icon-btn {
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 var(--space-sm);
   border: 1px solid var(--color-rule-2);
   border-radius: var(--radius-inner);
@@ -778,7 +778,7 @@ th.num {
   }
 
   .site-nav__actions .btn--sm {
-    min-height: 34px;
+    min-height: 44px;
     padding: 0 10px;
     font-size: 0.75rem;
   }
@@ -788,7 +788,7 @@ th.num {
   }
 
   .filter-btn {
-    min-height: 34px;
+    min-height: 44px;
     padding: 0 12px;
   }
 
@@ -891,7 +891,7 @@ th.num {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 44px;
   cursor: pointer;
   font-family: var(--font-display);
   font-weight: 600;
