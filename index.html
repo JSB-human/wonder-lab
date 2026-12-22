@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>이상한 실험실 — 24가지 인터랙티브 웹 놀이터</title>
-  <meta name="description" content="17가지 시각 착시, 100조 원 탕진기, 마리아나 해구 잠수, 우주 스케일 무한 줌, 픽셀 물리 샌드박스, 바운스 신스까지 24가지 인터랙티브 웹 실험실입니다.">
+  <title>이상한 실험실 — 27가지 인터랙티브 웹 놀이터</title>
+  <meta name="description" content="17가지 시각 착시, 100조 원 탕진기, 마리아나 해구 잠수, 우주 스케일 무한 줌, 픽셀 물리, 808 비트 메이커, 스파이로그래프까지 27가지 인터랙티브 웹 실험실입니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -32,7 +32,7 @@
       <a class="brand" href="./">
         <span class="brand__dot" aria-hidden="true"></span>
         <span class="brand__name">이상한 실험실</span>
-        <span class="mono brand__count">24</span>
+        <span class="mono brand__count">27</span>
       </a>
       <button class="rand-btn" type="button" id="btn-random">랜덤 체험 열기</button>
     </div>
@@ -40,7 +40,7 @@
 
   <main class="wrap main">
     <section class="hero" aria-labelledby="hero-title">
-      <h1 class="hero__title" id="hero-title">심심할 때 열어보는<br>스물네 가지 웹 실험실.</h1>
+      <h1 class="hero__title" id="hero-title">심심할 때 열어보는<br>스물일곱 가지 웹 실험실.</h1>
       <p class="hero__lead">시각 착시, 100조 원 탕진, 마리아나 해구 잠수, 우주 스케일 무한 줌, 완벽한 원 그리기, 소행성 충돌, 연금술까지. 로그인 없이 바로 만지고 놀아보세요.</p>
       <div class="progress" id="progress" hidden>
         <div class="progress__bar"><span class="progress__fill" id="progress-fill"></span></div>
@@ -50,7 +50,7 @@
 
     <div class="hub-controls" aria-label="작품 필터 및 검색">
       <div class="hub-cats" role="tablist">
-        <button class="hub-cat is-active" type="button" data-cat="all">전체 24</button>
+        <button class="hub-cat is-active" type="button" data-cat="all">전체 27</button>
         <button class="hub-cat" type="button" data-cat="physics">물리·시뮬</button>
         <button class="hub-cat" type="button" data-cat="cosmos">우주·자연</button>
         <button class="hub-cat" type="button" data-cat="brain">착시·뇌</button>
@@ -628,11 +628,84 @@
           <p class="tile__rec mono" hidden></p>
         </div>
       </a>
+
+      <!-- 25. 808 Drum Machine -->
+      <a class="tile" href="./drum-machine/" data-slug="drum-machine">
+        <div class="tile__art" aria-hidden="true">
+          <svg viewBox="0 0 320 180">
+            <rect width="320" height="180" fill="#080a11"/>
+            <g transform="translate(36,44)">
+              <rect x="0" y="0" width="26" height="24" rx="5" fill="#ff5a36"/><rect x="34" y="0" width="26" height="24" rx="5" fill="#182034"/><rect x="68" y="0" width="26" height="24" rx="5" fill="#182034"/><rect x="102" y="0" width="26" height="24" rx="5" fill="#ff5a36"/><rect x="136" y="0" width="26" height="24" rx="5" fill="#182034"/><rect x="170" y="0" width="26" height="24" rx="5" fill="#ff5a36"/><rect x="204" y="0" width="26" height="24" rx="5" fill="#182034"/>
+              <rect x="0" y="34" width="26" height="24" rx="5" fill="#182034"/><rect x="34" y="34" width="26" height="24" rx="5" fill="#fbbf24"/><rect x="68" y="34" width="26" height="24" rx="5" fill="#182034"/><rect x="102" y="34" width="26" height="24" rx="5" fill="#182034"/><rect x="136" y="34" width="26" height="24" rx="5" fill="#fbbf24"/><rect x="170" y="34" width="26" height="24" rx="5" fill="#182034"/><rect x="204" y="34" width="26" height="24" rx="5" fill="#fbbf24"/>
+              <rect x="0" y="68" width="26" height="24" rx="5" fill="#38bdf8"/><rect x="34" y="68" width="26" height="24" rx="5" fill="#38bdf8"/><rect x="68" y="68" width="26" height="24" rx="5" fill="#182034"/><rect x="102" y="68" width="26" height="24" rx="5" fill="#38bdf8"/><rect x="136" y="68" width="26" height="24" rx="5" fill="#38bdf8"/><rect x="170" y="68" width="26" height="24" rx="5" fill="#182034"/><rect x="204" y="68" width="26" height="24" rx="5" fill="#38bdf8"/>
+            </g>
+          </svg>
+        </div>
+        <div class="tile__body">
+          <div class="tile__meta">
+            <span class="mono tile__no">25</span>
+            <span class="tile__tag">비트 메이커 · 808</span>
+          </div>
+          <h2 class="tile__title">16스텝 비트 메이커</h2>
+          <p class="tile__desc">808 킥·스네어·하이햇·클랩·베이스를 실시간 합성해 나만의 힙합·하우스·로파이 비트를 찍어보세요.</p>
+          <p class="tile__rec mono" hidden></p>
+        </div>
+      </a>
+
+      <!-- 26. Spirograph Atelier -->
+      <a class="tile" href="./spirograph/" data-slug="spirograph">
+        <div class="tile__art" aria-hidden="true">
+          <svg viewBox="0 0 320 180">
+            <rect width="320" height="180" fill="#05070d"/>
+            <g fill="none" stroke-width="1.6" transform="translate(160,90)">
+              <ellipse rx="68" ry="26" stroke="#38bdf8" transform="rotate(0)"/>
+              <ellipse rx="68" ry="26" stroke="#a78bfa" transform="rotate(30)"/>
+              <ellipse rx="68" ry="26" stroke="#f472b6" transform="rotate(60)"/>
+              <ellipse rx="68" ry="26" stroke="#fbbf24" transform="rotate(90)"/>
+              <ellipse rx="68" ry="26" stroke="#2dd4bf" transform="rotate(120)"/>
+              <ellipse rx="68" ry="26" stroke="#ff5a36" transform="rotate(150)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="tile__body">
+          <div class="tile__meta">
+            <span class="mono tile__no">26</span>
+            <span class="tile__tag">기하 아트 · PNG</span>
+          </div>
+          <h2 class="tile__title">스파이로그래프 아틀리에</h2>
+          <p class="tile__desc">기어 비율을 조절해 빛나는 만다라 기하학 작품을 실시간으로 그리고 PNG 이미지로 소장하세요.</p>
+          <p class="tile__rec mono" hidden></p>
+        </div>
+      </a>
+
+      <!-- 27. Neon Typing Rain -->
+      <a class="tile" href="./typing-rain/" data-slug="typing-rain">
+        <div class="tile__art" aria-hidden="true">
+          <svg viewBox="0 0 320 180">
+            <rect width="320" height="180" fill="#04070e"/>
+            <rect x="64" y="34" width="76" height="28" rx="7" fill="#121826" stroke="#38bdf8" stroke-width="2"/>
+            <text x="102" y="53" text-anchor="middle" fill="#38bdf8" font-family="Noto Sans KR, sans-serif" font-size="13" font-weight="700">블랙홀</text>
+            <rect x="186" y="74" width="76" height="28" rx="7" fill="#121826" stroke="#ff5a36" stroke-width="2"/>
+            <text x="224" y="93" text-anchor="middle" fill="#f4f7ff" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="700">async</text>
+            <line x1="160" y1="162" x2="102" y2="62" stroke="#38bdf8" stroke-width="2.5" opacity="0.8"/>
+            <line x1="20" y1="158" x2="300" y2="158" stroke="#ff5a36" stroke-width="2" opacity="0.6"/>
+          </svg>
+        </div>
+        <div class="tile__body">
+          <div class="tile__meta">
+            <span class="mono tile__no">27</span>
+            <span class="tile__tag">타자 디펜스 · 한/영</span>
+          </div>
+          <h2 class="tile__title">네온 산성비 타자 디펜스</h2>
+          <p class="tile__desc">떨어지는 한글·코딩 영문 단어를 빠르게 타이핑해 레이저로 격추하는 네온 아케이드 타자 게임.</p>
+          <p class="tile__rec mono" hidden></p>
+        </div>
+      </a>
     </section>
   </main>
 
   <footer class="wrap footer">
-    <p>이상한 실험실 · 24개 작품 모두 브라우저에서 바로 실행되며, 기록은 이 기기에만 저장됩니다.</p>
+    <p>이상한 실험실 · 27개 작품 모두 브라우저에서 바로 실행되며, 기록은 이 기기에만 저장됩니다. (단축키: / 검색 · R 랜덤 체험)</p>
   </footer>
 
   <script>
@@ -690,7 +763,7 @@
         'spend-100t': 'game', 'worst-ui': 'game', 'perfect-circle': 'game', alchemy: 'game', 'password-crack': 'game',
         'deep-sea': 'cosmos', 'cosmic-zoom': 'cosmos', 'while-here': 'cosmos', asteroid: 'cosmos', 'life-weeks': 'cosmos', 'gravity-tunnel': 'cosmos',
         'sand-alchemy': 'physics', 'chaos-pendulum': 'physics', 'boids-flock': 'physics', 'fluid-ink': 'physics', 'gravity-sandbox': 'physics', 'game-of-life': 'physics', pathfinder: 'physics',
-        'bounce-synth': 'art', mandelbrot: 'art'
+        'bounce-synth': 'art', mandelbrot: 'art', 'drum-machine': 'art', spirograph: 'art', 'typing-rain': 'game'
       };
       let activeCat = 'all';
       const searchIn = document.getElementById('hub-search');
@@ -711,6 +784,15 @@
         });
       });
       searchIn.addEventListener('input', applyFilter);
+
+      // Keyboard shortcuts: '/' focuses search, 'r' launches random experiment
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement === searchIn) return;
+        if (e.key === '/') { e.preventDefault(); searchIn.focus(); }
+        else if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          document.getElementById('btn-random').click();
+        }
+      });
 
       // Random: prefer experiments not tried yet
       document.getElementById('btn-random').addEventListener('click', () => {

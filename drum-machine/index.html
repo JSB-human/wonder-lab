@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>16스텝 비트 메이커 — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#080a11; --card:#121724; --border:#24304a; --ink:#f4f7ff; --muted:#91a2c0; --coral:#ff5a36; --amber:#fbbf24; --cyan:#38bdf8; --mint:#2dd4bf; --violet:#a78bfa; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.45; }
+    .wrap { max-width:980px; margin:0 auto; padding:22px 14px 96px; display:grid; gap:16px; }
+    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
+    header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px; }
+    h1 { margin:0; font-size:clamp(1.5rem,4.8vw,2.2rem); font-weight:900; letter-spacing:-0.03em; }
+    .sub { margin:3px 0 0; font-size:0.84rem; color:var(--muted); }
+    .bar { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+    .btn { min-height:38px; padding:0 13px; border-radius:8px; border:1px solid var(--border); background:#182034; color:var(--ink); font-weight:700; font-size:0.8rem; cursor:pointer; white-space:nowrap; }
+    .btn--play { background:var(--coral); border-color:var(--coral); color:#fff; min-width:92px; }
+    .btn--play.is-on { background:var(--mint); border-color:var(--mint); color:#041a18; }
+    .bpm-wrap { display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--muted); }
+    .bpm-wrap input { width:110px; accent-color:var(--amber); }
+    .seq-wrap { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; overflow-x:auto; }
+    .seq { display:grid; gap:8px; min-width:640px; }
+    .track { display:grid; grid-template-columns:86px repeat(16,1fr); gap:5px; align-items:center; }
+    .t-label { font-size:0.78rem; font-weight:800; color:var(--t-col); white-space:nowrap; }
+    .pad { aspect-ratio:1/1; min-height:34px; border-radius:7px; border:1px solid var(--border); background:#0d121e; cursor:pointer; transition:transform 60ms ease, background-color 80ms ease; }
+    .pad:nth-child(4n+2) { border-left:2px solid #384768; }
+    .pad.is-on { background:var(--t-col); border-color:var(--t-col); box-shadow:0 0 10px color-mix(in srgb, var(--t-col) 45%, transparent); }
+    .pad.is-now { outline:2px solid #ffffff; transform:scale(1.06); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <h1>16스텝 비트 메이커 (808)</h1>
+        <p class="sub">칸을 눌러 나만의 드럼 비트를 찍어보세요. 모든 사운드는 Web Audio로 실시간 합성됩니다.</p>
+      </div>
+      <span class="mono" id="step-read" style="color:#fbbf24;font-weight:700;font-size:0.88rem">STEP 01 / 16</span>
+    </header>
+
+    <section class="bar">
+      <div class="row">
+        <button class="btn btn--play" type="button" id="btn-play">재생 ▶</button>
+        <label class="bpm-wrap">
+          <span>BPM</span>
+          <input id="bpm" type="range" min="75" max="155" value="112">
+          <strong class="mono" id="bpm-val" style="color:#fbbf24">112</strong>
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn" type="button" data-pre="hiphop">힙합 808</button>
+        <button class="btn" type="button" data-pre="house">하우스</button>
+        <button class="btn" type="button" data-pre="lofi">로파이</button>
+        <button class="btn" type="button" id="btn-rand">랜덤 비트</button>
+        <button class="btn" type="button" id="btn-clear">비우기</button>
+      </div>
+    </section>
+
+    <section class="seq-wrap" aria-label="16스텝 드럼 시퀀서">
+      <div class="seq" id="seq"></div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const TRACKS = [
+        { id: 'kick',  name: '808 킥',   col: '#ff5a36' },
+        { id: 'snare', name: '스네어',    col: '#fbbf24' },
+        { id: 'hat',   name: '하이햇',    col: '#38bdf8' },
+        { id: 'clap',  name: '클랩',     col: '#a78bfa' },
+        { id: 'bass',  name: '신스 베이스', col: '#2dd4bf' }
+      ];
+      const PRESETS = {
+        hiphop: {
+          bpm: 94,
+          kick:  [1,0,0,0, 0,0,1,0, 1,0,1,0, 0,0,0,0],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          hat:   [1,0,1,0, 1,0,1,1, 1,0,1,0, 1,1,1,0],
+          clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+          bass:  [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,1,0]
+        },
+        house: {
+          bpm: 124,
+          kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          hat:   [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,1],
+          clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          bass:  [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,1,0,0]
+        },
+        lofi: {
+          bpm: 84,
+          kick:  [1,0,0,0, 0,0,0,1, 0,0,1,0, 0,0,0,0],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+          hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+          clap:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0],
+          bass:  [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,1,0]
+        }
+      };
+
+      const pattern = Object.fromEntries(TRACKS.map((t) => [t.id, new Uint8Array(16)]));
+      const seqEl = document.getElementById('seq');
+      const playBtn = document.getElementById('btn-play');
+      const bpmIn = document.getElementById('bpm');
+      const bpmVal = document.getElementById('bpm-val');
+      const stepRead = document.getElementById('step-read');
+
+      let ac = null, playing = false, step = 0, timer = null;
+      const pads = {};
+
+      function getAC() {
+        if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+        if (ac.state === 'suspended') ac.resume();
+        return ac;
+      }
+
+      function noiseBuf(ctx, dur) {
+        const len = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        return buf;
+      }
+
+      function trigger(id, stepIdx) {
+        const ctx = getAC();
+        const now = ctx.currentTime;
+        if (id === 'kick') {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.frequency.setValueAtTime(155, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+          g.gain.setValueAtTime(0.55, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.3);
+        } else if (id === 'snare') {
+          const src = ctx.createBufferSource(); src.buffer = noiseBuf(ctx, 0.16);
+          const flt = ctx.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.value = 900;
+          const g = ctx.createGain(); g.gain.setValueAtTime(0.28, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          src.connect(flt).connect(g).connect(ctx.destination); src.start(now);
+        } else if (id === 'hat') {
+          const src = ctx.createBufferSource(); src.buffer = noiseBuf(ctx, 0.06);
+          const flt = ctx.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.value = 6500;
+          const g = ctx.createGain(); g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+          src.connect(flt).connect(g).connect(ctx.destination); src.start(now);
+        } else if (id === 'clap') {
+          const src = ctx.createBufferSource(); src.buffer = noiseBuf(ctx, 0.12);
+          const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 1800;
+          const g = ctx.createGain(); g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          src.connect(flt).connect(g).connect(ctx.destination); src.start(now);
+        } else if (id === 'bass') {
+          const notes = [65.41, 73.42, 82.41, 98.00];
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(notes[Math.floor(stepIdx / 4) % notes.length], now);
+          const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 420;
+          g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(flt).connect(g).connect(ctx.destination); osc.start(now); osc.stop(now + 0.24);
+        }
+      }
+
+      TRACKS.forEach((t) => {
+        const row = document.createElement('div');
+        row.className = 'track';
+        row.style.setProperty('--t-col', t.col);
+        const lbl = document.createElement('span');
+        lbl.className = 't-label';
+        lbl.textContent = t.name;
+        row.appendChild(lbl);
+        pads[t.id] = [];
+        for (let i = 0; i < 16; i++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pad';
+          b.setAttribute('aria-label', `${t.name} ${i + 1}번 스텝`);
+          b.addEventListener('click', () => {
+            getAC();
+            pattern[t.id][i] = pattern[t.id][i] ? 0 : 1;
+            b.classList.toggle('is-on', Boolean(pattern[t.id][i]));
+            if (pattern[t.id][i]) trigger(t.id, i);
+          });
+          row.appendChild(b);
+          pads[t.id].push(b);
+        }
+        seqEl.appendChild(row);
+      });
+
+      function syncPads() {
+        TRACKS.forEach((t) => {
+          for (let i = 0; i < 16; i++) pads[t.id][i].classList.toggle('is-on', Boolean(pattern[t.id][i]));
+        });
+      }
+
+      function loadPreset(k) {
+        const p = PRESETS[k];
+        bpmIn.value = String(p.bpm); bpmVal.textContent = String(p.bpm);
+        TRACKS.forEach((t) => { for (let i = 0; i < 16; i++) pattern[t.id][i] = p[t.id][i]; });
+        syncPads();
+        if (playing) { stop(); start(); }
+      }
+
+      function tickStep() {
+        TRACKS.forEach((t) => {
+          pads[t.id].forEach((el, idx) => el.classList.toggle('is-now', idx === step));
+          if (pattern[t.id][step]) trigger(t.id, step);
+        });
+        stepRead.textContent = `STEP ${String(step + 1).padStart(2, '0')} / 16`;
+        step = (step + 1) % 16;
+      }
+
+      function start() {
+        getAC();
+        playing = true;
+        playBtn.classList.add('is-on');
+        playBtn.textContent = '정지 ■';
+        const ms = (60 / Number(bpmIn.value) / 4) * 1000;
+        tickStep();
+        timer = setInterval(tickStep, ms);
+      }
+      function stop() {
+        playing = false;
+        clearInterval(timer);
+        playBtn.classList.remove('is-on');
+        playBtn.textContent = '재생 ▶';
+        TRACKS.forEach((t) => pads[t.id].forEach((el) => el.classList.remove('is-now')));
+      }
+
+      playBtn.addEventListener('click', () => (playing ? stop() : start()));
+      bpmIn.addEventListener('input', () => {
+        bpmVal.textContent = bpmIn.value;
+        if (playing) { stop(); start(); }
+      });
+      document.querySelectorAll('[data-pre]').forEach((b) => b.addEventListener('click', () => loadPreset(b.dataset.pre)));
+      document.getElementById('btn-rand').addEventListener('click', () => {
+        TRACKS.forEach((t) => {
+          const prob = t.id === 'hat' ? 0.55 : (t.id === 'kick' ? 0.32 : 0.22);
+          for (let i = 0; i < 16; i++) pattern[t.id][i] = Math.random() < prob ? 1 : 0;
+        });
+        syncPads();
+      });
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        TRACKS.forEach((t) => pattern[t.id].fill(0));
+        syncPads();
+      });
+
+      loadPreset('hiphop');
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>

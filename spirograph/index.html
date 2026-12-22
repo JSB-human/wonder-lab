@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>네온 스파이로그래프 아틀리에 — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#05070d; --panel:rgba(12,16,28,0.86); --border:rgba(148,163,184,0.22); --ink:#f4f7ff; --muted:#94a3b8; --cyan:#38bdf8; --amber:#fbbf24; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; }
+    canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
+    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
+    .hud { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
+    .box { pointer-events:auto; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:8px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .title { font-weight:900; font-size:0.92rem; }
+    .btn { min-height:34px; padding:0 11px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); font-weight:700; font-size:0.76rem; cursor:pointer; white-space:nowrap; }
+    .btn:hover { border-color:var(--cyan); }
+    .sliders { position:fixed; right:12px; bottom:12px; z-index:10; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:10px 12px; display:grid; gap:6px; width:min(250px, calc(100% - 140px)); font-size:0.74rem; color:var(--muted); }
+    .s-row { display:flex; align-items:center; gap:8px; }
+    .s-row span { width:56px; flex-shrink:0; }
+    .s-row input { flex:1; accent-color:var(--cyan); }
+  </style>
+</head>
+<body>
+  <canvas id="c" aria-label="스파이로그래프 기하학 만다라 캔버스"></canvas>
+  <header class="hud">
+    <div class="box">
+      <span class="title">스파이로그래프 아틀리에</span>
+      <span class="mono" id="eq" style="font-size:0.76rem;color:#fbbf24">R:160 r:62 d:115</span>
+    </div>
+    <div class="box">
+      <button class="btn" type="button" id="btn-rand">랜덤 만다라</button>
+      <button class="btn" type="button" id="btn-pal">색상 전환</button>
+      <button class="btn" type="button" id="btn-save">PNG 저장</button>
+      <button class="btn" type="button" id="btn-clear">새 도화지</button>
+    </div>
+  </header>
+
+  <aside class="sliders" aria-label="기어 비율 조절">
+    <label class="s-row"><span>외부 R</span><input id="s-R" type="range" min="80" max="240" value="160"></label>
+    <label class="s-row"><span>내부 r</span><input id="s-r" type="range" min="15" max="150" value="62"></label>
+    <label class="s-row"><span>펜 거리 d</span><input id="s-d" type="range" min="15" max="180" value="115"></label>
+  </aside>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+      const sR = document.getElementById('s-R');
+      const sr = document.getElementById('s-r');
+      const sd = document.getElementById('s-d');
+      const eq = document.getElementById('eq');
+
+      let w = 0, h = 0, t = 0, lastPt = null, palIdx = 0;
+      const PALS = [
+        (a) => `hsl(${(a * 18) % 360}, 92%, 62%)`,
+        (a) => `hsl(${180 + Math.sin(a) * 55}, 95%, 64%)`,
+        (a) => `hsl(${25 + Math.sin(a * 0.7) * 28}, 95%, 60%)`
+      ];
+
+      function clearCanvas() {
+        ctx.fillStyle = '#05070d';
+        ctx.fillRect(0, 0, w, h);
+        t = 0;
+        lastPt = null;
+        eq.textContent = `R:${sR.value} r:${sr.value} d:${sd.value}`;
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        clearCanvas();
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      [sR, sr, sd].forEach((el) => el.addEventListener('input', clearCanvas));
+      document.getElementById('btn-clear').addEventListener('click', clearCanvas);
+      document.getElementById('btn-pal').addEventListener('click', () => { palIdx = (palIdx + 1) % PALS.length; clearCanvas(); });
+      document.getElementById('btn-rand').addEventListener('click', () => {
+        sR.value = String(110 + Math.floor(Math.random() * 110));
+        sr.value = String(24 + Math.floor(Math.random() * 96));
+        sd.value = String(35 + Math.floor(Math.random() * 130));
+        clearCanvas();
+      });
+      document.getElementById('btn-save').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.download = 'spirograph-art.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      });
+
+      function tick() {
+        const R = Number(sR.value), r = Number(sr.value), d = Number(sd.value);
+        const scale = Math.min(w, h) / 620;
+        const cx = w / 2, cy = h / 2;
+
+        ctx.lineWidth = 1.6;
+        for (let k = 0; k < 14; k++) {
+          t += 0.032;
+          const x = cx + ((R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t)) * scale;
+          const y = cy + ((R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t)) * scale;
+          if (lastPt) {
+            ctx.strokeStyle = PALS[palIdx](t);
+            ctx.beginPath();
+            ctx.moveTo(lastPt[0], lastPt[1]);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+          }
+          lastPt = [x, y];
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>
