@@ -718,6 +718,8 @@ th.num {
 /* Colophon Footer */
 .colophon {
   padding-block: var(--space-xl);
+  /* 하단에 떠 있는 '← 실험실' 버튼에 마지막 줄이 가려지지 않게 */
+  padding-bottom: calc(var(--space-xl) + 64px + env(safe-area-inset-bottom, 0px));
 }
 
 .colophon__inner {
