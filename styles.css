@@ -114,6 +114,7 @@ button {
   padding-top: 36px;
   padding-bottom: 64px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* 필터 줄이 길어도 카드가 화면보다 넓어지지 않게 */
   gap: 32px;
 }
 
