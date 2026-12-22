@@ -60,7 +60,7 @@
       <div class="row">
         <button class="btn is-on" type="button" id="btn-run">일시정지</button>
         <button class="btn" type="button" id="btn-step">1세대</button>
-        <button class="btn" type="button" id="btn-rule">규칙: Conway</button>
+        <button class="btn" type="button" id="btn-rule">규칙: 콘웨이 B3/S23</button>
         <button class="btn" type="button" id="btn-spd">속도: 보통</button>
         <button class="btn" type="button" id="btn-clear">비우기</button>
       </div>
@@ -86,12 +86,13 @@
 
       let running = true, gen = 0, drawing = false;
       let ruleIdx = 0; // 0:Conway(B3/S23), 1:HighLife(B36/S23), 2:Seeds(B2/S)
-      const RULES = ['Conway', 'HighLife', 'Seeds'];
+      const RULES = ['콘웨이 B3/S23', '하이라이프 B36/S23', '씨앗 B2/S'];
       let stepDelay = 75;
-      const idx = (x, y) => ((y + ROWS) % ROWS) * COLS + ((x + COLS) % COLS);
+      const idx = (x, y) => y * COLS + x;
+    const inside = (x, y) => x >= 0 && x < COLS && y >= 0 && y < ROWS;
 
       function clear() { grid.fill(0); age.fill(0); gen = 0; }
-      function set(x, y) { const i = idx(x, y); grid[i] = 1; age[i] = 1; }
+      function set(x, y) { if (!inside(x, y)) return; const i = idx(x, y); grid[i] = 1; age[i] = 1; }
 
       function loadGun() {
         clear();
@@ -128,7 +129,8 @@
             for (let dy = -1; dy <= 1; dy++) {
               for (let dx = -1; dx <= 1; dx++) {
                 if (dx === 0 && dy === 0) continue;
-                n += grid[idx(x + dx, y + dy)];
+              // 가장자리 밖은 빈칸: 이어 붙이면 되돌아온 글라이더가 글라이더 건을 부순다
+              if (inside(x + dx, y + dy)) n += grid[idx(x + dx, y + dy)];
               }
             }
             const i = idx(x, y);
@@ -166,16 +168,25 @@
         statsEl.textContent = `세대 ${gen.toLocaleString('ko-KR')} · 개체 ${pop.toLocaleString('ko-KR')}`;
       }
 
-      function paintPtr(e) {
+      let lastCell = null;
+    function paintPtr(e) {
         const r = canvas.getBoundingClientRect();
         const x = Math.floor(((e.clientX - r.left) / r.width) * COLS);
         const y = Math.floor(((e.clientY - r.top) / r.height) * ROWS);
-        set(x, y); set(x + 1, y); set(x, y + 1);
-        render();
+        // 빠르게 그어도 선이 끊기지 않게 직전 칸부터 잇는다
+      const from = lastCell || [x, y];
+      const n = Math.max(1, Math.abs(x - from[0]), Math.abs(y - from[1]));
+      for (let k = 0; k <= n; k++) {
+        const cx = Math.round(from[0] + ((x - from[0]) * k) / n), cy = Math.round(from[1] + ((y - from[1]) * k) / n);
+        set(cx, cy); set(cx + 1, cy); set(cx, cy + 1);
       }
-      canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture?.(e.pointerId); drawing = true; paintPtr(e); });
+      lastCell = [x, y];
+      render();
+      }
+      canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture?.(e.pointerId); drawing = true; lastCell = null; paintPtr(e); });
       canvas.addEventListener('pointermove', (e) => { if (drawing) paintPtr(e); });
       window.addEventListener('pointerup', () => { drawing = false; });
+    window.addEventListener('pointercancel', () => { drawing = false; });
 
       runBtn.addEventListener('click', () => {
         running = !running;

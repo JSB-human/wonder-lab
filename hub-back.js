@@ -50,7 +50,7 @@
     font:600 14px/1.45 "Noto Sans KR",system-ui,sans-serif;text-align:center;
     box-shadow:0 12px 32px rgba(0,0,0,.4);transition:transform .25s ease,opacity .25s ease;pointer-events:none}
   .wl-toast.is-on{transform:translate(-50%,0);opacity:1}
-  @media (prefers-reduced-motion: reduce){.wl-back,.wl-toast{transition:none}}
+  @media (prefers-reduced-motion: reduce){.wl-dock,.wl-toast{transition:none}}
   `;
   const style = document.createElement('style');
   style.textContent = css;

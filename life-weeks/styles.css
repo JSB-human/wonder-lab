@@ -160,7 +160,7 @@ h1 { margin: 4px 0 8px; font-size: clamp(1.9rem, 6vw, 3rem); font-weight: 900; l
 .ms__dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--c); transform: translateY(1px); }
 .ms--past .ms__dot { background: var(--c); }
 .ms__main { min-width: 0; }
-.ms__btn { border: 0; background: none; padding: 0; text-align: left; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
+.ms__btn { border: 0; background: none; padding: 6px 0; min-height: 32px; text-align: left; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
 .ms__btn:hover { text-decoration: underline; }
 .ms__note { display: block; color: var(--muted); font-size: 0.78rem; }
 .ms__when { font-size: 0.78rem; color: var(--muted); text-align: right; white-space: nowrap; }

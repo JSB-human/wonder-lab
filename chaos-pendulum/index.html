@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>이중 진자 나비효과 실험실 — 이상한 실험실</title>
-  <meta name="description" content="단 0.001° 차이로 출발한 진자들이 몇 초 만에 완전히 다른 미래를 그리는 카오스 시뮬레이터.">
+  <meta name="description" content="단 0.001° 차이로 출발한 진자들이 십여 초 만에 완전히 다른 미래를 그리는 카오스 시뮬레이터.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -12,13 +12,13 @@
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="이중 진자 나비효과 실험실 — 이상한 실험실">
-  <meta property="og:description" content="단 0.001° 차이로 출발한 진자들이 몇 초 만에 완전히 다른 미래를 그리는 카오스 시뮬레이터.">
+  <meta property="og:description" content="단 0.001° 차이로 출발한 진자들이 십여 초 만에 완전히 다른 미래를 그리는 카오스 시뮬레이터.">
   <meta property="og:image" content="../og/chaos-pendulum.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="이중 진자 나비효과 실험실 — 이상한 실험실">
-  <meta name="twitter:description" content="단 0.001° 차이로 출발한 진자들이 몇 초 만에 완전히 다른 미래를 그리는 카오스 시뮬레이터.">
+  <meta name="twitter:description" content="단 0.001° 차이로 출발한 진자들이 십여 초 만에 완전히 다른 미래를 그리는 카오스 시뮬레이터.">
   <meta name="twitter:image" content="../og/chaos-pendulum.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,6 +36,7 @@
     .div-read { font-size:0.8rem; color:var(--amber); font-weight:700; }
     .btn { min-height:34px; padding:0 11px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); font-weight:700; font-size:0.76rem; cursor:pointer; white-space:nowrap; }
     .btn.is-on { background:var(--coral); border-color:var(--coral); color:#fff; }
+    @media (max-width:720px) { .foot { bottom:calc(66px + env(safe-area-inset-bottom,0px)) !important; max-width:calc(100% - 24px) !important; width:max-content; white-space:normal !important; border-radius:14px !important; text-align:center; } }
     .foot { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:10; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(10px); border-radius:999px; padding:6px 14px; font-size:0.76rem; color:var(--muted); white-space:nowrap; max-width:calc(100% - 140px); overflow:hidden; text-overflow:ellipsis; }
   </style>
 </head>
@@ -54,7 +55,7 @@
       <button class="btn" type="button" id="btn-reset">초기화</button>
     </div>
   </header>
-  <div class="foot" id="foot">단 0.001° 차이로 출발한 진자들이 몇 초 뒤 완전히 갈라집니다.</div>
+  <div class="foot" id="foot">단 0.001° 차이로 출발한 진자들이 언제 갈라지는지 지켜보세요.</div>
 
   <script>
     (() => {
@@ -74,7 +75,10 @@
       let count = 2;
       let slowMo = false;
       let pendulums = [];
-      let w = 0, h = 0, L = 140;
+    let simT = 0, splitAt = 0;
+    const FOOT = foot.textContent;
+    function restart(msg) { simT = 0; splitAt = 0; foot.textContent = msg; }
+    let w = 0, h = 0, L = 140;
 
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -87,7 +91,8 @@
       resize();
 
       function reset() {
-        pendulums = [];
+      restart(FOOT);
+      pendulums = [];
         const baseA1 = Math.PI * 0.72;
         const baseA2 = Math.PI * 0.86;
         for (let i = 0; i < count; i++) {
@@ -107,7 +112,7 @@
       // RK4 derivatives for equal-mass, equal-length double pendulum
       function deriv(a1, a2, w1, w2, g) {
         const d = a1 - a2;
-        const den = 2 - Math.cos(2 * d);
+        const den = 3 - Math.cos(2 * d); // 2m1 + m2 - m2·cos(2δ), m1 = m2
         const dw1 = (-g * 3 * Math.sin(a1) - g * Math.sin(a1 - 2 * a2) - 2 * Math.sin(d) * (w2 * w2 + w1 * w1 * Math.cos(d))) / den;
         const dw2 = (2 * Math.sin(d) * (2 * w1 * w1 + 2 * g * Math.cos(a1) + w2 * w2 * Math.cos(d))) / den;
         return [w1, w2, dw1, dw2];
@@ -123,8 +128,7 @@
         p.a2 += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
         p.w1 += (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
         p.w2 += (dt / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
-        // Tiny numerical damping for long-run stability
-        p.w1 *= 0.9999; p.w2 *= 0.9999;
+        
       }
 
       document.querySelectorAll('[data-mode]').forEach((b) => {
@@ -149,27 +153,34 @@
         for (let i = 0; i < count; i++) {
           pendulums.push({ a1: baseA + i * 0.00001745, a2: baseA * 1.15, w1: 0, w2: 0, color: COLORS[i % COLORS.length], trail: [] });
         }
-        foot.textContent = '클릭한 각도에서 0.001° 차이로 새 카오스를 시작했습니다!';
+        restart('누른 각도에서 0.001° 차이로 다시 출발했습니다.');
       });
 
       gravBtn.addEventListener('click', () => {
         gIdx = (gIdx + 1) % GRAVS.length;
         gravBtn.textContent = `중력: ${GRAVS[gIdx].name}`;
+      reset();
       });
       document.getElementById('btn-reset').addEventListener('click', reset);
 
       reset();
 
-      function loop() {
-        const cx = w / 2;
+      let lastTs = 0;
+    function loop(ts) {
+      const elapsed = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0;
+      lastTs = ts;
+      const cx = w / 2;
         const cy = h * 0.43;
 
         ctx.fillStyle = '#06080f';
         ctx.fillRect(0, 0, w, h);
 
         // Sub-steps for precision
-        const dtStep = slowMo ? 0.0025 : 0.008;
-        for (let s = 0; s < 4; s++) {
+        const simDt = elapsed * (slowMo ? 0.3 : 1); // 실제 시간과 같은 속도 (막대 길이 1 m 기준)
+      const sub = Math.max(1, Math.ceil(simDt / 0.002));
+      const dtStep = simDt / sub;
+      simT += simDt;
+      for (let s = 0; s < sub; s++) {
           for (const p of pendulums) stepRK4(p, dtStep);
         }
 
@@ -215,8 +226,11 @@
         if (pendulums.length >= 2) {
           const diffDeg = Math.abs((pendulums[0].a2 - pendulums[1].a2) * (180 / Math.PI)) % 360;
           const d = diffDeg > 180 ? 360 - diffDeg : diffDeg;
-          divRead.textContent = `각도 차 ${d.toFixed(2)}°`;
-          if (d > 25) foot.textContent = '나비효과 발동! 0.001° 차이가 완전히 다른 미래를 만들었습니다.';
+          divRead.textContent = `${simT.toFixed(1)}초 · 각도 차 ${d < 1 ? d.toFixed(3) : d.toFixed(1)}°`;
+          if (d > 25 && !splitAt) {
+          splitAt = simT;
+          foot.textContent = `0.001° 차이가 ${splitAt.toFixed(1)}초 만에 25° 넘게 벌어졌습니다. 이제 둘은 서로 다른 미래를 삽니다.`;
+        }
         }
 
         requestAnimationFrame(loop);

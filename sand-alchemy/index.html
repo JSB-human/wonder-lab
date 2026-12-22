@@ -185,7 +185,15 @@
         }
       }
 
-      function paint(cx, cy) {
+      // 빠르게 그어도 끊기지 않게 직전 위치부터 이어 칠한다
+    let lastX = null, lastY = null;
+    function stroke() {
+      const fx = lastX ?? ptrX, fy = lastY ?? ptrY;
+      const n = Math.max(1, Math.ceil(Math.hypot(ptrX - fx, ptrY - fy) / Math.max(1, brushSize)));
+      for (let k = 1; k <= n; k++) paint(Math.round(fx + ((ptrX - fx) * k) / n), Math.round(fy + ((ptrY - fy) * k) / n));
+      lastX = ptrX; lastY = ptrY;
+    }
+    function paint(cx, cy) {
         const r = brushSize;
         for (let dy = -r; dy <= r; dy++) {
           for (let dx = -r; dx <= r; dx++) {
@@ -355,9 +363,10 @@
       }
       canvas.addEventListener('pointerenter', () => { hover = true; });
       canvas.addEventListener('pointerleave', () => { hover = false; });
-      canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture?.(e.pointerId); drawing = true; hover = true; mapPtr(e); paint(ptrX, ptrY); });
-      canvas.addEventListener('pointermove', (e) => { mapPtr(e); if (drawing) paint(ptrX, ptrY); });
+      canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture?.(e.pointerId); drawing = true; hover = true; mapPtr(e); lastX = lastY = null; stroke(); });
+      canvas.addEventListener('pointermove', (e) => { mapPtr(e); if (drawing) stroke(); });
       window.addEventListener('pointerup', () => { drawing = false; });
+    window.addEventListener('pointercancel', () => { drawing = false; });
 
       document.querySelectorAll('[data-el]').forEach((b) => {
         b.addEventListener('click', () => {
@@ -375,7 +384,15 @@
       const sBtn = document.getElementById('btn-sound');
       sBtn.addEventListener('click', () => { soundOn = !soundOn; sBtn.classList.toggle('is-on', soundOn); sBtn.textContent = soundOn ? '소리 켬' : '소리 끔'; });
 
-      function loop() {
+      // 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
+    let nextTs = 0;
+    const due = (ts) => {
+      if (ts < nextTs - 2) return false;
+      nextTs = Math.max(nextTs + 1000 / 60, ts);
+      return true;
+    };
+    function loop(ts) {
+      if (!due(ts)) { requestAnimationFrame(loop); return; }
         if (drawing) paint(ptrX, ptrY);
         if (!paused) step();
         render();

@@ -4,6 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>네온 스파이로그래프 아틀리에 — 이상한 실험실</title>
+  <meta name="description" content="기어 비율을 조절해 빛나는 만다라 기하학 작품을 실시간으로 그리고 PNG 이미지로 소장하세요.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="네온 스파이로그래프 아틀리에 — 이상한 실험실">
+  <meta property="og:description" content="기어 비율을 조절해 빛나는 만다라 기하학 작품을 실시간으로 그리고 PNG 이미지로 소장하세요.">
+  <meta property="og:image" content="../og/spirograph.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="네온 스파이로그래프 아틀리에 — 이상한 실험실">
+  <meta name="twitter:description" content="기어 비율을 조절해 빛나는 만다라 기하학 작품을 실시간으로 그리고 PNG 이미지로 소장하세요.">
+  <meta name="twitter:image" content="../og/spirograph.png">
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -21,7 +38,8 @@
     .sliders { position:fixed; right:12px; bottom:12px; z-index:10; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:10px 12px; display:grid; gap:6px; width:min(250px, calc(100% - 140px)); font-size:0.74rem; color:var(--muted); }
     .s-row { display:flex; align-items:center; gap:8px; }
     .s-row span { width:56px; flex-shrink:0; }
-    .s-row input { flex:1; accent-color:var(--cyan); }
+    .s-row input { flex:1; min-width:0; accent-color:var(--cyan); }
+    @media (max-width:720px) { .sliders { left:12px; width:auto; bottom:calc(66px + env(safe-area-inset-bottom,0px)); } }
   </style>
 </head>
 <body>
@@ -54,7 +72,24 @@
       const sd = document.getElementById('s-d');
       const eq = document.getElementById('eq');
 
-      let w = 0, h = 0, t = 0, lastPt = null, palIdx = 0;
+      let w = 0, h = 0, t = 0, lastPt = null, palIdx = 0, tEnd = 0, geo = null;
+    const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+    // 곡선은 안쪽 원이 r / gcd(R, r)바퀴 돌면 처음 자리로 돌아와 닫힌다
+    function setup() {
+      const R = Number(sR.value), d = Number(sd.value);
+      let r = Number(sr.value);
+      if (r === R) r -= 1; // R = r이면 한 점에서 멈춘다
+      const g = gcd(R, r);
+      const top = document.querySelector('.hud').getBoundingClientRect().bottom;
+      const side = document.querySelector('.sliders').getBoundingClientRect();
+      const bottom = side.width > w * 0.7 ? side.top : h;
+      geo = {
+        R, r, d, k: (R - r) / r, petals: R / g,
+        cx: w / 2, cy: (top + bottom) / 2,
+        scale: (Math.min(w, bottom - top) / 2 - 12) / (Math.abs(R - r) + d)
+      };
+      tEnd = (2 * Math.PI * r) / g;
+    }
       const PALS = [
         (a) => `hsl(${(a * 18) % 360}, 92%, 62%)`,
         (a) => `hsl(${180 + Math.sin(a) * 55}, 95%, 64%)`,
@@ -65,8 +100,9 @@
         ctx.fillStyle = '#05070d';
         ctx.fillRect(0, 0, w, h);
         t = 0;
-        lastPt = null;
-        eq.textContent = `R:${sR.value} r:${sr.value} d:${sd.value}`;
+      lastPt = null;
+      setup();
+      eq.textContent = `R:${geo.R} r:${geo.r} d:${geo.d} · 꼭짓점 ${geo.petals}개`;
       }
 
       function resize() {
@@ -95,16 +131,25 @@
         a.click();
       });
 
-      function tick() {
-        const R = Number(sR.value), r = Number(sr.value), d = Number(sd.value);
-        const scale = Math.min(w, h) / 620;
-        const cx = w / 2, cy = h / 2;
+      // 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
+    let nextTs = 0;
+    const due = (ts) => {
+      if (ts < nextTs - 2) return false;
+      nextTs = Math.max(nextTs + 1000 / 60, ts);
+      return true;
+    };
+    function tick(ts) {
+      if (!due(ts)) { requestAnimationFrame(tick); return; }
+      const { R, r, d, k: ratio, cx, cy, scale } = geo;
+      // 바퀴가 빨리 돌수록 더 잘게 나눠 그려 꺾이지 않게 한다
+      const dt = 0.05 / Math.max(1, Math.abs(ratio));
+      const steps = Math.max(9, Math.ceil(tEnd / dt / 900));
 
         ctx.lineWidth = 1.6;
-        for (let k = 0; k < 14; k++) {
-          t += 0.032;
-          const x = cx + ((R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t)) * scale;
-          const y = cy + ((R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t)) * scale;
+        for (let k = 0; k < steps && t < tEnd; k++) {
+        t = Math.min(tEnd, t + dt);
+          const x = cx + ((R - r) * Math.cos(t) + d * Math.cos(ratio * t)) * scale;
+          const y = cy + ((R - r) * Math.sin(t) - d * Math.sin(ratio * t)) * scale;
           if (lastPt) {
             ctx.strokeStyle = PALS[palIdx](t);
             ctx.beginPath();

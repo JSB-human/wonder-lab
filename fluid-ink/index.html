@@ -38,7 +38,7 @@
   </style>
 </head>
 <body>
-  <canvas id="c" width="220" height="140" aria-label="2D 파동 방정식 수조 시뮬레이션"></canvas>
+  <canvas id="c" aria-label="2D 파동 방정식 수조 시뮬레이션"></canvas>
   <header class="hud">
     <div class="box">
       <span class="title">네온 파동 수조</span>
@@ -56,15 +56,32 @@
 
   <script>
     (() => {
-      const W = 220, H = 140;
-      let cur = new Float32Array(W * H);
-      let prev = new Float32Array(W * H);
-      const wall = new Uint8Array(W * H);
+      // 칸 수는 비슷하게 두고 화면 비율에 맞춰 격자를 잡는다 (물결이 타원으로 늘어나지 않게)
+    let W = 0, H = 0, cur, prev, wall, sponge, img, d32;
 
       const canvas = document.getElementById('c');
       const ctx = canvas.getContext('2d');
-      const img = ctx.createImageData(W, H);
-      const d32 = new Uint32Array(img.data.buffer);
+      function allocate() {
+      const ratio = window.innerWidth / Math.max(1, window.innerHeight);
+      const nw = Math.max(90, Math.round(Math.sqrt(30800 * ratio)));
+      const nh = Math.max(90, Math.round(nw / ratio));
+      if (nw === W && nh === H) return false;
+      W = nw; H = nh;
+      canvas.width = W; canvas.height = H;
+      cur = new Float32Array(W * H);
+      prev = new Float32Array(W * H);
+      wall = new Uint8Array(W * H);
+      img = ctx.createImageData(W, H);
+      d32 = new Uint32Array(img.data.buffer);
+      // 가장자리로 갈수록 물결을 흡수해, 벽에 튕긴 파동이 간섭무늬를 흐리지 않게 한다
+      sponge = new Float32Array(W * H);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const e = Math.min(x, y, W - 1 - x, H - 1 - y);
+        sponge[y * W + x] = e < 14 ? 1 - 0.012 * (14 - e) : 1;
+      }
+      return true;
+    }
+    allocate();
 
       let rain = true;
       let slitMode = false;
@@ -87,18 +104,24 @@
         }
       }
 
-      function setupSlit(on) {
-        wall.fill(0);
-        if (!on) return;
-        const bx = Math.floor(W * 0.42);
-        const s1 = Math.floor(H * 0.36);
-        const s2 = Math.floor(H * 0.64);
-        for (let y = 0; y < H; y++) {
-          if (Math.abs(y - s1) <= 5 || Math.abs(y - s2) <= 5) continue;
-          wall[y * W + bx] = 1;
-          wall[y * W + bx + 1] = 1;
-        }
+      // 긴 쪽을 파동의 진행 방향으로 쓴다: 가로 화면은 왼→오른쪽, 세로 화면은 위→아래
+    const portrait = () => H > W;
+    const at = (along, across) => (portrait() ? along * W + across : across * W + along);
+    const span = () => (portrait() ? [H, W] : [W, H]);
+    const SOURCE = 16;
+    function setupSlit(on) {
+      wall.fill(0);
+      if (!on) return;
+      const [len, wid] = span();
+      const b = Math.floor(len * 0.36);
+      const gap = Math.round(Math.min(wid * 0.16, 20));
+      const mid = Math.floor(wid / 2);
+      for (let k = 0; k < wid; k++) {
+        if (Math.abs(k - (mid - gap)) <= 3 || Math.abs(k - (mid + gap)) <= 3) continue;
+        wall[at(b, k)] = 1;
+        wall[at(b + 1, k)] = 1;
       }
+    }
 
       function mapPtr(e) {
         const r = canvas.getBoundingClientRect();
@@ -127,6 +150,8 @@
         if (drawWallMode) paintWall(px, py); else drop(px, py, 220, 3);
       });
       window.addEventListener('pointerup', () => { drawing = false; });
+    window.addEventListener('pointercancel', () => { drawing = false; });
+    window.addEventListener('resize', () => { if (allocate() && slitMode) setupSlit(true); });
 
       const rainBtn = document.getElementById('btn-rain');
       rainBtn.addEventListener('click', () => { rain = !rain; rainBtn.classList.toggle('is-on', rain); });
@@ -151,31 +176,42 @@
         themeIdx = (themeIdx + 1) % THEMES.length;
         themeBtn.textContent = `색감: ${THEMES[themeIdx]}`;
       });
-      document.getElementById('btn-clear').addEventListener('click', () => { cur.fill(0); prev.fill(0); wall.fill(0); slitMode = false; slitBtn.classList.remove('is-on'); });
+      document.getElementById('btn-clear').addEventListener('click', () => { cur.fill(0); prev.fill(0); wall.fill(0); slitMode = false; slitBtn.classList.remove('is-on'); dualMode = false; dualBtn.classList.remove('is-on'); });
 
       let frame = 0;
-      function tick() {
+      // 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
+    let nextTs = 0;
+    const due = (ts) => {
+      if (ts < nextTs - 2) return false;
+      nextTs = Math.max(nextTs + 1000 / 60, ts);
+      return true;
+    };
+    function tick(ts) {
+      if (!due(ts)) { requestAnimationFrame(tick); return; }
         frame++;
         if (dualMode) {
           const v = Math.sin(frame * 0.36) * 280;
-          cur[Math.floor(H * 0.34) * W + Math.floor(W * 0.32)] = v;
-          cur[Math.floor(H * 0.66) * W + Math.floor(W * 0.32)] = v;
+          const [len, wid] = span(), g = Math.round(Math.min(wid * 0.18, 22)), a = Math.floor(len * 0.32), m = Math.floor(wid / 2);
+        cur[at(a, m - g)] = v;
+        cur[at(a, m + g)] = v;
         } else if (slitMode) {
-          // Plane wave emitter on the left
+          // 평면파 발생원
           const val = Math.sin(frame * 0.34) * 260;
-          for (let y = 6; y < H - 6; y++) cur[y * W + 6] = val;
+          const wid = span()[1];
+        for (let k = 0; k < wid; k++) cur[at(SOURCE, k)] = val;
         } else if (rain && frame % 16 === 0) {
           drop(10 + Math.floor(Math.random() * (W - 20)), 10 + Math.floor(Math.random() * (H - 20)), 260, 3);
         }
 
-        // 2D Wave Equation
+        // 2D 파동 방정식 (간섭무늬를 볼 때는 감쇠를 줄여 멀리까지 퍼지게 한다)
+      const damp = slitMode || dualMode ? 0.996 : 0.985;
         for (let y = 1; y < H - 1; y++) {
           const row = y * W;
           for (let x = 1; x < W - 1; x++) {
             const i = row + x;
             if (wall[i]) { prev[i] = 0; continue; }
             const v = ((cur[i - 1] + cur[i + 1] + cur[i - W] + cur[i + W]) * 0.5) - prev[i];
-            prev[i] = v * 0.985;
+            prev[i] = v * damp * sponge[i];
           }
         }
         const tmp = cur; cur = prev; prev = tmp;

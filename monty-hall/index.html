@@ -136,7 +136,7 @@
             doors[opened].classList.add('is-open');
             doors[opened].disabled = true;
             doors[opened].querySelector('.door__icon').textContent = '염소';
-            doors[opened].querySelector('.door__tag').textContent = '진행자가 열음';
+            doors[opened].querySelector('.door__tag').textContent = '진행자가 연 문';
 
             const other = [0, 1, 2].find((x) => x !== picked && x !== opened);
             doors[other].querySelector('.door__tag').textContent = '여기로 바꾸기';
@@ -172,7 +172,7 @@
           stTot++; if (p === c) stWin++;
         }
         updateStats();
-        promptEl.textContent = '1,000번 자동 시뮬레이션 완료! 바꾸는 쪽이 정확히 2배 유리합니다.';
+        promptEl.textContent = '1,000번을 더 돌렸습니다. 횟수가 쌓일수록 바꾸기는 2/3, 유지는 1/3에 가까워집니다.';
       });
       document.getElementById('btn-mode100').addEventListener('click', () => {
         let winSwitch = 0;
@@ -181,7 +181,7 @@
           const p = Math.floor(Math.random() * 100);
           if (p !== c) winSwitch++;
         }
-        document.getElementById('mode100-msg').textContent = `100개의 문 중 1개를 고르고 진행자가 염소 98개를 열면? 바꾸기 승률 ${(winSwitch / 10).toFixed(1)}% (1,000회 중 ${winSwitch}승)!`;
+        document.getElementById('mode100-msg').textContent = `100개의 문 중 1개를 고르고 진행자가 염소 98개를 열면? 바꾸기 승률 ${(winSwitch / 10).toFixed(1)}% (1,000회 중 ${winSwitch}승). 처음에 틀릴 확률 99%가 남은 문 하나로 모이기 때문입니다.`;
       });
       document.getElementById('btn-reset').addEventListener('click', () => {
         swWin = swTot = stWin = stTot = 0;

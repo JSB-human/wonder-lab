@@ -39,11 +39,12 @@
     .sliders { position:fixed; right:12px; bottom:12px; z-index:10; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:10px 12px; display:grid; gap:6px; width:min(240px, calc(100% - 130px)); font-size:0.74rem; color:var(--muted); }
     .s-row { display:flex; align-items:center; gap:8px; }
     .s-row span { width:44px; flex-shrink:0; }
-    .s-row input { flex:1; accent-color:var(--cyan); }
+    .s-row input { flex:1; min-width:0; accent-color:var(--cyan); }
+    @media (max-width:720px) { .sliders { left:12px; width:auto; bottom:calc(66px + env(safe-area-inset-bottom,0px)); } }
   </style>
 </head>
 <body>
-  <canvas id="c" aria-label="220마리 새 떼 군집 AI 시뮬레이션"></canvas>
+  <canvas id="c" aria-label="210마리 새 떼 군집 AI 시뮬레이션"></canvas>
   <header class="hud">
     <div class="box">
       <span class="title">새 떼 군집 AI (Boids)</span>
@@ -116,6 +117,7 @@
       const hawkBtn = document.getElementById('btn-hawk');
       hawkBtn.addEventListener('click', () => {
         hawkOn = !hawkOn;
+      if (hawkOn) { hawk.x = 0; hawk.y = h * 0.5; hawk.vx = 3.2; hawk.vy = 1.8; }
         hawkBtn.classList.toggle('is-pred', hawkOn);
         hawkBtn.textContent = hawkOn ? 'AI 매 제거' : 'AI 매 소환';
       });
@@ -134,9 +136,18 @@
       canvas.addEventListener('pointerdown', (e) => { ptr = { active: true, x: e.clientX, y: e.clientY }; });
       canvas.addEventListener('pointermove', (e) => { ptr = { active: true, x: e.clientX, y: e.clientY }; });
       window.addEventListener('pointerup', () => { ptr.active = false; });
+    window.addEventListener('pointercancel', () => { ptr.active = false; });
       canvas.addEventListener('pointerleave', () => { ptr.active = false; });
 
-      function tick() {
+      // 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
+    let nextTs = 0;
+    const due = (ts) => {
+      if (ts < nextTs - 2) return false;
+      nextTs = Math.max(nextTs + 1000 / 60, ts);
+      return true;
+    };
+    function tick(ts) {
+      if (!due(ts)) { requestAnimationFrame(tick); return; }
         ctx.fillStyle = trails ? 'rgba(5, 8, 17, 0.14)' : '#050811';
         ctx.fillRect(0, 0, w, h);
 
@@ -174,28 +185,8 @@
             b.vy += sy * 0.12 * wSep + (ay - b.vy) * 0.04 * wAli + cy * wCoh;
           }
 
-          if (hawkOn) {
-          // Autonomous AI Hawk chases nearest boid cluster
-          let tx = 0, ty = 0;
-          for (let k = 0; k < 20; k++) { tx += boids[k].x; ty += boids[k].y; }
-          tx /= 20; ty /= 20;
-          hawk.vx += (tx - hawk.x) * 0.0014;
-          hawk.vy += (ty - hawk.y) * 0.0014;
-          const hs = Math.hypot(hawk.vx, hawk.vy);
-          if (hs > 4.6) { hawk.vx = (hawk.vx / hs) * 4.6; hawk.vy = (hawk.vy / hs) * 4.6; }
-          hawk.x = (hawk.x + hawk.vx + w) % w;
-          hawk.y = (hawk.y + hawk.vy + h) % h;
-          const ha = Math.atan2(hawk.vy, hawk.vx);
-          ctx.save();
-          ctx.translate(hawk.x, hawk.y);
-          ctx.rotate(ha);
-          ctx.fillStyle = '#ff5a36';
-          ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-9, 8); ctx.lineTo(-4, 0); ctx.lineTo(-9, -8); ctx.closePath(); ctx.fill();
-          ctx.restore();
-        }
-
-        if (ptr.active) {
-            const dx = b.x - ptr.x, dy = b.y - ptr.y;
+          if (ptr.active) {
+          const dx = b.x - ptr.x, dy = b.y - ptr.y;
             const d = Math.hypot(dx, dy);
             if (d > 1 && d < 170) {
               const f = (1 - d / 170) * (mode === 'predator' ? 0.85 : -0.38);
@@ -239,12 +230,15 @@
         }
 
         if (hawkOn) {
-          // Autonomous AI Hawk chases nearest boid cluster
-          let tx = 0, ty = 0;
-          for (let k = 0; k < 20; k++) { tx += boids[k].x; ty += boids[k].y; }
-          tx /= 20; ty /= 20;
-          hawk.vx += (tx - hawk.x) * 0.0014;
-          hawk.vy += (ty - hawk.y) * 0.0014;
+          // 매는 가장 가까운 새를 쫓는다 (프레임당 한 번)
+          let prey = boids[0], best = Infinity;
+        for (const b of boids) {
+          const d2 = (b.x - hawk.x) ** 2 + (b.y - hawk.y) ** 2;
+          if (d2 < best) { best = d2; prey = b; }
+        }
+        const pd = Math.sqrt(best) || 1;
+        hawk.vx += ((prey.x - hawk.x) / pd) * 0.16;
+        hawk.vy += ((prey.y - hawk.y) / pd) * 0.16;
           const hs = Math.hypot(hawk.vx, hawk.vy);
           if (hs > 4.6) { hawk.vx = (hawk.vx / hs) * 4.6; hawk.vy = (hawk.vy / hs) * 4.6; }
           hawk.x = (hawk.x + hawk.vx + w) % w;

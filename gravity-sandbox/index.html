@@ -64,7 +64,9 @@
       const cntEl = document.getElementById('cnt');
       let w = 0, h = 0;
 
-      const G = 0.55;
+      const G = 0.55, SOFT = 140;
+    // 위쪽 버튼을 피해 궤도를 놓을 수 있는 반지름
+    const fit = () => Math.min(w / 2 - 14, h / 2 - 20, 325);
       let bodies = [];
       let sparks = [];
       let spawnMass = 18;
@@ -89,13 +91,15 @@
         bodies = [];
         const cx = w / 2, cy = h / 2;
         addBody(cx, cy, 0, 0, 1200, '#facc15');
-        [
-          { d: 95, m: 12, c: '#38bdf8' },
+      const s = fit() / 325; // 휴대폰에서도 네 행성이 모두 화면 안에 들어오게
+      [
+        { d: 95, m: 12, c: '#38bdf8' },
           { d: 155, m: 22, c: '#34d399' },
           { d: 225, m: 55, c: '#fb923c' },
           { d: 300, m: 18, c: '#a78bfa' }
-        ].forEach((p, idx) => {
-          const v = Math.sqrt((G * 1200) / p.d);
+        ].forEach((q, idx) => {
+        const p = { ...q, d: q.d * s, m: q.m * Math.min(1, s) };
+        const v = Math.sqrt((G * 1200 * p.d * p.d) / (p.d * p.d + SOFT)) / Math.sqrt(p.d);
           const ang = idx * 1.4;
           addBody(cx + Math.cos(ang) * p.d, cy + Math.sin(ang) * p.d, -Math.sin(ang) * v, Math.cos(ang) * v, p.m, p.c);
         });
@@ -103,13 +107,16 @@
 
       function loadBinary() {
         bodies = [];
-        const cx = w / 2, cy = h / 2;
-        const sep = 85;
-        const v = Math.sqrt((G * 900) / (sep * 4));
-        addBody(cx - sep, cy, 0, -v, 900, '#facc15');
-        addBody(cx + sep, cy, 0, v, 900, '#38bdf8');
-        addBody(cx, cy - 230, 2.05, 0, 20, '#f472b6');
-        addBody(cx, cy + 250, -1.95, 0, 20, '#34d399');
+        const cx = w / 2, cy = h / 2, S = fit();
+      // 두 별 사이 거리의 약 2.5배보다 바깥이라야 행성이 두 별을 함께 안정적으로 돈다
+      const sep = S * 0.125, M = 420, D = 2 * sep;
+      const v = Math.sqrt((G * M * sep) / (D * D + SOFT));
+      addBody(cx - sep, cy, 0, -v, M, '#facc15');
+      addBody(cx + sep, cy, 0, v, M, '#38bdf8');
+      [[0.65, '#f472b6', 1], [0.95, '#34d399', -1]].forEach(([k, col, side]) => {
+        const r = S * k, vp = Math.sqrt((G * 2 * M * r * r) / (r * r + SOFT) / r);
+        addBody(cx + side * r, cy, 0, side * vp, 0.3, col);
+      });
       }
 
       function resize() {
@@ -130,7 +137,8 @@
         if (!drag) return;
         drag.cx = e.clientX; drag.cy = e.clientY;
       });
-      window.addEventListener('pointerup', () => {
+      window.addEventListener('pointercancel', () => { drag = null; });
+    window.addEventListener('pointerup', () => {
         if (!drag) return;
         const vx = (drag.sx - drag.cx) * 0.032;
         const vy = (drag.sy - drag.cy) * 0.032;
@@ -146,7 +154,7 @@
       });
       function loadFig8() {
         bodies = [];
-        const cx = w / 2, cy = h / 2, sc = 135;
+        const cx = w / 2, cy = h / 2, sc = Math.min(135, fit() * 0.85);
         const m = 260;
         const vScale = Math.sqrt((G * m) / sc);
         addBody(cx - 0.97000436 * sc, cy + 0.24308753 * sc, 0.46620368 * vScale, 0.43236573 * vScale, m, '#38bdf8');
@@ -159,11 +167,23 @@
       document.getElementById('btn-fig8').addEventListener('click', loadFig8);
       document.getElementById('btn-clear').addEventListener('click', () => { bodies = []; sparks = []; });
 
-      function tick() {
+      // 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
+    let nextTs = 0;
+    const due = (ts) => {
+      if (ts < nextTs - 2) return false;
+      nextTs = Math.max(nextTs + 1000 / 60, ts);
+      return true;
+    };
+    function tick(ts) {
+      if (!due(ts)) { requestAnimationFrame(tick); return; }
         ctx.fillStyle = '#03050c';
         ctx.fillRect(0, 0, w, h);
 
-        // N-body gravity + inelastic merge collisions
+        // 화면에서 한참 벗어난 천체는 정리한다
+      const far = Math.max(w, h) * 4;
+      bodies = bodies.filter((b) => Math.hypot(b.x - w / 2, b.y - h / 2) < far);
+
+      // N-body gravity + inelastic merge collisions
         for (let i = 0; i < bodies.length; i++) {
           for (let j = i + 1; j < bodies.length; j++) {
             const a = bodies[i], b = bodies[j];

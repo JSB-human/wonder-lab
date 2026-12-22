@@ -4,6 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>한강 불꽃놀이 디렉터 — 이상한 실험실</title>
+  <meta name="description" content="서울 야경과 한강 수면 반사 위로 국화·버들·하트·고리 5종 불꽃을 직접 쏘아 올리는 불꽃놀이 연출기.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="한강 불꽃놀이 디렉터 — 이상한 실험실">
+  <meta property="og:description" content="서울 야경과 한강 수면 반사 위로 국화·버들·하트·고리 5종 불꽃을 직접 쏘아 올리는 불꽃놀이 연출기.">
+  <meta property="og:image" content="../og/fireworks.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="한강 불꽃놀이 디렉터 — 이상한 실험실">
+  <meta name="twitter:description" content="서울 야경과 한강 수면 반사 위로 국화·버들·하트·고리 5종 불꽃을 직접 쏘아 올리는 불꽃놀이 연출기.">
+  <meta name="twitter:image" content="../og/fireworks.png">
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -51,7 +68,8 @@
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         w = window.innerWidth; h = window.innerHeight;
-        waterY = h * 0.78;
+      rockets = []; sparks = [];
+      waterY = h * 0.78;
         canvas.width = w * dpr; canvas.height = h * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         stars = Array.from({ length: 75 }, () => ({ x: Math.random() * w, y: Math.random() * waterY * 0.85, r: 0.6 + Math.random() * 1.2 }));
@@ -135,8 +153,16 @@
       });
 
       let frame = 0;
-      function tick() {
-        frame++;
+      // 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
+    let nextTs = 0;
+    const due = (ts) => {
+      if (ts < nextTs - 2) return false;
+      nextTs = Math.max(nextTs + 1000 / 60, ts);
+      return true;
+    };
+    function tick(ts) {
+      if (!due(ts)) { requestAnimationFrame(tick); return; }
+      frame++;
         if (autoShow && frame % 58 === 0) {
           launch(w * (0.2 + Math.random() * 0.6), h * (0.16 + Math.random() * 0.36));
         }

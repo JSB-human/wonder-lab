@@ -360,10 +360,12 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
   .inv { min-height: 150px; max-height: max(150px, calc(100svh - 33svh - 440px)); }
   .shelf__foot { font-size: 0.7rem; }
 
-  /* 공용 '← 실험실' 버튼이 원소 목록 위에 겹치지 않게 오른쪽 위로 옮긴다 */
+  /* 공용 이동 버튼(← 실험실 · 다음 →)이 원소 목록 위에 겹치지 않게 오른쪽 위에 화살표만 둔다 */
   .top__title { padding-right: 96px; }
-  body .wl-back { top: calc(12px + env(safe-area-inset-top, 0px)); right: 14px; bottom: auto; left: auto; min-height: 36px; padding: 0 12px; }
-  body .wl-back.is-hidden { transform: translateY(calc(-100% - 24px)); }
+  body .wl-dock { top: calc(12px + env(safe-area-inset-top, 0px)); right: 14px; bottom: auto; left: auto; }
+  body .wl-dock.is-hidden { transform: translateY(calc(-100% - 24px)); }
+  body .wl-dock .wl-back { min-width: 40px; padding: 0; justify-content: center; }
+  body .wl-dock .wl-back span:not([aria-hidden]) { display: none; }
 }
 
 /* 키가 작은 휴대폰: 실험대를 줄여 원소 목록 두세 줄이 첫 화면에 보이게 */

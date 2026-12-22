@@ -12,13 +12,13 @@
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="이상한 실험실 — 30가지 인터랙티브 웹 놀이터">
-  <meta property="og:description" content="시각 착시, 100조 원 탕진기, 마리아나 해구 잠수, 우주 스케일 무한 줌, 한강 불꽃놀이, 네온 칼림바까지 30가지 인터랙티브 웹 실험실입니다.">
+  <meta property="og:description" content="17가지 시각 착시, 100조 원 탕진기, 마리아나 해구 잠수, 우주 스케일 무한 줌, 한강 불꽃놀이, 네온 칼림바, 라이츠 아웃 퍼즐까지 30가지 인터랙티브 웹 실험실입니다.">
   <meta property="og:image" content="./og/hub.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="이상한 실험실 — 30가지 인터랙티브 웹 놀이터">
-  <meta name="twitter:description" content="시각 착시, 100조 원 탕진기, 마리아나 해구 잠수, 우주 스케일 무한 줌, 한강 불꽃놀이, 네온 칼림바까지 30가지 인터랙티브 웹 실험실입니다.">
+  <meta name="twitter:description" content="17가지 시각 착시, 100조 원 탕진기, 마리아나 해구 잠수, 우주 스케일 무한 줌, 한강 불꽃놀이, 네온 칼림바, 라이츠 아웃 퍼즐까지 30가지 인터랙티브 웹 실험실입니다.">
   <meta name="twitter:image" content="./og/hub.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -410,7 +410,7 @@
             <span class="tile__tag">청각 착시 · Web Audio</span>
           </div>
           <h2 class="tile__title">청각 착시 & 귀 나이 테스트</h2>
-          <p class="tile__desc">끝없이 올라가는 셰퍼드 톤, 가청 주파수 귀 나이 측정, 바이노럴 뇌파, 무음 120 BPM 박자 테스트.</p>
+          <p class="tile__desc">끝없이 올라가는 셰퍼드 톤, 가청 주파수 귀 나이 측정, 바이노럴 비트, 무음 120 BPM 박자 테스트.</p>
           <p class="tile__rec mono" hidden></p>
         </div>
       </a>
@@ -434,7 +434,7 @@
             <span class="tile__tag">카오스 물리 · RK4</span>
           </div>
           <h2 class="tile__title">이중 진자 나비효과</h2>
-          <p class="tile__desc">단 0.001° 차이로 출발한 진자들이 몇 초 만에 완전히 다른 미래를 그리는 카오스 시뮬레이터.</p>
+          <p class="tile__desc">단 0.001° 차이로 출발한 진자들이 십여 초 만에 완전히 다른 미래를 그리는 카오스 시뮬레이터.</p>
           <p class="tile__rec mono" hidden></p>
         </div>
       </a>
@@ -452,10 +452,10 @@
         <div class="tile__body">
           <div class="tile__meta">
             <span class="mono tile__no">17</span>
-            <span class="tile__tag">감각 측정 · 4종</span>
+            <span class="tile__tag">감각 측정 · 5종</span>
           </div>
           <h2 class="tile__title">인간 감각 한계 테스트관</h2>
-          <p class="tile__desc">번개 반응속도, 절대 색감 찾기, 눈 감고 5.00초 맞추기, 침팬지 순간 기억력 4종 종합 측정.</p>
+          <p class="tile__desc">번개 반응속도, 절대 색감 찾기, 눈 감고 5.00초 맞추기, 침팬지 순간 기억력, 5초 광클까지 5종 종합 측정.</p>
           <p class="tile__rec mono" hidden></p>
         </div>
       </a>
@@ -598,10 +598,10 @@
         <div class="tile__body">
           <div class="tile__meta">
             <span class="mono tile__no">23</span>
-            <span class="tile__tag">무한 프랙탈 · 줌</span>
+            <span class="tile__tag">프랙탈 · 1조 배 줌</span>
           </div>
           <h2 class="tile__title">만델브로트 프랙탈 줌</h2>
-          <p class="tile__desc">원하는 지점을 클릭할수록 끝없이 새로운 수학적 우주가 펼쳐지는 무한 프랙탈 탐험기.</p>
+          <p class="tile__desc">누를수록 새로운 무늬가 나타나는 프랙탈 탐험기. 약 1조 배까지 확대하고 줄리아 집합과 비교합니다.</p>
           <p class="tile__rec mono" hidden></p>
         </div>
       </a>
@@ -832,7 +832,10 @@
         'worst-ui': (b) => `최고 기록 ${b.time} · ${b.grade}`,
         'perfect-circle': (b) => `최고 ${Number(b.score).toFixed(1)}점`,
         asteroid: (b) => `가장 큰 충돌 ${b.mt >= 1 ? Math.round(b.mt).toLocaleString('ko-KR') : b.mt.toPrecision(2)} Mt`,
-        alchemy: (b) => `발견 ${b.found} / ${b.total}`
+        alchemy: (b) => `발견 ${b.found} / ${b.total}`,
+        'typing-rain': (b) => `최고 ${b.score.toLocaleString('ko-KR')}점`,
+        'lights-out': (b) => `${b.wins}판 클리어`,
+        'human-benchmark': (b) => (b.rx ? `최고 반응 ${b.rx} ms` : '측정 기록 있음')
       };
 
       let visited = 0;
@@ -844,8 +847,9 @@
         const rec = tile.querySelector('.tile__rec');
         const fmt = RECORD[tile.dataset.slug];
         let text = '✓ 체험함';
-        if (entry.best && fmt) {
-          try { text = `✓ ${fmt(entry.best)}`; } catch { /* partial record */ }
+        const best = entry.best || entry.bests;
+        if (best && fmt) {
+          try { text = `✓ ${fmt(best)}`; } catch { /* partial record */ }
         }
         rec.textContent = text;
         rec.hidden = false;

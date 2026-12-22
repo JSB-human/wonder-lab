@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>인간 감각 한계 테스트관 — 이상한 실험실</title>
-  <meta name="description" content="번개 반응속도, 절대 색감 찾기, 눈 감고 5.00초 맞추기, 침팬지 순간 기억력 4종 종합 측정.">
+  <meta name="description" content="번개 반응속도, 절대 색감 찾기, 눈 감고 5.00초 맞추기, 침팬지 순간 기억력, 5초 광클까지 5종 종합 측정.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -12,13 +12,13 @@
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="인간 감각 한계 테스트관 — 이상한 실험실">
-  <meta property="og:description" content="번개 반응속도, 절대 색감 찾기, 눈 감고 5.00초 맞추기, 침팬지 순간 기억력 4종 종합 측정.">
+  <meta property="og:description" content="번개 반응속도, 절대 색감 찾기, 눈 감고 5.00초 맞추기, 침팬지 순간 기억력, 5초 광클까지 5종 종합 측정.">
   <meta property="og:image" content="../og/human-benchmark.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="인간 감각 한계 테스트관 — 이상한 실험실">
-  <meta name="twitter:description" content="번개 반응속도, 절대 색감 찾기, 눈 감고 5.00초 맞추기, 침팬지 순간 기억력 4종 종합 측정.">
+  <meta name="twitter:description" content="번개 반응속도, 절대 색감 찾기, 눈 감고 5.00초 맞추기, 침팬지 순간 기억력, 5초 광클까지 5종 종합 측정.">
   <meta name="twitter:image" content="../og/human-benchmark.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -63,7 +63,7 @@
   <main class="wrap">
     <header>
       <h1>인간 감각 한계 테스트관</h1>
-      <p class="lead">반응속도 · 절대 색감 · 체내 시계 · 침팬지 기억력 4가지를 한 번에 측정합니다.</p>
+      <p class="lead">반응속도 · 절대 색감 · 체내 시계 · 침팬지 기억력 · 5초 광클 5가지를 재고, 최고 기록을 이 기기에 남깁니다.</p>
     </header>
 
     <div class="summary" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
@@ -132,13 +132,39 @@
     </section>
 
     <div style="display:flex;justify-content:flex-end">
-      <button class="btn btn--go" type="button" id="btn-copy-all">종합 성적표 복사</button>
+      <button class="btn btn--go" type="button" id="btn-copy-all">종합 성적표 공유</button>
     </div>
   </main>
 
   <script>
     (() => {
-      // Tabs
+      // 최고 기록 저장 (이 브라우저에만)
+    const lab = () => window.WonderLab;
+    const bests = {};
+    function keep(k, v) { bests[k] = v; lab()?.record({ bests: { ...bests } }); }
+    window.addEventListener('DOMContentLoaded', () => {
+      const b = lab()?.load()['human-benchmark']?.bests || {};
+      Object.assign(bests, b);
+      if (b.rx) { rxBest = b.rx; sRx.textContent = `${b.rx} ms`; }
+      if (b.col) { colBest = b.col; sCol.textContent = `Lv.${b.col}`; }
+      if (b.clk != null) { clkBestErr = b.clk; sClk.textContent = `±${b.clk.toFixed(2)}s`; }
+      if (b.chp) { chpBest = b.chp; sChp.textContent = `${b.chp}개`; }
+      if (b.cps) { cpsBest = b.cps; sCps.textContent = `${b.cps.toFixed(1)} CPS`; }
+    });
+    // 누르는 판을 키보드(Space·Enter)로도 쓸 수 있게 한다
+    ['rx-pad', 'cps-pad'].forEach((id) => {
+      const pad = document.getElementById(id);
+      pad.tabIndex = 0;
+      pad.setAttribute('role', 'button');
+      pad.style.touchAction = 'manipulation';
+      pad.addEventListener('keydown', (e) => {
+        if ((e.key !== ' ' && e.key !== 'Enter') || e.repeat) return;
+        e.preventDefault();
+        pad.dispatchEvent(new PointerEvent('pointerdown'));
+      });
+    });
+
+    // Tabs
       document.querySelectorAll('[data-tab]').forEach((t) => {
         t.addEventListener('click', () => {
           const k = t.dataset.tab;
@@ -161,11 +187,13 @@
           rxTitle.textContent = '기다리세요...';
           rxSub.textContent = '초록색이 될 때까지 참으세요!';
           rxTimer = setTimeout(() => {
-            rxState = 'go';
-            rxStart = performance.now();
             rxPad.className = 'rx-pad is-go';
-            rxTitle.textContent = '지금!!';
-            rxSub.textContent = '터치!';
+          rxTitle.textContent = '지금!!';
+          rxSub.textContent = '터치!';
+          rxState = 'go';
+          rxStart = performance.now();
+          // 초록색이 실제로 화면에 그려지는 시점부터 잰다
+          requestAnimationFrame((t) => { if (rxState === 'go') rxStart = Math.max(rxStart, t); });
           }, 1400 + Math.random() * 2400);
         } else if (rxState === 'wait') {
           clearTimeout(rxTimer);
@@ -178,8 +206,8 @@
           rxState = 'done';
           rxPad.className = 'rx-pad';
           rxTitle.textContent = `${ms} ms`;
-          rxSub.textContent = ms < 220 ? '프로게이머급 반사신경! 다시 하려면 터치' : '다시 도전하려면 터치하세요';
-          if (ms < rxBest) { rxBest = ms; sRx.textContent = `${rxBest} ms`; }
+          rxSub.textContent = ms < 100 ? '100ms보다 빠르면 보고 누른 게 아니라 찍은 거예요. 기록하지 않습니다.' : '화면과 터치 지연 수십 ms가 포함된 값이에요. 다시 하려면 터치';
+          if (ms >= 100 && ms < rxBest) { rxBest = ms; keep('rx', ms); sRx.textContent = `${rxBest} ms`; }
         }
       });
 
@@ -209,7 +237,7 @@
           b.setAttribute('aria-label', `색상 칸 ${i + 1}`);
           b.addEventListener('click', () => {
             if (i === odd) {
-              colBest = Math.max(colBest, colLvl);
+              if (colLvl > colBest) { colBest = colLvl; keep('col', colBest); }
               sCol.textContent = `Lv.${colBest}`;
               colLvl++;
               colMsg.textContent = '정답! 점점 더 미세해집니다.';
@@ -245,7 +273,7 @@
           clkNum.textContent = `${sec.toFixed(2)}초`;
           clkBtn.textContent = '다시 도전';
           clkMsg.textContent = `목표 5.00초 대비 오차 ${(sec - 5 >= 0 ? '+' : '')}${(sec - 5).toFixed(2)}초`;
-          if (err < clkBestErr) { clkBestErr = err; sClk.textContent = `±${err.toFixed(2)}s`; }
+          if (err < clkBestErr) { clkBestErr = err; keep('clk', err); sClk.textContent = `±${err.toFixed(2)}s`; }
         }
       });
 
@@ -263,10 +291,11 @@
       const chpLvlEl = document.getElementById('chp-lvl');
       const chpMsg = document.getElementById('chp-msg');
       const sChp = document.getElementById('s-chp');
-      let chpCount = 4, chpBest = 0, chpNext = 1, chpMasked = false;
+      let chpCount = 4, chpBest = 0, chpNext = 1, chpMasked = false, chpLock = false, chpTimer = 0;
 
-      function startChimp() {
-        chpNext = 1; chpMasked = false;
+    function startChimp() {
+      clearTimeout(chpTimer);
+      chpNext = 1; chpMasked = false; chpLock = false;
         chpLvlEl.textContent = `숫자 ${chpCount}개`;
         const cells = Array(20).fill(0);
         const picks = [];
@@ -285,8 +314,9 @@
           b.dataset.num = String(num);
           if (num > 0) {
             b.addEventListener('click', () => {
-              const n = Number(b.dataset.num);
-              if (n === chpNext) {
+              if (chpLock || b.classList.contains('is-empty')) return;
+            const n = Number(b.dataset.num);
+            if (n === chpNext) {
                 if (n === 1) {
                   chpMasked = true;
                   chpGrid.querySelectorAll('.ch-cell:not(.is-empty)').forEach((el) => {
@@ -297,16 +327,20 @@
                 b.textContent = '';
                 chpNext++;
                 if (chpNext > chpCount) {
-                  chpBest = Math.max(chpBest, chpCount);
+                  if (chpCount > chpBest) { chpBest = chpCount; keep('chp', chpBest); }
                   sChp.textContent = `${chpBest}개`;
                   chpCount = Math.min(12, chpCount + 1);
                   chpMsg.textContent = '성공! 다음 단계로 올라갑니다.';
-                  setTimeout(startChimp, 450);
+                  chpLock = true;
+                chpTimer = setTimeout(startChimp, 450);
                 }
               } else {
                 chpMsg.textContent = `틀렸습니다! (${chpNext}번 차례였어요) 다시 4개부터 시작합니다.`;
                 chpCount = 4;
-                setTimeout(startChimp, 900);
+              chpLock = true;
+              // 가려졌던 숫자를 보여 주고 다시 시작한다
+              chpGrid.querySelectorAll('.is-mask').forEach((el) => el.classList.remove('is-mask'));
+              chpTimer = setTimeout(startChimp, 1500);
               }
             });
           }
@@ -321,7 +355,7 @@
       const cpsNum = document.getElementById('cps-num');
       const cpsMsg = document.getElementById('cps-msg');
       const sCps = document.getElementById('s-cps');
-      let cpsState = 'idle', cpsCount = 0, cpsStart = 0, cpsBest = 0;
+      let cpsState = 'idle', cpsCount = 0, cpsStart = 0, cpsBest = 0, cpsTimer = 0;
 
       cpsPad.addEventListener('pointerdown', () => {
         if (cpsState === 'done') return;
@@ -330,13 +364,13 @@
           cpsCount = 1;
           cpsStart = performance.now();
           cpsPad.className = 'rx-pad is-go';
-          setTimeout(() => {
+        cpsTimer = setTimeout(() => {
             cpsState = 'done';
             cpsPad.className = 'rx-pad';
             const cps = cpsCount / 5;
             cpsNum.textContent = `${cpsCount}회 (${cps.toFixed(1)} CPS)`;
-            cpsMsg.textContent = cps >= 8 ? '초당 8회 이상! 손가락 모터 장착 수준!' : '종료! 아래 다시 재기 버튼으로 재도전하세요.';
-            if (cps > cpsBest) { cpsBest = cps; sCps.textContent = `${cps.toFixed(1)} CPS`; }
+            cpsMsg.textContent = cps >= 8 ? '초당 8회 이상! 아래 버튼으로 다시 잴 수 있어요.' : '종료! 아래 다시 재기 버튼으로 재도전하세요.';
+            if (cps > cpsBest) { cpsBest = cps; keep('cps', cps); sCps.textContent = `${cps.toFixed(1)} CPS`; }
           }, 5000);
         } else {
           cpsCount++;
@@ -345,7 +379,8 @@
         cpsNum.textContent = `${cpsCount}회 (${(cpsCount / elapsed).toFixed(1)} CPS)`;
       });
       document.getElementById('cps-reset').addEventListener('click', () => {
-        cpsState = 'idle'; cpsCount = 0;
+        clearTimeout(cpsTimer);
+      cpsState = 'idle'; cpsCount = 0;
         cpsPad.className = 'rx-pad';
         cpsNum.textContent = '0회 (0.0 CPS)';
         cpsMsg.textContent = '여기를 빠르게 연타하세요! 첫 클릭과 동시에 5초 카운트가 시작됩니다.';
@@ -355,7 +390,7 @@
       const copyAll = document.getElementById('btn-copy-all');
       copyAll.addEventListener('click', async () => {
         const txt = `[인간 감각 한계 성적표]\n- 번개 반응속도: ${sRx.textContent}\n- 절대 색감: ${sCol.textContent}\n- 5초 시계: ${sClk.textContent}\n- 침팬지 기억력: ${sChp.textContent}\n- 5초 광클: ${sCps.textContent}`;
-        try { await navigator.clipboard.writeText(txt); copyAll.textContent = '복사 완료!'; setTimeout(() => { copyAll.textContent = '종합 성적표 복사'; }, 1600); } catch {}
+        await lab()?.share({ title: '인간 감각 한계 테스트관', text: txt });
       });
     })();
   </script>

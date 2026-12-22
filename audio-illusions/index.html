@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>청각 착시 & 내 귀 나이 테스트 — 이상한 실험실</title>
-  <meta name="description" content="끝없이 올라가는 셰퍼드 톤, 가청 주파수 귀 나이 측정, 바이노럴 뇌파, 무음 120 BPM 박자 테스트.">
+  <meta name="description" content="끝없이 올라가는 셰퍼드 톤, 가청 주파수 귀 나이 측정, 바이노럴 비트, 무음 120 BPM 박자 테스트.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -12,13 +12,13 @@
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="청각 착시 &amp; 내 귀 나이 테스트 — 이상한 실험실">
-  <meta property="og:description" content="끝없이 올라가는 셰퍼드 톤, 가청 주파수 귀 나이 측정, 바이노럴 뇌파, 무음 120 BPM 박자 테스트.">
+  <meta property="og:description" content="끝없이 올라가는 셰퍼드 톤, 가청 주파수 귀 나이 측정, 바이노럴 비트, 무음 120 BPM 박자 테스트.">
   <meta property="og:image" content="../og/audio-illusions.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="청각 착시 &amp; 내 귀 나이 테스트 — 이상한 실험실">
-  <meta name="twitter:description" content="끝없이 올라가는 셰퍼드 톤, 가청 주파수 귀 나이 측정, 바이노럴 뇌파, 무음 120 BPM 박자 테스트.">
+  <meta name="twitter:description" content="끝없이 올라가는 셰퍼드 톤, 가청 주파수 귀 나이 측정, 바이노럴 비트, 무음 120 BPM 박자 테스트.">
   <meta name="twitter:image" content="../og/audio-illusions.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -81,10 +81,10 @@
           <h2 class="card__title">02. 내 귀 나이 측정기</h2>
           <span class="badge">가청 주파수</span>
         </div>
-        <p class="card__desc">재생을 누른 뒤 슬라이더를 오른쪽으로 밀어, 소리가 <strong>더 이상 안 들리기 시작하는 지점</strong>을 찾으세요.</p>
+        <p class="card__desc">재생을 누른 뒤 슬라이더를 오른쪽으로 밀어, 소리가 <strong>더 이상 안 들리기 시작하는 지점</strong>을 찾으세요. 나이는 대략의 눈금일 뿐이고, 스피커·이어폰이 높은 음을 못 내면 실제보다 나쁘게 나와요. 청력 검사가 아닙니다.</p>
         <div class="readout">
           <strong class="mono" id="hz-val">8,000 Hz</strong>
-          <span id="hz-age">예상 청력 나이: 전 연령대 가청</span>
+          <span id="hz-age">대략의 나이대: 대부분 들리는 음</span>
         </div>
         <label class="field">
           <div class="field__top"><span>주파수 조절 (2kHz ~ 20kHz)</span><span class="mono" id="hz-short">8.0 kHz</span></div>
@@ -99,13 +99,13 @@
       <!-- 3. Binaural Beats -->
       <section class="card">
         <div class="card__head">
-          <h2 class="card__title">03. 바이노럴 뇌파 착시</h2>
+          <h2 class="card__title">03. 바이노럴 비트 착시</h2>
           <span class="badge">이어폰 필수</span>
         </div>
-        <p class="card__desc">왼쪽 귀(220Hz)와 오른쪽 귀(220 + ΔHz)에 미세하게 다른 음을 들려주면 뇌 속에서 없는 맥놀이 리듬이 생성됩니다.</p>
+        <p class="card__desc">왼쪽 귀(220Hz)와 오른쪽 귀(220 + ΔHz)에 미세하게 다른 음을 들려주면, 공기 중에는 없는 떨림이 머릿속에서 들립니다. 세타·알파·베타는 같은 빠르기의 뇌파 이름을 빌린 것이고, 집중이나 명상에 효과가 있다는 근거는 아직 엇갈려요.</p>
         <div class="readout">
-          <strong class="mono" id="bi-val">알파파 · Δ 10 Hz</strong>
-          <span id="bi-desc">편안한 집중 · 좌 220 Hz / 우 230 Hz</span>
+          <strong class="mono" id="bi-val">알파 빠르기 · Δ 10 Hz</strong>
+          <span id="bi-desc">좌 220 Hz / 우 230 Hz</span>
         </div>
         <div class="btn-row">
           <button class="btn btn--mint" type="button" id="bi-toggle">바이노럴 재생</button>
@@ -135,14 +135,14 @@
       <!-- 5. Focus Noise Generator (White / Pink / Brown) -->
       <section class="card" style="grid-column:1 / -1">
         <div class="card__head">
-          <h2 class="card__title">05. 집중 컬러 노이즈 믹서 (화이트 · 핑크 · 브라운)</h2>
+          <h2 class="card__title">05. 컬러 노이즈 (화이트 · 핑크 · 브라운)</h2>
           <span class="badge">실시간 합성</span>
         </div>
-        <p class="card__desc">공부·작업할 때 듣기 좋은 컬러 노이즈를 실시간으로 합성합니다. 브라운 노이즈는 깊은 빗소리·폭포수처럼 편안합니다.</p>
+        <p class="card__desc">높은 음이 얼마나 섞였는지에 따라 달라지는 세 가지 잡음을 실시간으로 합성합니다. 브라운 노이즈는 깊은 빗소리·폭포수처럼 편안합니다.</p>
         <div class="btn-row">
           <button class="btn btn--mint" type="button" id="nz-white">화이트 노이즈</button>
           <button class="btn btn--mint" type="button" id="nz-pink">핑크 노이즈</button>
-          <button class="btn btn--mint" type="button" id="nz-brown">브라운 노이즈 (추천)</button>
+          <button class="btn btn--mint" type="button" id="nz-brown">브라운 노이즈</button>
           <button class="btn" type="button" id="nz-stop">노이즈 끄기</button>
         </div>
       </section>
@@ -198,9 +198,12 @@
         shDirBtn.textContent = shDir > 0 ? '방향: 상승 ↑' : '방향: 하강 ↓';
       });
 
-      function tickShepard() {
+      let shLast = 0;
+    function tickShepard(ts) {
+      const shDt = shLast ? Math.min(0.1, (ts - shLast) / 1000) : 0;
+      shLast = ts;
         if (shRunning) {
-          shPhase = (shPhase + shDir * 0.0022 + 1) % 1;
+          shPhase = (shPhase + shDir * 0.132 * shDt + 1) % 1;
           const ac = getCtx();
           shNodes.forEach((n) => {
             const pos = (shPhase + n.offset) % 1; // 0..1 across 6 octaves
@@ -241,19 +244,19 @@
       let hzOsc = null, hzGain = null, sweeping = false;
 
       function ageForHz(hz) {
-        if (hz >= 17500) return '10대~20대 초반 최상급 고주파 청력';
-        if (hz >= 16000) return '20대 평균 청력 범위';
-        if (hz >= 14500) return '30대 평균 청력 범위';
-        if (hz >= 12500) return '40대 평균 청력 범위';
-        if (hz >= 10000) return '50대 평균 청력 범위';
-        return '전 연령대 가청 구간';
+        if (hz >= 17500) return '주로 10대~20대 초반이 듣는 음';
+        if (hz >= 16000) return '20대까지 많이 듣는 음';
+        if (hz >= 14500) return '30대까지 많이 듣는 음';
+        if (hz >= 12500) return '40대까지 많이 듣는 음';
+        if (hz >= 10000) return '50대까지 많이 듣는 음';
+        return '대부분 들리는 음';
       }
 
       function syncHz() {
         const hz = Number(hzSlider.value);
         hzVal.textContent = `${hz.toLocaleString('ko-KR')} Hz`;
         hzShort.textContent = `${(hz / 1000).toFixed(1)} kHz`;
-        hzAge.textContent = `예상 청력 나이: ${ageForHz(hz)}`;
+        hzAge.textContent = `대략의 나이대: ${ageForHz(hz)}`;
         if (hzOsc && ctx) hzOsc.frequency.setTargetAtTime(hz, ctx.currentTime, 0.02);
       }
 
@@ -304,7 +307,7 @@
       let biNodes = null;
 
       function syncBiLabel() {
-        const name = biDiff <= 5 ? '세타파 (명상)' : (biDiff <= 12 ? '알파파 (집중)' : '베타파 (각성)');
+        const name = biDiff <= 5 ? '세타 빠르기' : (biDiff <= 12 ? '알파 빠르기' : '베타 빠르기');
         biVal.textContent = `${name} · Δ ${biDiff} Hz`;
         biDesc.textContent = `좌 220 Hz / 우 ${220 + biDiff} Hz`;
         if (biNodes && ctx) biNodes.oscR.frequency.setTargetAtTime(220 + biDiff, ctx.currentTime, 0.03);
@@ -357,34 +360,39 @@
       const bmMsg = document.getElementById('bm-msg');
       let beatStartAt = 0, tapCount = 0, errs = [];
 
-      function clickSound(high) {
-        const ac = getCtx();
+      function clickSound(high, at) {
+      const ac = getCtx();
         const osc = ac.createOscillator();
         const g = ac.createGain();
         osc.frequency.value = high ? 1100 : 720;
-        g.gain.setValueAtTime(0.1, ac.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.06);
+        g.gain.setValueAtTime(0.1, at);
+      g.gain.exponentialRampToValueAtTime(0.001, at + 0.06);
         osc.connect(g).connect(ac.destination);
-        osc.start(); osc.stop(ac.currentTime + 0.07);
+        osc.start(at); osc.stop(at + 0.07);
       }
 
-      bmStart.addEventListener('click', () => {
-        getCtx();
+      bmStart.addEventListener('click', async () => {
+      const ac = getCtx();
+      bmStart.disabled = true;
+      try { await ac.resume(); } catch { /* ignore */ }
         tapCount = 0; errs = [];
         bmTap.disabled = true;
         bmVal.textContent = '가이드 청취 중...';
         bmMsg.textContent = '1 - 2 - 3 - 4 (소리가 꺼지면 4번 탭하세요!)';
-        beatStartAt = performance.now();
-        [0, 500, 1000, 1500].forEach((ms, i) => {
-          setTimeout(() => clickSound(i === 0), ms);
-        });
+        // 가이드는 오디오 시계로 예약하고, 스피커로 나오기까지의 지연도 기준 시각에 더한다
+      const first = ac.currentTime + 0.12;
+      const delay = ac.outputLatency || ac.baseLatency || 0;
+      beatStartAt = performance.now() + (0.12 + delay) * 1000;
+      [0, 0.5, 1, 1.5].forEach((s, i) => clickSound(i === 0, first + s));
         setTimeout(() => {
           bmTap.disabled = false;
-          bmVal.textContent = '지금 탭하세요! (0/4)';
-        }, 1700);
+          bmVal.textContent = '이어서 탭하세요! (0/4)';
+        bmTap.focus({ preventScroll: true });
+      }, 1820);
       });
 
-      bmTap.addEventListener('click', () => {
+      const onTap = () => {
+      if (bmTap.disabled) return;
         const expected = beatStartAt + (4 + tapCount) * 500;
         const diff = Math.round(performance.now() - expected);
         errs.push(Math.abs(diff));
@@ -392,11 +400,15 @@
         bmVal.textContent = `${diff >= 0 ? '+' : ''}${diff} ms (${tapCount}/4)`;
         if (tapCount >= 4) {
           bmTap.disabled = true;
-          const avg = Math.round(errs.reduce((a, b) => a + b, 0) / errs.length);
+        bmStart.disabled = false;
+        const avg = Math.round(errs.reduce((a, b) => a + b, 0) / errs.length);
           bmVal.textContent = `평균 오차 ${avg} ms`;
-          bmMsg.textContent = avg < 25 ? '프로 드러머급 절대 박자!' : (avg < 60 ? '꽤 정확한 리듬감입니다!' : '박자가 살짝 밀리거나 당겨졌어요.');
-        }
-      });
+          bmMsg.textContent = avg < 25 ? '거의 기계 같은 박자예요!' : (avg < 60 ? '꽤 정확한 리듬감입니다!' : '박자가 살짝 밀리거나 당겨졌어요.');
+      }
+    };
+    // 손을 떼는 순간이 아니라 누르는 순간을 잰다 (키보드는 click으로 처리)
+    bmTap.addEventListener('pointerdown', onTap);
+    bmTap.addEventListener('click', (e) => { if (e.detail === 0) onTap(); });
 
       /* 5. COLOR NOISE GENERATOR (White / Pink / Brown) */
       let nzSrc = null, nzGain = null;
@@ -413,12 +425,12 @@
       function startNoise(type) {
         stopNoise();
         const ac = getCtx();
-        const len = ac.sampleRate * 2;
-        const buf = ac.createBuffer(1, len, ac.sampleRate);
-        const out = buf.getChannelData(0);
+        const fade = Math.floor(ac.sampleRate * 0.25);
+      const len = ac.sampleRate * 4;
+      const out = new Float32Array(len + fade);
         let b0 = 0, b1 = 0, b2 = 0, last = 0;
-        for (let i = 0; i < len; i++) {
-          const w = Math.random() * 2 - 1;
+        for (let i = 0; i < out.length; i++) {
+        const w = Math.random() * 2 - 1;
           if (type === 'white') out[i] = w * 0.25;
           else if (type === 'pink') {
             b0 = 0.99765 * b0 + w * 0.099046;
@@ -430,7 +442,14 @@
             out[i] = last * 1.4;
           }
         }
-        nzSrc = ac.createBufferSource();
+        // 끝부분을 앞부분에 겹쳐 섞어, 반복되는 이음매에서 '틱' 소리가 나지 않게 한다
+      for (let i = 0; i < fade; i++) {
+        const t = i / fade;
+        out[i] = out[i] * Math.sqrt(t) + out[len + i] * Math.sqrt(1 - t);
+      }
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      buf.copyToChannel(out.subarray(0, len), 0);
+      nzSrc = ac.createBufferSource();
         nzSrc.buffer = buf;
         nzSrc.loop = true;
         nzGain = ac.createGain();

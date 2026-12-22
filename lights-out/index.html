@@ -4,6 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>네온 라이츠 아웃 퍼즐 — 이상한 실험실</title>
+  <meta name="description" content="칸을 누르면 상하좌우 불빛이 동시에 반전! 모든 불을 끄는 중독성 100% 해법 보장 논리 퍼즐.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="네온 라이츠 아웃 퍼즐 — 이상한 실험실">
+  <meta property="og:description" content="칸을 누르면 상하좌우 불빛이 동시에 반전! 모든 불을 끄는 중독성 100% 해법 보장 논리 퍼즐.">
+  <meta property="og:image" content="../og/lights-out.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="네온 라이츠 아웃 퍼즐 — 이상한 실험실">
+  <meta name="twitter:description" content="칸을 누르면 상하좌우 불빛이 동시에 반전! 모든 불을 끄는 중독성 100% 해법 보장 논리 퍼즐.">
+  <meta name="twitter:image" content="../og/lights-out.png">
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -73,7 +90,7 @@
       const msgEl = document.getElementById('msg');
 
       let N = 5, moves = 0, wins = Number(localStorage.getItem('wl_lo_wins') || 0);
-      let grid = [], solutionSet = new Set(), hintIdx = -1;
+      let grid = [], hintIdx = -1, best = 0, done = false, hinted = false;
       stWins.textContent = String(wins);
 
       function toggleRaw(r, c) {
@@ -83,51 +100,83 @@
         });
       }
 
-      function newPuzzle() {
-        grid = new Array(N * N).fill(0);
-        solutionSet = new Set();
-        moves = 0; hintIdx = -1; msgEl.textContent = '';
-        // Reverse-scramble from all-off state so 100% solvable & we know exact solution parity!
-        const scrambles = N + 3;
-        while (solutionSet.size < scrambles) {
-          const idx = Math.floor(Math.random() * N * N);
-          if (!solutionSet.has(idx)) {
-            solutionSet.add(idx);
-            toggleRaw(Math.floor(idx / N), idx % N);
-          }
+      // 첫 줄을 누르는 모든 경우를 시도하고 아래로 꺼 내려가며, 누르는 칸이 가장 적은 풀이를 찾는다
+    function solve(g) {
+      let min = null;
+      for (let mask = 0; mask < 1 << N; mask++) {
+        const s = g.slice(), out = [];
+        for (let i = 0; i < N * N; i++) {
+          const r = Math.floor(i / N), c = i % N;
+          const hit = r === 0 ? (mask >> c) & 1 : s[i - N];
+          if (!hit) continue;
+          out.push(i);
+          s[i] ^= 1;
+          if (r > 0) s[i - N] ^= 1;
+          if (r < N - 1) s[i + N] ^= 1;
+          if (c > 0) s[i - 1] ^= 1;
+          if (c < N - 1) s[i + 1] ^= 1;
         }
-        render();
+        if (s.every((v) => !v) && (!min || out.length < min.length)) min = out;
+      }
+      return min;
+    }
+
+    function newPuzzle() {
+        moves = 0; hintIdx = -1; done = false; hinted = false;
+        // 모두 꺼진 판에서 거꾸로 섞으므로 언제나 풀 수 있다. 너무 쉬운 판은 다시 섞는다.
+      do {
+        grid = new Array(N * N).fill(0);
+        const cells = [...grid.keys()];
+        for (let k = 0; k < N + 3; k++) {
+          const idx = cells.splice(Math.floor(Math.random() * cells.length), 1)[0];
+          toggleRaw(Math.floor(idx / N), idx % N);
+        }
+        best = solve(grid).length;
+      } while (best < N);
+      msgEl.textContent = `최소 ${best}번이면 모두 끌 수 있어요.`;
+      build();
+      render();
       }
 
       function press(idx) {
-        hintIdx = -1;
+      if (done) return;
+      hintIdx = -1;
         toggleRaw(Math.floor(idx / N), idx % N);
-        if (solutionSet.has(idx)) solutionSet.delete(idx);
-        else solutionSet.add(idx);
+        
         moves++;
         render();
         const lit = grid.reduce((a, b) => a + b, 0);
         if (lit === 0) {
-          wins++;
-          localStorage.setItem('wl_lo_wins', String(wins));
+          done = true;
+        wins++;
+        if (window.WonderLab) window.WonderLab.record({ wins }, () => true);
+        localStorage.setItem('wl_lo_wins', String(wins));
           stWins.textContent = String(wins);
-          msgEl.textContent = `클리어!! ${moves}번 만에 모든 불빛을 껐습니다!`;
+          msgEl.textContent = `클리어! ${moves}번 만에 모두 껐습니다. ${moves === best ? (hinted ? '힌트와 함께 최소 횟수예요.' : '더 줄일 수 없는 최소 횟수예요!') : `최소는 ${best}번이었어요.`}`;
         }
       }
 
-      function render() {
-        boardEl.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
-        boardEl.innerHTML = '';
-        let lit = 0;
-        for (let i = 0; i < N * N; i++) {
-          if (grid[i]) lit++;
+      function build() {
+      boardEl.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+      boardEl.innerHTML = '';
+      for (let i = 0; i < N * N; i++) {
           const b = document.createElement('button');
           b.type = 'button';
-          b.className = `cell${grid[i] ? ' is-on' : ''}${i === hintIdx ? ' is-hint' : ''}`;
-          b.setAttribute('aria-label', `${Math.floor(i / N) + 1}행 ${(i % N) + 1}열`);
+          
           b.addEventListener('click', () => press(i));
           boardEl.appendChild(b);
-        }
+      }
+    }
+
+    // 칸을 새로 만들지 않고 상태만 바꿔, 키보드 초점이 유지되게 한다
+    function render() {
+      let lit = 0;
+      for (let i = 0; i < N * N; i++) {
+        const b = boardEl.children[i];
+        if (grid[i]) lit++;
+        b.className = `cell${grid[i] ? ' is-on' : ''}${i === hintIdx ? ' is-hint' : ''}`;
+        b.setAttribute('aria-label', `${Math.floor(i / N) + 1}행 ${(i % N) + 1}열, ${grid[i] ? '켜짐' : '꺼짐'}`);
+      }
         stMoves.textContent = String(moves);
         stLeft.textContent = String(lit);
       }
@@ -140,8 +189,10 @@
         });
       });
       document.getElementById('btn-hint').addEventListener('click', () => {
-        const first = solutionSet.values().next().value;
-        if (first !== undefined) { hintIdx = first; render(); }
+        if (done) return;
+      hinted = true;
+      hintIdx = solve(grid)[0];
+      render();
       });
       document.getElementById('btn-new').addEventListener('click', newPuzzle);
 

@@ -69,18 +69,21 @@
         <button class="btn" type="button" id="btn-clear">비우기</button>
       </div>
     </section>
+    <p class="mono" id="cmp" aria-live="polite" style="margin:0;font-size:0.84rem;line-height:1.7;color:#91a2c0;white-space:pre-line"></p>
   </main>
 
   <script>
     (() => {
       const COLS = 37, ROWS = 23;
       const START = [1, 1], GOAL = [COLS - 2, ROWS - 2];
-      // 0:empty, 1:wall, 2:visited, 3:path, 4:mud(cost 5)
+      // 0: 빈칸, 1: 벽, 4: 진흙(지나는 비용 5). 탐색 흔적은 지형을 덮지 않게 mark에 따로 둔다 (2: 살펴본 칸, 3: 경로)
+    const mark = Array.from({ length: ROWS }, () => new Uint8Array(COLS));
       let grid = Array.from({ length: ROWS }, () => new Uint8Array(COLS));
 
       const canvas = document.getElementById('c');
       const ctx = canvas.getContext('2d');
       const statEl = document.getElementById('stat');
+    const cmpEl = document.getElementById('cmp');
 
       let animId = null;
       let drawing = false;
@@ -89,11 +92,8 @@
 
       function resetSearch() {
         if (animId) { cancelAnimationFrame(animId); animId = null; }
-        for (let y = 0; y < ROWS; y++) {
-          for (let x = 0; x < COLS; x++) {
-            if (grid[y][x] === 2 || grid[y][x] === 3) grid[y][x] = 0;
-          }
-        }
+        for (let y = 0; y < ROWS; y++) mark[y].fill(0);
+      cmpEl.textContent = '';
       }
 
       function generateMaze() {
@@ -130,8 +130,7 @@
         render();
       }
 
-      function runSearch(mode) {
-        resetSearch();
+      function solve(mode) {
         const key = (x, y) => `${x},${y}`;
         const h = (x, y) => Math.abs(x - GOAL[0]) + Math.abs(y - GOAL[1]);
         const priority = (g, x, y) => (mode === 'astar' ? g + h(x, y) : (mode === 'greedy' ? h(x, y) : g));
@@ -176,17 +175,24 @@
           path.reverse();
         }
 
-        let vi = 0, pi = 0;
-        const algoName = mode === 'astar' ? 'A*' : (mode === 'greedy' ? 'Greedy' : '다익스트라');
+        return { visitedOrder, path, found, cost: found ? gScore.get(key(GOAL[0], GOAL[1])) : Infinity };
+    }
+
+    const NAMES = { astar: 'A*', bfs: '다익스트라', greedy: '탐욕적 탐색' };
+    function runSearch(mode) {
+      resetSearch();
+      const { visitedOrder, path, found, cost } = solve(mode);
+      const algoName = NAMES[mode];
+      let vi = 0, pi = 0;
         function stepAnim() {
           for (let k = 0; k < 5 && vi < visitedOrder.length; k++) {
             const [vx, vy] = visitedOrder[vi++];
-            if (grid[vy][vx] !== 4) grid[vy][vx] = 2;
+            mark[vy][vx] = 2;
           }
           if (vi >= visitedOrder.length) {
             for (let k = 0; k < 2 && pi < path.length; k++) {
               const [px, py] = path[pi++];
-              grid[py][px] = 3;
+              mark[py][px] = 3;
             }
           }
           render();
@@ -195,8 +201,16 @@
             animId = requestAnimationFrame(stepAnim);
           } else {
             statEl.textContent = found
-              ? `${algoName} 완료 · 탐색 ${visitedOrder.length}칸 · 최단 경로 ${path.length}칸`
-              : '도달 가능한 경로가 없습니다!';
+            ? `${algoName} 완료 · 살펴본 칸 ${visitedOrder.length} · 경로 비용 ${cost}`
+            : '도달 가능한 경로가 없습니다!';
+          animId = null;
+          if (found) {
+            const best = solve('bfs').cost;
+            cmpEl.textContent = '같은 지도에서 비교\n' + Object.keys(NAMES).map((m) => {
+              const r = solve(m);
+              return `${m === mode ? '▶' : '·'} ${NAMES[m]}: 살펴본 칸 ${r.visitedOrder.length} · 비용 ${r.cost}${r.cost === best ? ' (최단)' : ` (최단보다 ${r.cost - best} 더 듦)`}`;
+            }).join('\n');
+          }
           }
         }
         animId = requestAnimationFrame(stepAnim);
@@ -214,11 +228,19 @@
             if (x === START[0] && y === START[1]) ctx.fillStyle = '#22c55e';
             else if (x === GOAL[0] && y === GOAL[1]) ctx.fillStyle = '#ff5a36';
             else if (v === 1) ctx.fillStyle = '#334155';
-            else if (v === 4) ctx.fillStyle = '#78350f';
-            else if (v === 2) ctx.fillStyle = 'rgba(56,189,248,0.42)';
-            else if (v === 3) ctx.fillStyle = '#fbbf24';
-            else ctx.fillStyle = '#0c111d';
+          else if (v === 4) ctx.fillStyle = '#78350f';
+          else ctx.fillStyle = '#0c111d';
+          ctx.fillRect(x * cw + 1, y * ch + 1, cw - 2, ch - 2);
+          const isEnd = (x === START[0] && y === START[1]) || (x === GOAL[0] && y === GOAL[1]);
+          if (mark[y][x] === 2 && !isEnd) {
+            ctx.fillStyle = 'rgba(56,189,248,0.42)';
             ctx.fillRect(x * cw + 1, y * ch + 1, cw - 2, ch - 2);
+          } else if (mark[y][x] === 3 && !isEnd) {
+            // 진흙 위를 지나면 테두리로 진흙이 보이게 경로를 조금 작게 그린다
+            const m = v === 4 ? 5 : 1;
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(x * cw + m, y * ch + m, cw - m * 2, ch - m * 2);
+          }
           }
         }
       }
@@ -239,16 +261,25 @@
         drawing = true;
         drawVal = grid[y][x] === brushType ? 0 : brushType;
         grid[y][x] = drawVal;
-        render();
-      });
-      canvas.addEventListener('pointermove', (e) => {
+      lastCell = [x, y];
+      render();
+    });
+    let lastCell = null;
+    canvas.addEventListener('pointermove', (e) => {
         if (!drawing) return;
-        const [x, y] = cellFromPtr(e);
-        if ((x === START[0] && y === START[1]) || (x === GOAL[0] && y === GOAL[1])) return;
-        grid[y][x] = drawVal;
+      const [x, y] = cellFromPtr(e);
+      // 빠르게 그어도 벽에 구멍이 나지 않게 직전 칸부터 한 칸씩 잇는다 (대각선으로는 새지 않게)
+      let [cx, cy] = lastCell;
+      while (cx !== x || cy !== y) {
+        if (Math.abs(x - cx) >= Math.abs(y - cy)) cx += Math.sign(x - cx); else cy += Math.sign(y - cy);
+        if ((cx === START[0] && cy === START[1]) || (cx === GOAL[0] && cy === GOAL[1])) continue;
+        grid[cy][cx] = drawVal;
+      }
+      lastCell = [x, y];
         render();
       });
       window.addEventListener('pointerup', () => { drawing = false; });
+    window.addEventListener('pointercancel', () => { drawing = false; });
 
       document.getElementById('btn-astar').addEventListener('click', () => runSearch('astar'));
       document.getElementById('btn-bfs').addEventListener('click', () => runSearch('bfs'));
@@ -262,7 +293,7 @@
       document.getElementById('btn-clear').addEventListener('click', () => {
         resetSearch();
         for (let y = 0; y < ROWS; y++) grid[y].fill(0);
-        statEl.textContent = '벽을 지웠습니다';
+        statEl.textContent = '지도를 비웠습니다';
         render();
       });
 
