@@ -660,6 +660,10 @@ button, input, select { font: inherit; color: inherit; }
   box-shadow: var(--shadow-md);
 }
 
+/* 필터 줄이 길어도 카드가 화면보다 넓어지지 않게 */
+.sections, .archive-sec { grid-template-columns: minmax(0, 1fr); }
+.sections > *, .archive-sec > * { min-width: 0; }
+
 .tile__art {
   aspect-ratio: 16 / 9;
   border-radius: var(--r-sm);
@@ -668,14 +672,15 @@ button, input, select { font: inherit; color: inherit; }
   background: #0d111a;
 }
 
-.tile__art svg {
+.tile__art svg, .tile__art img {
   display: block;
+  object-fit: cover;
   width: 100%;
   height: 100%;
   transition: transform 300ms ease;
 }
 
-.tile:hover .tile__art svg { transform: scale(1.04); }
+.tile:hover .tile__art svg, .tile:hover .tile__art img { transform: scale(1.04); }
 
 .tile__body {
   padding: 14px 8px 16px;
@@ -810,5 +815,5 @@ button, input, select { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .marquee__track { animation: none; }
-  .tile, .tile__art svg, .world-card, .cta-main { transition: none; }
+  .tile, .tile__art svg, .tile__art img, .world-card, .cta-main { transition: none; }
 }

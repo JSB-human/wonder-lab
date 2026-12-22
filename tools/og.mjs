@@ -2,6 +2,7 @@
 //
 //   cd tools && npm install && npm run og                       # 상대 경로로 생성
 //   cd tools && npm run og -- https://내도메인.vercel.app        # 절대 주소로 생성 (권장)
+//   cd tools && npm run og -- https://내도메인 cloth-sim kalimba # 이 작품들과 hub.png만 (홈 메타는 그대로)
 //
 // - 홈 화면(index.html) 타일의 제목·설명·그림을 그대로 가져와 1200×630 PNG를 만듭니다 → /og/<slug>.png
 // - 각 페이지 <head>의 <!-- wl:meta --> 블록을 다시 씁니다 (여러 번 돌려도 안전).
@@ -12,6 +13,7 @@ import { Resvg } from '@resvg/resvg-js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = (process.argv[2] || process.env.SITE_URL || '').replace(/\/+$/, '');
+const ONLY = process.argv.slice(3);
 const SITE_NAME = '이상한 실험실';
 
 const FONT_DIRS = ['C:/Windows/Fonts', '/usr/share/fonts', '/Library/Fonts', '/System/Library/Fonts'];
@@ -26,6 +28,13 @@ const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&g
 
 /* ---------- read tiles from the hub ---------- */
 const hub = readFileSync(join(ROOT, 'index.html'), 'utf8');
+// 타일 그림이 실제 화면 사진(thumb/*.jpg)이면 SVG 안에 넣어 같은 방식으로 씁니다
+function photo(file) {
+  if (!file) return '';
+  const b64 = readFileSync(join(ROOT, file)).toString('base64');
+  return `<svg viewBox="0 0 320 180"><image width="320" height="180" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,${b64}"/></svg>`;
+}
+const wanted = (slug) => !ONLY.length || ONLY.includes(slug);
 const tiles = [];
 const tileRe = /<a class="tile" href="\.\/([\w-]+)\/"[^>]*>([\s\S]*?)<\/a>/g;
 let m;
@@ -34,7 +43,7 @@ while ((m = tileRe.exec(hub))) {
   const pick = (re) => (body.match(re) || [, ''])[1].trim();
   tiles.push({
     slug: m[1],
-    art: pick(/(<svg viewBox="0 0 320 180">[\s\S]*?<\/svg>)/),
+    art: pick(/(<svg viewBox="0 0 320 180">[\s\S]*?<\/svg>)/) || photo(pick(/<img src="\.\/(thumb\/[\w-]+\.jpg)"/)),
     tag: unesc(pick(/<span class="tile__tag">([\s\S]*?)<\/span>/)),
     title: unesc(pick(/<h2 class="tile__title">([\s\S]*?)<\/h2>/)),
     desc: unesc(pick(/<p class="tile__desc">([\s\S]*?)<\/p>/))
@@ -133,7 +142,7 @@ function render(svg, file) {
   writeFileSync(join(ROOT, 'og', file), png);
 }
 render(hubCard(), 'hub.png');
-tiles.forEach((t, i) => render(experimentCard(t, i, tiles.length), `${t.slug}.png`));
+tiles.forEach((t, i) => wanted(t.slug) && render(experimentCard(t, i, tiles.length), `${t.slug}.png`));
 
 /* ---------- meta injection ---------- */
 const abs = (path) => (SITE ? `${SITE}/${path}` : null);
@@ -177,10 +186,10 @@ function inject(file, info) {
   writeFileSync(file, html);
 }
 
-inject(join(ROOT, 'index.html'), { desc: '', image: 'og/hub.png', path: '', depth: 0 });
-for (const t of tiles) {
+if (!ONLY.length) inject(join(ROOT, 'index.html'), { desc: '', image: 'og/hub.png', path: '', depth: 0 });
+for (const t of tiles.filter((x) => wanted(x.slug))) {
   const file = join(ROOT, t.slug, 'index.html');
   if (existsSync(file)) inject(file, { desc: t.desc, image: `og/${t.slug}.png`, path: `${t.slug}/`, depth: 1 });
 }
 
-console.log(`OG 이미지 ${tiles.length + 1}장 생성, 메타 태그 ${tiles.length + 1}개 페이지 갱신${SITE ? ` (기준 주소 ${SITE})` : ' (상대 경로 — 배포 주소를 인자로 주면 절대 주소로 바뀝니다)'}`);
+console.log(`OG 이미지 ${(ONLY.length || tiles.length) + 1}장 생성, 메타 태그 ${ONLY.length || tiles.length + 1}개 페이지 갱신${SITE ? ` (기준 주소 ${SITE})` : ' (상대 경로 — 배포 주소를 인자로 주면 절대 주소로 바뀝니다)'}`);
