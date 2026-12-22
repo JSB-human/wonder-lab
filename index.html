@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>이상한 실험실 — 27가지 인터랙티브 웹 놀이터</title>
-  <meta name="description" content="17가지 시각 착시, 100조 원 탕진기, 마리아나 해구 잠수, 우주 스케일 무한 줌, 픽셀 물리, 808 비트 메이커, 스파이로그래프까지 27가지 인터랙티브 웹 실험실입니다.">
+  <title>이상한 실험실 — 30가지 인터랙티브 웹 놀이터</title>
+  <meta name="description" content="17가지 시각 착시, 100조 원 탕진기, 마리아나 해구 잠수, 우주 스케일 무한 줌, 한강 불꽃놀이, 네온 칼림바, 라이츠 아웃 퍼즐까지 30가지 인터랙티브 웹 실험실입니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="이상한 실험실 — 24가지 인터랙티브 웹 놀이터">
-  <meta property="og:description" content="17가지 시각 착시, 100조 원 탕진기, 마리아나 해구 잠수, 우주 스케일 무한 줌, 완벽한 원 그리기, 소행성 충돌, 연금술까지 12가지 인터랙티브 웹 실험실입니다.">
+  <meta property="og:title" content="이상한 실험실 — 30가지 인터랙티브 웹 놀이터">
+  <meta property="og:description" content="시각 착시, 100조 원 탕진기, 마리아나 해구 잠수, 우주 스케일 무한 줌, 한강 불꽃놀이, 네온 칼림바까지 30가지 인터랙티브 웹 실험실입니다.">
   <meta property="og:image" content="./og/hub.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="이상한 실험실 — 24가지 인터랙티브 웹 놀이터">
-  <meta name="twitter:description" content="17가지 시각 착시, 100조 원 탕진기, 마리아나 해구 잠수, 우주 스케일 무한 줌, 완벽한 원 그리기, 소행성 충돌, 연금술까지 12가지 인터랙티브 웹 실험실입니다.">
+  <meta name="twitter:title" content="이상한 실험실 — 30가지 인터랙티브 웹 놀이터">
+  <meta name="twitter:description" content="시각 착시, 100조 원 탕진기, 마리아나 해구 잠수, 우주 스케일 무한 줌, 한강 불꽃놀이, 네온 칼림바까지 30가지 인터랙티브 웹 실험실입니다.">
   <meta name="twitter:image" content="./og/hub.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,7 +32,7 @@
       <a class="brand" href="./">
         <span class="brand__dot" aria-hidden="true"></span>
         <span class="brand__name">이상한 실험실</span>
-        <span class="mono brand__count">27</span>
+        <span class="mono brand__count">30</span>
       </a>
       <button class="rand-btn" type="button" id="btn-random">랜덤 체험 열기</button>
     </div>
@@ -40,7 +40,7 @@
 
   <main class="wrap main">
     <section class="hero" aria-labelledby="hero-title">
-      <h1 class="hero__title" id="hero-title">심심할 때 열어보는<br>스물일곱 가지 웹 실험실.</h1>
+      <h1 class="hero__title" id="hero-title">심심할 때 열어보는<br>서른 가지 웹 실험실.</h1>
       <p class="hero__lead">시각 착시, 100조 원 탕진, 마리아나 해구 잠수, 우주 스케일 무한 줌, 완벽한 원 그리기, 소행성 충돌, 연금술까지. 로그인 없이 바로 만지고 놀아보세요.</p>
       <div class="progress" id="progress" hidden>
         <div class="progress__bar"><span class="progress__fill" id="progress-fill"></span></div>
@@ -50,7 +50,7 @@
 
     <div class="hub-controls" aria-label="작품 필터 및 검색">
       <div class="hub-cats" role="tablist">
-        <button class="hub-cat is-active" type="button" data-cat="all">전체 27</button>
+        <button class="hub-cat is-active" type="button" data-cat="all">전체 30</button>
         <button class="hub-cat" type="button" data-cat="physics">물리·시뮬</button>
         <button class="hub-cat" type="button" data-cat="cosmos">우주·자연</button>
         <button class="hub-cat" type="button" data-cat="brain">착시·뇌</button>
@@ -701,11 +701,114 @@
           <p class="tile__rec mono" hidden></p>
         </div>
       </a>
+
+      <!-- 28. Han River Fireworks -->
+      <a class="tile" href="./fireworks/" data-slug="fireworks">
+        <div class="tile__art" aria-hidden="true">
+          <svg viewBox="0 0 320 180">
+            <rect width="320" height="180" fill="#050814"/>
+            <rect x="0" y="130" width="320" height="50" fill="#081226"/>
+            <rect x="26" y="96" width="22" height="34" fill="#0f172a"/>
+            <rect x="54" y="80" width="28" height="50" fill="#0f172a"/>
+            <polygon points="248,130 256,64 264,130" fill="#131e36"/>
+            <g stroke-linecap="round">
+              <line x1="145" y1="62" x2="145" y2="26" stroke="#fbbf24" stroke-width="2.5"/>
+              <line x1="145" y1="62" x2="178" y2="38" stroke="#f43f5e" stroke-width="2.5"/>
+              <line x1="145" y1="62" x2="180" y2="74" stroke="#fbbf24" stroke-width="2.5"/>
+              <line x1="145" y1="62" x2="158" y2="96" stroke="#f43f5e" stroke-width="2.5"/>
+              <line x1="145" y1="62" x2="112" y2="86" stroke="#fbbf24" stroke-width="2.5"/>
+              <line x1="145" y1="62" x2="110" y2="50" stroke="#f43f5e" stroke-width="2.5"/>
+              <circle cx="145" cy="62" r="5" fill="#fff"/>
+            </g>
+            <g stroke="#38bdf8" stroke-width="2" opacity="0.85">
+              <circle cx="222" cy="54" r="22" fill="none" stroke-dasharray="4 6"/>
+              <circle cx="222" cy="54" r="3" fill="#fff"/>
+            </g>
+            <ellipse cx="145" cy="154" rx="44" ry="8" fill="#fbbf24" opacity="0.22"/>
+            <ellipse cx="222" cy="156" rx="28" ry="5" fill="#38bdf8" opacity="0.2"/>
+          </svg>
+        </div>
+        <div class="tile__body">
+          <div class="tile__meta">
+            <span class="mono tile__no">28</span>
+            <span class="tile__tag">파티클 쇼 · 사운드</span>
+          </div>
+          <h2 class="tile__title">한강 불꽃놀이 디렉터</h2>
+          <p class="tile__desc">서울 야경과 한강 수면 반사 위로 국화·버들·하트·고리 5종 불꽃을 직접 쏘아 올리는 불꽃놀이 연출기.</p>
+          <p class="tile__rec mono" hidden></p>
+        </div>
+      </a>
+
+      <!-- 29. Neon Kalimba -->
+      <a class="tile" href="./kalimba/" data-slug="kalimba">
+        <div class="tile__art" aria-hidden="true">
+          <svg viewBox="0 0 320 180">
+            <rect width="320" height="180" fill="#070a14"/>
+            <g opacity="0.9">
+              <rect x="64" y="64" width="16" height="84" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+              <rect x="88" y="52" width="16" height="96" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/>
+              <rect x="112" y="42" width="16" height="106" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.5"/>
+              <rect x="136" y="34" width="16" height="114" rx="8" fill="#312e81" stroke="#f472b6" stroke-width="2"/>
+              <rect x="160" y="28" width="16" height="120" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+              <rect x="184" y="36" width="16" height="112" rx="8" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
+              <rect x="208" y="46" width="16" height="102" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+              <rect x="232" y="58" width="16" height="90" rx="8" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/>
+            </g>
+            <circle cx="144" cy="24" r="7" fill="#f472b6" opacity="0.9"/>
+            <circle cx="168" cy="18" r="5" fill="#fbbf24" opacity="0.75"/>
+          </svg>
+        </div>
+        <div class="tile__body">
+          <div class="tile__meta">
+            <span class="mono tile__no">29</span>
+            <span class="tile__tag">웹 악기 · 13키</span>
+          </div>
+          <h2 class="tile__title">네온 칼림바 & 오르골</h2>
+          <p class="tile__desc">칼림바·오르골·일렉 피아노 3가지 음색으로 빛나는 음표를 튕기며 연주하는 감성 터치 악기.</p>
+          <p class="tile__rec mono" hidden></p>
+        </div>
+      </a>
+
+      <!-- 30. Lights Out Puzzle -->
+      <a class="tile" href="./lights-out/" data-slug="lights-out">
+        <div class="tile__art" aria-hidden="true">
+          <svg viewBox="0 0 320 180">
+            <rect width="320" height="180" fill="#070a14"/>
+            <g transform="translate(104, 24)">
+              <rect x="0" y="0" width="24" height="24" rx="5" fill="#141c2e" stroke="#28354d"/>
+              <rect x="29" y="0" width="24" height="24" rx="5" fill="#fbbf24" stroke="#fde68a"/>
+              <rect x="58" y="0" width="24" height="24" rx="5" fill="#141c2e" stroke="#28354d"/>
+              <rect x="87" y="0" width="24" height="24" rx="5" fill="#141c2e" stroke="#28354d"/>
+              <rect x="0" y="29" width="24" height="24" rx="5" fill="#fbbf24" stroke="#fde68a"/>
+              <rect x="29" y="29" width="24" height="24" rx="5" fill="#38bdf8" stroke="#7dd3fc"/>
+              <rect x="58" y="29" width="24" height="24" rx="5" fill="#fbbf24" stroke="#fde68a"/>
+              <rect x="87" y="29" width="24" height="24" rx="5" fill="#141c2e" stroke="#28354d"/>
+              <rect x="0" y="58" width="24" height="24" rx="5" fill="#141c2e" stroke="#28354d"/>
+              <rect x="29" y="58" width="24" height="24" rx="5" fill="#fbbf24" stroke="#fde68a"/>
+              <rect x="58" y="58" width="24" height="24" rx="5" fill="#141c2e" stroke="#28354d"/>
+              <rect x="87" y="58" width="24" height="24" rx="5" fill="#fbbf24" stroke="#fde68a"/>
+              <rect x="0" y="87" width="24" height="24" rx="5" fill="#141c2e" stroke="#28354d"/>
+              <rect x="29" y="87" width="24" height="24" rx="5" fill="#141c2e" stroke="#28354d"/>
+              <rect x="58" y="87" width="24" height="24" rx="5" fill="#fbbf24" stroke="#fde68a"/>
+              <rect x="87" y="87" width="24" height="24" rx="5" fill="#141c2e" stroke="#28354d"/>
+            </g>
+          </svg>
+        </div>
+        <div class="tile__body">
+          <div class="tile__meta">
+            <span class="mono tile__no">30</span>
+            <span class="tile__tag">논리 퍼즐 · 힌트</span>
+          </div>
+          <h2 class="tile__title">네온 라이츠 아웃</h2>
+          <p class="tile__desc">칸을 누르면 상하좌우 불빛이 동시에 반전! 모든 불을 끄는 중독성 100% 해법 보장 논리 퍼즐.</p>
+          <p class="tile__rec mono" hidden></p>
+        </div>
+      </a>
     </section>
   </main>
 
   <footer class="wrap footer">
-    <p>이상한 실험실 · 27개 작품 모두 브라우저에서 바로 실행되며, 기록은 이 기기에만 저장됩니다. (단축키: / 검색 · R 랜덤 체험)</p>
+    <p>이상한 실험실 · 30개 작품 모두 브라우저에서 바로 실행되며, 기록은 이 기기에만 저장됩니다. (단축키: / 검색 · R 랜덤 체험)</p>
   </footer>
 
   <script>
@@ -763,7 +866,8 @@
         'spend-100t': 'game', 'worst-ui': 'game', 'perfect-circle': 'game', alchemy: 'game', 'password-crack': 'game',
         'deep-sea': 'cosmos', 'cosmic-zoom': 'cosmos', 'while-here': 'cosmos', asteroid: 'cosmos', 'life-weeks': 'cosmos', 'gravity-tunnel': 'cosmos',
         'sand-alchemy': 'physics', 'chaos-pendulum': 'physics', 'boids-flock': 'physics', 'fluid-ink': 'physics', 'gravity-sandbox': 'physics', 'game-of-life': 'physics', pathfinder: 'physics',
-        'bounce-synth': 'art', mandelbrot: 'art', 'drum-machine': 'art', spirograph: 'art', 'typing-rain': 'game'
+        'bounce-synth': 'art', mandelbrot: 'art', 'drum-machine': 'art', spirograph: 'art', 'typing-rain': 'game',
+        fireworks: 'art', kalimba: 'art', 'lights-out': 'game'
       };
       let activeCat = 'all';
       const searchIn = document.getElementById('hub-search');

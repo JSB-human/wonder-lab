@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>네온 라이츠 아웃 퍼즐 — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#070a11; --card:#111726; --border:#25324e; --ink:#f4f7ff; --muted:#91a2c0; --cyan:#38bdf8; --amber:#fbbf24; --green:#22c55e; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.45; }
+    .wrap { max-width:640px; margin:0 auto; padding:24px 16px 96px; display:grid; gap:18px; }
+    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
+    header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:8px; }
+    h1 { margin:0; font-size:clamp(1.6rem,5vw,2.2rem); font-weight:900; letter-spacing:-0.03em; }
+    .sub { margin:4px 0 0; font-size:0.86rem; color:var(--muted); }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .stat { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px; text-align:center; }
+    .stat span { display:block; font-size:0.72rem; color:var(--muted); }
+    .stat strong { display:block; margin-top:2px; font-size:1.1rem; color:var(--amber); }
+    .board { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; display:grid; gap:10px; aspect-ratio:1/1; }
+    .cell { border-radius:10px; border:1px solid #2b3a59; background:#0b101c; cursor:pointer; transition:transform 80ms ease, background-color 140ms ease, box-shadow 140ms ease; }
+    .cell:active { transform:scale(0.94); }
+    .cell.is-on { background:linear-gradient(135deg,#38bdf8,#0284c7); border-color:#bae6fd; box-shadow:0 0 18px rgba(56,189,248,0.45); }
+    .cell.is-hint { outline:3px solid var(--amber); outline-offset:2px; }
+    .bar { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+    .row { display:flex; flex-wrap:wrap; gap:6px; }
+    .btn { min-height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--border); background:#182034; color:var(--ink); font-weight:700; font-size:0.82rem; cursor:pointer; }
+    .btn.is-on { background:var(--cyan); border-color:var(--cyan); color:#04131d; }
+    .btn--gold { background:var(--amber); border-color:var(--amber); color:#141004; }
+    .msg { margin:0; text-align:center; font-size:0.88rem; font-weight:700; color:var(--green); min-height:1.4em; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <h1>네온 라이츠 아웃</h1>
+        <p class="sub">칸을 누르면 상하좌우 불빛이 함께 반전됩니다. 모든 불을 끄면 승리!</p>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><span>이동 횟수</span><strong class="mono" id="st-moves">0</strong></div>
+      <div class="stat"><span>남은 불빛</span><strong class="mono" id="st-left">0</strong></div>
+      <div class="stat"><span>클리어 수</span><strong class="mono" id="st-wins">0</strong></div>
+    </div>
+
+    <section class="board" id="board" aria-label="라이츠 아웃 퍼즐 보드"></section>
+    <p class="msg" id="msg" aria-live="polite"></p>
+
+    <div class="bar">
+      <div class="row">
+        <button class="btn" type="button" data-sz="4">4×4</button>
+        <button class="btn is-on" type="button" data-sz="5">5×5</button>
+        <button class="btn" type="button" data-sz="6">6×6</button>
+      </div>
+      <div class="row">
+        <button class="btn btn--gold" type="button" id="btn-hint">힌트 (1수)</button>
+        <button class="btn" type="button" id="btn-new">새 퍼즐</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const boardEl = document.getElementById('board');
+      const stMoves = document.getElementById('st-moves');
+      const stLeft = document.getElementById('st-left');
+      const stWins = document.getElementById('st-wins');
+      const msgEl = document.getElementById('msg');
+
+      let N = 5, moves = 0, wins = Number(localStorage.getItem('wl_lo_wins') || 0);
+      let grid = [], solutionSet = new Set(), hintIdx = -1;
+      stWins.textContent = String(wins);
+
+      function toggleRaw(r, c) {
+        [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < N && nc >= 0 && nc < N) grid[nr * N + nc] ^= 1;
+        });
+      }
+
+      function newPuzzle() {
+        grid = new Array(N * N).fill(0);
+        solutionSet = new Set();
+        moves = 0; hintIdx = -1; msgEl.textContent = '';
+        // Reverse-scramble from all-off state so 100% solvable & we know exact solution parity!
+        const scrambles = N + 3;
+        while (solutionSet.size < scrambles) {
+          const idx = Math.floor(Math.random() * N * N);
+          if (!solutionSet.has(idx)) {
+            solutionSet.add(idx);
+            toggleRaw(Math.floor(idx / N), idx % N);
+          }
+        }
+        render();
+      }
+
+      function press(idx) {
+        hintIdx = -1;
+        toggleRaw(Math.floor(idx / N), idx % N);
+        if (solutionSet.has(idx)) solutionSet.delete(idx);
+        else solutionSet.add(idx);
+        moves++;
+        render();
+        const lit = grid.reduce((a, b) => a + b, 0);
+        if (lit === 0) {
+          wins++;
+          localStorage.setItem('wl_lo_wins', String(wins));
+          stWins.textContent = String(wins);
+          msgEl.textContent = `클리어!! ${moves}번 만에 모든 불빛을 껐습니다!`;
+        }
+      }
+
+      function render() {
+        boardEl.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+        boardEl.innerHTML = '';
+        let lit = 0;
+        for (let i = 0; i < N * N; i++) {
+          if (grid[i]) lit++;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `cell${grid[i] ? ' is-on' : ''}${i === hintIdx ? ' is-hint' : ''}`;
+          b.setAttribute('aria-label', `${Math.floor(i / N) + 1}행 ${(i % N) + 1}열`);
+          b.addEventListener('click', () => press(i));
+          boardEl.appendChild(b);
+        }
+        stMoves.textContent = String(moves);
+        stLeft.textContent = String(lit);
+      }
+
+      document.querySelectorAll('[data-sz]').forEach((b) => {
+        b.addEventListener('click', () => {
+          N = Number(b.dataset.sz);
+          document.querySelectorAll('[data-sz]').forEach((x) => x.classList.toggle('is-on', x === b));
+          newPuzzle();
+        });
+      });
+      document.getElementById('btn-hint').addEventListener('click', () => {
+        const first = solutionSet.values().next().value;
+        if (first !== undefined) { hintIdx = first; render(); }
+      });
+      document.getElementById('btn-new').addEventListener('click', newPuzzle);
+
+      newPuzzle();
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>

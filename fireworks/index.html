@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>한강 불꽃놀이 디렉터 — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#040712; --panel:rgba(10,14,26,0.82); --border:rgba(148,163,184,0.22); --ink:#f4f7ff; --muted:#94a3b8; --gold:#fbbf24; --coral:#ff5a36; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; user-select:none; }
+    canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; }
+    .hud { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
+    .box { pointer-events:auto; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:7px 11px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .title { font-weight:900; font-size:0.9rem; }
+    .sub { font-size:0.72rem; color:var(--muted); }
+    .btn { min-height:34px; padding:0 10px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); font-weight:700; font-size:0.74rem; cursor:pointer; white-space:nowrap; }
+    .btn.is-on { background:var(--coral); border-color:var(--coral); color:#fff; }
+  </style>
+</head>
+<body>
+  <canvas id="c" aria-label="한강 야경 불꽃놀이 인터랙티브 캔버스"></canvas>
+  <header class="hud">
+    <div class="box">
+      <span class="title">한강 불꽃놀이 디렉터</span>
+      <span class="sub">밤하늘을 탭해서 불꽃을 쏘아 올리세요</span>
+    </div>
+    <div class="box">
+      <button class="btn is-on" type="button" data-sh="random">랜덤</button>
+      <button class="btn" type="button" data-sh="chrys">국화</button>
+      <button class="btn" type="button" data-sh="willow">버드나무</button>
+      <button class="btn" type="button" data-sh="heart">하트</button>
+      <button class="btn" type="button" data-sh="ring">링</button>
+      <button class="btn is-on" type="button" id="btn-auto">자동 쇼</button>
+      <button class="btn" type="button" id="btn-finale">피날레!</button>
+      <button class="btn" type="button" id="btn-sound">소리 끔</button>
+    </div>
+  </header>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, waterY = 0;
+      let shellType = 'random', autoShow = true, soundOn = false;
+      let rockets = [], sparks = [], stars = [];
+      let ac = null;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
+        waterY = h * 0.78;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        stars = Array.from({ length: 75 }, () => ({ x: Math.random() * w, y: Math.random() * waterY * 0.85, r: 0.6 + Math.random() * 1.2 }));
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function boomAudio() {
+        if (!soundOn) return;
+        try {
+          if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+          if (ac.state === 'suspended') ac.resume();
+          const now = ac.currentTime;
+          const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.45), ac.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.11));
+          const src = ac.createBufferSource(); src.buffer = buf;
+          const flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 380;
+          const g = ac.createGain(); g.gain.value = 0.28;
+          src.connect(flt).connect(g).connect(ac.destination); src.start(now);
+        } catch {}
+      }
+
+      function launch(tx, ty, forcedType) {
+        const type = forcedType || (shellType === 'random' ? ['chrys', 'willow', 'heart', 'ring'][Math.floor(Math.random() * 4)] : shellType);
+        rockets.push({
+          x: tx + (Math.random() - 0.5) * 80,
+          y: waterY,
+          tx, ty: Math.min(waterY - 90, Math.max(70, ty)),
+          hue: Math.floor(Math.random() * 360),
+          type
+        });
+      }
+
+      function burst(x, y, hue, type) {
+        boomAudio();
+        const n = type === 'willow' ? 85 : (type === 'heart' ? 72 : 70);
+        for (let i = 0; i < n; i++) {
+          let vx, vy, drag = 0.965, grav = 0.065, decay = 0.015;
+          if (type === 'heart') {
+            const t = (i / n) * Math.PI * 2;
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            vx = hx * 0.22; vy = hy * 0.22;
+            drag = 0.97; grav = 0.03; decay = 0.014;
+          } else if (type === 'ring') {
+            const a = (i / n) * Math.PI * 2;
+            const spd = 4.2 + (Math.random() - 0.5) * 0.3;
+            vx = Math.cos(a) * spd; vy = Math.sin(a) * spd;
+            drag = 0.975;
+          } else if (type === 'willow') {
+            const a = Math.random() * Math.PI * 2, spd = 1.4 + Math.random() * 4.5;
+            vx = Math.cos(a) * spd; vy = Math.sin(a) * spd;
+            drag = 0.955; grav = 0.095; decay = 0.009;
+          } else {
+            const a = Math.random() * Math.PI * 2, spd = 1.5 + Math.random() * 5.2;
+            vx = Math.cos(a) * spd; vy = Math.sin(a) * spd;
+          }
+          sparks.push({
+            x, y, vx, vy, drag, grav, decay, a: 1,
+            hue: type === 'willow' ? 42 + Math.random() * 14 : (hue + (Math.random() - 0.5) * 26)
+          });
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => launch(e.clientX, e.clientY));
+      document.querySelectorAll('[data-sh]').forEach((b) => {
+        b.addEventListener('click', () => {
+          shellType = b.dataset.sh;
+          document.querySelectorAll('[data-sh]').forEach((x) => x.classList.toggle('is-on', x === b));
+        });
+      });
+      const autoBtn = document.getElementById('btn-auto');
+      autoBtn.addEventListener('click', () => { autoShow = !autoShow; autoBtn.classList.toggle('is-on', autoShow); });
+      const sndBtn = document.getElementById('btn-sound');
+      sndBtn.addEventListener('click', () => { soundOn = !soundOn; sndBtn.classList.toggle('is-on', soundOn); sndBtn.textContent = soundOn ? '소리 켬' : '소리 끔'; });
+      document.getElementById('btn-finale').addEventListener('click', () => {
+        for (let k = 0; k < 7; k++) {
+          setTimeout(() => launch(w * (0.18 + Math.random() * 0.64), h * (0.16 + Math.random() * 0.34)), k * 140);
+        }
+      });
+
+      let frame = 0;
+      function tick() {
+        frame++;
+        if (autoShow && frame % 58 === 0) {
+          launch(w * (0.2 + Math.random() * 0.6), h * (0.16 + Math.random() * 0.36));
+        }
+
+        // Sky fade for smooth firework trails
+        ctx.fillStyle = 'rgba(4, 7, 18, 0.22)';
+        ctx.fillRect(0, 0, w, waterY);
+
+        // Stars
+        ctx.fillStyle = 'rgba(226,238,255,0.45)';
+        for (const s of stars) ctx.fillRect(s.x, s.y, s.r, s.r);
+
+        // Rockets
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.x += (r.tx - r.x) * 0.1;
+          r.y += (r.ty - r.y) * 0.1;
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(r.x, r.y, 2.6, 0, Math.PI * 2); ctx.fill();
+          if (Math.hypot(r.tx - r.x, r.ty - r.y) < 12) {
+            burst(r.x, r.y, r.hue, r.type);
+            rockets.splice(i, 1);
+          }
+        }
+
+        // Sparks
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.vx *= sp.drag;
+          sp.vy = sp.vy * sp.drag + sp.grav;
+          sp.x += sp.vx; sp.y += sp.vy;
+          sp.a -= sp.decay;
+          if (sp.a <= 0 || sp.y > waterY) { sparks.splice(i, 1); continue; }
+          ctx.fillStyle = `hsla(${sp.hue}, 96%, 68%, ${sp.a})`;
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Han River horizon & shimmer reflection
+        const wg = ctx.createLinearGradient(0, waterY, 0, h);
+        wg.addColorStop(0, '#071124');
+        wg.addColorStop(1, '#02050c');
+        ctx.fillStyle = wg;
+        ctx.fillRect(0, waterY, w, h - waterY);
+
+        // Reflect bright sparks on water
+        for (let i = 0; i < sparks.length; i += 2) {
+          const sp = sparks[i];
+          const ry = waterY + (waterY - sp.y) * 0.38;
+          if (ry < h) {
+            ctx.fillStyle = `hsla(${sp.hue}, 95%, 65%, ${sp.a * 0.25})`;
+            ctx.fillRect(sp.x - 5, ry, 10, 2);
+          }
+        }
+
+        // Stylized Seoul skyline silhouette
+        ctx.fillStyle = '#03060f';
+        for (let bx = 0; bx < w; bx += 34) {
+          const bh = 16 + ((bx * 37) % 42);
+          ctx.fillRect(bx, waterY - bh, 26, bh);
+        }
+        // Lotte Tower silhouette
+        ctx.beginPath();
+        ctx.moveTo(w * 0.78, waterY - 98);
+        ctx.lineTo(w * 0.78 + 11, waterY);
+        ctx.lineTo(w * 0.78 - 11, waterY);
+        ctx.closePath();
+        ctx.fill();
+
+        requestAnimationFrame(tick);
+      }
+
+      launch(w * 0.5, h * 0.32, 'chrys');
+      requestAnimationFrame(tick);
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>

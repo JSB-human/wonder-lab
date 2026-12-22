@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>네온 칼림바 & 오르골 — 이상한 실험실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#080a12; --card:#121726; --border:#25324e; --ink:#f4f7ff; --muted:#91a2c0; --cyan:#38bdf8; --amber:#fbbf24; --mint:#2dd4bf; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.45; user-select:none; }
+    .wrap { max-width:960px; margin:0 auto; padding:22px 14px 96px; display:grid; gap:16px; }
+    .mono { font-family:"IBM Plex Mono",monospace; }
+    header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px; }
+    h1 { margin:0; font-size:clamp(1.5rem,4.8vw,2.2rem); font-weight:900; letter-spacing:-0.03em; }
+    .sub { margin:3px 0 0; font-size:0.84rem; color:var(--muted); }
+    .bar { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+    .row { display:flex; flex-wrap:wrap; gap:6px; }
+    .btn { min-height:36px; padding:0 12px; border-radius:8px; border:1px solid var(--border); background:#182034; color:var(--ink); font-weight:700; font-size:0.78rem; cursor:pointer; white-space:nowrap; }
+    .btn.is-on { background:var(--cyan); border-color:var(--cyan); color:#04131d; }
+    .viz { background:#050810; border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+    canvas { display:block; width:100%; height:140px; }
+    .board { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px 12px 24px; display:grid; grid-template-columns:repeat(13,minmax(0,1fr)); gap:6px; align-items:start; }
+    .tine { border:1px solid #354566; border-radius:8px 8px 16px 16px; background:linear-gradient(180deg,#1d2740,#0f1526); color:var(--ink); display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding:10px 2px; gap:4px; cursor:pointer; transition:transform 70ms ease, background-color 100ms ease, border-color 100ms ease; touch-action:manipulation; }
+    .tine:hover { border-color:var(--cyan); }
+    .tine.is-hit { transform:translateY(4px); background:linear-gradient(180deg,#38bdf8,#0284c7); border-color:#bae6fd; color:#04131d; box-shadow:0 0 18px rgba(56,189,248,0.55); }
+    .tine__note { font-weight:900; font-size:0.82rem; }
+    .tine__key { font-size:0.68rem; opacity:0.7; }
+    @media (max-width:640px) { .board { gap:3px; padding:12px 6px 16px; } .tine__note { font-size:0.68rem; } .tine__key { display:none; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <h1>네온 칼림바 & 오르골</h1>
+        <p class="sub">건반을 터치하거나 키보드(A S D F G H J K L)로 연주해 보세요.</p>
+      </div>
+      <span class="mono" id="last-note" style="color:#fbbf24;font-weight:700;font-size:0.95rem">READY</span>
+    </header>
+
+    <section class="bar">
+      <div class="row">
+        <button class="btn is-on" type="button" data-inst="kalimba">칼림바</button>
+        <button class="btn" type="button" data-inst="musicbox">오르골</button>
+        <button class="btn" type="button" data-inst="epiano">일렉 피아노</button>
+      </div>
+      <div class="row">
+        <button class="btn" type="button" data-song="twinkle">연주: 작은 별</button>
+        <button class="btn" type="button" data-song="canon">연주: 캐논</button>
+        <button class="btn" type="button" id="btn-stop">정지</button>
+      </div>
+    </section>
+
+    <div class="viz"><canvas id="c" width="900" height="140" aria-label="음표 빛 입자 시각화"></canvas></div>
+    <section class="board" id="board" aria-label="13건반 칼림바"></section>
+  </main>
+
+  <script>
+    (() => {
+      // 13-key C major scale (C4..A5)
+      const KEYS = [
+        { n:'C4', f:261.63, k:'a', h:195 }, { n:'D4', f:293.66, k:'s', h:185 }, { n:'E4', f:329.63, k:'d', h:175 },
+        { n:'F4', f:349.23, k:'f', h:165 }, { n:'G4', f:392.00, k:'g', h:155 }, { n:'A4', f:440.00, k:'h', h:145 },
+        { n:'B4', f:493.88, k:'j', h:135 }, { n:'C5', f:523.25, k:'k', h:125 }, { n:'D5', f:587.33, k:'l', h:118 },
+        { n:'E5', f:659.25, k:';', h:112 }, { n:'F5', f:698.46, k:'q', h:106 }, { n:'G5', f:783.99, k:'w', h:100 },
+        { n:'A5', f:880.00, k:'e', h:94 }
+      ];
+      const SONGS = {
+        twinkle: [0,0,4,4,5,5,4,-1, 3,3,2,2,1,1,0,-1, 4,4,3,3,2,2,1,-1, 4,4,3,3,2,2,1,-1, 0,0,4,4,5,5,4,-1, 3,3,2,2,1,1,0],
+        canon:   [9,7,8,6,7,5,4,5, 7,9,11,10,9,7,8,6, 7,5,4,2,3,4,5,6, 7,8,9,7,5,4,2,0]
+      };
+
+      const board = document.getElementById('board');
+      const lastNote = document.getElementById('last-note');
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+
+      let ac = null, inst = 'kalimba', songTimer = null;
+      const orbs = [];
+      const tineEls = [];
+
+      function getAC() {
+        if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+        if (ac.state === 'suspended') ac.resume();
+        return ac;
+      }
+
+      function playKey(idx) {
+        const item = KEYS[idx];
+        if (!item) return;
+        const audio = getAC();
+        const now = audio.currentTime;
+        const osc = audio.createOscillator();
+        const osc2 = audio.createOscillator();
+        const g = audio.createGain();
+
+        if (inst === 'kalimba') {
+          osc.type = 'sine'; osc2.type = 'triangle';
+          osc.frequency.setValueAtTime(item.f, now);
+          osc2.frequency.setValueAtTime(item.f * 3.92, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.18, now + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0005, now + 1.15);
+        } else if (inst === 'musicbox') {
+          osc.type = 'sine'; osc2.type = 'sine';
+          osc.frequency.setValueAtTime(item.f * 2, now);
+          osc2.frequency.setValueAtTime(item.f * 4, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.12, now + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0005, now + 1.5);
+        } else {
+          osc.type = 'triangle'; osc2.type = 'sine';
+          osc.frequency.setValueAtTime(item.f, now);
+          osc2.frequency.setValueAtTime(item.f * 2, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.16, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0005, now + 0.9);
+        }
+        osc.connect(g); osc2.connect(g); g.connect(audio.destination);
+        osc.start(now); osc2.start(now);
+        osc.stop(now + 1.55); osc2.stop(now + 1.55);
+
+        lastNote.textContent = `${item.n} · ${Math.round(item.f)} Hz`;
+        const el = tineEls[idx];
+        el.classList.add('is-hit');
+        setTimeout(() => el.classList.remove('is-hit'), 170);
+
+        orbs.push({
+          x: ((idx + 0.5) / KEYS.length) * canvas.width,
+          y: canvas.height - 12,
+          vy: -1.8 - Math.random() * 1.4,
+          r: 8 + Math.random() * 6,
+          hue: 185 + idx * 14,
+          a: 1
+        });
+      }
+
+      KEYS.forEach((item, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tine';
+        b.style.height = `${item.h}px`;
+        b.innerHTML = `<span class="mono tine__note">${item.n}</span><span class="mono tine__key">${item.k.toUpperCase()}</span>`;
+        b.addEventListener('pointerdown', () => playKey(idx));
+        board.appendChild(b);
+        tineEls.push(b);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        const idx = KEYS.findIndex((x) => x.k === e.key.toLowerCase());
+        if (idx !== -1) playKey(idx);
+      });
+
+      document.querySelectorAll('[data-inst]').forEach((b) => {
+        b.addEventListener('click', () => {
+          inst = b.dataset.inst;
+          document.querySelectorAll('[data-inst]').forEach((x) => x.classList.toggle('is-on', x === b));
+        });
+      });
+
+      function stopSong() { clearInterval(songTimer); songTimer = null; }
+      document.querySelectorAll('[data-song]').forEach((b) => {
+        b.addEventListener('click', () => {
+          stopSong();
+          const notes = SONGS[b.dataset.song];
+          let i = 0;
+          songTimer = setInterval(() => {
+            if (i >= notes.length) { stopSong(); return; }
+            if (notes[i] >= 0) playKey(notes[i]);
+            i++;
+          }, 340);
+        });
+      });
+      document.getElementById('btn-stop').addEventListener('click', stopSong);
+
+      function tick() {
+        ctx.fillStyle = 'rgba(5, 8, 16, 0.25)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        for (let i = orbs.length - 1; i >= 0; i--) {
+          const o = orbs[i];
+          o.y += o.vy; o.a -= 0.016;
+          if (o.a <= 0) { orbs.splice(i, 1); continue; }
+          const g = ctx.createRadialGradient(o.x, o.y, 1, o.x, o.y, o.r * 2);
+          g.addColorStop(0, `hsla(${o.hue}, 95%, 70%, ${o.a})`);
+          g.addColorStop(1, `hsla(${o.hue}, 95%, 70%, 0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 2, 0, Math.PI * 2); ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+  <script src="../hub-back.js" defer></script>
+</body>
+</html>
