@@ -7,4 +7,8 @@ export async function play({ page, check, mobile, shot }) {
   await page.locator('#b-hint').click(); check(await page.locator('.chip.hint').count() === 1, '힌트'); await page.evaluate(() => { __lab.G.left = .6; }); await page.waitForTimeout(2700); s = await st(); check(s.over && await page.locator('#card').isVisible(), '시간이 다 되면 결과'); await shot('over');
   const r = await page.evaluate(() => [JSON.parse(localStorage['wonderlab:v1'])['color-blind'].best?.score, +localStorage.wl_color_best]); check(r[0] === 26 && r[1] === 26, `기록 ${r}`);
   await page.locator('#b-again').click(); s = await st(); check(s.score === 0 && !s.over && s.left === 60, '다시'); await page.locator('#b-mode').click(); s = await st(); await hit(s.odd); s = await st(); await hit((s.odd + 1) % 4); check((await st()).over, '한 번 틀리면 끝'); await page.waitForTimeout(1300); await shot('sudden');
+  // 도전 링크: 보낸 주소를 열면 같은 방식으로 시작하고 결과에 승패가 나온다
+  const link = await page.evaluate(() => __lab.challengeUrl()); check(/\?beat=1&mode=sudden$/.test(link), `도전 주소 ${link}`);
+  await page.goto(link.replace('beat=1', 'beat=2')); await page.waitForFunction(() => window.__lab?.G); check((await page.locator('#found').textContent()).includes('2가지를 넘어'), '도전장 안내');
+  for (let i = 0; i < 3; i++) { s = await st(); await hit(s.odd); } s = await st(); await hit((s.odd + 1) % (s.n * s.n)); await page.waitForTimeout(1300); check((await page.locator('#c-goal').textContent()).includes('도전 성공'), '도전 결과'); await shot('goal');
 }

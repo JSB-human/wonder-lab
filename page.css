@@ -1,5 +1,5 @@
 /* 소개·개인정보 안내처럼 읽는 페이지용 */
-:root { --bg: #0b0e14; --surface: #131824; --border: #242d40; --ink: #f4f6fb; --muted: #a9b5cc; --accent: #ff7a5c; }
+:root { --bg: #f4f1ea; --surface: #fffdf9; --border: #c2baa8; --ink: #141413; --muted: #5f5c55; --accent: #123bd4; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif; line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; }
 .page { max-width: 720px; margin: 0 auto; padding: 24px 18px 64px; }

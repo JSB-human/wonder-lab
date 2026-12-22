@@ -5,7 +5,12 @@ const NAMES = Object.entries({ 딸기: 'c8344a', 벽돌: 'a94f3c', 살구: 'eda5
 const nameOf = (c) => { const l = fromRGB8(c); return NAMES.reduce((m, q) => (dE(q[1], l) < dE(m[1], l) ? q : m))[0]; };
 const SECT = ['분홍', '빨강과 주황', '노랑', '연두', '초록', '청록', '파랑', '보라'], C0 = 0; // 45도씩
 const sector = (h) => ((Math.round((h - C0) / (Math.PI / 4)) % 8) + 8) % 8;
-let best = Math.max(Number(localStorage.getItem('wl_color_best') || 0), WL?.load()?.['color-blind']?.best?.score || 0), sudden = false, G = null, view = null;
+let best = Math.max(Number(localStorage.getItem('wl_color_best') || 0), WL?.load()?.['color-blind']?.best?.score || 0), G = null, view = null;
+/* 도전 링크: ?beat=찾은 색 수, 한 번 틀리면 끝나는 방식이면 &mode=sudden. 예전 판의 ?goal= 은 난이도 기준이 달라 견주지 않는다 */
+const query = new URLSearchParams(location.search), goal = /^[1-9]\d{0,2}$/.test(query.get('beat') || '') ? Number(query.get('beat')) : 0, goalSudden = goal > 0 && query.get('mode') === 'sudden';
+let sudden = goalSudden;
+const challengeUrl = () => { const u = new URL(location.pathname, location.origin); u.searchParams.set('beat', G.score); if (sudden) u.searchParams.set('mode', 'sudden'); return u.href; };
+const smallest = () => { const d = G.log.filter((q) => q.ok && !q.hinted).map((q) => q.d); return d.length ? (Math.min(...d) * 100).toFixed(1) : ''; };
 
 const sfx = {
   yes(n) { const f = 330 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24][Math.min(10, n % 11)] / 12); audio.tone({ freq: f, dur: .16, gain: .16, send: .12 }); audio.tone({ freq: f * 3.98, dur: .05, gain: .06 }); audio.noise({ dur: .13, gain: .1, freq: 1900, slideTo: 3600, q: .8 }); },
@@ -16,7 +21,7 @@ const sfx = {
 const gap = (n) => Math.max(.014, .11 * .945 ** n), side = (n) => Math.min(7, 2 + Math.floor(n / 4));
 
 /* ---------- 한 판 ---------- */
-function reset() { G = { score: 0, left: LIMIT, run: false, over: false, hint: 1, log: [], colors: [], bag: [], shown: 0, miss: 0, last: null }; $('#card').hidden = true; $('#ribbon').replaceChildren(); $('#found').textContent = sudden ? '틀리는 순간 끝납니다. 천천히 보세요.' : '다른 색 한 장을 골라 보세요.'; $('#b-hint').disabled = false; $('#b-hint').textContent = '어디인지 보기 1'; $('#b-mode').textContent = sudden ? '60초 안에 찾기' : '한 번 틀리면 끝'; $('#time-l').textContent = sudden ? '걸린 시간' : '남은 시간'; next(); hud(); }
+function reset() { G = { score: 0, left: LIMIT, run: false, over: false, hint: 1, log: [], colors: [], bag: [], shown: 0, miss: 0, last: null }; $('#card').hidden = true; $('#ribbon').replaceChildren(); $('#found').textContent = goal && sudden === goalSudden ? `도전장이 왔어요. ${goal}가지를 넘어 보세요.` : sudden ? '틀리는 순간 끝납니다. 천천히 보세요.' : '다른 색 한 장을 골라 보세요.'; $('#b-hint').disabled = false; $('#b-hint').textContent = '어디인지 보기 1'; $('#b-mode').textContent = sudden ? '60초 안에 찾기' : '한 번 틀리면 끝'; $('#time-l').textContent = sudden ? '걸린 시간' : '남은 시간'; next(); hud(); }
 function next() {
   if (!G.bag.length) { G.bag = [0, 1, 2, 3, 4, 5, 6, 7]; for (let i = 7; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [G.bag[i], G.bag[j]] = [G.bag[j], G.bag[i]]; } } // 여덟 색상대를 고르게 낸다
   const s = G.bag.pop(), p = pair(C0 + s * Math.PI / 4 + (Math.random() - .5) * .6, gap(G.score)), n = side(G.score); G.sec = s; G.p = p; G.odd = Math.floor(Math.random() * n * n); G.miss = 0; G.hinted = false; G.shown = performance.now(); G.n = n; const A = css(p.a), B = css(p.b);
@@ -41,16 +46,17 @@ export function analyse(log) {
 }
 function finish() {
   G.over = true; sfx.end(); WL?.record({ score: G.score }, (p, n) => n.score > (p.score || 0)); [...board.children].forEach((b, i) => { b.classList.add(i === G.odd ? 'hint' : 'dim'); });
-  const A = analyse(G.log), use = A.map((o, i) => ({ ...o, i })).filter((o) => o.v !== null && o.n + o.miss >= 2), w = use.reduce((m, o) => (!m || o.v > m.v ? o : m), null), s = use.reduce((m, o) => (!m || o.v < m.v ? o : m), null), min = Math.min(...G.log.filter((q) => q.ok && !q.hinted).map((q) => q.d));
+  const A = analyse(G.log), use = A.map((o, i) => ({ ...o, i })).filter((o) => o.v !== null && o.n + o.miss >= 2), w = use.reduce((m, o) => (!m || o.v > m.v ? o : m), null), s = use.reduce((m, o) => (!m || o.v < m.v ? o : m), null), min = smallest();
   $('#c-tag').textContent = sudden ? `한 번 틀릴 때까지, ${Math.round(G.used || 0)}초` : '60초 동안'; $('#c-title').textContent = `${G.score}가지 색을 찾았어요`;
-  $('#c-body').textContent = G.score < 8 || !w || w.v < .18 ? (G.score < 8 ? '색상대를 견주려면 여덟 장 이상 찾아야 해요. 한 판 더 해 보세요.' : '어느 한 색상대에 치우치지 않고 고르게 찾았어요.') : `${SECT[w.i]} 쪽에서 가장 오래 걸렸고, ${SECT[s.i]} 쪽은 빨랐어요. 한 색상대에 서너 장뿐이라 참고만 해 주세요.`; if (Number.isFinite(min)) $('#c-body').textContent += ` 가장 작은 색차는 ${(min * 100).toFixed(1)}이었습니다(OKLab 거리 × 100).`;
+  $('#c-body').textContent = G.score < 8 || !w || w.v < .18 ? (G.score < 8 ? '색상대를 견주려면 여덟 장 이상 찾아야 해요. 한 판 더 해 보세요.' : '어느 한 색상대에 치우치지 않고 고르게 찾았어요.') : `${SECT[w.i]} 쪽에서 가장 오래 걸렸고, ${SECT[s.i]} 쪽은 빨랐어요. 한 색상대에 서너 장뿐이라 참고만 해 주세요.`; if (min) $('#c-body').textContent += ` 가장 작은 색차는 ${min}이었습니다(OKLab 거리 × 100).`;
+  $('#c-goal').hidden = !(goal && sudden === goalSudden); $('#c-goal').textContent = G.score > goal ? `도전 성공! ${goal}가지를 넘었어요.` : G.score === goal ? `${goal}가지로 비겼어요.` : `도전 점수까지 ${goal - G.score}가지 모자라요.`; $('#b-share').hidden = !G.score;
   $('#pair').innerHTML = `<div><i style="background:${css(G.p.a)}"></i><i style="background:${css(G.p.b)}"></i></div>마지막 두 색을 맞댄 모습`; $('#strip').innerHTML = G.colors.map((c) => `<i style="background:${c}"></i>`).join(''); $('#strip').hidden = !G.colors.length; $('#b-save').hidden = !G.colors.length;
   setTimeout(() => { if (!G.over) return; $('#card').hidden = false; wheel(A); $('#b-again').focus({ preventScroll: true }); }, reduced() ? 200 : 1100); G.A = A;
 }
 const hueCss = (h, L = .74, C = .12) => { let c = C; while (!inGamut(lch(L, c, h)) && c > .02) c -= .005; return css(rgb8(lch(L, c, h))); };
 function wheel(A) { const c = $('#wheel'), d = Math.min(devicePixelRatio || 1, 2), S = 220; c.width = c.height = S * d; const g = c.getContext('2d'); g.scale(d, d); g.translate(S / 2, S / 2); for (let i = 0; i < 120; i++) { const a = i / 120 * 6.2832; g.strokeStyle = hueCss(C0 + a); g.lineWidth = 11; g.beginPath(); g.arc(0, 0, 101, -a - .03, -a + .035); g.stroke(); }
   g.strokeStyle = '#d8d4cb'; g.lineWidth = 1; for (const r of [30, 60, 90]) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); } A.forEach((o, i) => { const a = i * Math.PI / 4, r = o.v === null ? 0 : clamp(56 - o.v * 52, 16, 90); if (!r) return; g.fillStyle = hueCss(C0 + a, .7, .12); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, -a - Math.PI / 8 + .04, -a + Math.PI / 8 - .04); g.closePath(); g.fill(); }); g.fillStyle = '#fdfcf9'; g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); c.setAttribute('aria-label', '색상환. 부채가 길수록 빨리 찾은 색상대. ' + A.map((o, i) => `${SECT[i]} ${o.v === null ? '기록 없음' : o.v > .18 ? '느림' : o.v < -.18 ? '빠름' : '보통'}`).join(', ')); }
-function poster() { const c = document.createElement('canvas'), g = c.getContext('2d'), n = G.colors.length, w = 1080, h = 1080; c.width = w; c.height = h; g.fillStyle = '#fdfcf9'; g.fillRect(0, 0, w, h); G.colors.forEach((q, i) => { g.fillStyle = q; g.fillRect(70 + i * 940 / n, 70, 940 / n + 1, 800); }); g.fillStyle = '#2d2b2a'; g.font = '60px Jua, sans-serif'; g.fillText(`${n}가지 색`, 70, 965); g.font = '500 30px "Gothic A1", sans-serif'; g.fillStyle = '#5f5a55'; g.fillText('다른 색 하나 · 이상한 실험실', 70, 1016); return c; }
+function poster() { const c = document.createElement('canvas'), g = c.getContext('2d'), n = G.colors.length, w = 1080, h = 1080; c.width = w; c.height = h; g.fillStyle = '#fdfcf9'; g.fillRect(0, 0, w, h); G.colors.forEach((q, i) => { g.fillStyle = q; g.fillRect(70 + i * 940 / n, 70, 940 / n + 1, 800); }); g.fillStyle = '#2d2b2a'; g.font = '60px Jua, sans-serif'; g.fillText(`${n}가지 색`, 70, 965); g.font = '500 30px "Gothic A1", sans-serif'; g.fillStyle = '#5f5a55'; g.fillText(`다른 색 하나 · ${sudden ? '한 번 틀리면 끝' : '60초'}${smallest() ? ` · 가장 작은 색차 ${smallest()}` : ''}`, 70, 1016); g.textAlign = 'right'; g.fillText('lab.jsbean.art/color-blind', 1010, 965); return c; }
 
 /* ---------- 가게 ---------- */
 const shop = $('#shop'), sx = shop.getContext('2d'); view = fitCanvas(shop, { ctx: sx, onResize(w, h) { const mob = w <= 1100 || w / h <= 1.1, t = mob ? Math.min(w - 20, h - 332 + (h <= 700 ? 74 : 0), 620) : Math.min(h - 96, w - 640, 640); document.documentElement.style.setProperty('--t', t + 'px'); paintShop(w, h, mob); } });
@@ -61,7 +67,7 @@ function paintShop(w, h, mob) { // 바탕은 무채색에 가깝게 두어 견�
   shelf(-10, w * .245, h * .835, 52); shelf(w * .8, w + 10, h * .9, 56); }
 
 $('#b-new').onclick = reset; $('#b-again').onclick = reset; $('#b-mode').onclick = () => { sudden = !sudden; reset(); }; $('#b-hint').onclick = () => { if (G.over || !G.hint) return; G.hint = 0; G.hinted = true; $('#b-hint').disabled = true; $('#b-hint').textContent = '어디인지 보기 0'; board.children[G.odd].classList.add('hint'); };
-$('#b-save').onclick = () => savePNG(poster(), 'other-color'); $('#b-share').onclick = () => WL?.share({ title: '다른 색 하나', text: `다른 색 하나에서 ${G.score}가지 색을 찾았어요.` }); audio.bindMute($('#b-mute'));
+$('#b-save').onclick = () => savePNG(poster(), 'other-color'); $('#b-share').onclick = () => WL?.share({ title: '다른 색 하나', text: `다른 색 하나(${sudden ? '한 번 틀리면 끝' : '60초'})에서 ${G.score}가지 색을 찾았어요. 이 점수 넘을 수 있어요?`, url: challengeUrl() }); audio.bindMute($('#b-mute'));
 addEventListener('keydown', (e) => { const d = { ArrowUp: -G.n, ArrowDown: G.n, ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d || G.over) return; e.preventDefault(); const c = $$('.chip', board), i = c.indexOf(document.activeElement); c[clamp(i < 0 ? 0 : i + d, 0, c.length - 1)].focus(); });
 reset(); requestAnimationFrame(frame);
-window.__lab = { get G() { return G; }, pair, gap, analyse, fromRGB8 };
+window.__lab = { challengeUrl, get G() { return G; }, pair, gap, analyse, fromRGB8 };

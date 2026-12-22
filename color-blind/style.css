@@ -27,7 +27,7 @@ h1 { font-size: 46px; } .lead { margin-top: 12px; font-size: 16px; color: var(--
 .wheel { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 10px 0 8px; } #wheel { width: 220px; height: 220px; }
 .pair { width: 108px; font-size: 13px; color: var(--k-dim); } .pair div { display: flex; height: 82px; margin-bottom: 6px; } .pair i { flex: 1; }
 .strip { display: flex; height: 30px; margin: 14px 0; border-radius: 4px; overflow: hidden; } .strip i { flex: 1; }
-.card .k-row { justify-content: center; }
+.card .k-row { justify-content: center; } .card .goal { color: var(--k-ink); font-weight: 700; }
 @media (max-width: 1100px), (max-aspect-ratio: 11/10) {
   .room { grid-template-columns: var(--t); align-content: start; row-gap: 10px; padding-top: 8px; height: auto; }
   .head { padding: 0; } .lead { display: none; } h1 { font-size: 24px; position: absolute; left: calc(50% - var(--t) / 2); top: 14px; }

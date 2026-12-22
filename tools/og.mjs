@@ -152,7 +152,7 @@ function metaBlock({ title, desc, image, path, depth }) {
   const lines = [
     '<!-- wl:meta (tools/og.mjs가 생성) -->',
     `<link rel="icon" href="${rel}favicon.svg" type="image/svg+xml">`,
-    `<meta name="theme-color" content="#0b0e14">`,
+    `<meta name="theme-color" content="${depth ? '#0b0e14' : '#f4f1ea'}">`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:site_name" content="${SITE_NAME}">`,
     `<meta property="og:locale" content="ko_KR">`,
