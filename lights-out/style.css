@@ -1,0 +1,43 @@
+:root { --k-bg: #0d1430; --k-ink: #f5eede; --k-dim: #bcc3dc; --k-line: rgba(220, 225, 255, .2); --k-panel: rgba(24, 33, 68, .86); --k-accent: #f2b75c; --k-on-accent: #2a1a08; --k-radius: 10px; --k-font: "Gowun Dodum", system-ui, sans-serif; }
+h1, h2, h3 { font-family: "Hahmlet", serif; font-weight: 600; line-height: 1.2; }
+.board { position: fixed; z-index: 2; }
+.board button { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 4px; touch-action: manipulation; }
+.board button:focus-visible { outline: 3px solid #fff3cf; outline-offset: 2px; }
+.head { position: fixed; z-index: 2; left: 36px; top: 40px; width: 262px; pointer-events: none; text-shadow: 0 1px 10px rgba(8, 12, 34, .8); }
+.where { font-size: 17px; color: var(--k-accent); }
+h1 { font-size: 40px; font-weight: 800; margin: 4px 0 16px; }
+.how { font-size: 16px; color: #dfe3f2; min-height: 4.6em; }
+.count { display: grid; gap: 4px; margin-top: 22px; font-size: 16px; color: var(--k-dim); }
+.count span { display: flex; align-items: baseline; gap: 10px; }
+.count b { font: 600 30px "Hahmlet", serif; color: var(--k-ink); }
+.tools { position: fixed; z-index: 2; right: 34px; top: 46px; width: 168px; display: grid; gap: 9px; }
+.k-btn { font-weight: 400; font-size: 15px; }
+.k-btn--go { font-weight: 700; }
+.k-btn[aria-pressed="true"] { background: var(--k-panel); color: var(--k-ink); border-color: var(--k-line); }
+.card { position: fixed; z-index: 4; left: 50%; bottom: 30px; transform: translateX(-50%); width: min(420px, calc(100vw - 20px)); padding: 18px 20px 20px; text-align: center; background: rgba(17, 24, 54, .9); border: 1px solid rgba(255, 240, 200, .28); border-radius: 14px; animation: up .6s ease-out; }
+@keyframes up { from { opacity: 0; transform: translate(-50%, 24px); } }
+.card h2 { font-size: 26px; margin: 4px 0; }
+.card p { color: #dfe3f2; }
+.card .k-row { justify-content: center; margin-top: 14px; }
+.stars { display: flex; justify-content: center; gap: 8px; }
+.stars svg { width: 38px; height: 38px; fill: #2e3a68; }
+.stars svg.on { fill: #ffd77e; animation: pop .5s backwards cubic-bezier(.2, 1.8, .4, 1); }
+.stars svg:nth-child(2) { animation-delay: .22s; } .stars svg:nth-child(3) { animation-delay: .44s; }
+@keyframes pop { from { transform: scale(0) rotate(-40deg); } }
+.sheet { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 12px 12px 74px; background: rgba(6, 9, 26, .74); }
+.sheet__in { width: min(620px, 100%); max-height: 100%; overflow: auto; padding: 22px; background: #18214a; border-radius: 14px; border: 1px solid var(--k-line); }
+.sheet h2 { font-size: 27px; } .sheet h3 { font-size: 18px; margin: 16px 0 8px; color: #f0dcb6; }
+.homes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.homes button { min-height: 54px; border: 1px solid var(--k-line); border-radius: 8px; background: #22305f; cursor: pointer; font-size: 17px; padding: 4px 0; }
+.homes button:disabled { background: #151c3c; color: #8790b4; cursor: default; }
+.homes button.now { border-color: var(--k-accent); }
+.homes span { display: block; height: 14px; line-height: 0; }
+.homes svg { width: 13px; height: 13px; fill: #46548a; } .homes svg.on { fill: #ffd77e; }
+.sheet .k-btn--go { margin-top: 18px; }
+@media (max-width: 980px), (max-aspect-ratio: 11/10) {
+  .head { left: 14px; right: 14px; top: 8px; width: auto; }
+  .where { display: none; } h1 { font-size: 21px; margin: 0; } .how { font-size: 14px; min-height: 0; line-height: 1.35; color: #cdd3ea; }
+  .count { position: absolute; right: 0; top: 2px; margin: 0; display: flex; gap: 10px; font-size: 13px; } .count span { gap: 4px; } .count b { font-size: 18px; }
+  .tools { left: 10px; right: 10px; top: auto; bottom: calc(var(--k-dock) + 4px); width: auto; display: flex; gap: 6px; } .tools .k-btn { flex: 1 1 auto; padding: 0 5px; font-size: 14px; }
+  .card { bottom: calc(var(--k-dock) + 2px); padding: 12px 14px 14px; } .card h2 { font-size: 22px; } .stars svg { width: 30px; height: 30px; } .card .k-row { margin-top: 10px; }
+}

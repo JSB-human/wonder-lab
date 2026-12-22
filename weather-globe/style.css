@@ -8,12 +8,13 @@ header { position: fixed; left: 32px; top: 26px; pointer-events: none; text-shad
 h1 { font: 400 30px/1.2 "Song Myung", serif; }
 #hint { font-size: 15px; margin-top: 6px; color: var(--k-dim); transition: opacity .8s; }
 #hint.off { opacity: 0; }
-.panel { position: fixed; right: 28px; bottom: 24px; width: 340px; display: grid; gap: 10px; }
+.panel { position: fixed; right: 28px; bottom: 24px; width: 392px; display: grid; gap: 10px; }
 .seasons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .seasons .k-btn { padding: 0 4px; }
 .time { display: flex; align-items: center; gap: 12px; font-size: 15px; text-shadow: 0 1px 8px rgba(30, 15, 8, .9); }
 #clock { flex: none; min-width: 5.4em; }
-.tools { gap: 6px; }
+.tools { gap: 6px; flex-wrap: nowrap; }
+.tools .k-btn { padding: 0 10px; flex: auto; }
 .k-btn { font-weight: 400; padding: 0 13px; }
 .sheet { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 16px 18px; background: rgba(44, 27, 18, .96); border: 1px solid var(--k-line); border-radius: 14px; z-index: 3; max-width: calc(100vw - 20px); }
 .sheet label { display: block; font-size: 14px; margin-bottom: 8px; }
@@ -26,3 +27,5 @@ h1 { font: 400 30px/1.2 "Song Myung", serif; }
   .tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .tools > * { flex: none; }
   .sheet { bottom: calc(var(--k-dock) + 160px); }
 }
+body.day header, body.day .time { color: #38200f; text-shadow: 0 0 10px rgba(255, 244, 226, .7); }
+body.day #hint { color: #4e3019; }

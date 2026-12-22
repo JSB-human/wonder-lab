@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>16스텝 비트 메이커 — 이상한 실험실</title>
-  <meta name="description" content="808 킥·스네어·하이햇·클랩·베이스를 실시간 합성해 나만의 힙합·하우스·로파이 비트를 찍어보세요.">
+  <title>손때 묻은 드럼 머신 — 16스텝 비트 — 이상한 실험실</title>
+  <meta name="description" content="열여섯 칸을 눌러 비트를 만드는 드럼 머신. 스윙과 강세, 패턴 네 개 연결, 음색 노브, 링크와 WAV 저장까지.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -25,271 +25,50 @@
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#080a11; --card:#121724; --border:#24304a; --ink:#f4f7ff; --muted:#91a2c0; --coral:#ff5a36; --amber:#fbbf24; --cyan:#38bdf8; --mint:#2dd4bf; --violet:#a78bfa; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.45; }
-    .wrap { max-width:980px; margin:0 auto; padding:22px 14px 96px; display:grid; gap:16px; }
-    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
-    header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px; }
-    h1 { margin:0; font-size:clamp(1.5rem,4.8vw,2.2rem); font-weight:900; letter-spacing:-0.03em; }
-    .sub { margin:3px 0 0; font-size:0.84rem; color:var(--muted); }
-    .bar { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-    .row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
-    .btn { min-height:38px; padding:0 13px; border-radius:8px; border:1px solid var(--border); background:#182034; color:var(--ink); font-weight:700; font-size:0.8rem; cursor:pointer; white-space:nowrap; }
-    .btn--play { background:var(--coral); border-color:var(--coral); color:#fff; min-width:92px; }
-    .btn--play.is-on { background:var(--mint); border-color:var(--mint); color:#041a18; }
-    .bpm-wrap { display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--muted); }
-    .bpm-wrap input { width:110px; accent-color:var(--amber); }
-    .seq-wrap { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; overflow-x:auto; }
-    .seq { display:grid; gap:8px; min-width:640px; }
-    .track { display:grid; grid-template-columns:86px repeat(16,1fr); gap:5px; align-items:center; }
-    .t-label { font-size:0.78rem; font-weight:800; color:var(--t-col); white-space:nowrap; }
-    .pad { aspect-ratio:1/1; min-height:34px; border-radius:7px; border:1px solid var(--border); background:#0d121e; cursor:pointer; transition:transform 60ms ease, background-color 80ms ease; }
-    .pad:nth-child(4n+2) { border-left:2px solid #384768; }
-    .pad.is-on { background:var(--t-col); border-color:var(--t-col); box-shadow:0 0 10px color-mix(in srgb, var(--t-col) 45%, transparent); }
-    .pad.is-now { outline:2px solid #ffffff; transform:scale(1.06); }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Nanum+Pen+Script&family=Gothic+A1:wght@500;700&family=IBM+Plex+Mono:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <main class="wrap">
-    <header>
-      <div>
-        <h1>16스텝 비트 메이커 (808)</h1>
-        <p class="sub">칸을 눌러 나만의 드럼 비트를 찍어보세요. 모든 사운드는 Web Audio로 실시간 합성됩니다.</p>
-      </div>
-      <span class="mono" id="step-read" style="color:#fbbf24;font-weight:700;font-size:0.88rem">STEP 01 / 16</span>
-    </header>
+<body class="k-stage">
+  <main class="desk">
+    <section class="machine" aria-label="드럼 머신">
+      <header class="plate">
+        <h1>리듬박스 <span>16</span></h1>
+        <div class="plate__btns">
+          <button class="mini" id="b-beats" type="button" aria-expanded="false">비트<i> 고르기</i></button>
+          <button class="mini" id="b-share" type="button">링크<i> 보내기</i></button>
+          <button class="mini" id="b-wav" type="button">WAV<i> 저장</i></button>
+          <button class="mini" id="b-mute" type="button">소리 켜짐</button>
+        </div>
+      </header>
 
-    <section class="bar">
-      <div class="row">
-        <button class="btn btn--play" type="button" id="btn-play">재생 ▶</button>
-        <label class="bpm-wrap">
-          <span>BPM</span>
-          <input id="bpm" type="range" min="75" max="155" value="112">
-          <strong class="mono" id="bpm-val" style="color:#fbbf24">112</strong>
-        </label>
-      </div>
-      <div class="row">
-        <button class="btn" type="button" data-pre="hiphop">힙합 808</button>
-        <button class="btn" type="button" data-pre="house">하우스</button>
-        <button class="btn" type="button" data-pre="lofi">로파이</button>
-        <button class="btn" type="button" id="btn-rand">랜덤 비트</button>
-        <button class="btn" type="button" id="btn-clear">비우기</button>
-      </div>
-    </section>
+      <div class="screen"><canvas id="lcd" role="img" aria-label="패턴 화면. 악기 여덟 줄과 열여섯 칸이 보입니다."></canvas></div>
 
-    <section class="seq-wrap" aria-label="16스텝 드럼 시퀀서">
-      <div class="seq" id="seq"></div>
+      <div class="master" id="master" aria-label="전체 조절"></div>
+
+      <div class="tracks" id="tracks" role="radiogroup" aria-label="악기"></div>
+      <div class="tone" id="tone" aria-label="고른 악기의 음색"></div>
+
+      <div class="bar">
+        <button class="mini go" id="b-play" type="button">재생</button>
+        <button class="mini rec" id="b-rec" type="button" aria-pressed="false">두드려 넣기</button>
+        <div class="pats" id="pats" role="group" aria-label="패턴"></div>
+        <button class="mini" id="b-chain" type="button" aria-pressed="false">잇기</button>
+        <button class="mini" id="b-undo" type="button" disabled>되돌리기</button>
+        <button class="mini" id="b-clear" type="button">비우기</button>
+      </div>
+
+      <div class="keys" id="keys" role="group" aria-label="열여섯 칸"></div>
     </section>
+    <p class="tip" id="tip"></p>
   </main>
 
-  <script>
-    (() => {
-      const TRACKS = [
-        { id: 'kick',  name: '808 킥',   col: '#ff5a36' },
-        { id: 'snare', name: '스네어',    col: '#fbbf24' },
-        { id: 'hat',   name: '하이햇',    col: '#38bdf8' },
-        { id: 'clap',  name: '클랩',     col: '#a78bfa' },
-        { id: 'bass',  name: '신스 베이스', col: '#2dd4bf' }
-      ];
-      const PRESETS = {
-        hiphop: {
-          bpm: 94,
-          kick:  [1,0,0,0, 0,0,1,0, 1,0,1,0, 0,0,0,0],
-          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
-          hat:   [1,0,1,0, 1,0,1,1, 1,0,1,0, 1,1,1,0],
-          clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
-          bass:  [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,1,0]
-        },
-        house: {
-          bpm: 124,
-          kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
-          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
-          hat:   [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,1],
-          clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
-          bass:  [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,1,0,0]
-        },
-        lofi: {
-          bpm: 84,
-          kick:  [1,0,0,0, 0,0,0,1, 0,0,1,0, 0,0,0,0],
-          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
-          hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
-          clap:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0],
-          bass:  [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,1,0]
-        }
-      };
-
-      const pattern = Object.fromEntries(TRACKS.map((t) => [t.id, new Uint8Array(16)]));
-      const seqEl = document.getElementById('seq');
-      const playBtn = document.getElementById('btn-play');
-      const bpmIn = document.getElementById('bpm');
-      const bpmVal = document.getElementById('bpm-val');
-      const stepRead = document.getElementById('step-read');
-
-      let ac = null, playing = false, step = 0, timer = null;
-      const pads = {};
-
-      function getAC() {
-        if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-        if (ac.state === 'suspended') ac.resume();
-        return ac;
-      }
-
-      function noiseBuf(ctx, dur) {
-        const len = Math.floor(ctx.sampleRate * dur);
-        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-        const d = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-        return buf;
-      }
-
-      function trigger(id, stepIdx, when) {
-      const ctx = getAC();
-      const now = when ?? ctx.currentTime;
-        if (id === 'kick') {
-          const osc = ctx.createOscillator(), g = ctx.createGain();
-          osc.frequency.setValueAtTime(155, now);
-          osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
-          g.gain.setValueAtTime(0.55, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-          osc.connect(g).connect(ctx.destination);
-          osc.start(now); osc.stop(now + 0.3);
-        } else if (id === 'snare') {
-          const src = ctx.createBufferSource(); src.buffer = noiseBuf(ctx, 0.16);
-          const flt = ctx.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.value = 900;
-          const g = ctx.createGain(); g.gain.setValueAtTime(0.28, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-          src.connect(flt).connect(g).connect(ctx.destination); src.start(now);
-        } else if (id === 'hat') {
-          const src = ctx.createBufferSource(); src.buffer = noiseBuf(ctx, 0.06);
-          const flt = ctx.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.value = 6500;
-          const g = ctx.createGain(); g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-          src.connect(flt).connect(g).connect(ctx.destination); src.start(now);
-        } else if (id === 'clap') {
-          const src = ctx.createBufferSource(); src.buffer = noiseBuf(ctx, 0.12);
-          const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 1800;
-          const g = ctx.createGain(); g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-          src.connect(flt).connect(g).connect(ctx.destination); src.start(now);
-        } else if (id === 'bass') {
-          const notes = [65.41, 73.42, 82.41, 98.00];
-          const osc = ctx.createOscillator(), g = ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(notes[Math.floor(stepIdx / 4) % notes.length], now);
-          const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 420;
-          g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-          osc.connect(flt).connect(g).connect(ctx.destination); osc.start(now); osc.stop(now + 0.24);
-        }
-      }
-
-      TRACKS.forEach((t) => {
-        const row = document.createElement('div');
-        row.className = 'track';
-        row.style.setProperty('--t-col', t.col);
-        const lbl = document.createElement('span');
-        lbl.className = 't-label';
-        lbl.textContent = t.name;
-        row.appendChild(lbl);
-        pads[t.id] = [];
-        for (let i = 0; i < 16; i++) {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'pad';
-          b.setAttribute('aria-label', `${t.name} ${i + 1}번 스텝`);
-        b.setAttribute('aria-pressed', 'false');
-          b.addEventListener('click', () => {
-            getAC();
-            pattern[t.id][i] = pattern[t.id][i] ? 0 : 1;
-            b.classList.toggle('is-on', Boolean(pattern[t.id][i]));
-          b.setAttribute('aria-pressed', String(Boolean(pattern[t.id][i])));
-            if (pattern[t.id][i]) trigger(t.id, i);
-          });
-          row.appendChild(b);
-          pads[t.id].push(b);
-        }
-        seqEl.appendChild(row);
-      });
-
-      function syncPads() {
-        TRACKS.forEach((t) => {
-          for (let i = 0; i < 16; i++) {
-          pads[t.id][i].classList.toggle('is-on', Boolean(pattern[t.id][i]));
-          pads[t.id][i].setAttribute('aria-pressed', String(Boolean(pattern[t.id][i])));
-        }
-        });
-      }
-
-      function loadPreset(k) {
-        const p = PRESETS[k];
-        bpmIn.value = String(p.bpm); bpmVal.textContent = String(p.bpm);
-        TRACKS.forEach((t) => { for (let i = 0; i < 16; i++) pattern[t.id][i] = p[t.id][i]; });
-        syncPads();
-      }
-
-      // 소리는 오디오 시계로 조금 앞서 예약한다 (setInterval만 쓰면 박자가 흔들린다)
-    let nextAt = 0, shown = [];
-    const stepDur = () => 60 / Number(bpmIn.value) / 4;
-    function schedule() {
-      const ahead = document.hidden ? 1.3 : 0.12; // 가려진 탭은 타이머가 1초에 한 번만 돈다
-      if (nextAt < ac.currentTime) nextAt = ac.currentTime + 0.05;
-      while (nextAt < ac.currentTime + ahead) {
-        const s = step, at = nextAt;
-        TRACKS.forEach((t) => { if (pattern[t.id][s]) trigger(t.id, s, at); });
-        shown.push([at, s]);
-        nextAt += stepDur();
-        step = (step + 1) % 16;
-      }
-    }
-    function drawStep() {
-      if (!playing) return;
-      let now = -1;
-      while (shown.length && shown[0][0] <= ac.currentTime) now = shown.shift()[1];
-      if (now >= 0) {
-        TRACKS.forEach((t) => pads[t.id].forEach((el, i) => el.classList.toggle('is-now', i === now)));
-        stepRead.textContent = `STEP ${String(now + 1).padStart(2, '0')} / 16`;
-      }
-      requestAnimationFrame(drawStep);
-    }
-
-      function start() {
-        getAC();
-        playing = true;
-        playBtn.classList.add('is-on');
-        playBtn.textContent = '정지 ■';
-        step = 0; shown = [];
-      nextAt = ac.currentTime + 0.05;
-      schedule();
-      timer = setInterval(schedule, 25);
-      requestAnimationFrame(drawStep);
-      }
-      function stop() {
-        playing = false;
-        clearInterval(timer);
-        playBtn.classList.remove('is-on');
-        playBtn.textContent = '재생 ▶';
-        TRACKS.forEach((t) => pads[t.id].forEach((el) => el.classList.remove('is-now')));
-      }
-
-      playBtn.addEventListener('click', () => (playing ? stop() : start()));
-      bpmIn.addEventListener('input', () => {
-        bpmVal.textContent = bpmIn.value;
-      });
-      document.querySelectorAll('[data-pre]').forEach((b) => b.addEventListener('click', () => loadPreset(b.dataset.pre)));
-      document.getElementById('btn-rand').addEventListener('click', () => {
-        TRACKS.forEach((t) => {
-          const prob = t.id === 'hat' ? 0.55 : (t.id === 'kick' ? 0.32 : 0.22);
-          for (let i = 0; i < 16; i++) pattern[t.id][i] = Math.random() < prob ? 1 : 0;
-        });
-        syncPads();
-      });
-      document.getElementById('btn-clear').addEventListener('click', () => {
-        TRACKS.forEach((t) => pattern[t.id].fill(0));
-        syncPads();
-      });
-
-      loadPreset('hiphop');
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+  <dialog class="beats" id="beats" aria-label="시작 비트">
+    <h2>어떤 비트로 시작할까요?</h2>
+    <div id="beat-list"></div>
+    <button class="mini" id="b-shut" type="button">닫기</button>
+  </dialog>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

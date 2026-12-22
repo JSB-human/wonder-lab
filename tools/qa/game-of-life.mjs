@@ -1,0 +1,15 @@
+export async function play({ page, check, mobile, shot }) {
+  const s = () => page.evaluate(() => window.__lab.s), b = await page.locator('#gl').boundingBox(), at = (fx, fy) => [b.x + b.width * fx, b.y + b.height * fy];
+  check((await s()).gl, 'WebGL'); const p0 = (await s()).pop; await page.click('#run'); const p1 = (await s()).pop;
+  if (mobile) await page.touchscreen.tap(...at(0.3, 0.3)); else await page.mouse.click(...at(0.3, 0.3)); await page.waitForTimeout(150); check((await s()).pop > p1, `물방울 떨어뜨리기 ${p0} ${p1}`); await shot('drop');
+  await page.click('#run'); await page.waitForTimeout(3500); check((await s()).gen > 30, '세대 진행'); await shot('run');
+  const g = await page.locator('#graph').boundingBox(), gen = (await s()).gen; await page.mouse.click(g.x + g.width * 0.08, g.y + 10); check((await s()).gen < gen && !(await s()).running, '되감기'); await page.click('#fwd');
+  await page.click('.slide:nth-child(4)'); if (mobile) await page.touchscreen.tap(...at(0.5, 0.55)); else { await page.mouse.move(...at(0.62, 0.3)); await page.waitForTimeout(300); await shot('pip'); await page.mouse.click(...at(0.62, 0.3)); }
+  const r = await page.evaluate(() => { const L = window.__lab, o = {}, set = () => { const c = L.cells(), x = Math.min(...c.map((p) => p[0])), y = Math.min(...c.map((p) => p[1])); return { k: c.map((p) => `${p[0] - x},${p[1] - y}`).sort().join(' '), x, y }; };
+    L.run(false); L.rule(0); const t = (i, n) => { L.wipe(); L.drop(i, 256, 256); const a = set(); L.adv(n); return [a, set()]; };
+    let [a, z] = t(1, 40); o.glider = a.k === z.k && Math.abs(z.x - a.x) === 10 && Math.abs(z.y - a.y) === 10; [a, z] = t(3, 3); o.pulsar = a.k === z.k && L.s.pop === 48; [a, z] = t(4, 15); o.penta = a.k === z.k; [a, z] = t(5, 20); o.lwss = a.k === z.k && Math.abs(z.x - a.x) === 10;
+    L.wipe(); L.drop(2, 256, 256); const p = L.s.pop; L.adv(30); o.gun = p === 36 && L.s.pop === 41; L.wipe(); L.drop(8, 256, 256); L.adv(129); o.die1 = L.s.pop > 0; L.adv(1); o.die = L.s.pop === 0; L.wipe(); L.drop(6, 256, 256); L.adv(200); o.rpent = L.s.pop; const t0 = performance.now(); L.adv(100); o.ms = +((performance.now() - t0) / 100).toFixed(2); L.rule(1); L.wipe(); L.drop(10, 256, 256); L.adv(12); o.repl = L.s.pop === 24; L.rule(0); return o; });
+  check(['glider', 'pulsar', 'penta', 'lwss', 'gun', 'die1', 'die', 'repl'].every((k) => r[k]), `무늬 검증 ${JSON.stringify(r)}`); console.log('game-of-life', mobile ? 'mobile' : 'pc', JSON.stringify(r));
+  await page.evaluate(() => { const L = window.__lab; L.wipe(); for (let i = 0; i < 26; i++) L.drop(0, 256 + Math.cos(i * 2.4) * i * 7, 256 + Math.sin(i * 2.4) * i * 7); L.cam.tz = 0; L.run(true); }); await page.mouse.move(...at(0.5, 0.5)); await page.mouse.wheel(0, 10); await page.click('#spd'); await page.waitForTimeout(2500); await shot('wide'); check((await s()).found > 0, `도감 ${(await s()).found}`);
+  if (mobile) { await page.click('#more'); await page.waitForTimeout(200); await shot('dex'); await page.click('#shut'); }
+}

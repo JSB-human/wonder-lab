@@ -122,7 +122,7 @@ const bins = new Float32Array(4096); let held = null;
 function spectrum({ lo = 80, hi = 8000, an = player.anL, marks = [], col = HOT, x0 = 36, x1 = W - 16, y0 = 24, y1 = H - (H < 300 ? 54 : 34), label } = {}) {
   const fx = (f) => lerp(x0, x1, Math.log(f / lo) / Math.log(hi / lo));
   g.strokeStyle = GR; g.lineWidth = 1; for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) if (f >= lo && f <= hi) { g.beginPath(); g.moveTo(fx(f), y0); g.lineTo(fx(f), y1); g.stroke(); text(f >= 1000 ? `${f / 1000}k` : f, fx(f), y1 + 17, '#aab5ac', 12); }
-  text('Hz', x1, y1 + 17, '#aab5ac', 12, 'right');
+  text('Hz', x0 - 6, y1 + 17, '#aab5ac', 12, 'right');
   if (an && on()) { an.getFloatFrequencyData(bins); held = Float32Array.from(bins); }
   if (held) {
     const hz = audio.ctx.sampleRate / 8192; g.fillStyle = col; const steps = Math.floor(x1 - x0);

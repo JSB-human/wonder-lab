@@ -1,0 +1,13 @@
+export async function play({ page, check, mobile, shot }) {
+  const S = () => page.evaluate(() => __lab.state()), hit = (i) => page.locator('#board button').nth(i).click();
+  let s = await S(); check(s.min === 1 && s.lit.filter(Boolean).length === 5, '첫 판은 한 번'); await hit(4); await page.waitForTimeout(2500); s = await S(); check(s.done, '가운데를 누르면 끝'); check(await page.locator('.stars .on').count() === 3, '별 셋'); await shot('clear');
+  await page.locator('#c-acts button').first().click(); s = await S(); check(s.night === 1 && !s.done, '다음 밤');
+  const a = s.lit.join(); await hit(0); check((await S()).lit.join() !== a, '누르면 바뀐다'); await page.locator('#b-undo').click(); s = await S(); check(s.lit.join() === a && s.moves === 0, '물리기');
+  // 정답 검산: 25판 모두 최소 횟수가 목표와 같고, 작은 판은 전수 조사와 일치
+  const all = await page.evaluate(() => __lab.all()); const off = all.filter((q) => q[2] !== q[3]); check(off.length === 0, `목표와 다른 판 ${JSON.stringify(off)}`);
+  const brute = await page.evaluate(async () => { const { neighbors, solver } = await import('./solve.js'); let bad = 0; for (const map of [['ooo', 'ooo', 'ooo'], ['..oo', '.ooo', 'oooo', 'oooo'], ['oooo', 'oooo', 'oooo', 'oooo']]) { const { near } = neighbors(map), f = solver(near), n = near.length, best = new Map(), m = near.map((v) => v.reduce((q, j) => q | (1 << j), 0)); for (let x = 0; x < 1 << n; x++) { let g = 0, k = 0; for (let i = 0; i < n; i++) if ((x >> i) & 1) { g ^= m[i]; k++; } if (!(best.get(g) <= k)) best.set(g, k); } let t = 0; for (const [g, k] of best) { if (t++ % 37) continue; if (f([...Array(n).keys()].map((i) => (g >> i) & 1)).length !== k) bad++; } } return bad; }); check(brute === 0, `전수 조사 불일치 ${brute}`);
+  await page.evaluate(() => __lab.load(2, 3)); await page.waitForTimeout(600); await shot('twin'); await page.locator('#b-hint').click(); for (let k = 0; k < 12; k++) { const sol = await page.evaluate(() => __lab.solve()); if (!sol.length) break; await hit(sol[0]); } s = await S(); check(s.done && s.moves === s.min, `최소로 풀림 ${s.moves}/${s.min}`); await page.waitForTimeout(2400); check(await page.locator('.stars .on').count() === 2, '도움을 받으면 별 둘');
+  await page.evaluate(() => __lab.load(4, 4)); await page.waitForTimeout(700); await shot('tower'); await page.evaluate(() => __lab.load(3, 2)); await page.waitForTimeout(700); await shot('flat');
+  const w = await page.evaluate(() => [JSON.parse(localStorage['wonderlab:v1'])['lights-out'].best.wins, +localStorage.wl_lo_wins]); check(w[0] === 2 && w[1] === 2, `기록 ${w}`);
+  await page.locator('#b-list').click(); await page.waitForTimeout(200); await shot('sheet'); await page.locator('#rand button').nth(1).click(); s = await S(); check(s.lit.length === 25 && s.home === -1, '아무 집');
+}

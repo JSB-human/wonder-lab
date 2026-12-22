@@ -34,7 +34,7 @@ h2 { font: 600 27px/1.25 "Hahmlet", serif; margin-top: 6px !important; }
 .dots { position: relative; height: 62px; border-bottom: 1px solid var(--k-line); }
 .dots::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px solid var(--k-ink); }
 .dots i { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: var(--wall); margin-left: -5px; }
-.plan { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; height: 64px; padding-left: 304px; min-width: 0; }
+.plan { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; height: 64px; padding-left: 364px; min-width: 0; }
 .plan .k-strip { flex: 1; gap: 6px; }
 .plan .k-btn { background: rgba(28, 19, 11, .78); color: #f4eee1; border-color: rgba(244, 238, 225, .28); }
 .plan__step { font-size: 24px; width: 44px; padding: 0 0 4px; flex: none; }

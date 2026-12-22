@@ -3,70 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>네온 피아노 롤 작곡기 — 이상한 실험실</title>
+<title>네온 피아노 롤 스튜디오 AAA — 이상한 실험실</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{background:#060914;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 10px 84px}
-  h1{font-size:20px;font-weight:900;margin-bottom:6px}
-  .sub{font-size:12px;color:#94a3b8;margin-bottom:12px}
-  .grid{width:min(620px,96vw);display:grid;grid-template-columns:repeat(16,1fr);gap:3px;background:#0e1526;padding:8px;border-radius:14px;border:1px solid rgba(255,255,255,.14)}
-  .c{aspect-ratio:1/1.2;border:none;border-radius:4px;background:#192338;cursor:pointer}
+  h1{font-size:20px;font-weight:900;margin-bottom:4px}
+  .sub{font-size:12px;color:#94a3b8;margin-bottom:12px;text-align:center}
+  .grid{width:min(640px,96vw);display:grid;grid-template-columns:repeat(16,1fr);gap:3px;background:#0e1526;padding:8px;border-radius:14px;border:1px solid rgba(56,189,248,.28)}
+  .c{aspect-ratio:1/1.2;border:none;border-radius:4px;background:#192338;cursor:pointer;transition:.08s}
   .c.on{background:#38bdf8;box-shadow:0 0 10px #38bdf8}
   .c.cur{outline:2px solid #fde047}
-  .bar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center}
-  button.b{background:#152038;color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 14px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
+  .bar{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+  button.b{background:#152038;color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
   button.b.on{background:#22c55e;color:#052e16}
 </style>
 </head>
 <body>
-<h1>네온 피아노 롤 작곡기 (8×16)</h1>
-<p class="sub">펜타토닉 8음계 그리드를 찍어 나만의 신스 멜로디 루프를 작곡하세요</p>
+<h1>네온 피아노 롤 스튜디오 AAA</h1>
+<p class="sub">3가지 신스 음색 · BPM 템포 · 3곡 프리셋으로 나만의 루프를 작곡하세요</p>
 <div class="grid" id="grid"></div>
 <div class="bar">
   <button class="b on" id="b-play">▶ 재생</button>
-  <button class="b" id="b-rand">🎲 랜덤 멜로디</button>
+  <button class="b" id="b-inst">🎹 음색: 신스 리드</button>
+  <button class="b" id="b-bpm">⏱️ 120 BPM</button>
+  <button class="b" id="b-song">🎵 프리셋: 별빛</button>
+  <button class="b" id="b-rand">🎲 랜덤</button>
   <button class="b" id="b-clr">🗑 비우기</button>
 </div>
 <script>
 const FREQS = [659.3, 587.3, 523.3, 440.0, 392.0, 329.6, 293.7, 261.6];
+const INSTS = [['신스 리드','triangle'],['8비트 칩튠','square'],['부드러운 벨','sine']];
+const SONGS = [
+  ['별빛', [[7,0],[5,2],[4,4],[2,6],[0,8],[2,10],[4,12],[5,14]]],
+  ['사이버 펑크', [[7,0],[7,2],[4,3],[5,4],[7,6],[2,8],[4,10],[5,12],[4,14],[2,15]]],
+  ['로파이 칠', [[7,0],[5,0],[4,4],[2,4],[6,8],[4,8],[5,12],[3,12]]]
+];
 const mat = Array.from({ length: 8 }, () => new Array(16).fill(0));
 const grid = document.getElementById('grid');
-let step = 0, timer = null, ac = null;
+let step = 0, timer = null, ac = null, instIdx = 0, bpm = 120, songIdx = 0;
 
 function tone(f) {
   if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
   const o = ac.createOscillator(), g = ac.createGain();
-  o.type = 'triangle'; o.frequency.value = f;
-  g.gain.setValueAtTime(0.11, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.16);
-  o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.17);
+  o.type = INSTS[instIdx][1]; o.frequency.value = f;
+  g.gain.setValueAtTime(0.11, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.18);
+  o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.19);
 }
 function draw() {
   grid.innerHTML = '';
   for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) {
     const b = document.createElement('button');
     b.className = 'c' + (mat[r][c] ? ' on' : '') + (timer && c === step ? ' cur' : '');
+    if (mat[r][c]) b.style.background = `hsl(${190 + r * 18},90%,60%)`;
     b.onclick = () => { mat[r][c] ^= 1; if (mat[r][c]) tone(FREQS[r]); draw(); };
     grid.appendChild(b);
   }
 }
-function randomize() {
+function loadSong(idx) {
   for (let r = 0; r < 8; r++) mat[r].fill(0);
-  for (let c = 0; c < 16; c++) if (Math.random() < 0.72) mat[Math.floor(Math.random() * 8)][c] = 1;
+  SONGS[idx][1].forEach(([r, c]) => { mat[r][c] = 1; });
   draw();
+}
+function startTimer() {
+  clearInterval(timer);
+  timer = setInterval(() => {
+    for (let r = 0; r < 8; r++) if (mat[r][step]) tone(FREQS[r]);
+    draw(); step = (step + 1) % 16;
+  }, 60000 / bpm / 2);
 }
 
 document.getElementById('b-play').onclick = (e) => {
   if (timer) { clearInterval(timer); timer = null; e.currentTarget.textContent = '▶ 재생'; draw(); return; }
-  e.currentTarget.textContent = '⏹ 정지';
-  timer = setInterval(() => {
-    for (let r = 0; r < 8; r++) if (mat[r][step]) tone(FREQS[r]);
-    draw(); step = (step + 1) % 16;
-  }, 160);
+  e.currentTarget.textContent = '⏹ 정지'; startTimer();
 };
-document.getElementById('b-rand').onclick = randomize;
+document.getElementById('b-inst').onclick = (e) => { instIdx = (instIdx + 1) % INSTS.length; e.currentTarget.textContent = '🎹 음색: ' + INSTS[instIdx][0]; };
+document.getElementById('b-bpm').onclick = (e) => { bpm = bpm === 120 ? 148 : bpm === 148 ? 92 : 120; e.currentTarget.textContent = `⏱️ ${bpm} BPM`; if (timer) startTimer(); };
+document.getElementById('b-song').onclick = (e) => { songIdx = (songIdx + 1) % SONGS.length; e.currentTarget.textContent = '🎵 프리셋: ' + SONGS[songIdx][0]; loadSong(songIdx); };
+document.getElementById('b-rand').onclick = () => { for (let r = 0; r < 8; r++) mat[r].fill(0); for (let c = 0; c < 16; c++) if (Math.random() < 0.72) mat[Math.floor(Math.random() * 8)][c] = 1; draw(); };
 document.getElementById('b-clr').onclick = () => { for (let r = 0; r < 8; r++) mat[r].fill(0); draw(); };
-randomize();
+loadSong(0);
 </script>
 <script src="../hub-back.js"></script>
 </body>

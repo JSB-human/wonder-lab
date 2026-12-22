@@ -28,7 +28,7 @@ h1 { font-size: 24px; letter-spacing: -.02em; color: #35240f; transition: color 
 .found b { font-family: "Gowun Batang", serif; font-size: 18px; display: block; }
 .found.is-on { opacity: 1; transform: translate(-50%, 0); }
 
-.shelf { position: fixed; z-index: 3; right: 20px; left: 322px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 10px; align-items: flex-end; justify-content: flex-end; }
+.shelf { position: fixed; z-index: 3; right: 20px; left: 358px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 10px; align-items: flex-end; justify-content: flex-end; }
 .jars { display: grid; grid-template-columns: repeat(18, minmax(0, 50px)); gap: 2px; }
 .jar { position: relative; height: 66px; padding: 0; border: 0; background: none; cursor: pointer; font-size: 13px; line-height: 1; color: #2c1a0a; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; white-space: nowrap; transition: transform .15s; touch-action: manipulation; }
 .jar span { background: rgba(251, 243, 223, .94); padding: 3px 4px; border-radius: 2px; min-width: 36px; }
@@ -61,14 +61,14 @@ body.is-night h1 { color: #f4e4c4; }
   .top nav { width: 100%; flex-wrap: nowrap; gap: 5px; }
   .top .tool { flex: 1; padding: 0 4px; font-size: 14px; }
   .pop { right: 10px; top: calc(86px + env(safe-area-inset-top, 0px)); }
-  .shelf { left: 6px; right: 6px; bottom: var(--k-dock); display: block; }
-  .jars { grid-template-columns: repeat(9, 1fr); gap: 3px 0; }
+  .shelf { left: 6px; right: 6px; bottom: var(--k-dock); display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px 0; align-items: end; justify-items: stretch; }
+  .jars { display: contents; }
   .jar { height: 52px; font-size: 12px; gap: 3px; }
   .jar span { padding: 2px 3px; min-width: 32px; }
   .jar i { width: 25px; height: 27px; }
   .jar[aria-pressed="true"] { transform: translateY(-3px); }
-  .brush { position: fixed; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .brush { order: 2; width: 38px; height: 44px; justify-self: center; border-radius: 6px; }
   #book-list { columns: 1; }
   .quest { font-size: 14px; padding-top: 7px; padding-bottom: 8px; }
 }
-@media (max-width: 384px) { .brush { width: 40px; height: 40px; right: 6px; } }
+

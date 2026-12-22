@@ -3,71 +3,132 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>블랙홀 중력렌즈 시뮬레이터 — 이상한 실험실</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<title>블랙홀 중력렌즈 (가르강튀아 AAA) — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{background:#020308;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none}
+  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
   .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{pointer-events:auto;background:rgba(8,10,18,.84);backdrop-filter:blur(10px);border:1px solid rgba(255,180,90,.24);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900;color:#fbbf24}
-  .sub{font-size:11px;color:#cbd5e1}
-  button{pointer-events:auto;background:#1e140c;color:#fde68a;border:1px solid rgba(251,191,36,.35);border-radius:10px;padding:7px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
+  .card{pointer-events:auto;background:rgba(8,10,18,.84);backdrop-filter:blur(12px);border:1px solid rgba(251,191,36,.28);border-radius:14px;padding:10px 14px}
+  h1{font-size:17px;font-weight:900;color:#fde68a}
+  .sub{font-size:11px;color:#cbd5e1;margin-top:2px}
+  .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
+  button{background:rgba(28,20,14,.9);color:#fde68a;border:1px solid rgba(251,191,36,.35);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
+  button.on{background:#f59e0b;color:#1c1917;border-color:#fde047}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div class="hud">
-  <div class="card"><h1>블랙홀 중력렌즈 시뮬레이터</h1><p class="sub">블랙홀을 드래그해 은하 별빛이 아인슈타인 링으로 휘어지는 모습을 관찰하세요</p></div>
-  <button id="b-mass">질량: 1× 태양</button>
+  <div class="card">
+    <h1>블랙홀 중력렌즈 (가르강튀아 AAA)</h1>
+    <p class="sub" id="st">빈 우주를 탭해 별을 던져 블랙홀에 빨려드는 조석 파괴를 관찰하세요</p>
+  </div>
+  <div class="btns">
+    <button id="b-mass">질량: 1.0× M☉</button>
+    <button id="b-dop" class="on">도플러 편이: ON</button>
+    <button id="b-feed">🌟 별 10개 투하</button>
+    <button id="b-tilt">시점 기울기</button>
+  </div>
 </div>
 <script>
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, bx = 0, by = 0, mass = 1, stars = [], disk = [], drag = false;
+let W = 0, H = 0, bx = 0, by = 0, mass = 1, tilt = 0.28, doppler = true, eaten = 0;
+let stars = [], disk = [], prey = [], sparks = [];
 
 function resize() {
   W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
   bx = W / 2; by = H / 2;
-  stars = Array.from({ length: 340 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + 0.5, c: Math.random() < 0.3 ? '#93c5fd' : '#fff' }));
-  disk = Array.from({ length: 240 }, () => ({ a: Math.random() * 6.28, r: 46 + Math.random() * 95, s: 0.015 + Math.random() * 0.03, h: 20 + Math.random() * 28 }));
+  stars = Array.from({ length: 420 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.5 + 0.4, c: Math.random() < 0.25 ? '#93c5fd' : '#fff' }));
+  disk = Array.from({ length: 480 }, () => ({ a: Math.random() * 6.28, r: 48 + Math.pow(Math.random(), 1.3) * 140, s: 0.014 + Math.random() * 0.028, sz: Math.random() * 2.2 + 0.8 }));
 }
-cv.addEventListener('pointerdown', (e) => { drag = true; bx = e.clientX; by = e.clientY; });
-cv.addEventListener('pointermove', (e) => { if (drag) { bx = e.clientX; by = e.clientY; } });
-cv.addEventListener('pointerup', () => { drag = false; });
+function spawnPrey(x, y) {
+  const dx = bx - x, dy = by - y, d = Math.hypot(dx, dy) + 1;
+  // Launch tangentially so it spirals in!
+  prey.push({ x, y, vx: (-dy / d) * 4.2 + (Math.random() - 0.5), vy: (dx / d) * 4.2 + (Math.random() - 0.5), c: `hsl(${190 + Math.random() * 160},95%,75%)`, trail: [] });
+}
+cv.addEventListener('pointerdown', (e) => spawnPrey(e.clientX, e.clientY));
 
 function loop() {
-  ctx.fillStyle = '#020308'; ctx.fillRect(0, 0, W, H);
-  const er = 44 * mass;
+  ctx.fillStyle = 'rgba(2,3,8,0.34)'; ctx.fillRect(0, 0, W, H);
+  const er = 46 * mass;
 
-  // Gravitationally lensed background stars
+  // Background stars with Einstein Ring lensing
   for (const s of stars) {
     const dx = s.x - bx, dy = s.y - by, d = Math.hypot(dx, dy) + 1;
-    const shift = (er * er) / (d + 18);
+    const shift = (er * er * 1.15) / (d + 16);
     const lx = s.x + (dx / d) * shift, ly = s.y + (dy / d) * shift;
-    if (Math.hypot(lx - bx, ly - by) < er * 0.85) continue;
+    if (Math.hypot(lx - bx, ly - by) < er * 0.84) continue;
     ctx.fillStyle = s.c;
-    ctx.beginPath(); ctx.arc(lx, ly, s.r * Math.min(2.4, 1 + shift / 38), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(lx, ly, s.r * Math.min(2.6, 1 + shift / 36), 0, Math.PI * 2); ctx.fill();
   }
 
-  // Accretion disk
+  // Back half of gravitational-bent upper/lower halo (Gargantua signature!)
+  const halo = ctx.createRadialGradient(bx, by, er * 0.85, bx, by, er * 2.1);
+  halo.addColorStop(0, 'rgba(255,230,170,0.75)'); halo.addColorStop(0.28, 'rgba(249,115,22,0.38)'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(bx, by, er * 2.1, 0, Math.PI * 2); ctx.fill();
+
+  // Back accretion disk
   for (const p of disk) {
-    p.a += p.s * (100 / p.r);
-    const rx = p.r * mass, ry = p.r * 0.34 * mass;
-    const x = bx + Math.cos(p.a) * rx, y = by + Math.sin(p.a) * ry;
-    ctx.fillStyle = `hsla(${p.h}, 95%, ${65 - (p.r - 46) * 0.25}%, 0.78)`;
-    ctx.fillRect(x, y, 3, 2);
+    p.a += p.s * (90 / p.r);
+    if (Math.sin(p.a) > 0) continue;
+    const x = bx + Math.cos(p.a) * p.r * mass;
+    const y = by + Math.sin(p.a) * p.r * tilt * mass - Math.abs(Math.sin(p.a)) * (er * 0.55) * (70 / p.r);
+    const leftSide = Math.cos(p.a) < 0;
+    ctx.fillStyle = doppler && leftSide ? 'rgba(186,230,253,0.75)' : `hsla(${28 + (p.r - 48) * 0.12},95%,68%,0.75)`;
+    ctx.fillRect(x, y, p.sz * 1.6, p.sz);
   }
 
-  // Photon ring & Event Horizon
-  const g = ctx.createRadialGradient(bx, by, er * 0.65, bx, by, er * 1.45);
-  g.addColorStop(0, '#000'); g.addColorStop(0.55, '#000'); g.addColorStop(0.68, '#fb923c'); g.addColorStop(0.8, 'rgba(251,191,36,0.3)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, er * 1.45, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(bx, by, er * 0.72, 0, Math.PI * 2); ctx.fill();
+  // Event horizon black core + crisp photon sphere
+  ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(bx, by, er * 0.82, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(254,240,138,0.85)'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.arc(bx, by, er * 0.86, 0, Math.PI * 2); ctx.stroke();
+
+  // Front accretion disk
+  for (const p of disk) {
+    if (Math.sin(p.a) <= 0) continue;
+    const x = bx + Math.cos(p.a) * p.r * mass;
+    const y = by + Math.sin(p.a) * p.r * tilt * mass;
+    const leftSide = Math.cos(p.a) < 0;
+    ctx.fillStyle = doppler && leftSide ? 'rgba(224,242,254,0.92)' : `hsla(${34 + (p.r - 48) * 0.1},98%,72%,0.88)`;
+    ctx.fillRect(x, y, p.sz * 2.1, p.sz * 1.1);
+  }
+
+  // Orbiting / Swallowed Stars (Tidal disruption)
+  for (let i = prey.length - 1; i >= 0; i--) {
+    const o = prey[i], dx = bx - o.x, dy = by - o.y, d2 = dx * dx + dy * dy + 80, d = Math.sqrt(d2);
+    const f = (1600 * mass) / d2;
+    o.vx += (dx / d) * f; o.vy += (dy / d) * f;
+    o.vx *= 0.996; o.vy *= 0.996;
+    o.x += o.vx; o.y += o.vy;
+    o.trail.push([o.x, o.y]); if (o.trail.length > 26) o.trail.shift();
+    ctx.strokeStyle = o.c; ctx.lineWidth = 2.2;
+    ctx.beginPath(); o.trail.forEach(([tx, ty], k) => k === 0 ? ctx.moveTo(tx, ty) : ctx.lineTo(tx, ty)); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(o.x, o.y, 3.5, 0, Math.PI * 2); ctx.fill();
+    if (d < er * 0.9) {
+      eaten++; document.getElementById('st').textContent = `삼킨 별: ${eaten}개 · 사건의 지평선 반지름 ${Math.round(er)}km (가상)`;
+      for (let k = 0; k < 14; k++) {
+        const a = Math.random() * 6.28, sp = 2 + Math.random() * 5;
+        sparks.push({ x: o.x, y: o.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: '#fde047' });
+      }
+      prey.splice(i, 1);
+    }
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const sp = sparks[i]; sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.04;
+    ctx.fillStyle = sp.c; ctx.globalAlpha = Math.max(0, sp.life);
+    ctx.fillRect(sp.x, sp.y, 2.5, 2.5);
+    if (sp.life <= 0) sparks.splice(i, 1);
+  }
+  ctx.globalAlpha = 1;
   requestAnimationFrame(loop);
 }
 
-document.getElementById('b-mass').onclick = (e) => { mass = mass === 1 ? 1.5 : mass === 1.5 ? 0.7 : 1; e.currentTarget.textContent = `질량: ${mass}×`; };
+document.getElementById('b-mass').onclick = (e) => { mass = mass === 1 ? 1.45 : mass === 1.45 ? 0.72 : 1; e.currentTarget.textContent = `질량: ${mass.toFixed(1)}× M☉`; };
+document.getElementById('b-dop').onclick = (e) => { doppler = !doppler; e.currentTarget.textContent = '도플러 편이: ' + (doppler ? 'ON' : 'OFF'); e.currentTarget.classList.toggle('on', doppler); };
+document.getElementById('b-feed').onclick = () => { for (let i = 0; i < 10; i++) spawnPrey(Math.random() * W, Math.random() * H); };
+document.getElementById('b-tilt').onclick = () => { tilt = tilt === 0.28 ? 0.55 : tilt === 0.55 ? 0.14 : 0.28; };
 window.addEventListener('resize', resize);
 resize(); loop();
 </script>

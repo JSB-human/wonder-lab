@@ -606,7 +606,7 @@ if (sh) {
 
 function layout(w, h) {
   const phone = w <= 720, top = phone ? 96 : 74;
-  const shelfTop = $('.shelf').getBoundingClientRect().top, brushTop = phone ? Infinity : $('#jars').getBoundingClientRect().top;
+  const shelfTop = $('.shelf').getBoundingClientRect().top, brushTop = phone ? $('.jar').getBoundingClientRect().top : $('#jars').getBoundingClientRect().top;
   const bottom = Math.min(shelfTop, brushTop) - (phone ? 12 : 30), qH = phone ? 44 : 50;
   tank = { x: phone ? 12 : Math.max(36, w * .05), y: top + qH, w: 0, h: 0 }; tank.w = w - tank.x * 2; tank.h = Math.max(120, bottom - tank.y);
   if (!phone && tank.w > tank.h * 2.05) { tank.w = tank.h * 2.05; tank.x = (w - tank.w) / 2; }

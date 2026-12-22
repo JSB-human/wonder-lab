@@ -3,36 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>네온 블록 테트리스 — 이상한 실험실</title>
+<title>네온 가이드라인 테트리스 AAA — 이상한 실험실</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#050814;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:12px 10px 80px}
-  .hud{width:260px;display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:13px;margin-bottom:8px}
-  canvas{background:#0a1022;border:1px solid rgba(56,189,248,.35);border-radius:12px}
-  .ctrls{display:grid;grid-template-columns:repeat(4,60px);gap:6px;margin-top:10px}
-  button{height:46px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#141d34;color:#fff;font:700 16px sans-serif;cursor:pointer}
-  button:active{background:#38bdf8;color:#050814}
+  body{background:#050814;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 10px 84px}
+  .wrap{display:flex;gap:12px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+  canvas#cv{background:#0a1022;border:1px solid rgba(56,189,248,.4);border-radius:14px;box-shadow:0 0 36px rgba(56,189,248,.14)}
+  .side{display:flex;flex-direction:column;gap:8px;width:110px}
+  .box{background:#0e1526;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px;text-align:center}
+  .box span{display:block;font-size:10px;color:#94a3b8;font-weight:700}
+  .box strong{font:700 16px "IBM Plex Mono",monospace;color:#38bdf8}
+  .ctrls{display:grid;grid-template-columns:repeat(5,56px);gap:6px;margin-top:12px}
+  button{height:46px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#141d34;color:#fff;font:700 14px sans-serif;cursor:pointer}
+  button.drop{background:#f43f5e;border-color:#fb7185}
+  button:active{transform:scale(.95)}
 </style>
 </head>
 <body>
-<div class="hud"><span>SCORE <strong id="sc">0</strong></span><span>LINES <strong id="ln">0</strong></span></div>
-<canvas id="cv" width="240" height="440"></canvas>
+<div class="wrap">
+  <canvas id="cv" width="240" height="432"></canvas>
+  <div class="side">
+    <div class="box"><span>NEXT</span><canvas id="nx" width="84" height="64"></canvas></div>
+    <div class="box"><span>HOLD (C)</span><canvas id="hd" width="84" height="64"></canvas></div>
+    <div class="box"><span>SCORE</span><strong id="sc">0</strong></div>
+    <div class="box"><span>LEVEL</span><strong id="lv">1</strong></div>
+    <div class="box"><span>LINES</span><strong id="ln">0</strong></div>
+  </div>
+</div>
 <div class="ctrls">
-  <button id="b-l">◀</button><button id="b-rot">↻</button><button id="b-r">▶</button><button id="b-d">▼</button>
+  <button id="b-l">◀</button><button id="b-rot">↻</button><button id="b-r">▶</button><button id="b-hold">HOLD</button><button id="b-drop" class="drop">⬇</button>
 </div>
 <script>
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-const C = 10, R = 18, SZ = 24; cv.height = R * SZ;
+const nxCtx = document.getElementById('nx').getContext('2d'), hdCtx = document.getElementById('hd').getContext('2d');
+const C = 10, R = 18, SZ = 24;
 const SHAPES = [[[1,1,1,1]], [[1,1],[1,1]], [[0,1,0],[1,1,1]], [[1,0,0],[1,1,1]], [[0,0,1],[1,1,1]], [[0,1,1],[1,1,0]], [[1,1,0],[0,1,1]]];
 const COLS = ['#38bdf8','#fbbf24','#a855f7','#3b82f6','#f97316','#22c55e','#f43f5e'];
-let board = Array.from({ length: R }, () => new Array(C).fill(0));
-let cur, score = 0, lines = 0;
+let board, cur, nextIdx = Math.floor(Math.random() * 7), holdIdx = -1, canHold = true, score = 0, lines = 0, lv = 1, ac = null;
 
-function spawn() {
-  const i = Math.floor(Math.random() * SHAPES.length);
-  cur = { m: SHAPES[i], c: COLS[i], x: 3, y: 0 };
-  if (collide(cur.m, cur.x, cur.y)) { board = Array.from({ length: R }, () => new Array(C).fill(0)); score = 0; lines = 0; }
+function beep(f, d = 0.06) {
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.09, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+  } catch {}
+}
+
+function reset() { board = Array.from({ length: R }, () => new Array(C).fill(0)); score = 0; lines = 0; lv = 1; holdIdx = -1; spawn(); }
+function spawn(idx = nextIdx) {
+  if (idx === nextIdx) nextIdx = Math.floor(Math.random() * SHAPES.length);
+  cur = { idx, m: SHAPES[idx], c: COLS[idx], x: 3, y: 0 };
+  canHold = true;
+  if (collide(cur.m, cur.x, cur.y)) reset();
+  drawMini(nxCtx, nextIdx); drawMini(hdCtx, holdIdx);
+}
+function drawMini(c2, idx) {
+  c2.clearRect(0, 0, 84, 64);
+  if (idx < 0) return;
+  const m = SHAPES[idx], s = 14, ox = (84 - m[0].length * s) / 2, oy = (64 - m.length * s) / 2;
+  c2.fillStyle = COLS[idx];
+  m.forEach((r, y) => r.forEach((v, x) => { if (v) c2.fillRect(ox + x * s + 1, oy + y * s + 1, s - 2, s - 2); }));
 }
 function collide(m, ox, oy) {
   for (let y = 0; y < m.length; y++) for (let x = 0; x < m[y].length; x++) {
@@ -42,36 +75,74 @@ function collide(m, ox, oy) {
   }
   return false;
 }
+function ghostY() { let y = cur.y; while (!collide(cur.m, cur.x, y + 1)) y++; return y; }
 function rotate(m) { return m[0].map((_, i) => m.map((r) => r[i]).reverse()); }
+
 function lock() {
   cur.m.forEach((row, y) => row.forEach((v, x) => { if (v && cur.y + y >= 0) board[cur.y + y][cur.x + x] = cur.c; }));
+  let cleared = 0;
   for (let y = R - 1; y >= 0; y--) {
-    if (board[y].every(Boolean)) { board.splice(y, 1); board.unshift(new Array(C).fill(0)); lines++; score += 100; y++; }
+    if (board[y].every(Boolean)) { board.splice(y, 1); board.unshift(new Array(C).fill(0)); cleared++; y++; }
   }
-  document.getElementById('sc').textContent = score; document.getElementById('ln').textContent = lines;
+  if (cleared) {
+    lines += cleared; score += [0, 100, 300, 500, 800][cleared] * lv; lv = 1 + Math.floor(lines / 8);
+    beep(540 + cleared * 140, 0.14);
+  } else beep(220, 0.04);
+  document.getElementById('sc').textContent = score;
+  document.getElementById('ln').textContent = lines;
+  document.getElementById('lv').textContent = lv;
   spawn();
 }
-function step() { if (!collide(cur.m, cur.x, cur.y + 1)) cur.y++; else lock(); draw(); }
+
 function draw() {
   ctx.fillStyle = '#0a1022'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  for (let x = 1; x < C; x++) { ctx.beginPath(); ctx.moveTo(x * SZ, 0); ctx.lineTo(x * SZ, cv.height); ctx.stroke(); }
+  for (let y = 1; y < R; y++) { ctx.beginPath(); ctx.moveTo(0, y * SZ); ctx.lineTo(cv.width, y * SZ); ctx.stroke(); }
+
+  // Ghost piece
+  const gy = ghostY();
+  ctx.strokeStyle = cur.c; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.45;
+  cur.m.forEach((row, y) => row.forEach((v, x) => { if (v) ctx.strokeRect((cur.x + x) * SZ + 2, (gy + y) * SZ + 2, SZ - 4, SZ - 4); }));
+  ctx.globalAlpha = 1;
+
   for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) if (board[y][x]) {
-    ctx.fillStyle = board[y][x]; ctx.fillRect(x * SZ + 1, y * SZ + 1, SZ - 2, SZ - 2);
+    ctx.fillStyle = board[y][x]; ctx.beginPath(); ctx.roundRect(x * SZ + 1, y * SZ + 1, SZ - 2, SZ - 2, 4); ctx.fill();
   }
   cur.m.forEach((row, y) => row.forEach((v, x) => {
-    if (v) { ctx.fillStyle = cur.c; ctx.fillRect((cur.x + x) * SZ + 1, (cur.y + y) * SZ + 1, SZ - 2, SZ - 2); }
+    if (v) { ctx.fillStyle = cur.c; ctx.beginPath(); ctx.roundRect((cur.x + x) * SZ + 1, (cur.y + y) * SZ + 1, SZ - 2, SZ - 2, 4); ctx.fill(); }
   }));
 }
+
 function move(dx) { if (!collide(cur.m, cur.x + dx, cur.y)) { cur.x += dx; draw(); } }
-function rot() { const r = rotate(cur.m); if (!collide(r, cur.x, cur.y)) { cur.m = r; draw(); } }
+function rot() { const r = rotate(cur.m); if (!collide(r, cur.x, cur.y)) { cur.m = r; beep(420, 0.03); draw(); } }
+function hardDrop() { cur.y = ghostY(); score += 20; lock(); draw(); }
+function hold() {
+  if (!canHold) return;
+  const old = holdIdx; holdIdx = cur.idx; canHold = false;
+  if (old >= 0) spawn(old); else spawn();
+  canHold = false; drawMini(hdCtx, holdIdx); draw();
+}
+
 document.getElementById('b-l').onclick = () => move(-1);
 document.getElementById('b-r').onclick = () => move(1);
 document.getElementById('b-rot').onclick = rot;
-document.getElementById('b-d').onclick = step;
+document.getElementById('b-drop').onclick = hardDrop;
+document.getElementById('b-hold').onclick = hold;
 window.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') move(-1); else if (e.key === 'ArrowRight') move(1);
-  else if (e.key === 'ArrowUp') rot(); else if (e.key === 'ArrowDown') step();
+  else if (e.key === 'ArrowUp') rot(); else if (e.key === 'ArrowDown') { if (!collide(cur.m, cur.x, cur.y + 1)) { cur.y++; draw(); } }
+  else if (e.code === 'Space') { e.preventDefault(); hardDrop(); }
+  else if (e.key.toLowerCase() === 'c') hold();
 });
-spawn(); draw(); setInterval(step, 460);
+
+reset(); draw();
+let last = 0;
+function loop(ts) {
+  if (ts - last > Math.max(120, 480 - (lv - 1) * 45)) { last = ts; if (!collide(cur.m, cur.x, cur.y + 1)) cur.y++; else lock(); draw(); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
 </script>
 <script src="../hub-back.js"></script>
 </body>

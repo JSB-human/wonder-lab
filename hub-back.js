@@ -60,6 +60,18 @@
   .wl-back--next{background:rgba(255,90,54,.92);border-color:rgba(255,140,110,.5);color:#fff}
   .wl-back--icon{padding:0 11px;cursor:pointer}
   .wl-back--fav.is-on{color:#fbbf24;border-color:rgba(251,191,36,.55);background:rgba(45,35,10,.9)}
+  .wl-drawer-bg{position:fixed;inset:0;z-index:10001;background:rgba(4,7,14,.68);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;padding:14px}
+  .wl-drawer-bg.is-open{display:flex}
+  .wl-drawer{width:min(520px,100%);max-height:76dvh;background:#0d1322;border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 24px 60px rgba(0,0,0,.65);font-family:"Noto Sans KR",system-ui,sans-serif;color:#f4f6fb}
+  .wl-drawer__head{display:flex;justify-content:space-between;align-items:center}
+  .wl-drawer__title{font-weight:900;font-size:15px}
+  .wl-drawer__close{background:#182238;color:#cbd5e1;border:1px solid rgba(255,255,255,.15);border-radius:8px;width:32px;height:32px;cursor:pointer;font-weight:700}
+  .wl-drawer__search{width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#070b14;color:#fff;font:500 13px "Noto Sans KR",sans-serif}
+  .wl-drawer__list{overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-right:2px}
+  .wl-drawer__item{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:#141d32;color:#e2e8f0;text-decoration:none;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.07)}
+  .wl-drawer__item:hover{border-color:#ff5a36;color:#fff}
+  .wl-drawer__item.is-cur{border-color:#38bdf8;background:#132642;color:#7dd3fc}
+  .wl-drawer__no{font-family:"IBM Plex Mono",monospace;font-size:10px;color:#94a3b8}
   .wl-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:10000;
     transform:translate(-50%,16px);opacity:0;max-width:min(92vw,420px);padding:12px 16px;border-radius:12px;
     background:#11141c;color:#f4f6fb;border:1px solid rgba(255,255,255,.18);
@@ -130,6 +142,46 @@
       sh.setAttribute('aria-label', '이 실험 공유하기');
       sh.onclick = () => share({ title: document.title, text: `${document.title} — 이상한 실험실` });
       dock.appendChild(sh);
+
+      const menu = document.createElement('button');
+      menu.type = 'button';
+      menu.className = 'wl-back wl-back--icon';
+      menu.textContent = '☰';
+      menu.title = '100개 실험 빠른 이동';
+      menu.setAttribute('aria-label', '100개 실험 빠른 이동 열기');
+      dock.appendChild(menu);
+
+      // Quick Jump Drawer
+      const bg = document.createElement('div');
+      bg.className = 'wl-drawer-bg';
+      bg.innerHTML = `<div class="wl-drawer" role="dialog" aria-label="100개 실험 빠른 이동">
+        <div class="wl-drawer__head">
+          <span class="wl-drawer__title">🧪 이상한 실험실 100개 빠른 이동</span>
+          <button type="button" class="wl-drawer__close" aria-label="닫기">✕</button>
+        </div>
+        <input class="wl-drawer__search" type="search" placeholder="실험 이름 또는 번호 검색 (예: 61, tetris, black)...">
+        <div class="wl-drawer__list"></div>
+      </div>`;
+      document.body.appendChild(bg);
+      const listEl = bg.querySelector('.wl-drawer__list');
+      const searchEl = bg.querySelector('.wl-drawer__search');
+      function renderList(q = '') {
+        const qq = q.trim().toLowerCase();
+        listEl.innerHTML = '';
+        SLUGS.forEach((s, idx) => {
+          const no = String(idx + 1).padStart(2, '0');
+          if (qq && !s.includes(qq) && !no.includes(qq)) return;
+          const a = document.createElement('a');
+          a.className = 'wl-drawer__item' + (s === slug ? ' is-cur' : '');
+          a.href = `../${s}/`;
+          a.innerHTML = `<span class="wl-drawer__no">${no}</span><span>${s}</span>`;
+          listEl.appendChild(a);
+        });
+      }
+      menu.onclick = () => { renderList(searchEl.value); bg.classList.add('is-open'); searchEl.focus(); };
+      bg.querySelector('.wl-drawer__close').onclick = () => bg.classList.remove('is-open');
+      bg.onclick = (e) => { if (e.target === bg) bg.classList.remove('is-open'); };
+      searchEl.oninput = () => renderList(searchEl.value);
     }
 
     // Keep clear of fixed bars on specific pages

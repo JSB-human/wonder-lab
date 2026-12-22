@@ -1,0 +1,33 @@
+:root {
+  --k-bg: #26332f; --k-ink: #f1efe2; --k-dim: #b9c5bb; --k-line: rgba(241, 239, 226, .3); --k-panel: rgba(38, 51, 47, .9);
+  --k-accent: #e9b949; --k-on-accent: #22190a; --k-radius: 4px; --k-font: "IBM Plex Sans KR", "Noto Sans KR", sans-serif;
+}
+#c { pointer-events: none; }
+#top { cursor: crosshair; outline-offset: -4px; } #top.is-grab { cursor: grab; }
+.head { position: fixed; z-index: 2; left: 28px; right: 28px; top: 0; height: 66px; display: flex; align-items: center; gap: 30px; pointer-events: none; }
+.head > * { pointer-events: auto; }
+h1 { font-size: 24px; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
+#tabs { gap: 2px; }
+#tabs button { min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--k-dim); font-size: 16px; font-weight: 500; cursor: pointer; border-bottom: 3px solid transparent; border-radius: 0; touch-action: manipulation; }
+#tabs button:hover { color: var(--k-ink); }
+#tabs button[aria-pressed="true"] { color: var(--k-ink); font-weight: 700; border-bottom-color: var(--k-accent); }
+.ask { position: fixed; z-index: 2; right: 32px; top: 0; height: 66px; display: flex; align-items: center; max-width: min(46vw, 560px); font-size: 15px; color: var(--k-ink); text-align: right; line-height: 1.4; pointer-events: none; }
+.panel { position: fixed; z-index: 2; left: 362px; right: 28px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); min-height: 50px; display: flex; justify-content: flex-end; align-items: center; gap: 16px; }
+.knobs { display: flex; gap: 16px; }
+.knobs label { width: 146px; font-size: 14px; color: var(--k-dim); }
+.knobs span { display: flex; justify-content: space-between; white-space: nowrap; } .knobs b { color: var(--k-ink); font: 500 13px "IBM Plex Mono", monospace; line-height: 21px; }
+.knobs input { height: 24px; }
+.tools { display: flex; border: 1px solid var(--k-line); border-radius: 4px; }
+.tools button { min-height: 44px; padding: 0 10px; border: 0; border-left: 1px solid var(--k-line); background: none; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.tools button:first-child { border-left: 0; } .tools button:hover { background: rgba(255, 255, 255, .08); }
+.tools button[aria-pressed="true"]:not(#b-mute) { background: var(--k-ink); color: #1e2925; font-weight: 700; }
+.fail { position: fixed; inset: 0; display: grid; place-items: center; padding: 30px; text-align: center; z-index: 3; pointer-events: none; }
+@media (max-width: 1180px) and (min-width: 721px) { .panel { left: 28px; bottom: 66px; } .ask { display: none; } }
+@media (max-width: 720px) {
+  .head { left: 14px; right: 0; top: env(safe-area-inset-top, 0px); height: 50px; gap: 14px; } h1 { font-size: 18px; }
+  #tabs button { padding: 0 9px; font-size: 15px; }
+  .ask { left: 14px; right: 14px; top: calc(50px + env(safe-area-inset-top, 0px)); height: 40px; max-width: none; text-align: left; font-size: 14px; }
+  .panel { left: 10px; right: 10px; bottom: var(--k-dock); flex-direction: column; align-items: stretch; gap: 6px; }
+  .knobs { gap: 14px; padding: 0 4px; } .knobs label { flex: 1; width: auto; } .knobs input { height: 32px; }
+  .tools button { flex: 1; padding: 0 2px; font-size: 13px; } 
+}

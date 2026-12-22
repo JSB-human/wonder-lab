@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>네온 산성비 타자 디펜스 — 이상한 실험실</title>
-  <meta name="description" content="떨어지는 한글·코딩 영문 단어를 빠르게 타이핑해 레이저로 격추하는 네온 아케이드 타자 게임.">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <title>비 오는 날의 타자기 — 이상한 실험실</title>
+  <meta name="description" content="창문에 흐르는 단어를 치면 활자가 날아가 빗방울을 터뜨립니다. 끝나면 분당 타수와 정확도를 알려 드립니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -25,235 +25,32 @@
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#060911; --card:#101624; --border:#25324e; --ink:#f4f7ff; --muted:#91a2c0; --cyan:#38bdf8; --coral:#ff5a36; --amber:#fbbf24; --green:#22c55e; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.45; }
-    .wrap { max-width:900px; margin:0 auto; padding:18px 14px 96px; display:grid; gap:14px; }
-    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
-    header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-    h1 { margin:0; font-size:clamp(1.45rem,4.6vw,2.1rem); font-weight:900; letter-spacing:-0.03em; }
-    .hud-stats { display:flex; gap:12px; font-size:0.86rem; font-weight:700; }
-    .stage { position:relative; border-radius:16px; overflow:hidden; border:1px solid var(--border); background:#04070e; }
-    canvas { display:block; width:100%; height:auto; aspect-ratio:16/9; }
-    @media (max-width:640px) { canvas { aspect-ratio:auto; height:min(52svh, 420px); } }
-    .input-bar { display:flex; flex-wrap:wrap; gap:8px; }
-    .word-in { flex:1; min-width:180px; min-height:48px; padding:0 16px; border-radius:10px; border:2px solid var(--cyan); background:#0c1220; color:#fff; font-size:1.05rem; font-weight:700; }
-    .btn { min-height:48px; padding:0 16px; border-radius:10px; border:1px solid var(--border); background:#182034; color:#fff; font-weight:800; font-size:0.86rem; cursor:pointer; white-space:nowrap; }
-    .btn--go { background:var(--cyan); border-color:var(--cyan); color:#04131d; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-  <main class="wrap">
-    <header>
-      <h1>네온 산성비 타자 디펜스</h1>
-      <div class="hud-stats mono">
-        <span style="color:#fbbf24" id="st-score">점수 0</span>
-        <span style="color:#38bdf8" id="st-combo">콤보 ×1</span>
-        <span style="color:#ff5a36" id="st-hp">체력 ♥♥♥♥♥</span>
-      </div>
+<body class="k-stage">
+<main class="stage" id="stage">
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <header class="hud">
+      <div class="hud__l"><h1>비 오는 날의 타자기</h1><p class="k-num"><b id="score">0</b><span id="combo"></span></p></div>
+      <p class="hud__r k-num" id="best"></p>
     </header>
-
-    <div class="stage">
-      <canvas id="c" aria-label="네온 산성비 타자 게임 화면"></canvas>
+    <label class="paper" id="paper"><span class="k-sr">단어 입력</span><output id="typed"></output><input id="in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="흘러내리는 단어를 입력하세요"></label>
+    <div class="intro" id="intro">
+      <p id="lead">창문에 흐르는 단어를 그대로 쳐 보세요. 한 단어를 다 치면 바로 시작합니다.</p>
+      <div class="k-row"><button class="k-btn k-btn--go" id="b-start">타자 치기</button><button class="k-btn" id="b-lang">영문으로</button><button class="k-btn" id="b-mute"></button></div>
     </div>
-
-    <div class="input-bar">
-      <input class="word-in" id="in" type="text" autocomplete="off" spellcheck="false" aria-label="단어 입력" autocapitalize="off" autocorrect="off" enterkeyhint="done" placeholder="떨어지는 단어를 입력하세요">
-      <button class="btn" type="button" id="btn-lang">모드: 한글</button>
-      <button class="btn btn--go" type="button" id="btn-start">게임 시작</button>
-    </div>
+    <section class="sheet" id="sheet" hidden>
+      <h2 id="r-title"></h2>
+      <p class="big"><b class="k-num" id="r-score"></b>점</p>
+      <dl id="r-list"></dl>
+      <p id="r-note"></p>
+      <div class="k-row"><button class="k-btn k-btn--go" id="b-again">종이 갈고 다시</button><button class="k-btn" id="b-share">결과 공유</button></div>
+    </section>
   </main>
-
-  <script>
-    (() => {
-      const KO = ['우주','블랙홀','라면','치킨','퇴근','야근','월급','커피','서울','한강','바다','심해','착시','광속','별빛','은하','태양','지구','인공지능','연금술','소행성','물결','진자','미로','프랙탈','무지개','새벽','주말','하늘','번개'];
-      const EN = ['const','async','await','fetch','react','docker','linux','canvas','pixel','orbit','galaxy','matrix','shader','vector','socket','buffer','stream','lambda','deploy','github','vercel','script','binary','kernel'];
-
-      const canvas = document.getElementById('c');
-      const ctx = canvas.getContext('2d');
-      const inp = document.getElementById('in');
-      const stScore = document.getElementById('st-score');
-      const stCombo = document.getElementById('st-combo');
-      const stHp = document.getElementById('st-hp');
-      const langBtn = document.getElementById('btn-lang');
-      const startBtn = document.getElementById('btn-start');
-
-      let lang = 'ko', running = false, score = 0, combo = 1, hp = 5;
-      let words = [], sparks = [], lasers = [], spawnAcc = 0;
-    let W = 880, H = 495, best = 0, isNew = false, swallow = '';
-    // hub-back.js는 뒤에서 defer로 불러오므로 쓸 때마다 찾는다
-    const lab = () => window.WonderLab;
-    // 캔버스를 화면에 보이는 크기 그대로 써서 휴대폰에서도 글자가 작아지지 않게 한다
-    function resize() {
-      const r = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const nw = Math.max(240, r.width), nh = Math.max(200, r.height);
-      words.forEach((wd) => { wd.x *= nw / W; wd.y *= nh / H; });
-      W = nw; H = nh;
-      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resize);
-    resize();
-    window.addEventListener('DOMContentLoaded', () => { best = lab()?.load()['typing-rain']?.best?.score || 0; });
-    function gameOver() {
-      running = false;
-      isNew = score > best;
-      best = Math.max(best, score);
-      if (score > 0) lab()?.record({ score }, (b, c) => c.score > b.score);
-      startBtn.textContent = '다시 시작';
-      inp.blur();
-    }
-
-      function syncHud() {
-        stScore.textContent = `점수 ${score.toLocaleString('ko-KR')}`;
-        stCombo.textContent = `콤보 ×${combo}`;
-        stHp.textContent = `체력 ${'♥'.repeat(Math.max(0, hp))}`;
-      }
-
-      function spawnWord() {
-        const list = lang === 'ko' ? KO : EN;
-        // 화면에 이미 있는 단어는 피한다
-      const free = list.filter((t) => !words.some((wd) => wd.text === t));
-      const text = free[Math.floor(Math.random() * free.length)];
-        words.push({
-          text,
-          x: 52 + Math.random() * (W - 104),
-          y: -14,
-          vy: (34 + Math.min(75, score * 0.004) + Math.random() * 22) * (H / 495)
-        });
-      }
-
-      function startGame() {
-        running = true; score = 0; combo = 1; hp = 5;
-        words = []; sparks = []; lasers = []; spawnAcc = 1.2;
-        inp.value = ''; inp.focus();
-        startBtn.textContent = '다시 시작';
-        syncHud();
-      }
-
-      function tryShoot(val) {
-        const q = val.trim().toLowerCase();
-        if (!q || !running) return false;
-        const idx = words.findIndex((w) => w.text.toLowerCase() === q);
-      if (idx === -1) return false;
-        const hit = words[idx];
-        words.splice(idx, 1);
-        score += 100 * combo;
-        combo = Math.min(8, combo + 1);
-        lasers.push({ x: hit.x, y: hit.y, a: 1 });
-        for (let i = 0; i < 14; i++) {
-          const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 3.5;
-          sparks.push({ x: hit.x, y: hit.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, a: 1 });
-        }
-        inp.value = '';
-      cleared = true;
-      syncHud();
-      return true;
-      }
-
-      // 한글은 조합 중에 값을 지우면 마지막 글자가 다시 들어온다. 조합이 끝날 때 그 글자를 버린다.
-    let cleared = false, composing = false;
-    inp.addEventListener('compositionstart', () => { composing = true; cleared = false; });
-    inp.addEventListener('compositionend', () => {
-      composing = false;
-      if (swallow) {
-        const tail = swallow; swallow = '';
-        setTimeout(() => { if (inp.value && tail.endsWith(inp.value)) inp.value = ''; }, 0);
-      }
-    });
-    inp.addEventListener('input', () => {
-      const typed = inp.value.trim();
-      if (tryShoot(typed)) { if (composing) swallow = typed; }
-      else if (typed) cleared = false;
-    });
-    inp.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' || e.isComposing) return;
-      const typed = inp.value.trim();
-      // 자동 격추 뒤에 습관적으로 누른 Enter는 실수로 치지 않는다
-      if (typed && !cleared && !tryShoot(typed)) { combo = 1; syncHud(); }
-      cleared = false;
-      inp.value = '';
-    });
-      langBtn.addEventListener('click', () => {
-        lang = lang === 'ko' ? 'en' : 'ko';
-        langBtn.textContent = lang === 'ko' ? '모드: 한글' : '모드: 코딩 영문';
-        if (running) startGame();
-      });
-      startBtn.addEventListener('click', startGame);
-
-      let last = 0;
-      function tick(ts) {
-        if (!last) last = ts;
-        const dt = Math.min((ts - last) / 1000, 0.05);
-        last = ts;
-
-        const w = W, h = H;
-        ctx.fillStyle = '#04070e';
-        ctx.fillRect(0, 0, w, h);
-
-        // Defense floor line
-        ctx.strokeStyle = 'rgba(255,90,54,0.45)';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(0, h - 24); ctx.lineTo(w, h - 24); ctx.stroke();
-
-        if (running) {
-          spawnAcc += dt;
-          const interval = Math.max(0.8, 1.9 - score * 0.00006);
-          if (spawnAcc >= interval) { spawnAcc = 0; spawnWord(); }
-
-          for (let i = words.length - 1; i >= 0; i--) {
-            const wd = words[i];
-            wd.y += wd.vy * dt;
-            if (wd.y > h - 28) {
-              words.splice(i, 1);
-              hp--; combo = 1;
-              syncHud();
-              if (hp <= 0) { gameOver(); break; }
-            continue;
-            }
-            const typed = inp.value.trim().toLowerCase();
-            const isMatch = typed && wd.text.toLowerCase().startsWith(typed);
-            ctx.font = '700 18px "Noto Sans KR",sans-serif';
-            const tw = ctx.measureText(wd.text).width + 20;
-            ctx.fillStyle = isMatch ? 'rgba(56,189,248,0.22)' : 'rgba(18,24,38,0.88)';
-            ctx.strokeStyle = isMatch ? '#38bdf8' : (wd.y > h * 0.72 ? '#ff5a36' : '#334155');
-            ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.roundRect(wd.x - tw / 2, wd.y - 16, tw, 30, 8); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = isMatch ? '#38bdf8' : '#f4f7ff';
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(wd.text, wd.x, wd.y - 1);
-          }
-        } else {
-          ctx.fillStyle = '#f4f7ff';
-          ctx.textAlign = 'center';
-          ctx.font = `900 ${w < 520 ? 20 : 28}px "Noto Sans KR",sans-serif`;
-        ctx.fillText(hp <= 0 ? `게임 오버 · ${score.toLocaleString('ko-KR')}점` : '게임 시작 버튼을 눌러 주세요', w / 2, h / 2 - 10);
-          ctx.fillStyle = '#91a2c0';
-          ctx.font = `500 ${w < 520 ? 13 : 15}px "Noto Sans KR",sans-serif`;
-        ctx.fillText(hp <= 0 ? (isNew ? '내 최고 기록!' : `내 최고 기록 ${best.toLocaleString('ko-KR')}점`) : '단어를 다 치면 Enter 없이도 격추됩니다.', w / 2, h / 2 + 24);
-        }
-
-        for (let i = lasers.length - 1; i >= 0; i--) {
-          const l = lasers[i]; l.a -= dt * 4.5;
-          if (l.a <= 0) { lasers.splice(i, 1); continue; }
-          ctx.save(); ctx.globalAlpha = l.a; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(w / 2, h - 10); ctx.lineTo(l.x, l.y); ctx.stroke(); ctx.restore();
-        }
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const s = sparks[i]; s.x += s.vx * dt * 60; s.y += s.vy * dt * 60; s.a -= dt * 2.4;
-          if (s.a <= 0) { sparks.splice(i, 1); continue; }
-          ctx.save(); ctx.globalAlpha = s.a; ctx.fillStyle = '#fbbf24';
-          ctx.beginPath(); ctx.arc(s.x, s.y, 2.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        }
-
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+  <p class="k-sr" id="live" aria-live="polite"></p>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

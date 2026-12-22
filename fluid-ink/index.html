@@ -25,221 +25,32 @@
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#04070e; --panel:rgba(10,15,28,0.84); --border:rgba(148,163,184,0.22); --ink:#f4f7ff; --muted:#94a3b8; --cyan:#38bdf8; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; user-select:none; }
-    canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; }
-    .hud { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
-    .box { pointer-events:auto; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:8px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .title { font-weight:900; font-size:0.92rem; }
-    .sub { font-size:0.74rem; color:var(--muted); }
-    .btn { min-height:34px; padding:0 11px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); font-weight:700; font-size:0.76rem; cursor:pointer; white-space:nowrap; }
-    .btn.is-on { background:var(--cyan); border-color:var(--cyan); color:#04131d; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-  <canvas id="c" aria-label="2D 파동 방정식 수조 시뮬레이션"></canvas>
-  <header class="hud">
-    <div class="box">
-      <span class="title">네온 파동 수조</span>
-      <span class="sub">화면을 문질러 물결을 일으키세요</span>
-    </div>
-    <div class="box">
-      <button class="btn is-on" type="button" id="btn-rain">빗방울</button>
-      <button class="btn" type="button" id="btn-wall">벽 그리기</button>
-      <button class="btn" type="button" id="btn-slit">이중 슬릿</button>
-      <button class="btn" type="button" id="btn-dual">2점 간섭</button>
-      <button class="btn" type="button" id="btn-theme">색감: 심해</button>
-      <button class="btn" type="button" id="btn-clear">초기화</button>
-    </div>
+<body class="k-stage">
+<canvas id="c" class="k-fill"></canvas>
+  <canvas id="top" class="k-fill" tabindex="0" role="application" aria-label="물결통. 누르면 물결이 일고, 놋쇠 떨개와 코르크는 끌어 옮길 수 있습니다."></canvas>
+  <header class="head">
+    <h1>물결통</h1>
+    <nav class="k-strip" id="tabs" aria-label="실험 고르기">
+      <button type="button" data-scene="rain">빗방울</button><button type="button" data-scene="slit">이중 슬릿</button><button type="button" data-scene="two">두 떨개</button><button type="button" data-scene="lens">렌즈</button><button type="button" data-scene="dish">포물면</button><button type="button" data-scene="doppler">도플러</button>
+    </nav>
   </header>
-
-  <script>
-    (() => {
-      // 칸 수는 비슷하게 두고 화면 비율에 맞춰 격자를 잡는다 (물결이 타원으로 늘어나지 않게)
-    let W = 0, H = 0, cur, prev, wall, sponge, img, d32;
-
-      const canvas = document.getElementById('c');
-      const ctx = canvas.getContext('2d');
-      function allocate() {
-      const ratio = window.innerWidth / Math.max(1, window.innerHeight);
-      const nw = Math.max(90, Math.round(Math.sqrt(30800 * ratio)));
-      const nh = Math.max(90, Math.round(nw / ratio));
-      if (nw === W && nh === H) return false;
-      W = nw; H = nh;
-      canvas.width = W; canvas.height = H;
-      cur = new Float32Array(W * H);
-      prev = new Float32Array(W * H);
-      wall = new Uint8Array(W * H);
-      img = ctx.createImageData(W, H);
-      d32 = new Uint32Array(img.data.buffer);
-      // 가장자리로 갈수록 물결을 흡수해, 벽에 튕긴 파동이 간섭무늬를 흐리지 않게 한다
-      sponge = new Float32Array(W * H);
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const e = Math.min(x, y, W - 1 - x, H - 1 - y);
-        sponge[y * W + x] = e < 14 ? 1 - 0.012 * (14 - e) : 1;
-      }
-      return true;
-    }
-    allocate();
-
-      let rain = true;
-      let slitMode = false;
-      let dualMode = false;
-      let drawWallMode = false;
-      let themeIdx = 0;
-      const THEMES = ['심해', '마그마', '오로라'];
-      let drawing = false, px = 0, py = 0;
-
-      const abgr = (r, g, b) => (255 << 24) | (b << 16) | (g << 8) | r;
-
-      function drop(cx, cy, amp = 260, rad = 3) {
-        for (let dy = -rad; dy <= rad; dy++) {
-          for (let dx = -rad; dx <= rad; dx++) {
-            const x = cx + dx, y = cy + dy;
-            if (x > 1 && x < W - 2 && y > 1 && y < H - 2 && dx * dx + dy * dy <= rad * rad) {
-              if (!wall[y * W + x]) cur[y * W + x] = amp;
-            }
-          }
-        }
-      }
-
-      // 긴 쪽을 파동의 진행 방향으로 쓴다: 가로 화면은 왼→오른쪽, 세로 화면은 위→아래
-    const portrait = () => H > W;
-    const at = (along, across) => (portrait() ? along * W + across : across * W + along);
-    const span = () => (portrait() ? [H, W] : [W, H]);
-    const SOURCE = 16;
-    function setupSlit(on) {
-      wall.fill(0);
-      if (!on) return;
-      const [len, wid] = span();
-      const b = Math.floor(len * 0.36);
-      const gap = Math.round(Math.min(wid * 0.16, 20));
-      const mid = Math.floor(wid / 2);
-      for (let k = 0; k < wid; k++) {
-        if (Math.abs(k - (mid - gap)) <= 3 || Math.abs(k - (mid + gap)) <= 3) continue;
-        wall[at(b, k)] = 1;
-        wall[at(b + 1, k)] = 1;
-      }
-    }
-
-      function mapPtr(e) {
-        const r = canvas.getBoundingClientRect();
-        px = Math.floor(((e.clientX - r.left) / r.width) * W);
-        py = Math.floor(((e.clientY - r.top) / r.height) * H);
-      }
-      function paintWall(cx, cy, rad = 2) {
-        for (let dy = -rad; dy <= rad; dy++) {
-          for (let dx = -rad; dx <= rad; dx++) {
-            const x = cx + dx, y = cy + dy;
-            if (x > 2 && x < W - 3 && y > 2 && y < H - 3 && dx * dx + dy * dy <= rad * rad) {
-              wall[y * W + x] = 1;
-              cur[y * W + x] = 0;
-              prev[y * W + x] = 0;
-            }
-          }
-        }
-      }
-
-      canvas.addEventListener('pointerdown', (e) => {
-        canvas.setPointerCapture?.(e.pointerId); drawing = true; mapPtr(e);
-        if (drawWallMode) paintWall(px, py); else drop(px, py, 320, 4);
-      });
-      canvas.addEventListener('pointermove', (e) => {
-        if (!drawing) return; mapPtr(e);
-        if (drawWallMode) paintWall(px, py); else drop(px, py, 220, 3);
-      });
-      window.addEventListener('pointerup', () => { drawing = false; });
-    window.addEventListener('pointercancel', () => { drawing = false; });
-    window.addEventListener('resize', () => { if (allocate() && slitMode) setupSlit(true); });
-
-      const rainBtn = document.getElementById('btn-rain');
-      rainBtn.addEventListener('click', () => { rain = !rain; rainBtn.classList.toggle('is-on', rain); });
-      const wallBtn = document.getElementById('btn-wall');
-      wallBtn.addEventListener('click', () => { drawWallMode = !drawWallMode; wallBtn.classList.toggle('is-on', drawWallMode); });
-      const dualBtn = document.getElementById('btn-dual');
-      dualBtn.addEventListener('click', () => {
-        dualMode = !dualMode;
-        if (dualMode) { slitMode = false; slitBtn.classList.remove('is-on'); setupSlit(false); }
-        dualBtn.classList.toggle('is-on', dualMode);
-      });
-      const slitBtn = document.getElementById('btn-slit');
-      slitBtn.addEventListener('click', () => {
-        slitMode = !slitMode;
-        if (slitMode) { dualMode = false; dualBtn.classList.remove('is-on'); }
-        slitBtn.classList.toggle('is-on', slitMode);
-        setupSlit(slitMode);
-        cur.fill(0); prev.fill(0);
-      });
-      const themeBtn = document.getElementById('btn-theme');
-      themeBtn.addEventListener('click', () => {
-        themeIdx = (themeIdx + 1) % THEMES.length;
-        themeBtn.textContent = `색감: ${THEMES[themeIdx]}`;
-      });
-      document.getElementById('btn-clear').addEventListener('click', () => { cur.fill(0); prev.fill(0); wall.fill(0); slitMode = false; slitBtn.classList.remove('is-on'); dualMode = false; dualBtn.classList.remove('is-on'); });
-
-      let frame = 0;
-      // 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
-    let nextTs = 0;
-    const due = (ts) => {
-      if (ts < nextTs - 2) return false;
-      nextTs = Math.max(nextTs + 1000 / 60, ts);
-      return true;
-    };
-    function tick(ts) {
-      if (!due(ts)) { requestAnimationFrame(tick); return; }
-        frame++;
-        if (dualMode) {
-          const v = Math.sin(frame * 0.36) * 280;
-          const [len, wid] = span(), g = Math.round(Math.min(wid * 0.18, 22)), a = Math.floor(len * 0.32), m = Math.floor(wid / 2);
-        cur[at(a, m - g)] = v;
-        cur[at(a, m + g)] = v;
-        } else if (slitMode) {
-          // 평면파 발생원
-          const val = Math.sin(frame * 0.34) * 260;
-          const wid = span()[1];
-        for (let k = 0; k < wid; k++) cur[at(SOURCE, k)] = val;
-        } else if (rain && frame % 16 === 0) {
-          drop(10 + Math.floor(Math.random() * (W - 20)), 10 + Math.floor(Math.random() * (H - 20)), 260, 3);
-        }
-
-        // 2D 파동 방정식 (간섭무늬를 볼 때는 감쇠를 줄여 멀리까지 퍼지게 한다)
-      const damp = slitMode || dualMode ? 0.996 : 0.985;
-        for (let y = 1; y < H - 1; y++) {
-          const row = y * W;
-          for (let x = 1; x < W - 1; x++) {
-            const i = row + x;
-            if (wall[i]) { prev[i] = 0; continue; }
-            const v = ((cur[i - 1] + cur[i + 1] + cur[i - W] + cur[i + W]) * 0.5) - prev[i];
-            prev[i] = v * damp * sponge[i];
-          }
-        }
-        const tmp = cur; cur = prev; prev = tmp;
-
-        // Render with caustic shading
-        for (let i = 0; i < W * H; i++) {
-          if (wall[i]) { d32[i] = abgr(220, 232, 248); continue; }
-          const v = cur[i];
-          const c = Math.max(0, Math.min(255, Math.floor(Math.abs(v) * 1.45)));
-          const pos = v > 0;
-          if (themeIdx === 0) {
-            d32[i] = abgr(Math.min(255, 6 + (pos ? c * 0.45 : c * 0.12)), Math.min(255, 14 + (pos ? c * 0.92 : c * 0.45)), Math.min(255, 30 + c));
-          } else if (themeIdx === 1) {
-            d32[i] = abgr(Math.min(255, 22 + c), Math.min(255, 8 + (pos ? c * 0.65 : c * 0.18)), Math.min(255, 10 + (pos ? c * 0.25 : 0)));
-          } else {
-            d32[i] = abgr(Math.min(255, 14 + (pos ? c * 0.35 : c * 0.78)), Math.min(255, 12 + (pos ? c * 0.92 : c * 0.25)), Math.min(255, 28 + c));
-          }
-        }
-        ctx.putImageData(img, 0, 0);
-        requestAnimationFrame(tick);
-      }
-
-      drop(Math.floor(W / 2), Math.floor(H / 2), 340, 5);
-      requestAnimationFrame(tick);
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+  <p class="ask" id="ask" role="status"></p>
+  <div class="panel">
+    <div class="knobs" id="knobs">
+      <label data-k="freq"><span>주파수 <b id="v-freq"></b></span><input id="s-freq" type="range" min="5" max="14" step="0.1"></label>
+      <label data-k="gap"><span>간격 <b id="v-gap"></b></span><input id="s-gap" type="range" min="1.5" max="9" step="0.1"></label>
+      <label data-k="speed"><span>빠르기 <b id="v-speed"></b></span><input id="s-speed" type="range" min="0" max="1.8" step="0.02"></label>
+    </div>
+    <div class="tools" role="group" aria-label="손에 쥔 것">
+      <button type="button" data-tool="touch" aria-pressed="true">손끝</button><button type="button" data-tool="wall" aria-pressed="false">벽 긋기</button><button type="button" data-tool="shoal" aria-pressed="false">얕게</button><button type="button" data-tool="erase" aria-pressed="false">지우기</button>
+      <button type="button" id="b-slow" aria-pressed="false">느리게</button><button type="button" id="b-reset">되돌리기</button><button type="button" id="b-mute">소리</button>
+    </div>
+  </div>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

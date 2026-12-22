@@ -55,7 +55,7 @@ fitCanvas(cv, { onResize: layout });
 function layout(vw, vh, d) {
   dpr = d;
   const mob = vw <= 860, dock = 70;
-  const top = mob ? 54 : 22, bot = mob ? dock + 54 : (vw - 560) / 2 < 350 ? dock + 6 : 22, side = mob ? 10 : 20;
+  const top = mob ? 54 : 22, bot = mob ? dock + 54 : (vw - 620) / 2 < 372 ? dock + 2 : 22, side = mob ? 10 : 20;
   const availH = vh - top - bot; let fw = Math.min(vw - side * 2, 620), fh = availH;
   H = clamp(fh / fw * W, 610, 800); let s = Math.min(fw / W, fh / H); fw = W * s; fh = H * s;
   F = { x: (vw - fw) / 2, y: top + (mob ? 0 : (availH - fh) / 2), w: fw, h: fh, s };

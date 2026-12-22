@@ -127,7 +127,7 @@ function say() {
   else {
     groups = countGroups();
     if (groups > 1 && liftAt >= 0 && clock - liftAt < 6) groups = 1;
-    if (groups > 1) { splitT = clock; if (!wasSplit) wasSplit = clock; if (groups > best && touched) { best = groups; window.WonderLab?.record({ split: best }); } s = `${KO[Math.min(10, groups)]} 갈래로 갈라졌습니다.`; if (best > 1) s += ` 가장 많이 가른 기록은 ${KO[Math.min(10, best)]} 갈래입니다.`; }
+    if (groups > 1) { splitT = clock; if (!wasSplit) wasSplit = clock; if (groups > best && touched) { best = groups; window.WonderLab?.record({ split: best }); } s = `${KO[Math.min(10, groups)]} 갈래로 갈라졌습니다.`; if (best > 1) s += ` 최고 기록은 ${KO[Math.min(10, best)]} 갈래입니다.`; }
     else if (wasSplit) { s = `${(clock - wasSplit).toFixed(0)}초 만에 다시 하나가 되었습니다.`; if (clock - splitT > 5) wasSplit = 0; }
     else s = `${N.toLocaleString('ko-KR')}마리가 한 무리로 납니다.`;
   }

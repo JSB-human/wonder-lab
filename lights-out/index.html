@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>네온 라이츠 아웃 퍼즐 — 이상한 실험실</title>
-  <meta name="description" content="칸을 누르면 상하좌우 불빛이 동시에 반전! 모든 불을 끄는 중독성 100% 해법 보장 논리 퍼즐.">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>불 끄는 아파트 — 이상한 실험실</title>
+  <meta name="description" content="창문을 누르면 옆집과 위아래 집 불도 함께 바뀝니다. 스물다섯 채의 불을 모두 끄고 밤하늘의 별을 켜는 퍼즐.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -25,182 +25,42 @@
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#070a11; --card:#111726; --border:#25324e; --ink:#f4f7ff; --muted:#91a2c0; --cyan:#38bdf8; --amber:#fbbf24; --green:#22c55e; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.45; }
-    .wrap { max-width:640px; margin:0 auto; padding:24px 16px 96px; display:grid; gap:18px; }
-    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
-    header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:8px; }
-    h1 { margin:0; font-size:clamp(1.6rem,5vw,2.2rem); font-weight:900; letter-spacing:-0.03em; }
-    .sub { margin:4px 0 0; font-size:0.86rem; color:var(--muted); }
-    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-    .stat { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px; text-align:center; }
-    .stat span { display:block; font-size:0.72rem; color:var(--muted); }
-    .stat strong { display:block; margin-top:2px; font-size:1.1rem; color:var(--amber); }
-    .board { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; display:grid; gap:10px; aspect-ratio:1/1; }
-    .cell { border-radius:10px; border:1px solid #2b3a59; background:#0b101c; cursor:pointer; transition:transform 80ms ease, background-color 140ms ease, box-shadow 140ms ease; }
-    .cell:active { transform:scale(0.94); }
-    .cell.is-on { background:linear-gradient(135deg,#38bdf8,#0284c7); border-color:#bae6fd; box-shadow:0 0 18px rgba(56,189,248,0.45); }
-    .cell.is-hint { outline:3px solid var(--amber); outline-offset:2px; }
-    .bar { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
-    .row { display:flex; flex-wrap:wrap; gap:6px; }
-    .btn { min-height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--border); background:#182034; color:var(--ink); font-weight:700; font-size:0.82rem; cursor:pointer; }
-    .btn.is-on { background:var(--cyan); border-color:var(--cyan); color:#04131d; }
-    .btn--gold { background:var(--amber); border-color:var(--amber); color:#141004; }
-    .msg { margin:0; text-align:center; font-size:0.88rem; font-weight:700; color:var(--green); min-height:1.4em; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Hahmlet:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-  <main class="wrap">
-    <header>
-      <div>
-        <h1>네온 라이츠 아웃</h1>
-        <p class="sub">칸을 누르면 상하좌우 불빛이 함께 반전됩니다. 모든 불을 끄면 승리!</p>
-      </div>
-    </header>
-
-    <div class="stats">
-      <div class="stat"><span>이동 횟수</span><strong class="mono" id="st-moves">0</strong></div>
-      <div class="stat"><span>남은 불빛</span><strong class="mono" id="st-left">0</strong></div>
-      <div class="stat"><span>클리어 수</span><strong class="mono" id="st-wins">0</strong></div>
+<body class="k-stage">
+<canvas id="cv" class="k-fill" aria-hidden="true"></canvas>
+  <div class="board" id="board" role="group" aria-label="아파트 창문"></div>
+  <header class="head">
+    <p class="where" id="where"></p>
+    <h1 id="title">불 끄는 아파트</h1>
+    <p class="how" id="how"></p>
+    <p class="count"><span>누른 횟수 <b class="k-num" id="moves">0</b></span><span>최소 <b class="k-num" id="min">0</b></span><span>켜진 창 <b class="k-num" id="left">0</b></span></p>
+  </header>
+  <div class="tools">
+    <button class="k-btn" id="b-list">동네 지도</button>
+    <button class="k-btn" id="b-undo">한 번 물리기</button>
+    <button class="k-btn" id="b-hint">한 칸 알려 주기</button>
+    <button class="k-btn" id="b-mute"></button>
+  </div>
+  <div class="card" id="card" hidden>
+    <p class="stars" id="c-stars" role="img"></p>
+    <h2 id="c-title"></h2>
+    <p id="c-body"></p>
+    <div class="k-row" id="c-acts"></div>
+  </div>
+  <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh-t">
+    <div class="sheet__in">
+      <h2 id="sh-t">어느 집부터 재울까요?</h2>
+      <div id="list"></div>
+      <h3>아무 집이나</h3>
+      <div class="k-row" id="rand"></div>
+      <button class="k-btn k-btn--go" id="b-close">돌아가기</button>
     </div>
-
-    <section class="board" id="board" aria-label="라이츠 아웃 퍼즐 보드"></section>
-    <p class="msg" id="msg" aria-live="polite"></p>
-
-    <div class="bar">
-      <div class="row">
-        <button class="btn" type="button" data-sz="4">4×4</button>
-        <button class="btn is-on" type="button" data-sz="5">5×5</button>
-        <button class="btn" type="button" data-sz="6">6×6</button>
-      </div>
-      <div class="row">
-        <button class="btn btn--gold" type="button" id="btn-hint">힌트 (1수)</button>
-        <button class="btn" type="button" id="btn-new">새 퍼즐</button>
-      </div>
-    </div>
-  </main>
-
-  <script>
-    (() => {
-      const boardEl = document.getElementById('board');
-      const stMoves = document.getElementById('st-moves');
-      const stLeft = document.getElementById('st-left');
-      const stWins = document.getElementById('st-wins');
-      const msgEl = document.getElementById('msg');
-
-      let N = 5, moves = 0, wins = Number(localStorage.getItem('wl_lo_wins') || 0);
-      let grid = [], hintIdx = -1, best = 0, done = false, hinted = false;
-      stWins.textContent = String(wins);
-
-      function toggleRaw(r, c) {
-        [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
-          const nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nr < N && nc >= 0 && nc < N) grid[nr * N + nc] ^= 1;
-        });
-      }
-
-      // 첫 줄을 누르는 모든 경우를 시도하고 아래로 꺼 내려가며, 누르는 칸이 가장 적은 풀이를 찾는다
-    function solve(g) {
-      let min = null;
-      for (let mask = 0; mask < 1 << N; mask++) {
-        const s = g.slice(), out = [];
-        for (let i = 0; i < N * N; i++) {
-          const r = Math.floor(i / N), c = i % N;
-          const hit = r === 0 ? (mask >> c) & 1 : s[i - N];
-          if (!hit) continue;
-          out.push(i);
-          s[i] ^= 1;
-          if (r > 0) s[i - N] ^= 1;
-          if (r < N - 1) s[i + N] ^= 1;
-          if (c > 0) s[i - 1] ^= 1;
-          if (c < N - 1) s[i + 1] ^= 1;
-        }
-        if (s.every((v) => !v) && (!min || out.length < min.length)) min = out;
-      }
-      return min;
-    }
-
-    function newPuzzle() {
-        moves = 0; hintIdx = -1; done = false; hinted = false;
-        // 모두 꺼진 판에서 거꾸로 섞으므로 언제나 풀 수 있다. 너무 쉬운 판은 다시 섞는다.
-      do {
-        grid = new Array(N * N).fill(0);
-        const cells = [...grid.keys()];
-        for (let k = 0; k < N + 3; k++) {
-          const idx = cells.splice(Math.floor(Math.random() * cells.length), 1)[0];
-          toggleRaw(Math.floor(idx / N), idx % N);
-        }
-        best = solve(grid).length;
-      } while (best < N);
-      msgEl.textContent = `최소 ${best}번이면 모두 끌 수 있어요.`;
-      build();
-      render();
-      }
-
-      function press(idx) {
-      if (done) return;
-      hintIdx = -1;
-        toggleRaw(Math.floor(idx / N), idx % N);
-        
-        moves++;
-        render();
-        const lit = grid.reduce((a, b) => a + b, 0);
-        if (lit === 0) {
-          done = true;
-        wins++;
-        if (window.WonderLab) window.WonderLab.record({ wins }, () => true);
-        localStorage.setItem('wl_lo_wins', String(wins));
-          stWins.textContent = String(wins);
-          msgEl.textContent = `클리어! ${moves}번 만에 모두 껐습니다. ${moves === best ? (hinted ? '힌트와 함께 최소 횟수예요.' : '더 줄일 수 없는 최소 횟수예요!') : `최소는 ${best}번이었어요.`}`;
-        }
-      }
-
-      function build() {
-      boardEl.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
-      boardEl.innerHTML = '';
-      for (let i = 0; i < N * N; i++) {
-          const b = document.createElement('button');
-          b.type = 'button';
-          
-          b.addEventListener('click', () => press(i));
-          boardEl.appendChild(b);
-      }
-    }
-
-    // 칸을 새로 만들지 않고 상태만 바꿔, 키보드 초점이 유지되게 한다
-    function render() {
-      let lit = 0;
-      for (let i = 0; i < N * N; i++) {
-        const b = boardEl.children[i];
-        if (grid[i]) lit++;
-        b.className = `cell${grid[i] ? ' is-on' : ''}${i === hintIdx ? ' is-hint' : ''}`;
-        b.setAttribute('aria-label', `${Math.floor(i / N) + 1}행 ${(i % N) + 1}열, ${grid[i] ? '켜짐' : '꺼짐'}`);
-      }
-        stMoves.textContent = String(moves);
-        stLeft.textContent = String(lit);
-      }
-
-      document.querySelectorAll('[data-sz]').forEach((b) => {
-        b.addEventListener('click', () => {
-          N = Number(b.dataset.sz);
-          document.querySelectorAll('[data-sz]').forEach((x) => x.classList.toggle('is-on', x === b));
-          newPuzzle();
-        });
-      });
-      document.getElementById('btn-hint').addEventListener('click', () => {
-        if (done) return;
-      hinted = true;
-      hintIdx = solve(grid)[0];
-      render();
-      });
-      document.getElementById('btn-new').addEventListener('click', newPuzzle);
-
-      newPuzzle();
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+  </div>
+  <p class="k-sr" id="live" aria-live="polite"></p>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

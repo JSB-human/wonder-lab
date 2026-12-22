@@ -6,7 +6,7 @@ export const groundY = (x, z) => -.40 + .17 * Math.exp(-((x + .30) ** 2 + (z + .
 const C = (h) => new THREE.Color(h);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-class Bucket {
+export class Bucket {
   constructor() { this.p = []; this.n = []; this.c = []; }
   add(geo, color, m, tint) {
     const g = geo.index ? geo.toNonIndexed() : geo.clone(); if (m) g.applyMatrix4(m); if (!g.attributes.normal) g.computeVertexNormals();
@@ -33,11 +33,11 @@ function roofGeo(w, d, h, tiles = 15, lift = .28, thatch = false) {
 }
 
 export function buildVillage() {
-  const matte = new Bucket(), gloss = new Bucket(), glow = new Bucket(), cap = new Bucket(), r = rng(12), lamps = [];
+  const matte = new Bucket(), gloss = new Bucket(), glow = new Bucket(), cap = new Bucket(), r = rng(12), lamps = [], ground = new Bucket();
   // 땅: 안뜰과 골목길은 흙빛
   { const g = new THREE.CircleGeometry(.955, 72, 0, Math.PI * 2), rings = new THREE.PlaneGeometry(2, 2, 88, 88); rings.rotateX(-Math.PI / 2); const p = rings.attributes.position, keep = [];
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), q = Math.hypot(x, z), k = q > .93 ? .93 / q : 1; p.setXYZ(i, x * k, groundY(x * k, z * k) - (q > .93 ? .08 : 0), z * k); } rings.computeVertexNormals(); g.dispose();
-    matte.add(rings, '#7d6a4c', null, () => 1); // 색은 셰이더에서 길·풀로 나눈다
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), q = Math.hypot(x, z) || 1e-6; if (q <= .85) { p.setY(i, groundY(x, z)); continue; } p.setXYZ(i, x / q * .85, groundY(x / q * .85, z / q * .85) - .02, z / q * .85); } rings.computeVertexNormals(); g.dispose();
+    ground.add(rings, '#ffffff'); { const cap2 = new THREE.SphereGeometry(.942, 64, 14, 0, Math.PI * 2, Math.acos(-.425 / .942), 1.2); ground.add(cap2, '#ffffff'); } // 색은 셰이더에서 길·풀로 나눈다
   }
   function house(x, z, ry, w, d, o = {}) {
     const y = groundY(x, z) - .005, h = o.h || .125, base = M(x, y, z, ry), add = (b, g, c, m) => b.add(g, c, base.clone().multiply(m));
@@ -97,5 +97,5 @@ export function buildVillage() {
   // 눈사람은 눈이 가득 쌓였을 때만 나온다
   const man = new THREE.Group();
   { const b = new Bucket(), x = .20, z = .22, y = groundY(x, z); b.add(new THREE.SphereGeometry(.036, 18, 14), '#f7f9ff', M(x, y + .030, z)); b.add(new THREE.SphereGeometry(.025, 18, 14), '#f7f9ff', M(x, y + .079, z)); for (const s of [-1, 1]) b.add(new THREE.SphereGeometry(.003, 6, 5), '#1c1a19', M(x + s * .009 - .004, y + .084, z + .023)); b.add(new THREE.ConeGeometry(.0035, .016, 6), '#d9762b', M(x - .004, y + .077, z + .030, 0, Math.PI / 2)); b.add(new THREE.TorusGeometry(.021, .0045, 6, 18), '#b3382c', M(x, y + .060, z, 0, Math.PI / 2)); b.add(new THREE.CylinderGeometry(.013, .016, .018, 12), '#35404a', M(x, y + .107, z)); b.add(new THREE.CylinderGeometry(.024, .024, .003, 14), '#35404a', M(x, y + .099, z)); man.userData = { b, at: V(x, y, z) }; }
-  return { matte, gloss, glow, cap, lamps, tips, man };
+  return { ground, matte, gloss, glow, cap, lamps, tips, man };
 }
