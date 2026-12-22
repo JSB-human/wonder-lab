@@ -203,6 +203,7 @@ button {
 }
 
 .tile {
+  position: relative;
   display: grid;
   grid-template-rows: auto 1fr;
   text-decoration: none;
@@ -212,6 +213,36 @@ button {
   border-radius: var(--radius);
   overflow: hidden;
   transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.tile__fav {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(11, 14, 20, 0.72);
+  backdrop-filter: blur(6px);
+  color: #94a3b8;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.tile__fav:hover { transform: scale(1.1); color: #fde68a; }
+.tile__fav.is-on { color: #fbbf24; border-color: rgba(251, 191, 36, 0.6); background: rgba(45, 35, 10, 0.85); }
+.hub-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
 }
 
 .tile:hover {

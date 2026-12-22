@@ -3,7 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>미니 지구 날씨 스노우볼 — 이상한 실험실</title>
+<title>미니 지구 날씨 스노우볼 Pro — 이상한 실험실</title>
+  <meta name="description" content="유리구를 문질러 흔들며 폭설·벚꽃비·장대비·오로라·유성우를 감상하는 인터랙티브 스노우볼.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="미니 지구 날씨 스노우볼 Pro — 이상한 실험실">
+  <meta property="og:description" content="유리구를 문질러 흔들며 폭설·벚꽃비·장대비·오로라·유성우를 감상하는 인터랙티브 스노우볼.">
+  <meta property="og:image" content="../og/weather-globe.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="미니 지구 날씨 스노우볼 Pro — 이상한 실험실">
+  <meta name="twitter:description" content="유리구를 문질러 흔들며 폭설·벚꽃비·장대비·오로라·유성우를 감상하는 인터랙티브 스노우볼.">
+  <meta name="twitter:image" content="../og/weather-globe.png">
+  <!-- /wl:meta -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -12,14 +29,15 @@
   .sub{font-size:12px;color:#94a3b8;margin-top:4px;margin-bottom:14px;text-align:center}
   canvas{width:min(360px,90vw);height:min(360px,90vw);border-radius:50%;touch-action:none;cursor:grab;box-shadow:0 0 60px rgba(56,189,248,.18),inset 0 0 36px rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.22)}
   .base{width:190px;height:30px;background:linear-gradient(180deg,#334155,#0f172a);border-radius:8px 8px 18px 18px;margin-top:-10px;border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 30px rgba(0,0,0,.6)}
-  .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:18px;max-width:440px}
-  button{background:#131b2e;color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
+  .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:16px;max-width:460px}
+  button{background:#131b2e;color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
   button.on{background:#38bdf8;color:#061222;border-color:#7dd3fc}
+  button.asmr{background:#10b981;color:#042f2e;border-color:#34d399}
 </style>
 </head>
 <body>
-<h1>미니 지구 날씨 스노우볼</h1>
-<p class="sub">유리구를 문지르거나 흔들어 날씨 입자를 날려보세요</p>
+<h1>미니 지구 날씨 스노우볼 Pro</h1>
+<p class="sub">유리구를 문질러 흔들고 ASMR 빗소리·바람소리와 낮/노을/밤을 전환하세요</p>
 <canvas id="cv" width="420" height="420"></canvas>
 <div class="base"></div>
 <div class="btns">
@@ -28,82 +46,78 @@
   <button data-w="rain">🌧️ 장대비</button>
   <button data-w="aurora">🌌 오로라</button>
   <button data-w="meteor">🌠 유성우</button>
+  <button id="b-sky">🌙 밤</button>
+  <button id="b-asmr">🎧 ASMR: OFF</button>
   <button id="b-shake">✨ 흔들기</button>
 </div>
 <script>
-const cv = document.getElementById('cv');
-const ctx = cv.getContext('2d');
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const W = cv.width, H = cv.height;
-let weather = 'snow', shake = 0, t = 0;
-let parts = [];
+let weather = 'snow', skyIdx = 0, t = 0, parts = [], asmrOn = false, ac = null, noiseGain = null, filter = null;
+const SKIES = ['🌙 밤', '🌅 노을', '☀️ 낮'];
 
 function spawnParts() {
-  parts = Array.from({ length: 120 }, () => ({
-    x: Math.random() * W, y: Math.random() * H,
-    vx: (Math.random() - 0.5) * 1.2, vy: Math.random() * 2 + 0.8,
-    r: Math.random() * 3 + 1.5, rot: Math.random() * 6.28
+  parts = Array.from({ length: 130 }, () => ({
+    x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 1.2, vy: Math.random() * 2 + 0.8, r: Math.random() * 3 + 1.5, rot: Math.random() * 6.28
   }));
 }
-
 function impulse(vx, vy) {
-  shake = 18;
-  for (const p of parts) {
-    p.vx += vx * 0.25 + (Math.random() - 0.5) * 4;
-    p.vy += vy * 0.25 - Math.random() * 4;
-  }
+  for (const p of parts) { p.vx += vx * 0.25 + (Math.random() - 0.5) * 4; p.vy += vy * 0.25 - Math.random() * 4;
+    p.vx = Math.max(-14, Math.min(14, p.vx)); p.vy = Math.max(-14, Math.min(14, p.vy)); }
+}
+function updateAsmr() {
+  if (!filter || !noiseGain) return;
+  filter.frequency.setTargetAtTime(weather === 'rain' ? 1400 : weather === 'snow' ? 450 : 680, ac.currentTime, 0.2);
+  noiseGain.gain.setTargetAtTime(asmrOn ? (weather === 'rain' ? 0.12 : 0.06) : 0, ac.currentTime, 0.2);
 }
 
 let lx = 0, ly = 0, down = false;
 cv.addEventListener('pointerdown', (e) => { down = true; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', (e) => {
-  if (!down) return;
-  impulse(e.clientX - lx, e.clientY - ly);
-  lx = e.clientX; ly = e.clientY;
-});
+cv.addEventListener('pointermove', (e) => { if (!down) return; impulse(e.clientX - lx, e.clientY - ly); lx = e.clientX; ly = e.clientY; });
 cv.addEventListener('pointerup', () => { down = false; });
+cv.addEventListener('pointercancel', () => { down = false; });
 
-function loop() {
+// 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
+let nextTs = 0;
+const due = (ts) => {
+  if (ts < nextTs - 2) return false;
+  nextTs = Math.max(nextTs + 1000 / 60, ts);
+  return true;
+};
+function loop(ts) {
+  if (!due(ts)) { requestAnimationFrame(loop); return; }
   t += 0.025;
-  if (shake > 0) shake *= 0.9;
-  ctx.save();
   ctx.clearRect(0, 0, W, H);
-
-  // Sky gradient
   const g = ctx.createLinearGradient(0, 0, 0, H);
-  if (weather === 'sakura') { g.addColorStop(0, '#311b47'); g.addColorStop(1, '#831843'); }
-  else if (weather === 'rain') { g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#1e293b'); }
+  if (skyIdx === 1) { g.addColorStop(0, '#3b1d5a'); g.addColorStop(0.55, '#be185d'); g.addColorStop(1, '#f97316'); }
+  else if (skyIdx === 2) { g.addColorStop(0, '#0284c7'); g.addColorStop(1, '#7dd3fc'); }
+  else if (weather === 'sakura') { g.addColorStop(0, '#311b47'); g.addColorStop(1, '#831843'); }
   else if (weather === 'aurora') { g.addColorStop(0, '#030712'); g.addColorStop(1, '#064e3b'); }
-  else if (weather === 'meteor') { g.addColorStop(0, '#020617'); g.addColorStop(1, '#1e1b4b'); }
-  else { g.addColorStop(0, '#0c1938'); g.addColorStop(1, '#1e3a5f'); }
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
+  else { g.addColorStop(0, '#091228'); g.addColorStop(1, '#1e3a5f'); }
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-  // Aurora ribbons
+  // Sun or Moon
+  ctx.fillStyle = skyIdx === 2 ? '#fde047' : skyIdx === 1 ? '#fb923c' : '#fef3c7';
+  ctx.beginPath(); ctx.arc(310, 96, 20, 0, Math.PI * 2); ctx.fill();
+
   if (weather === 'aurora') {
     for (let k = 0; k < 3; k++) {
-      ctx.strokeStyle = k === 0 ? 'rgba(52,211,153,0.35)' : k === 1 ? 'rgba(56,189,248,0.28)' : 'rgba(168,85,247,0.24)';
-      ctx.lineWidth = 28;
-      ctx.beginPath();
-      for (let x = 0; x <= W; x += 14) {
-        const y = 110 + k * 34 + Math.sin(x * 0.018 + t + k) * 26;
-        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
+      ctx.strokeStyle = k === 0 ? 'rgba(52,211,153,0.38)' : k === 1 ? 'rgba(56,189,248,0.28)' : 'rgba(168,85,247,0.24)';
+      ctx.lineWidth = 28; ctx.beginPath();
+      for (let x = 0; x <= W; x += 14) { const y = 110 + k * 34 + Math.sin(x * 0.018 + t + k) * 26; x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
       ctx.stroke();
     }
   }
 
-  // Mini village hill
   ctx.fillStyle = weather === 'snow' ? '#e2e8f0' : weather === 'sakura' ? '#4c1d45' : '#0f172a';
   ctx.beginPath(); ctx.ellipse(W / 2, H - 38, 220, 92, 0, 0, Math.PI * 2); ctx.fill();
 
-  // Cozy cabin + glowing window
   ctx.fillStyle = '#334155'; ctx.fillRect(184, 294, 52, 36);
   ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(176, 294); ctx.lineTo(210, 268); ctx.lineTo(244, 294); ctx.fill();
+  if (weather === 'snow') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(178, 293); ctx.lineTo(210, 268); ctx.lineTo(242, 293); ctx.stroke(); }
   ctx.fillStyle = '#fde047'; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 14;
-  ctx.fillRect(198, 305, 12, 12); ctx.fillRect(216, 305, 10, 12);
-  ctx.shadowBlur = 0;
+  ctx.fillRect(198, 305, 12, 12); ctx.fillRect(216, 305, 10, 12); ctx.shadowBlur = 0;
 
-  // Particles
   for (const p of parts) {
     if (weather === 'rain') { p.vx *= 0.94; p.vy = Math.min(11, p.vy + 0.35); }
     else if (weather === 'meteor') { p.vx = -4.5; p.vy = 3.2; }
@@ -112,46 +126,39 @@ function loop() {
     if (p.y > H) { p.y = -6; p.x = Math.random() * W; p.vy = 1 + Math.random() * 2; }
     if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10;
 
-    if (weather === 'snow') {
-      ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-    } else if (weather === 'sakura') {
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-      ctx.fillStyle = '#fbcfe8';
-      ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    } else if (weather === 'rain') {
-      ctx.strokeStyle = 'rgba(125,211,252,0.75)'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 2, p.y + 12); ctx.stroke();
-    } else if (weather === 'meteor') {
-      ctx.strokeStyle = 'rgba(253,224,71,0.85)'; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 14, p.y - 10); ctx.stroke();
-    } else {
-      ctx.fillStyle = 'rgba(167,243,208,0.8)';
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.7, 0, Math.PI * 2); ctx.fill();
-    }
+    if (weather === 'snow') { ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+    else if (weather === 'sakura') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = '#fbcfe8'; ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    else if (weather === 'rain') { ctx.strokeStyle = 'rgba(125,211,252,0.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 2, p.y + 12); ctx.stroke(); }
+    else if (weather === 'meteor') { ctx.strokeStyle = 'rgba(253,224,71,0.85)'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 14, p.y - 10); ctx.stroke(); }
+    else { ctx.fillStyle = 'rgba(167,243,208,0.8)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.7, 0, Math.PI * 2); ctx.fill(); }
   }
-
-  // Glass specular highlight
   const gl = ctx.createRadialGradient(130, 110, 12, 130, 110, 180);
-  gl.addColorStop(0, 'rgba(255,255,255,0.22)');
-  gl.addColorStop(1, 'rgba(255,255,255,0)');
+  gl.addColorStop(0, 'rgba(255,255,255,0.22)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
-  ctx.restore();
   requestAnimationFrame(loop);
 }
 
 document.querySelectorAll('[data-w]').forEach((b) => {
-  b.onclick = () => {
-    weather = b.dataset.w;
-    document.querySelectorAll('[data-w]').forEach((x) => x.classList.toggle('on', x === b));
-    impulse(0, -12);
-  };
+  b.onclick = () => { weather = b.dataset.w; document.querySelectorAll('[data-w]').forEach((x) => x.classList.toggle('on', x === b)); impulse(0, -12); updateAsmr(); };
 });
+document.getElementById('b-sky').onclick = (e) => { skyIdx = (skyIdx + 1) % SKIES.length; e.currentTarget.textContent = SKIES[skyIdx]; };
+document.getElementById('b-asmr').onclick = (e) => {
+  asmrOn = !asmrOn; e.currentTarget.classList.toggle('asmr', asmrOn);
+  e.currentTarget.textContent = '🎧 ASMR: ' + (asmrOn ? 'ON' : 'OFF');
+  if (asmrOn && !ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const ch = buf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+    filter = ac.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 600;
+    noiseGain = ac.createGain(); noiseGain.gain.value = 0;
+    src.connect(filter); filter.connect(noiseGain); noiseGain.connect(ac.destination); src.start();
+  }
+  if (ac && ac.state === 'suspended') ac.resume();
+  updateAsmr();
+};
 document.getElementById('b-shake').onclick = () => impulse((Math.random() - 0.5) * 30, -24);
-
-spawnParts();
-loop();
+spawnParts(); requestAnimationFrame(loop);
 </script>
 <script src="../hub-back.js"></script>
 </body>

@@ -12,13 +12,13 @@
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="이상한 실험실 — 50가지 인터랙티브 웹 놀이터">
-  <meta property="og:description" content="시각 착시, 100조 원 탕진기, 태양계 오러리, 천 찢기 물리, 만화경, 4레인 리듬 게임까지 50가지 인터랙티브 웹 실험실입니다.">
+  <meta property="og:description" content="시각 착시, 100조 원 탕진기, 마리아나 해구, 우주 무한 줌, 천 찢기 물리, 태양계 오러리, 도미노, 리듬 게임까지 50가지 인터랙티브 웹 실험실입니다.">
   <meta property="og:image" content="./og/hub.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="이상한 실험실 — 50가지 인터랙티브 웹 놀이터">
-  <meta name="twitter:description" content="시각 착시, 100조 원 탕진기, 태양계 오러리, 천 찢기 물리, 만화경, 4레인 리듬 게임까지 50가지 인터랙티브 웹 실험실입니다.">
+  <meta name="twitter:description" content="시각 착시, 100조 원 탕진기, 마리아나 해구, 우주 무한 줌, 천 찢기 물리, 태양계 오러리, 도미노, 리듬 게임까지 50가지 인터랙티브 웹 실험실입니다.">
   <meta name="twitter:image" content="./og/hub.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,6 +51,8 @@
     <div class="hub-controls" aria-label="작품 필터 및 검색">
       <div class="hub-cats" role="tablist">
         <button class="hub-cat is-active" type="button" data-cat="all">전체 50</button>
+        <button class="hub-cat" type="button" data-cat="fav">★ 즐겨찾기</button>
+        <button class="hub-cat" type="button" data-cat="unvisited">✨ 미체험</button>
         <button class="hub-cat" type="button" data-cat="physics">물리·시뮬</button>
         <button class="hub-cat" type="button" data-cat="cosmos">우주·자연</button>
         <button class="hub-cat" type="button" data-cat="brain">착시·뇌</button>
@@ -855,7 +857,7 @@
         </div>
         <div class="tile__body"><div class="tile__meta"><span class="mono tile__no">33</span><span class="tile__tag">천문 오러리 · 8행성</span></div>
           <h2 class="tile__title">태양계 실시간 오러리</h2>
-          <p class="tile__desc">수성부터 해왕성까지 실제 공전 주기 비율로 돌아가는 태양계 궤도와 행성별 나이·중력 탐색기.</p>
+          <p class="tile__desc">수성부터 해왕성까지 오늘 날짜의 실제 방향에서 출발해 도는 태양계 궤도와 행성별 나이·중력 탐색기.</p>
           <p class="tile__rec mono" hidden></p></div>
       </a>
 
@@ -958,7 +960,7 @@
         </div>
         <div class="tile__body"><div class="tile__meta"><span class="mono tile__no">39</span><span class="tile__tag">색감 테스트 · 60초</span></div>
           <h2 class="tile__title">절대 색감 테스트</h2>
-          <p class="tile__desc">점점 미세해지는 단 하나의 다른 색 타일을 60초 안에 찾아 신의 눈 등급에 도전하세요.</p>
+          <p class="tile__desc">점점 미세해지는 단 하나의 다른 색 타일을 60초 안에 얼마나 많이 찾는지 도전하세요.</p>
           <p class="tile__rec mono" hidden></p></div>
       </a>
 
@@ -1042,7 +1044,7 @@
         </div>
         <div class="tile__body"><div class="tile__meta"><span class="mono tile__no">44</span><span class="tile__tag">모스 부호 · 암호학</span></div>
           <h2 class="tile__title">비밀 암호 해독기</h2>
-          <p class="tile__desc">모스 부호(실제 소리+램프 발광!), 카이사르, 2진수, 거울 암호를 실시간 변환하는 스파이 도구.</p>
+          <p class="tile__desc">모스 부호(실제 소리+램프 발광!), 카이사르, 2진수, 거울 암호로 바꾸고 다시 푸는 스파이 도구. 한글 모스 부호도 됩니다.</p>
           <p class="tile__rec mono" hidden></p></div>
       </a>
 
@@ -1114,7 +1116,7 @@
         </div>
         <div class="tile__body"><div class="tile__meta"><span class="mono tile__no">48</span><span class="tile__tag">달의 위상 · 조석</span></div>
           <h2 class="tile__title">달의 위상 & 만조 시뮬레이터</h2>
-          <p class="tile__desc">음력 29.5일 주기에 따라 변하는 달의 그림자와 지구 바닷물 사리·조금 조석을 한눈에 관찰하세요.</p>
+          <p class="tile__desc">약 29.5일 주기로 변하는 달의 그림자와 지구 바닷물 사리·조금 조석을 한눈에 관찰하세요.</p>
           <p class="tile__rec mono" hidden></p></div>
       </a>
 
@@ -1130,9 +1132,9 @@
             </g>
           </svg>
         </div>
-        <div class="tile__body"><div class="tile__meta"><span class="mono tile__no">49</span><span class="tile__tag">절대음감 · 청음</span></div>
+        <div class="tile__body"><div class="tile__meta"><span class="mono tile__no">49</span><span class="tile__tag">청음 퀴즈</span></div>
           <h2 class="tile__title">절대음감 & 청음 트레이너</h2>
-          <p class="tile__desc">Web Audio 피아노 음을 듣고 계이름(도~높은 도)을 맞추는 청음 퀴즈와 자유 건반 트레이너.</p>
+          <p class="tile__desc">합성한 음을 듣고 계이름(도~높은 도)을 맞추는 청음 퀴즈와 자유 건반 트레이너.</p>
           <p class="tile__rec mono" hidden></p></div>
       </a>
 
@@ -1182,17 +1184,47 @@
         alchemy: (b) => `발견 ${b.found} / ${b.total}`,
         'typing-rain': (b) => `최고 ${b.score.toLocaleString('ko-KR')}점`,
         'lights-out': (b) => `${b.wins}판 클리어`,
-        'human-benchmark': (b) => (b.rx ? `최고 반응 ${b.rx} ms` : '측정 기록 있음')
+        'human-benchmark': (b) => (b.rx ? `최고 반응 ${b.rx} ms` : '측정 기록 있음'),
+        'memory-matrix': (b) => `최고 레벨 LV ${b.lv}`,
+        'brick-breaker': (b) => `최고 점수 ${Number(b.score).toLocaleString('ko-KR')}`,
+        'color-blind': (b) => `최고 색감 ${b.score}점`,
+        'snake-neon': (b) => `최고 점수 ${b.score}점`,
+        '2048-neon': (b) => `최고 ${Number(b.score).toLocaleString('ko-KR')}점 (${b.maxTile})`,
+        'pitch-trainer': (b) => `최고 연속 ${b.streak}정답`,
+        'rhythm-tap': (b) => `최고 ${Number(b.score).toLocaleString('ko-KR')}점 (${b.rank || 'A'})`
       };
+
+      function saveData() {
+        try { localStorage.setItem('wonderlab:v1', JSON.stringify(data)); } catch {}
+      }
 
       let visited = 0;
       document.querySelectorAll('.tile[data-slug]').forEach((tile) => {
-        const entry = data[tile.dataset.slug];
-        if (!entry || !entry.visits) return;
+        const slug = tile.dataset.slug;
+        const entry = data[slug] || {};
+
+        const favBtn = document.createElement('button');
+        favBtn.type = 'button';
+        favBtn.className = 'tile__fav' + (entry.fav ? ' is-on' : '');
+        favBtn.textContent = entry.fav ? '★' : '☆';
+        favBtn.setAttribute('aria-label', '즐겨찾기 토글');
+        favBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          data[slug] = data[slug] || {};
+          data[slug].fav = !data[slug].fav;
+          saveData();
+          favBtn.classList.toggle('is-on', data[slug].fav);
+          favBtn.textContent = data[slug].fav ? '★' : '☆';
+          if (activeCat === 'fav') applyFilter();
+        });
+        tile.appendChild(favBtn);
+
+        if (!entry.visits) return;
         visited += 1;
         tile.classList.add('is-visited');
         const rec = tile.querySelector('.tile__rec');
-        const fmt = RECORD[tile.dataset.slug];
+        const fmt = RECORD[slug];
         let text = '✓ 체험함';
         const best = entry.best || entry.bests;
         if (best && fmt) {
@@ -1226,14 +1258,35 @@
       };
       let activeCat = 'all';
       const searchIn = document.getElementById('hub-search');
+      const gridEl = document.querySelector('.grid');
+      const emptyEl = document.createElement('p');
+      emptyEl.className = 'hub-empty';
+      emptyEl.hidden = true;
+      gridEl.appendChild(emptyEl);
+
       function applyFilter() {
         const q = (searchIn.value || '').trim().toLowerCase();
+        let shown = 0;
         document.querySelectorAll('.tile[data-slug]').forEach((tile) => {
           const slug = tile.dataset.slug;
-          const catOk = activeCat === 'all' || CAT_MAP[slug] === activeCat;
+          const entry = data[slug] || {};
+          let catOk = true;
+          if (activeCat === 'fav') catOk = !!entry.fav;
+          else if (activeCat === 'unvisited') catOk = !entry.visits;
+          else if (activeCat !== 'all') catOk = CAT_MAP[slug] === activeCat;
           const textOk = !q || tile.textContent.toLowerCase().includes(q);
-          tile.hidden = !(catOk && textOk);
+          const vis = catOk && textOk;
+          tile.hidden = !vis;
+          if (vis) shown++;
         });
+        emptyEl.hidden = shown > 0;
+        if (shown === 0) {
+          emptyEl.textContent = activeCat === 'fav'
+            ? '아직 즐겨찾기한 작품이 없습니다. 각 카드의 ☆ 버튼을 눌러 모아보세요!'
+            : activeCat === 'unvisited'
+            ? '🎉 50개 실험을 모두 체험하셨습니다!'
+            : '검색 조건에 맞는 작품이 없습니다.';
+        }
       }
       document.querySelectorAll('.hub-cat').forEach((btn) => {
         btn.addEventListener('click', () => {

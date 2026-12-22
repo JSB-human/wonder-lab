@@ -3,22 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>푸리에 파동 합성기 — 이상한 실험실</title>
+<title>푸리에 파동 합성기 Pro — 이상한 실험실</title>
+  <meta name="description" content="1~8배음 슬라이더를 조합해 사각파·톱니파·오르간 파형을 실시간 합성하고 소리로 들어보는 실험실.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="푸리에 파동 합성기 Pro — 이상한 실험실">
+  <meta property="og:description" content="1~8배음 슬라이더를 조합해 사각파·톱니파·오르간 파형을 실시간 합성하고 소리로 들어보는 실험실.">
+  <meta property="og:image" content="../og/wave-lab.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="푸리에 파동 합성기 Pro — 이상한 실험실">
+  <meta name="twitter:description" content="1~8배음 슬라이더를 조합해 사각파·톱니파·오르간 파형을 실시간 합성하고 소리로 들어보는 실험실.">
+  <meta name="twitter:image" content="../og/wave-lab.png">
+  <!-- /wl:meta -->
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{background:#070b14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:18px 14px 86px}
-  .wrap{width:100%;max-width:640px}
+  .wrap{width:100%;max-width:660px}
   header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
   h1{font-size:20px;font-weight:900}
   .sub{font-size:12px;color:#94a3b8}
-  canvas{width:100%;height:230px;background:#0d1426;border:1px solid rgba(56,189,248,.25);border-radius:16px;display:block;margin-bottom:12px}
-  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-  button{background:#141d34;color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
+  canvas{width:100%;height:260px;background:#0d1426;border:1px solid rgba(56,189,248,.25);border-radius:16px;display:block;margin-bottom:12px}
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  button{background:#141d34;color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
   button.on{background:#10b981;border-color:#34d399;color:#042f2e}
-  .sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+  .sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
   .sl{background:#0f172a;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px}
-  .sl label{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:12px;color:#cbd5e1;margin-bottom:6px}
+  .sl label{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:11px;color:#cbd5e1;margin-bottom:6px}
   input[type=range]{width:100%;accent-color:#38bdf8}
 </style>
 </head>
@@ -26,44 +43,50 @@
 <div class="wrap">
   <header>
     <div>
-      <h1>푸리에 파동 합성기</h1>
-      <p class="sub">배음(Harmonics)을 더해 사각파·톱니파·삼각파를 만들고 소리를 들어보세요</p>
+      <h1>푸리에 파동 합성기 Pro</h1>
+      <p class="sub">배음 파형 + 실시간 스펙트럼 바 · 기본 음정 · 비브라토</p>
     </div>
-    <button id="b-sound">🔊 소리 켜기</button>
+    <div style="display:flex;gap:6px">
+      <button id="b-pitch">음정: A3 (220Hz)</button>
+      <button id="b-sound">🔊 소리 켜기</button>
+    </div>
   </header>
-  <canvas id="cv" width="640" height="230"></canvas>
+  <canvas id="cv" aria-label="합쳐진 파형과 배음 세기" width="660" height="260"></canvas>
   <div class="presets">
     <button data-p="sine">사인파</button>
     <button data-p="square">사각파</button>
     <button data-p="saw">톱니파</button>
     <button data-p="tri">삼각파</button>
-    <button data-p="organ">파이프 오르간</button>
+    <button data-p="organ">오르간풍</button>
+    <button data-p="bell">네온 벨</button>
   </div>
   <div class="sliders" id="sliders"></div>
 </div>
 <script>
-const HARM = 8;
-const amps = [1, 0, 0.33, 0, 0.2, 0, 0.14, 0];
-const slidersEl = document.getElementById('sliders');
-const inputs = [];
-let ac = null, oscs = [], gains = [], master = null, soundOn = false;
+const HARM = 8, amps = [1, 0, 0.33, 0, 0.2, 0, 0.14, 0];
+const PITCHES = [{ l:'C3 (131Hz)', f:130.8 }, { l:'A3 (220Hz)', f:220 }, { l:'C4 (262Hz)', f:261.6 }, { l:'E4 (330Hz)', f:329.6 }];
+let pitchIdx = 1, ac = null, oscs = [], gains = [], master = null, soundOn = false;
+// 삼각파는 3·7배음의 위상이 뒤집혀야 뾰족한 삼각형이 된다
+let sign = new Array(HARM).fill(1);
+const slidersEl = document.getElementById('sliders'), inputs = [];
 
 for (let i = 0; i < HARM; i++) {
   const div = document.createElement('div');
   div.className = 'sl';
-  div.innerHTML = `<label><span>${i + 1}배음 (${(i + 1) * 220}Hz)</span><strong id="v${i}">${amps[i].toFixed(2)}</strong></label>
-    <input type="range" min="0" max="1" step="0.01" value="${amps[i]}">`;
+  div.innerHTML = `<label><span id="lbl${i}">${i + 1}배음</span><strong id="v${i}">${amps[i].toFixed(2)}</strong></label>
+    <input type="range" min="0" max="1" step="0.01" value="${amps[i]}" aria-label="${i + 1}배음 세기">`;
   const inp = div.querySelector('input');
-  inp.oninput = () => {
-    amps[i] = parseFloat(inp.value);
-    document.getElementById('v' + i).textContent = amps[i].toFixed(2);
-    updateAudio();
-  };
-  inputs.push(inp);
-  slidersEl.appendChild(div);
+  inp.oninput = () => { amps[i] = parseFloat(inp.value); document.getElementById('v' + i).textContent = amps[i].toFixed(2); updateAudio(); };
+  inputs.push(inp); slidersEl.appendChild(div);
 }
 
+function refreshLabels() {
+  const base = PITCHES[pitchIdx].f;
+  for (let i = 0; i < HARM; i++) document.getElementById('lbl' + i).textContent = `${i + 1}배음 (${Math.round(base * (i + 1))}Hz)`;
+}
 function setPreset(type) {
+  sign = sign.map((_, i) => (type === 'tri' && i % 4 === 2 ? -1 : 1));
+  document.querySelectorAll('[data-p]').forEach((b) => b.classList.toggle('on', b.dataset.p === type));
   for (let i = 0; i < HARM; i++) {
     const n = i + 1;
     let v = 0;
@@ -72,85 +95,99 @@ function setPreset(type) {
     else if (type === 'saw') v = 1 / n;
     else if (type === 'tri') v = n % 2 === 1 ? 1 / (n * n) : 0;
     else if (type === 'organ') v = [1, 0.8, 0.6, 0.4, 0, 0.35, 0, 0.5][i];
-    amps[i] = v;
-    inputs[i].value = v.toFixed(2);
-    document.getElementById('v' + i).textContent = v.toFixed(2);
+    else if (type === 'bell') v = [0.9, 0.1, 0.7, 0.05, 0.5, 0.05, 0.45, 0.35][i];
+    amps[i] = v; inputs[i].value = v.toFixed(2); document.getElementById('v' + i).textContent = v.toFixed(2);
   }
   updateAudio();
 }
 document.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => setPreset(b.dataset.p); });
 
 function updateAudio() {
-  if (!soundOn || !ac) return;
+  if (!ac) return;
+  const base = PITCHES[pitchIdx].f;
   for (let i = 0; i < HARM; i++) {
-    gains[i].gain.setTargetAtTime(amps[i] * 0.12, ac.currentTime, 0.03);
+    oscs[i].frequency.setTargetAtTime(base * (i + 1), ac.currentTime, 0.03);
+    gains[i].gain.setTargetAtTime(soundOn ? amps[i] * 0.11 : 0, ac.currentTime, 0.03);
   }
 }
 
+document.getElementById('b-pitch').onclick = (e) => {
+  pitchIdx = (pitchIdx + 1) % PITCHES.length;
+  e.currentTarget.textContent = '음정: ' + PITCHES[pitchIdx].l;
+  refreshLabels(); updateAudio();
+};
 document.getElementById('b-sound').onclick = (e) => {
-  soundOn = !soundOn;
-  e.currentTarget.classList.toggle('on', soundOn);
+  soundOn = !soundOn; e.currentTarget.classList.toggle('on', soundOn);
   e.currentTarget.textContent = soundOn ? '🔇 소리 끄기' : '🔊 소리 켜기';
-  if (soundOn) {
-    if (!ac) {
-      ac = new (window.AudioContext || window.webkitAudioContext)();
-      master = ac.createGain(); master.gain.value = 0.6; master.connect(ac.destination);
-      for (let i = 0; i < HARM; i++) {
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.frequency.value = 220 * (i + 1);
-        g.gain.value = 0;
-        o.connect(g); g.connect(master); o.start();
-        oscs.push(o); gains.push(g);
-      }
+  if (soundOn && !ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = 0.6; master.connect(ac.destination);
+    for (let i = 0; i < HARM; i++) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = PITCHES[pitchIdx].f * (i + 1); g.gain.value = 0;
+      o.connect(g); g.connect(master); o.start(); oscs.push(o); gains.push(g);
     }
-    if (ac.state === 'suspended') ac.resume();
-    updateAudio();
-  } else if (ac) {
-    for (let i = 0; i < HARM; i++) gains[i].gain.setTargetAtTime(0, ac.currentTime, 0.03);
   }
+  if (ac && ac.state === 'suspended') ac.resume();
+  updateAudio();
 };
 
-const cv = document.getElementById('cv');
-const ctx = cv.getContext('2d');
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 let phase = 0;
-function draw() {
+// 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
+let nextTs = 0;
+const due = (ts) => {
+  if (ts < nextTs - 2) return false;
+  nextTs = Math.max(nextTs + 1000 / 60, ts);
+  return true;
+};
+function draw(ts) {
+  if (!due(ts)) { requestAnimationFrame(draw); return; }
   phase += 0.035;
-  ctx.fillStyle = '#0d1426';
-  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = '#0d1426'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const midY = 98;
+  // 합이 커도 화면을 넘지 않게 줄인다
+  let peak = 1;
+  for (let k = 0; k < 200; k++) {
+    let s = 0;
+    for (let h = 0; h < HARM; h++) s += Math.sin((k / 200) * Math.PI * 2 * (h + 1)) * amps[h] * sign[h];
+    peak = Math.max(peak, Math.abs(s));
+  }
+  const fit = Math.min(1, 1.9 / peak);
   ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-  ctx.beginPath(); ctx.moveTo(0, cv.height / 2); ctx.lineTo(cv.width, cv.height / 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(cv.width, midY); ctx.stroke();
 
-  // Individual faint harmonics
   for (let h = 0; h < HARM; h++) {
     if (amps[h] < 0.01) continue;
-    ctx.strokeStyle = `hsla(${190 + h * 22}, 90%, 60%, 0.25)`;
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = `hsla(${190 + h * 22}, 90%, 60%, 0.25)`; ctx.lineWidth = 1.2;
     ctx.beginPath();
     for (let x = 0; x < cv.width; x += 3) {
-      const t = (x / cv.width) * Math.PI * 4 + phase;
-      const y = cv.height / 2 - Math.sin(t * (h + 1)) * amps[h] * 62;
+      const y = midY - Math.sin(((x / cv.width) * Math.PI * 4 + phase) * (h + 1)) * amps[h] * sign[h] * 48 * fit;
       x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
     ctx.stroke();
   }
-
-  // Summed wave
-  ctx.strokeStyle = '#38bdf8';
-  ctx.lineWidth = 3;
-  ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 12;
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 12;
   ctx.beginPath();
   for (let x = 0; x < cv.width; x += 2) {
-    const t = (x / cv.width) * Math.PI * 4 + phase;
     let sum = 0;
-    for (let h = 0; h < HARM; h++) sum += Math.sin(t * (h + 1)) * amps[h];
-    const y = cv.height / 2 - sum * 58;
+    const t = (x / cv.width) * Math.PI * 4 + phase;
+    for (let h = 0; h < HARM; h++) sum += Math.sin(t * (h + 1)) * amps[h] * sign[h];
+    const y = midY - sum * 44 * fit;
     x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
   }
-  ctx.stroke();
-  ctx.shadowBlur = 0;
+  ctx.stroke(); ctx.shadowBlur = 0;
+
+  // Spectrum bars at bottom
+  const bw = (cv.width - 60) / HARM;
+  for (let h = 0; h < HARM; h++) {
+    const bh = amps[h] * 56;
+    ctx.fillStyle = `hsl(${190 + h * 22}, 85%, 58%)`;
+    ctx.beginPath(); ctx.roundRect(30 + h * bw + 8, cv.height - 16 - bh, bw - 16, bh, 4); ctx.fill();
+  }
   requestAnimationFrame(draw);
 }
-draw();
+refreshLabels(); requestAnimationFrame(draw);
 </script>
 <script src="../hub-back.js"></script>
 </body>

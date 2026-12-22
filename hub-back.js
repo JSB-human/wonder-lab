@@ -48,6 +48,8 @@
     box-shadow:0 6px 20px rgba(0,0,0,.35)}
   .wl-back:focus-visible{outline:2px solid #ff5a36;outline-offset:2px}
   .wl-back--next{background:rgba(255,90,54,.92);border-color:rgba(255,140,110,.5);color:#fff}
+  .wl-back--icon{padding:0 11px;cursor:pointer}
+  .wl-back--fav.is-on{color:#fbbf24;border-color:rgba(251,191,36,.55);background:rgba(45,35,10,.9)}
   .wl-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:10000;
     transform:translate(-50%,16px);opacity:0;max-width:min(92vw,420px);padding:12px 16px;border-radius:12px;
     background:#11141c;color:#f4f6fb;border:1px solid rgba(255,255,255,.18);
@@ -80,6 +82,44 @@
       next.innerHTML = '<span>다음</span><span aria-hidden="true">→</span>';
       next.setAttribute('aria-label', '다음 실험으로 이동');
       dock.appendChild(next);
+
+      const rand = document.createElement('button');
+      rand.type = 'button';
+      rand.className = 'wl-back wl-back--icon';
+      rand.textContent = '🎲';
+      rand.title = '랜덤 실험';
+      rand.setAttribute('aria-label', '랜덤 실험으로 이동');
+      rand.onclick = () => {
+        const pool = SLUGS.filter((s) => s !== slug);
+        window.location.href = `../${pool[Math.floor(Math.random() * pool.length)]}/`;
+      };
+      dock.appendChild(rand);
+
+      const fav = document.createElement('button');
+      fav.type = 'button';
+      const curData = load();
+      let isFav = !!(curData[slug] && curData[slug].fav);
+      fav.className = 'wl-back wl-back--icon wl-back--fav' + (isFav ? ' is-on' : '');
+      fav.textContent = isFav ? '★' : '☆';
+      fav.title = '즐겨찾기';
+      fav.setAttribute('aria-label', '즐겨찾기 토글');
+      fav.onclick = () => {
+        isFav = !isFav;
+        record({ fav: isFav });
+        fav.classList.toggle('is-on', isFav);
+        fav.textContent = isFav ? '★' : '☆';
+        toast(isFav ? '★ 즐겨찾기에 추가했어요.' : '즐겨찾기에서 해제했어요.', 1600);
+      };
+      dock.appendChild(fav);
+
+      const sh = document.createElement('button');
+      sh.type = 'button';
+      sh.className = 'wl-back wl-back--icon';
+      sh.textContent = '↗';
+      sh.title = '공유하기';
+      sh.setAttribute('aria-label', '이 실험 공유하기');
+      sh.onclick = () => share({ title: document.title, text: `${document.title} — 이상한 실험실` });
+      dock.appendChild(sh);
     }
 
     // Keep clear of fixed bars on specific pages

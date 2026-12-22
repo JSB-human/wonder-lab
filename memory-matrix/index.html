@@ -3,14 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>네온 시냅스 기억력 매트릭스 — 이상한 실험실</title>
+<title>네온 시냅스 기억력 매트릭스 Pro — 이상한 실험실</title>
+  <meta name="description" content="순간 번쩍이는 네온 타일 패턴을 기억해 맞추며 최대 6×6 고난도까지 도전하는 두뇌 게임.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="네온 시냅스 기억력 매트릭스 Pro — 이상한 실험실">
+  <meta property="og:description" content="순간 번쩍이는 네온 타일 패턴을 기억해 맞추며 최대 6×6 고난도까지 도전하는 두뇌 게임.">
+  <meta property="og:image" content="../og/memory-matrix.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="네온 시냅스 기억력 매트릭스 Pro — 이상한 실험실">
+  <meta name="twitter:description" content="순간 번쩍이는 네온 타일 패턴을 기억해 맞추며 최대 6×6 고난도까지 도전하는 두뇌 게임.">
+  <meta name="twitter:image" content="../og/memory-matrix.png">
+  <!-- /wl:meta -->
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{background:#070b14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 14px 86px}
   h1{font-size:22px;font-weight:900;text-align:center}
-  .sub{font-size:13px;color:#94a3b8;margin-top:4px;text-align:center}
-  .stats{display:flex;gap:12px;margin:16px 0;font-family:"IBM Plex Mono",monospace;font-size:13px}
+  .sub{font-size:12px;color:#94a3b8;margin-top:4px;text-align:center}
+  .modes{display:flex;gap:6px;margin-top:12px}
+  .modes button{background:#121a2d;color:#cbd5e1;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer}
+  .modes button.on{background:#6366f1;color:#fff;border-color:#818cf8}
+  .stats{display:flex;gap:10px;margin:12px 0;font-family:"IBM Plex Mono",monospace;font-size:13px}
   .pill{background:#121a2d;border:1px solid rgba(255,255,255,.12);padding:7px 12px;border-radius:999px}
   .board{width:min(380px,92vw);aspect-ratio:1/1;display:grid;gap:8px;background:#0e1526;padding:12px;border-radius:18px;border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 50px rgba(0,0,0,.5)}
   .cell{border-radius:11px;background:#192338;border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:transform .14s,background .18s,box-shadow .18s}
@@ -18,27 +38,30 @@
   .cell.show{background:#38bdf8;box-shadow:0 0 22px rgba(56,189,248,.75);border-color:#bae6fd}
   .cell.ok{background:#22c55e;box-shadow:0 0 18px rgba(34,197,94,.7);border-color:#bbf7d0}
   .cell.bad{background:#f43f5e;box-shadow:0 0 18px rgba(244,63,94,.7);border-color:#fecdd3}
-  .msg{margin-top:16px;font-size:14px;font-weight:700;min-height:22px;color:#93c5fd;text-align:center}
-  .btn{margin-top:14px;background:#6366f1;color:#fff;border:none;border-radius:12px;padding:11px 24px;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer;min-height:44px}
+  .msg{margin-top:14px;font-size:14px;font-weight:700;min-height:22px;color:#93c5fd;text-align:center}
+  .btn{margin-top:12px;background:#6366f1;color:#fff;border:none;border-radius:12px;padding:11px 24px;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer;min-height:44px}
 </style>
 </head>
 <body>
-<h1>네온 시냅스 기억력 매트릭스</h1>
-<p class="sub">빛나는 타일의 위치를 기억했다가 순서 없이 모두 터치하세요</p>
+<h1>네온 시냅스 기억력 매트릭스 Pro</h1>
+<p class="sub">순간 번쩍이는 패턴을 기억해 맞추세요 · 최고 레벨이 실험실 허브에 저장됩니다</p>
+<div class="modes">
+  <button data-m="normal" class="on">일반</button>
+  <button data-m="fast">⚡ 고속 섬광</button>
+  <button data-m="sudden">🔥 1하트 서든데스</button>
+</div>
 <div class="stats">
   <span class="pill">LV <strong id="lv">1</strong></span>
   <span class="pill">❤️ <strong id="hp">3</strong></span>
   <span class="pill">BEST <strong id="best">1</strong></span>
 </div>
 <div class="board" id="board"></div>
-<p class="msg" id="msg">시작 버튼을 눌러 기억력 테스트를 시작하세요</p>
+<p class="msg" id="msg" aria-live="polite">시작 버튼을 눌러 기억력 테스트를 시작하세요</p>
 <button class="btn" id="start">테스트 시작</button>
 <script>
-const board = document.getElementById('board');
-const msg = document.getElementById('msg');
-let lv = 1, hp = 3, best = Number(localStorage.getItem('wl_mem_best') || 1);
-let targets = new Set(), picked = new Set(), phase = 'idle';
-let ac = null;
+const board = document.getElementById('board'), msg = document.getElementById('msg');
+let lv = 1, hp = 3, mode = 'normal', best = Number(localStorage.getItem('wl_mem_best') || 1);
+let targets = new Set(), picked = new Set(), phase = 'idle', ac = null;
 document.getElementById('best').textContent = best;
 
 function beep(f, dur = 0.12, type = 'sine') {
@@ -48,8 +71,7 @@ function beep(f, dur = 0.12, type = 'sine') {
     o.type = type; o.frequency.value = f;
     g.gain.setValueAtTime(0.14, ac.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
-    o.connect(g); g.connect(ac.destination);
-    o.start(); o.stop(ac.currentTime + dur);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
   } catch {}
 }
 
@@ -62,17 +84,15 @@ function renderBoard() {
   board.innerHTML = '';
   for (let i = 0; i < n * n; i++) {
     const c = document.createElement('button');
-    c.className = 'cell';
-    c.dataset.i = i;
+    c.className = 'cell'; c.type = 'button';
+    c.setAttribute('aria-label', `${Math.floor(i / n) + 1}행 ${(i % n) + 1}열`);
     c.onclick = () => onPick(i, c);
     board.appendChild(c);
   }
 }
 
 function startRound() {
-  phase = 'show';
-  picked.clear(); targets.clear();
-  renderBoard();
+  phase = 'show'; picked.clear(); targets.clear(); renderBoard();
   const n = gridSize(), total = n * n, k = countTargets();
   while (targets.size < k) targets.add(Math.floor(Math.random() * total));
   document.getElementById('lv').textContent = lv;
@@ -81,49 +101,56 @@ function startRound() {
   const cells = board.querySelectorAll('.cell');
   targets.forEach((i) => cells[i].classList.add('show'));
   beep(520, 0.18);
+  const dur = mode === 'fast' ? Math.max(420, 820 - lv * 25) : Math.max(850, 1400 - lv * 35);
   setTimeout(() => {
     cells.forEach((c) => c.classList.remove('show'));
     phase = 'play';
     msg.textContent = `기억한 ${k}칸을 모두 터치하세요!`;
-  }, Math.max(850, 1400 - lv * 35));
+  }, dur);
 }
 
 function onPick(i, el) {
   if (phase !== 'play' || picked.has(i)) return;
   picked.add(i);
   if (targets.has(i)) {
-    el.classList.add('ok');
-    beep(440 + picked.size * 55, 0.1);
+    el.classList.add('ok'); beep(440 + picked.size * 55, 0.1);
     if ([...targets].every((t) => picked.has(t))) {
-      phase = 'wait';
-      lv++;
-      if (lv > best) { best = lv; localStorage.setItem('wl_mem_best', best); document.getElementById('best').textContent = best; }
+      phase = 'wait'; lv++;
+      if (lv > best) {
+        best = lv; localStorage.setItem('wl_mem_best', best);
+        document.getElementById('best').textContent = best;
+        window.WonderLab?.record({ lv: best }, (p, n) => n.lv > (p.lv || 0));
+      }
       msg.textContent = '완벽합니다! 다음 레벨로 이동합니다...';
       beep(880, 0.2, 'triangle');
-      setTimeout(startRound, 800);
+      setTimeout(startRound, 750);
     }
   } else {
-    el.classList.add('bad');
-    beep(170, 0.22, 'sawtooth');
-    hp--;
-    document.getElementById('hp').textContent = hp;
+    el.classList.add('bad'); beep(170, 0.22, 'sawtooth');
+    hp--; document.getElementById('hp').textContent = hp;
     if (hp <= 0) {
       phase = 'idle';
+      window.WonderLab?.record({ lv }, (b, c) => c.lv > b.lv);
       const cells = board.querySelectorAll('.cell');
       targets.forEach((t) => { if (!picked.has(t)) cells[t].classList.add('show'); });
       msg.textContent = `게임 오버! 최종 도달 레벨: LV ${lv}`;
       document.getElementById('start').textContent = '다시 도전';
       document.getElementById('start').hidden = false;
     } else {
-      phase = 'wait';
-      msg.textContent = `실수! 남은 하트 ${hp}개 — 같은 레벨을 다시 봅니다`;
-      setTimeout(startRound, 950);
+      phase = 'wait'; msg.textContent = `실수! 남은 하트 ${hp}개 — 다시 봅니다`;
+      setTimeout(startRound, 900);
     }
   }
 }
 
+document.querySelectorAll('[data-m]').forEach((b) => {
+  b.onclick = () => {
+    mode = b.dataset.m;
+    document.querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('on', x === b));
+  };
+});
 document.getElementById('start').onclick = () => {
-  lv = 1; hp = 3;
+  lv = 1; hp = mode === 'sudden' ? 1 : 3;
   document.getElementById('start').hidden = true;
   startRound();
 };

@@ -3,7 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>자기장 나침반 실험실 — 이상한 실험실</title>
+<title>자기장 나침반 실험실 Pro — 이상한 실험실</title>
+  <meta name="description" content="N/S 자석을 여러 개 배치하고 드래그하면 수백 개 나침반 바늘이 자기력선을 따라 휘어집니다.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="자기장 나침반 실험실 Pro — 이상한 실험실">
+  <meta property="og:description" content="N/S 자석을 여러 개 배치하고 드래그하면 수백 개 나침반 바늘이 자기력선을 따라 휘어집니다.">
+  <meta property="og:image" content="../og/magnet-field.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="자기장 나침반 실험실 Pro — 이상한 실험실">
+  <meta name="twitter:description" content="N/S 자석을 여러 개 배치하고 드래그하면 수백 개 나침반 바늘이 자기력선을 따라 휘어집니다.">
+  <meta name="twitter:image" content="../og/magnet-field.png">
+  <!-- /wl:meta -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -14,90 +31,91 @@
   h1{font-size:17px;font-weight:900}
   .sub{font-size:11px;color:#94a3b8}
   .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
-  button{background:rgba(18,26,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
+  button{background:rgba(18,26,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 10px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
   button.n{background:#ef4444;border-color:#f87171;color:#fff}
   button.s{background:#3b82f6;border-color:#60a5fa;color:#fff}
+  button.on{background:#10b981;border-color:#34d399;color:#052e16}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div class="hud">
   <div class="card">
-    <h1>자기장 나침반 실험실</h1>
-    <p class="sub">N/S 자석을 드래그해 옮기면 수백 개 나침반 바늘이 실시간 반응합니다</p>
+    <h1>자기장 나침반 실험실 Pro</h1>
+    <p class="sub">자석을 드래그하거나 더블탭해 극성(N↔S)을 뒤집어보세요 · 흐르는 자기력선 입자</p>
   </div>
   <div class="btns">
-    <button id="add-n" class="n">+ N극 추가</button>
-    <button id="add-s" class="s">+ S극 추가</button>
+    <button id="add-n" class="n">+ N극</button>
+    <button id="add-s" class="s">+ S극</button>
+    <button id="b-flow" class="on">✨ 자기력선: ON</button>
+    <button id="b-quad">🧲 4극 프리셋</button>
     <button id="b-reset">↺ 초기화</button>
   </div>
 </div>
 <script>
-const cv = document.getElementById('cv');
-const ctx = cv.getContext('2d');
-let W = 0, H = 0, poles = [], drag = null;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, poles = [], drag = null, showFlow = true, sparks = [], lastTap = 0;
 
-function resize() {
-  W = cv.width = window.innerWidth;
-  H = cv.height = window.innerHeight;
-  if (!poles.length) reset();
+function fieldAt(x, y) {
+  let bx = 0, by = 0;
+  for (const p of poles) {
+    const dx = x - p.x, dy = y - p.y;
+    const r2 = dx * dx + dy * dy + 220;
+    const f = p.q / Math.pow(r2, 1.35);
+    bx += dx * f; by += dy * f;
+  }
+  return [bx, by];
 }
-function reset() {
-  poles = [
-    { x: W * 0.36, y: H * 0.5, q: 1 },
-    { x: W * 0.64, y: H * 0.5, q: -1 }
-  ];
+function spawnSparks() {
+  sparks = Array.from({ length: 140 }, () => ({ x: Math.random() * W, y: Math.random() * H, life: Math.random() * 80 }));
 }
+function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; if (!poles.length) reset(); spawnSparks(); }
+function reset() { poles = [{ x: W * 0.36, y: H * 0.5, q: 1 }, { x: W * 0.64, y: H * 0.5, q: -1 }]; }
 
 cv.addEventListener('pointerdown', (e) => {
   cv.setPointerCapture(e.pointerId);
   let hit = null, bd = 36;
-  for (const p of poles) {
-    const d = Math.hypot(p.x - e.clientX, p.y - e.clientY);
-    if (d < bd) { bd = d; hit = p; }
-  }
+  for (const p of poles) { const d = Math.hypot(p.x - e.clientX, p.y - e.clientY); if (d < bd) { bd = d; hit = p; } }
+  const now = performance.now();
+  if (hit && now - lastTap < 320) { hit.q *= -1; lastTap = 0; return; }
+  lastTap = now;
   drag = hit;
 });
 cv.addEventListener('pointermove', (e) => { if (drag) { drag.x = e.clientX; drag.y = e.clientY; } });
 cv.addEventListener('pointerup', () => { drag = null; });
 
 function loop() {
-  ctx.fillStyle = '#060a14';
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(6,10,20,0.38)'; ctx.fillRect(0, 0, W, H);
+  const step = W < 560 ? 32 : 36;
+  for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) {
+    const [bx, by] = fieldAt(x, y);
+    const mag = Math.hypot(bx, by), ang = Math.atan2(by, bx);
+    const alpha = Math.min(0.9, 0.22 + mag * 420);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.strokeStyle = `rgba(248,113,113,${alpha})`; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(9, 0); ctx.stroke();
+    ctx.strokeStyle = `rgba(96,165,250,${alpha})`;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-9, 0); ctx.stroke();
+    ctx.restore();
+  }
 
-  const step = W < 560 ? 30 : 34;
-  for (let y = step / 2; y < H; y += step) {
-    for (let x = step / 2; x < W; x += step) {
-      let bx = 0, by = 0;
-      for (const p of poles) {
-        const dx = x - p.x, dy = y - p.y;
-        const r2 = dx * dx + dy * dy + 220;
-        const f = p.q / Math.pow(r2, 1.35);
-        bx += dx * f; by += dy * f;
+  if (showFlow) {
+    ctx.fillStyle = '#34d399';
+    for (const s of sparks) {
+      const [bx, by] = fieldAt(s.x, s.y);
+      const m = Math.hypot(bx, by) || 1e-6;
+      s.x += (bx / m) * 2.8; s.y += (by / m) * 2.8; s.life--;
+      if (s.life <= 0 || s.x < 0 || s.x > W || s.y < 0 || s.y > H) {
+        s.x = Math.random() * W; s.y = Math.random() * H; s.life = 50 + Math.random() * 60;
       }
-      const mag = Math.hypot(bx, by);
-      const ang = Math.atan2(by, bx);
-      const len = 10;
-      const alpha = Math.min(0.95, 0.25 + mag * 420);
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(ang);
-      ctx.strokeStyle = `rgba(248,113,113,${alpha})`;
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len, 0); ctx.stroke();
-      ctx.strokeStyle = `rgba(96,165,250,${alpha})`;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-len, 0); ctx.stroke();
-      ctx.restore();
+      ctx.beginPath(); ctx.arc(s.x, s.y, 1.8, 0, Math.PI * 2); ctx.fill();
     }
   }
 
   for (const p of poles) {
     const g = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, 38);
-    g.addColorStop(0, p.q > 0 ? 'rgba(239,68,68,0.55)' : 'rgba(59,130,246,0.55)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(p.x, p.y, 38, 0, Math.PI * 2); ctx.fill();
-
+    g.addColorStop(0, p.q > 0 ? 'rgba(239,68,68,0.55)' : 'rgba(59,130,246,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, 38, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = p.q > 0 ? '#ef4444' : '#3b82f6';
     ctx.beginPath(); ctx.arc(p.x, p.y, 18, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
@@ -109,10 +127,11 @@ function loop() {
 
 document.getElementById('add-n').onclick = () => poles.push({ x: W * (0.25 + Math.random() * 0.5), y: H * (0.3 + Math.random() * 0.4), q: 1 });
 document.getElementById('add-s').onclick = () => poles.push({ x: W * (0.25 + Math.random() * 0.5), y: H * (0.3 + Math.random() * 0.4), q: -1 });
+document.getElementById('b-flow').onclick = (e) => { showFlow = !showFlow; e.currentTarget.textContent = '✨ 자기력선: ' + (showFlow ? 'ON' : 'OFF'); e.currentTarget.classList.toggle('on', showFlow); };
+document.getElementById('b-quad').onclick = () => { poles = [{ x: W*0.35, y: H*0.35, q: 1 }, { x: W*0.65, y: H*0.35, q: -1 }, { x: W*0.35, y: H*0.65, q: -1 }, { x: W*0.65, y: H*0.65, q: 1 }]; };
 document.getElementById('b-reset').onclick = reset;
 window.addEventListener('resize', resize);
-resize();
-loop();
+resize(); loop();
 </script>
 <script src="../hub-back.js"></script>
 </body>

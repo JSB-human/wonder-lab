@@ -3,19 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>프랙탈 나무 정원 — 이상한 실험실</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<title>프랙탈 나무 정원 Pro — 이상한 실험실</title>
+  <meta name="description" content="가지 각도와 깊이를 조절해 벚꽃·초여름·단풍·설경 4계절 프랙탈 나무를 피워내는 정원.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="프랙탈 나무 정원 Pro — 이상한 실험실">
+  <meta property="og:description" content="가지 각도와 깊이를 조절해 벚꽃·초여름·단풍·설경 4계절 프랙탈 나무를 피워내는 정원.">
+  <meta property="og:image" content="../og/l-system.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="프랙탈 나무 정원 Pro — 이상한 실험실">
+  <meta name="twitter:description" content="가지 각도와 깊이를 조절해 벚꽃·초여름·단풍·설경 4계절 프랙탈 나무를 피워내는 정원.">
+  <meta name="twitter:image" content="../og/l-system.png">
+  <!-- /wl:meta -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{background:#060914;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
   canvas{flex:1;width:100%;display:block}
   .panel{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .box{pointer-events:auto;background:rgba(10,15,28,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;max-width:340px}
-  h1{font-size:17px;font-weight:900}
-  .row{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;color:#cbd5e1}
+  .box{pointer-events:auto;background:rgba(10,15,28,.86);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;width:min(310px,100%)}
+  h1{font-size:16px;font-weight:900}
+  .row{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:#cbd5e1}
   .row input{flex:1;accent-color:#f472b6}
   .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
-  button{background:rgba(18,26,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
+  button{background:rgba(18,26,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 10px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
   button.on{background:#ec4899;border-color:#f472b6;color:#fff}
 </style>
 </head>
@@ -23,87 +40,105 @@
 <canvas id="cv"></canvas>
 <div class="panel">
   <div class="box">
-    <h1>프랙탈 나무 정원</h1>
-    <div class="row"><span>각도</span><input id="ang" type="range" min="10" max="55" value="24"><span id="ang-v">24°</span></div>
+    <h1>프랙탈 나무 정원 Pro</h1>
+    <div class="row"><span>각도</span><input id="ang" type="range" min="10" max="55" value="25"><span id="ang-v">25°</span></div>
     <div class="row"><span>깊이</span><input id="dep" type="range" min="5" max="11" value="9"><span id="dep-v">9</span></div>
-    <div class="row"><span>비율</span><input id="rat" type="range" min="0.58" max="0.82" step="0.01" value="0.72"><span id="rat-v">0.72</span></div>
+    <div class="row"><span>비율</span><input id="rat" type="range" min="0.58" max="0.80" step="0.01" value="0.72"><span id="rat-v">0.72</span></div>
+    <div class="row"><span>바람</span><input id="wnd" type="range" min="0" max="3" step="0.1" value="1"><span id="wnd-v">1.0</span></div>
   </div>
   <div class="btns">
     <button data-s="spring" class="on">🌸 벚꽃</button>
     <button data-s="summer">🌿 초여름</button>
     <button data-s="autumn">🍁 단풍</button>
     <button data-s="winter">❄️ 설경</button>
+    <button id="b-sp">🌳 수종: 벚나무</button>
+    <button id="b-dna">🧬 랜덤 DNA</button>
     <button id="b-save">PNG</button>
   </div>
 </div>
 <script>
-const cv = document.getElementById('cv');
-const ctx = cv.getContext('2d');
-let W = 0, H = 0, season = 'spring', t = 0;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, season = 'spring', species = 0, t = 0, petals = [];
+const SP_NAMES = ['벚나무', '비대칭 소나무', '3갈래 산호초'];
 const SEASONS = {
   spring: { bg: ['#0e0b22','#24153d'], leaf: '#f9a8d4', trunk: '#7c5347' },
   summer: { bg: ['#051520','#0b2b33'], leaf: '#34d399', trunk: '#6b4f3b' },
   autumn: { bg: ['#1a0c0a','#331610'], leaf: '#fb923c', trunk: '#5c3c2e' },
   winter: { bg: ['#060d1f','#102442'], leaf: '#bae6fd', trunk: '#475569' }
 };
-const angEl = document.getElementById('ang');
-const depEl = document.getElementById('dep');
-const ratEl = document.getElementById('rat');
+const angEl = document.getElementById('ang'), depEl = document.getElementById('dep'), ratEl = document.getElementById('rat'), wndEl = document.getElementById('wnd');
 
-function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+function resize() {
+  W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
+  petals = Array.from({ length: 48 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 3 + 1.5, s: Math.random() * 1.4 + 0.6, p: Math.random() * 6.28 }));
+}
 
 function branch(x, y, len, angle, depth, maxDepth, ratio, spread, sway) {
   if (depth === 0 || len < 2) return;
-  const nx = x + Math.sin(angle) * len;
-  const ny = y - Math.cos(angle) * len;
+  const nx = x + Math.sin(angle) * len, ny = y - Math.cos(angle) * len;
   const pal = SEASONS[season];
   ctx.strokeStyle = depth <= 2 ? pal.leaf : pal.trunk;
   ctx.lineWidth = Math.max(1, depth * 1.15);
   ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(nx, ny); ctx.stroke();
 
   if (depth <= 2) {
-    ctx.fillStyle = pal.leaf;
-    ctx.globalAlpha = 0.72;
+    ctx.fillStyle = pal.leaf; ctx.globalAlpha = 0.72;
     ctx.beginPath(); ctx.arc(nx, ny, depth === 1 ? 4.2 : 2.5, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1;
   }
   const w = sway * (maxDepth - depth + 1) * 0.008;
-  branch(nx, ny, len * ratio, angle - spread + w, depth - 1, maxDepth, ratio, spread, sway);
-  branch(nx, ny, len * ratio, angle + spread + w, depth - 1, maxDepth, ratio, spread, sway);
+  if (species === 1) {
+    branch(nx, ny, len * ratio * 0.94, angle - spread * 0.75 + w, depth - 1, maxDepth, ratio, spread, sway);
+    branch(nx, ny, len * ratio * 1.05, angle + spread * 1.15 + w, depth - 1, maxDepth, ratio, spread, sway);
+  } else if (species === 2) {
+    const nd = Math.min(depth - 1, 6);
+    branch(nx, ny, len * ratio * 0.85, angle - spread + w, nd, maxDepth, ratio, spread, sway);
+    branch(nx, ny, len * ratio * 0.9, angle + w, nd, maxDepth, ratio, spread, sway);
+    branch(nx, ny, len * ratio * 0.85, angle + spread + w, nd, maxDepth, ratio, spread, sway);
+  } else {
+    branch(nx, ny, len * ratio, angle - spread + w, depth - 1, maxDepth, ratio, spread, sway);
+    branch(nx, ny, len * ratio, angle + spread + w, depth - 1, maxDepth, ratio, spread, sway);
+  }
 }
 
 function loop() {
   t += 0.025;
-  const pal = SEASONS[season];
+  const pal = SEASONS[season], wind = Number(wndEl.value);
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, pal.bg[0]); g.addColorStop(1, pal.bg[1]);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
   const spread = (Number(angEl.value) * Math.PI) / 180;
-  const depth = Number(depEl.value);
-  const ratio = Number(ratEl.value);
+  const depth = Number(depEl.value), ratio = Number(ratEl.value);
   document.getElementById('ang-v').textContent = angEl.value + '°';
   document.getElementById('dep-v').textContent = depth;
   document.getElementById('rat-v').textContent = ratio.toFixed(2);
+  document.getElementById('wnd-v').textContent = wind.toFixed(1);
 
   ctx.lineCap = 'round';
-  const baseLen = Math.min(H * 0.23, 145);
-  branch(W / 2, H - 56, baseLen, 0, depth, depth, ratio, spread, Math.sin(t));
+  branch(W / 2, H - 56, Math.min(H * 0.23, 145), 0, depth, depth, ratio, spread, Math.sin(t) * wind);
+
+  ctx.fillStyle = pal.leaf;
+  for (const p of petals) {
+    p.x += Math.sin(t + p.p) * 0.7 + wind * 0.6; p.y += p.s;
+    if (p.y > H) { p.y = -6; p.x = Math.random() * W; }
+    if (p.x > W) p.x = 0;
+    ctx.globalAlpha = 0.65;
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 1.4, p.r * 0.8, t + p.p, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
   requestAnimationFrame(loop);
 }
 
-document.querySelectorAll('[data-s]').forEach((b) => {
-  b.onclick = () => {
-    season = b.dataset.s;
-    document.querySelectorAll('[data-s]').forEach((x) => x.classList.toggle('on', x === b));
-  };
-});
-document.getElementById('b-save').onclick = () => {
-  const a = document.createElement('a'); a.download = `fractal-tree-${season}.png`; a.href = cv.toDataURL(); a.click();
+document.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => { season = b.dataset.s; document.querySelectorAll('[data-s]').forEach((x) => x.classList.toggle('on', x === b)); }; });
+document.getElementById('b-sp').onclick = (e) => { species = (species + 1) % SP_NAMES.length; e.currentTarget.textContent = '🌳 수종: ' + SP_NAMES[species]; };
+document.getElementById('b-dna').onclick = () => {
+  angEl.value = Math.floor(14 + Math.random() * 34);
+  ratEl.value = (0.64 + Math.random() * 0.14).toFixed(2);
 };
+document.getElementById('b-save').onclick = () => { const a = document.createElement('a'); a.download = `fractal-tree-${season}.png`; a.href = cv.toDataURL(); a.click(); };
 window.addEventListener('resize', resize);
-resize();
-loop();
+resize(); loop();
 </script>
 <script src="../hub-back.js"></script>
 </body>

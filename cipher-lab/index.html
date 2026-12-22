@@ -3,21 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>비밀 암호 해독기 — 이상한 실험실</title>
+<title>비밀 암호 해독기 Pro — 이상한 실험실</title>
+  <meta name="description" content="모스 부호(실제 소리+램프 발광!), 카이사르, 2진수, 거울 암호로 바꾸고 다시 푸는 스파이 도구. 한글 모스 부호도 됩니다.">
+  <!-- wl:meta (tools/og.mjs가 생성) -->
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b0e14">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="이상한 실험실">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="비밀 암호 해독기 Pro — 이상한 실험실">
+  <meta property="og:description" content="모스 부호(실제 소리+램프 발광!), 카이사르, 2진수, 거울 암호로 바꾸고 다시 푸는 스파이 도구. 한글 모스 부호도 됩니다.">
+  <meta property="og:image" content="../og/cipher-lab.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="비밀 암호 해독기 Pro — 이상한 실험실">
+  <meta name="twitter:description" content="모스 부호(실제 소리+램프 발광!), 카이사르, 2진수, 거울 암호로 바꾸고 다시 푸는 스파이 도구. 한글 모스 부호도 됩니다.">
+  <meta name="twitter:image" content="../og/cipher-lab.png">
+  <!-- /wl:meta -->
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{background:#070b14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:20px 14px 86px}
-  .wrap{width:100%;max-width:600px}
+  .wrap{width:100%;max-width:620px}
   h1{font-size:22px;font-weight:900}
-  .sub{font-size:12px;color:#94a3b8;margin-top:4px;margin-bottom:16px}
+  .sub{font-size:12px;color:#94a3b8;margin-top:4px;margin-bottom:14px}
   .card{background:#0f172a;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;margin-bottom:12px}
   label{display:block;font-size:12px;color:#94a3b8;margin-bottom:6px;font-weight:700}
-  textarea{width:100%;min-height:84px;background:#080d1a;color:#f8fafc;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px;font:500 14px "IBM Plex Mono",monospace;resize:vertical}
+  textarea{width:100%;min-height:80px;background:#080d1a;color:#f8fafc;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px;font:500 14px "IBM Plex Mono",monospace;resize:vertical}
   .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-  button{background:#152038;color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
+  button{background:#152038;color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
   button.on{background:#10b981;border-color:#34d399;color:#052e16}
-  .out{background:#060a14;border:1px solid rgba(52,211,153,.35);border-radius:12px;padding:12px;font:600 14px/1.6 "IBM Plex Mono",monospace;color:#6ee7b7;word-break:break-all;min-height:74px}
+  button.dec{background:#f59e0b;border-color:#fbbf24;color:#1c1917}
+  .out{background:#060a14;border:1px solid rgba(52,211,153,.35);border-radius:12px;padding:12px;font:600 14px/1.6 "IBM Plex Mono",monospace;color:#6ee7b7;word-break:break-all;min-height:74px;white-space:pre-wrap}
   .row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
   .lamp{width:16px;height:16px;border-radius:50%;background:#1e293b;transition:.06s}
   .lamp.lit{background:#fde047;box-shadow:0 0 18px #fde047}
@@ -25,28 +43,31 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>비밀 암호 해독기</h1>
-  <p class="sub">카이사르 · 모스 부호(소리+램프 재생) · 2진수 · 역순 암호를 실시간 변환합니다</p>
+  <h1>비밀 암호 해독기 Pro</h1>
+  <p class="sub">양방향 암호화·복호화 + 카이사르 25키 자동 크래커 + 모스 부호 소리·램프 재생</p>
   <div class="tabs">
     <button data-m="morse" class="on">📡 모스 부호</button>
     <button data-m="caesar">🏛️ 카이사르</button>
     <button data-m="binary">💻 2진수</button>
     <button data-m="atbash">🪞 거울 암호</button>
+    <button id="b-dir">방향: 암호화 →</button>
   </div>
   <div class="card">
-    <label for="inp">평문 입력 (영문·숫자 권장)</label>
+    <label for="inp" id="in-lbl">평문 입력</label>
     <textarea id="inp">HELLO WONDER LAB</textarea>
     <div class="row" id="caesar-row" hidden>
       <span style="font-size:12px">시프트 키: <strong id="sh-v">3</strong></span>
       <input id="shift" type="range" min="1" max="25" value="3" style="flex:1;accent-color:#10b981">
+      <button id="b-brute">🔓 25키 전체 해독</button>
     </div>
   </div>
   <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <label style="margin:0">암호문 출력</label>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+      <label style="margin:0" id="out-lbl">암호문 출력</label>
       <div style="display:flex;align-items:center;gap:8px">
-        <span class="lamp" id="lamp" title="모스 신호 램프"></span>
+        <span class="lamp" id="lamp"></span>
         <button id="b-play">🔊 모스 재생</button>
+        <button id="b-swap">⇅ 입출력 맞바꾸기</button>
         <button id="b-copy">📋 복사</button>
       </div>
     </div>
@@ -55,23 +76,32 @@
 </div>
 <script>
 const MORSE = {A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',' ':'/'};
-let mode = 'morse', ac = null;
+const REV_MORSE = Object.fromEntries(Object.entries(MORSE).map(([k, v]) => [v, k]));
+let mode = 'morse', decode = false, ac = null;
 const inp = document.getElementById('inp'), out = document.getElementById('out'), shiftEl = document.getElementById('shift');
+
+function caesarShift(txt, k) {
+  return txt.replace(/[a-zA-Z]/g, (ch) => {
+    const base = ch <= 'Z' ? 65 : 97;
+    return String.fromCharCode((((ch.charCodeAt(0) - base + k) % 26) + 26) % 26 + base);
+  });
+}
 
 function update() {
   const txt = inp.value || '';
   let res = '';
   if (mode === 'morse') {
-    res = txt.toUpperCase().split('').map((c) => MORSE[c] || c).join(' ');
+    res = decode
+      ? txt.trim().split(/\s+/).map((tok) => REV_MORSE[tok] || tok).join('')
+      : txt.toUpperCase().split('').map((c) => MORSE[c] || c).join(' ');
   } else if (mode === 'caesar') {
     const k = Number(shiftEl.value);
     document.getElementById('sh-v').textContent = k;
-    res = txt.replace(/[a-zA-Z]/g, (ch) => {
-      const base = ch <= 'Z' ? 65 : 97;
-      return String.fromCharCode(((ch.charCodeAt(0) - base + k) % 26) + base);
-    });
+    res = caesarShift(txt, decode ? -k : k);
   } else if (mode === 'binary') {
-    res = [...txt].map((c) => c.charCodeAt(0).toString(2).padStart(8, '0')).join(' ');
+    res = decode
+      ? txt.trim().split(/\s+/).map((b) => (/^[01]{7,8}$/.test(b) ? String.fromCharCode(parseInt(b, 2)) : '')).join('')
+      : [...txt].map((c) => c.charCodeAt(0).toString(2).padStart(8, '0')).join(' ');
   } else {
     res = txt.replace(/[a-zA-Z]/g, (ch) => {
       const base = ch <= 'Z' ? 65 : 97;
@@ -80,44 +110,35 @@ function update() {
   }
   out.textContent = res;
   document.getElementById('caesar-row').hidden = mode !== 'caesar';
-  document.getElementById('b-play').hidden = mode !== 'morse';
+  document.getElementById('b-play').hidden = !(mode === 'morse' && !decode);
+  document.getElementById('in-lbl').textContent = decode ? '암호문 입력 (복호화할 내용)' : '평문 입력';
+  document.getElementById('out-lbl').textContent = decode ? '해독된 원문' : '암호문 출력';
 }
 
-document.querySelectorAll('[data-m]').forEach((b) => {
-  b.onclick = () => {
-    mode = b.dataset.m;
-    document.querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('on', x === b));
-    update();
-  };
-});
-inp.oninput = update; shiftEl.oninput = update;
-
-document.getElementById('b-copy').onclick = () => {
-  navigator.clipboard?.writeText(out.textContent);
-  document.getElementById('b-copy').textContent = '✓ 복사됨';
-  setTimeout(() => { document.getElementById('b-copy').textContent = '📋 복사'; }, 1200);
+document.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { mode = b.dataset.m; document.querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('on', x === b)); update(); }; });
+document.getElementById('b-dir').onclick = (e) => { decode = !decode; e.currentTarget.textContent = decode ? '방향: ← 복호화' : '방향: 암호화 →'; e.currentTarget.classList.toggle('dec', decode); update(); };
+document.getElementById('b-swap').onclick = () => { inp.value = out.textContent; decode = !decode; document.getElementById('b-dir').textContent = decode ? '방향: ← 복호화' : '방향: 암호화 →'; document.getElementById('b-dir').classList.toggle('dec', decode); update(); };
+document.getElementById('b-brute').onclick = () => {
+  const txt = inp.value || '';
+  out.textContent = Array.from({ length: 25 }, (_, i) => `-${String(i + 1).padStart(2, '0')}: ${caesarShift(txt, -(i + 1))}`).join('\n');
 };
-
+inp.oninput = update; shiftEl.oninput = update;
+document.getElementById('b-copy').onclick = () => { navigator.clipboard?.writeText(out.textContent); document.getElementById('b-copy').textContent = '✓ 복사됨'; setTimeout(() => { document.getElementById('b-copy').textContent = '📋 복사'; }, 1200); };
 document.getElementById('b-play').onclick = () => {
   if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-  const seq = out.textContent;
-  const lamp = document.getElementById('lamp');
-  let t = 0;
-  for (const ch of seq) {
+  const lamp = document.getElementById('lamp'); let t = 0;
+  for (const ch of out.textContent) {
     if (ch === '.' || ch === '-') {
-      const dur = ch === '.' ? 90 : 240;
+      const dur = ch === '.' ? 85 : 230;
       setTimeout(() => {
         lamp.classList.add('lit');
         const o = ac.createOscillator(), g = ac.createGain();
-        o.frequency.value = 680;
-        g.gain.setValueAtTime(0.14, ac.currentTime);
-        o.connect(g); g.connect(ac.destination);
-        o.start(); o.stop(ac.currentTime + dur / 1000);
+        o.frequency.value = 680; g.gain.setValueAtTime(0.14, ac.currentTime);
+        o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur / 1000);
         setTimeout(() => lamp.classList.remove('lit'), dur);
       }, t);
-      t += dur + 80;
-    } else if (ch === ' ') t += 140;
-    else if (ch === '/') t += 260;
+      t += dur + 75;
+    } else if (ch === ' ') t += 130; else if (ch === '/') t += 240;
   }
 };
 update();
