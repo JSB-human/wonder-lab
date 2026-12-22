@@ -23,7 +23,7 @@
 <div class="hud">
   <div class="card">
     <h1>만화경 거울 드로잉 Pro</h1>
-    <div class="row"><span>브러시</span><input id="sz" type="range" min="1" max="9" value="3" style="width:90px;accent-color:#ec4899"><span id="sz-v">3px</span></div>
+    <div class="row"><span>브러시</span><input id="sz" aria-label="브러시 굵기" type="range" min="1" max="9" value="3" style="width:90px;accent-color:#ec4899"><span id="sz-v">3px</span></div>
   </div>
   <div class="btns">
     <button id="b-sym" class="on">대칭: 12면</button>
@@ -49,7 +49,15 @@ function clearBg() {
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke();
   }
 }
-function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; clearBg(); }
+function resize() { const keep = W ? document.createElement('canvas') : null, ow = W, oh = H;
+  if (keep) { keep.width = cv.width; keep.height = cv.height; keep.getContext('2d').drawImage(cv, 0, 0); }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  clearBg();
+  // 창 크기가 바뀌어도 그리던 그림을 가운데에 남긴다
+  if (keep) ctx.drawImage(keep, (W - ow) / 2, (H - oh) / 2, ow, oh); }
 
 function nextColor() {
   hue = (hue + 2) % 360;
@@ -75,11 +83,26 @@ function strokeSym(x1, y1, x2, y2) {
   ctx.shadowBlur = 0;
 }
 
-cv.addEventListener('pointerdown', (e) => { drawing = true; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', (e) => { if (!drawing) return; strokeSym(lx, ly, e.clientX, e.clientY); lx = e.clientX; ly = e.clientY; });
+// 캔버스가 회전 중이면 누른 자리를 회전 전 좌표로 되돌린다
+function at0(e) {
+  if (!spinOn) return [e.clientX, e.clientY];
+  const a = (-spinAng * Math.PI) / 180, x = (e.clientX - W / 2) / 1.18, y = (e.clientY - H / 2) / 1.18;
+  return [W / 2 + x * Math.cos(a) - y * Math.sin(a), H / 2 + x * Math.sin(a) + y * Math.cos(a)];
+}
+cv.addEventListener('pointerdown', (e) => { drawing = true; [lx, ly] = at0(e); cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', (e) => { if (!drawing) return; const [x, y] = at0(e); strokeSym(lx, ly, x, y); lx = x; ly = y; });
 cv.addEventListener('pointerup', () => { drawing = false; });
+cv.addEventListener('pointercancel', () => { drawing = false; });
 
-function loop() {
+// 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
+let nextTs = 0;
+const due = (ts) => {
+  if (ts < nextTs - 2) return false;
+  nextTs = Math.max(nextTs + 1000 / 60, ts);
+  return true;
+};
+function loop(ts) {
+  if (!due(ts)) { requestAnimationFrame(loop); return; }
   if (autoOn) {
     const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.36;
     const x1 = cx + Math.cos(at) * Math.sin(at * 0.37) * R, y1 = cy + Math.sin(at * 1.3) * Math.cos(at * 0.5) * R;
@@ -101,7 +124,7 @@ document.getElementById('b-spin').onclick = (e) => {
 document.getElementById('b-clear').onclick = clearBg;
 document.getElementById('b-save').onclick = () => { const a = document.createElement('a'); a.download = 'kaleidoscope-pro.png'; a.href = cv.toDataURL(); a.click(); };
 window.addEventListener('resize', resize);
-resize(); loop();
+resize(); requestAnimationFrame(loop);
 </script>
 <script src="../hub-back.js"></script>
 </body>

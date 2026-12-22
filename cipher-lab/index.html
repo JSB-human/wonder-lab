@@ -37,6 +37,7 @@
   button.dec{background:#f59e0b;border-color:#fbbf24;color:#1c1917}
   .out{background:#060a14;border:1px solid rgba(52,211,153,.35);border-radius:12px;padding:12px;font:600 14px/1.6 "IBM Plex Mono",monospace;color:#6ee7b7;word-break:break-all;min-height:74px;white-space:pre-wrap}
   .row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+  [hidden]{display:none!important}
   .lamp{width:16px;height:16px;border-radius:50%;background:#1e293b;transition:.06s}
   .lamp.lit{background:#fde047;box-shadow:0 0 18px #fde047}
 </style>
@@ -57,7 +58,7 @@
     <textarea id="inp">HELLO WONDER LAB</textarea>
     <div class="row" id="caesar-row" hidden>
       <span style="font-size:12px">시프트 키: <strong id="sh-v">3</strong></span>
-      <input id="shift" type="range" min="1" max="25" value="3" style="flex:1;accent-color:#10b981">
+      <input id="shift" aria-label="시프트 키" type="range" min="1" max="25" value="3" style="flex:1;accent-color:#10b981">
       <button id="b-brute">🔓 25키 전체 해독</button>
     </div>
   </div>
@@ -76,6 +77,17 @@
 </div>
 <script>
 const MORSE = {A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',' ':'/'};
+// 한글 모스 부호 (자모 단위)
+const KMORSE = {ㄱ:'.-..',ㄴ:'..-.',ㄷ:'-...',ㄹ:'...-',ㅁ:'--',ㅂ:'.--',ㅅ:'--.',ㅇ:'-.-',ㅈ:'.--.',ㅊ:'-.-.',ㅋ:'-..-',ㅌ:'--..',ㅍ:'---',ㅎ:'.---',ㅏ:'.',ㅑ:'..',ㅓ:'-',ㅕ:'...',ㅗ:'.-',ㅛ:'-.',ㅜ:'....',ㅠ:'.-.',ㅡ:'-..',ㅣ:'..-',ㅐ:'--.-',ㅔ:'-.--'};
+const CHO = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
+const JUNG = [...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'];
+const JONG = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+const SPLIT = {ㄲ:'ㄱㄱ',ㄸ:'ㄷㄷ',ㅃ:'ㅂㅂ',ㅆ:'ㅅㅅ',ㅉ:'ㅈㅈ',ㄳ:'ㄱㅅ',ㄵ:'ㄴㅈ',ㄶ:'ㄴㅎ',ㄺ:'ㄹㄱ',ㄻ:'ㄹㅁ',ㄼ:'ㄹㅂ',ㄽ:'ㄹㅅ',ㄾ:'ㄹㅌ',ㄿ:'ㄹㅍ',ㅀ:'ㄹㅎ',ㅄ:'ㅂㅅ',ㅒ:'ㅑㅣ',ㅖ:'ㅕㅣ',ㅘ:'ㅗㅏ',ㅙ:'ㅗㅐ',ㅚ:'ㅗㅣ',ㅝ:'ㅜㅓ',ㅞ:'ㅜㅔ',ㅟ:'ㅜㅣ',ㅢ:'ㅡㅣ'};
+function jamo(ch) {
+  const n = ch.charCodeAt(0) - 0xac00;
+  const parts = n >= 0 && n < 11172 ? [CHO[Math.floor(n / 588)], JUNG[Math.floor((n % 588) / 28)], JONG[n % 28]] : [ch];
+  return parts.filter(Boolean).flatMap((p) => [...(SPLIT[p] || p)]);
+}
 const REV_MORSE = Object.fromEntries(Object.entries(MORSE).map(([k, v]) => [v, k]));
 let mode = 'morse', decode = false, ac = null;
 const inp = document.getElementById('inp'), out = document.getElementById('out'), shiftEl = document.getElementById('shift');
@@ -87,21 +99,29 @@ function caesarShift(txt, k) {
   });
 }
 
+let timers = [], tones = [];
+function stopMorse() {
+  timers.forEach(clearTimeout); timers = [];
+  tones.forEach((o) => { try { o.stop(); } catch {} }); tones = [];
+  document.getElementById('lamp').classList.remove('lit');
+  document.getElementById('b-play').textContent = '🔊 모스 재생';
+}
 function update() {
+  stopMorse();
   const txt = inp.value || '';
   let res = '';
   if (mode === 'morse') {
     res = decode
-      ? txt.trim().split(/\s+/).map((tok) => REV_MORSE[tok] || tok).join('')
-      : txt.toUpperCase().split('').map((c) => MORSE[c] || c).join(' ');
+      ? txt.trim().split(/\s+/).map((tok) => (tok ? REV_MORSE[tok] || '?' : '')).join('')
+      : [...txt.toUpperCase()].flatMap(jamo).map((c) => MORSE[c] || KMORSE[c] || (c === '\n' ? '/' : c)).join(' ');
   } else if (mode === 'caesar') {
     const k = Number(shiftEl.value);
     document.getElementById('sh-v').textContent = k;
     res = caesarShift(txt, decode ? -k : k);
   } else if (mode === 'binary') {
     res = decode
-      ? txt.trim().split(/\s+/).map((b) => (/^[01]{7,8}$/.test(b) ? String.fromCharCode(parseInt(b, 2)) : '')).join('')
-      : [...txt].map((c) => c.charCodeAt(0).toString(2).padStart(8, '0')).join(' ');
+      ? new TextDecoder().decode(new Uint8Array((txt.replace(/[^01]/g, '').match(/.{8}/g) || []).map((b) => parseInt(b, 2)))) // UTF-8이라 한글도 되돌아온다
+      : [...new TextEncoder().encode(txt)].map((b) => b.toString(2).padStart(8, '0')).join(' ');
   } else {
     res = txt.replace(/[a-zA-Z]/g, (ch) => {
       const base = ch <= 'Z' ? 65 : 97;
@@ -111,7 +131,7 @@ function update() {
   out.textContent = res;
   document.getElementById('caesar-row').hidden = mode !== 'caesar';
   document.getElementById('b-play').hidden = !(mode === 'morse' && !decode);
-  document.getElementById('in-lbl').textContent = decode ? '암호문 입력 (복호화할 내용)' : '평문 입력';
+  document.getElementById('in-lbl').textContent = decode ? (mode === 'morse' ? '암호문 입력 (글자는 한 칸, 단어는 / 로 구분 · 영문으로 풀어요)' : '암호문 입력 (복호화할 내용)') : '평문 입력';
   document.getElementById('out-lbl').textContent = decode ? '해독된 원문' : '암호문 출력';
 }
 
@@ -123,23 +143,26 @@ document.getElementById('b-brute').onclick = () => {
   out.textContent = Array.from({ length: 25 }, (_, i) => `-${String(i + 1).padStart(2, '0')}: ${caesarShift(txt, -(i + 1))}`).join('\n');
 };
 inp.oninput = update; shiftEl.oninput = update;
-document.getElementById('b-copy').onclick = () => { navigator.clipboard?.writeText(out.textContent); document.getElementById('b-copy').textContent = '✓ 복사됨'; setTimeout(() => { document.getElementById('b-copy').textContent = '📋 복사'; }, 1200); };
+document.getElementById('b-copy').onclick = async () => { const ok = await window.WonderLab.copyText(out.textContent); document.getElementById('b-copy').textContent = ok ? '✓ 복사됨' : '복사 실패'; setTimeout(() => { document.getElementById('b-copy').textContent = '📋 복사'; }, 1200); };
 document.getElementById('b-play').onclick = () => {
+  if (timers.length) { stopMorse(); return; }
+  document.getElementById('b-play').textContent = '⏹ 정지';
   if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
   const lamp = document.getElementById('lamp'); let t = 0;
   for (const ch of out.textContent) {
     if (ch === '.' || ch === '-') {
-      const dur = ch === '.' ? 85 : 230;
-      setTimeout(() => {
+      const dur = ch === '.' ? 80 : 240; // 표준 비율: 선은 점의 3배, 글자 사이 3배, 단어 사이 7배
+      timers.push(setTimeout(() => {
         lamp.classList.add('lit');
         const o = ac.createOscillator(), g = ac.createGain();
         o.frequency.value = 680; g.gain.setValueAtTime(0.14, ac.currentTime);
-        o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur / 1000);
-        setTimeout(() => lamp.classList.remove('lit'), dur);
-      }, t);
-      t += dur + 75;
-    } else if (ch === ' ') t += 130; else if (ch === '/') t += 240;
+        o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur / 1000); tones.push(o);
+        timers.push(setTimeout(() => lamp.classList.remove('lit'), dur));
+      }, t));
+      t += dur + 80;
+    } else if (ch === ' ' || ch === '/') t += 160;
   }
+  timers.push(setTimeout(stopMorse, t));
 };
 update();
 </script>

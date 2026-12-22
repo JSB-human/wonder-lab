@@ -47,8 +47,11 @@ function clickSound(i) {
   } catch {}
 }
 
-function updateStat() { document.getElementById('stat').textContent = `도미노 ${doms.length}개 · 쓰러짐 ${fallen}개`; }
-function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+function updateStat() { document.getElementById('stat').textContent = `도미노 ${doms.length}개 · 쓰러짐 ${fallen}개 · 선을 그어 세우고 톡 눌러 밀기`; }
+function resize() { const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
 function addDomino(x, y, ang) { doms.push({ x, y, ang, state: 0, prog: 0, hue: (doms.length * 6) % 360, idx: doms.length }); }
 
 function buildPreset(idx) {
@@ -84,15 +87,38 @@ function buildPreset(idx) {
   updateStat();
 }
 
-cv.addEventListener('pointerdown', (e) => { drawing = true; lastPt = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+let downAt = null;
+cv.addEventListener('pointerdown', (e) => { drawing = true; downAt = { x: e.clientX, y: e.clientY, n: doms.length }; lastPt = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', (e) => {
   if (!drawing || !lastPt) return;
   const dx = e.clientX - lastPt.x, dy = e.clientY - lastPt.y;
-  if (Math.hypot(dx, dy) >= 22) { addDomino(e.clientX, e.clientY, Math.atan2(dy, dx)); lastPt = { x: e.clientX, y: e.clientY }; updateStat(); }
+  // 빠르게 그어도 사이가 벌어지지 않게 일정한 간격으로 세운다
+  const d = Math.hypot(dx, dy);
+  for (let k = 22; k <= d; k += 22) {
+    lastPt = { x: lastPt.x + (dx / d) * 22, y: lastPt.y + (dy / d) * 22 };
+    addDomino(lastPt.x, lastPt.y, Math.atan2(dy, dx)); updateStat();
+  }
 });
-cv.addEventListener('pointerup', () => { drawing = false; lastPt = null; });
+cv.addEventListener('pointerup', (e) => {
+  // 움직이지 않고 톡 누르면 그 자리의 도미노를 민다
+  if (downAt && doms.length === downAt.n && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 10) {
+    let hit = null, bd = 28;
+    for (const d of doms) { const r = Math.hypot(d.x - e.clientX, d.y - e.clientY); if (d.state === 0 && r < bd) { bd = r; hit = d; } }
+    if (hit) { hit.state = 1; fallen++; clickSound(fallen); updateStat(); }
+  }
+  drawing = false; lastPt = null; downAt = null;
+});
+cv.addEventListener('pointercancel', () => { drawing = false; lastPt = null; downAt = null; });
 
-function loop() {
+// 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
+let nextTs = 0;
+const due = (ts) => {
+  if (ts < nextTs - 2) return false;
+  nextTs = Math.max(nextTs + 1000 / 60, ts);
+  return true;
+};
+function loop(ts) {
+  if (!due(ts)) { requestAnimationFrame(loop); return; }
   ctx.fillStyle = '#060914'; ctx.fillRect(0, 0, W, H);
   for (let i = 0; i < doms.length; i++) {
     const d = doms[i];
@@ -120,7 +146,7 @@ document.getElementById('b-pre').onclick = (e) => { presetIdx = (presetIdx + 1) 
 document.getElementById('b-stand').onclick = () => { fallen = 0; doms.forEach((d) => { d.state = 0; d.prog = 0; }); updateStat(); };
 document.getElementById('b-clear').onclick = () => { doms = []; fallen = 0; updateStat(); };
 window.addEventListener('resize', resize);
-resize(); buildPreset(0); loop();
+resize(); buildPreset(0); requestAnimationFrame(loop);
 </script>
 <script src="../hub-back.js"></script>
 </body>

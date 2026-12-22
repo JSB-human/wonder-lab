@@ -25,7 +25,7 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{background:#060914;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
-  canvas{flex:1;width:100%;display:block}
+  canvas{position:fixed;inset:0;z-index:-1;width:100%;height:100%;display:block}
   .panel{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
   .box{pointer-events:auto;background:rgba(10,15,28,.86);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;width:min(310px,100%)}
   h1{font-size:16px;font-weight:900}
@@ -41,10 +41,10 @@
 <div class="panel">
   <div class="box">
     <h1>프랙탈 나무 정원 Pro</h1>
-    <div class="row"><span>각도</span><input id="ang" type="range" min="10" max="55" value="25"><span id="ang-v">25°</span></div>
-    <div class="row"><span>깊이</span><input id="dep" type="range" min="5" max="11" value="9"><span id="dep-v">9</span></div>
-    <div class="row"><span>비율</span><input id="rat" type="range" min="0.58" max="0.80" step="0.01" value="0.72"><span id="rat-v">0.72</span></div>
-    <div class="row"><span>바람</span><input id="wnd" type="range" min="0" max="3" step="0.1" value="1"><span id="wnd-v">1.0</span></div>
+    <div class="row"><span>각도</span><input id="ang" aria-label="가지 각도" type="range" min="10" max="55" value="25"><span id="ang-v">25°</span></div>
+    <div class="row"><span>깊이</span><input id="dep" aria-label="가지 깊이" type="range" min="5" max="11" value="9"><span id="dep-v">9</span></div>
+    <div class="row"><span>비율</span><input id="rat" aria-label="가지 길이 비율" type="range" min="0.58" max="0.80" step="0.01" value="0.72"><span id="rat-v">0.72</span></div>
+    <div class="row"><span>바람</span><input id="wnd" aria-label="바람 세기" type="range" min="0" max="3" step="0.1" value="1"><span id="wnd-v">1.0</span></div>
   </div>
   <div class="btns">
     <button data-s="spring" class="on">🌸 벚꽃</button>
@@ -69,7 +69,10 @@ const SEASONS = {
 const angEl = document.getElementById('ang'), depEl = document.getElementById('dep'), ratEl = document.getElementById('rat'), wndEl = document.getElementById('wnd');
 
 function resize() {
-  W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   petals = Array.from({ length: 48 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 3 + 1.5, s: Math.random() * 1.4 + 0.6, p: Math.random() * 6.28 }));
 }
 
@@ -101,7 +104,15 @@ function branch(x, y, len, angle, depth, maxDepth, ratio, spread, sway) {
   }
 }
 
-function loop() {
+// 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
+let nextTs = 0;
+const due = (ts) => {
+  if (ts < nextTs - 2) return false;
+  nextTs = Math.max(nextTs + 1000 / 60, ts);
+  return true;
+};
+function loop(ts) {
+  if (!due(ts)) { requestAnimationFrame(loop); return; }
   t += 0.025;
   const pal = SEASONS[season], wind = Number(wndEl.value);
   const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -138,7 +149,7 @@ document.getElementById('b-dna').onclick = () => {
 };
 document.getElementById('b-save').onclick = () => { const a = document.createElement('a'); a.download = `fractal-tree-${season}.png`; a.href = cv.toDataURL(); a.click(); };
 window.addEventListener('resize', resize);
-resize(); loop();
+resize(); requestAnimationFrame(loop);
 </script>
 <script src="../hub-back.js"></script>
 </body>

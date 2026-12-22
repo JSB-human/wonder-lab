@@ -10,7 +10,7 @@
   body{background:#050712;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:10px 10px 76px}
   .hud{width:min(420px,96vw);display:flex;justify-content:space-between;align-items:center;font-family:"IBM Plex Mono",monospace;font-size:12px;margin-bottom:6px}
   .hud strong{color:#f472b6}
-  canvas{width:min(420px,96vw);flex:1;background:#090d1d;border:1px solid rgba(168,85,247,.35);border-radius:16px;touch-action:none}
+  canvas{width:auto;max-width:min(420px,96vw);aspect-ratio:400/520;height:min(calc(100dvh - 250px),calc(96vw * 520 / 400),546px);background:#090d1d;border:1px solid rgba(168,85,247,.35);border-radius:16px;touch-action:none}
   .pads{width:min(420px,96vw);display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
   .pad{height:58px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#131b30;color:#fff;font:900 16px "IBM Plex Mono",monospace;cursor:pointer;transition:.06s}
   .pad.lit{transform:scale(.95);filter:brightness(1.4)}
@@ -42,8 +42,32 @@ const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const W = cv.width, H = cv.height, HIT_Y = H - 52;
 const COLORS = ['#38bdf8', '#a855f7', '#f43f5e', '#fbbf24'];
 const FREQS = [261.6, 329.6, 392.0, 523.3];
-const TRACKS = [{ name:'105 BPM (칠 신스)', intv:28, spd:4.6 }, { name:'128 BPM (사이버)', intv:22, spd:5.8 }, { name:'150 BPM (하드코어)', intv:17, spd:7.2 }];
-let trackIdx = 1, notes = [], running = false, score = 0, combo = 0, hits = 0, misses = 0, spawnTick = 0, ac = null;
+const TRACKS = [{ name:'105 BPM (칠 신스)', bpm:105, spd:4.6 }, { name:'128 BPM (사이버)', bpm:128, spd:5.8 }, { name:'150 BPM (하드코어)', bpm:150, spd:7.2 }];
+let trackIdx = 1, notes = [], running = false, score = 0, combo = 0, hits = 0, misses = 0, ac = null;
+// 노트마다 '칠 시각'(초)을 정하고 위치와 판정을 소리 시계에 맞춘다 (화면 주사율과 무관)
+let t0 = 0, beatNo = 0;
+const nowT = () => ac.currentTime - t0;
+function schedule(tr) {
+  const beat = 60 / tr.bpm, fall = (HIT_Y + 20) / (tr.spd * 60);
+  while (beatNo * beat < nowT() + fall) {
+    const t = beatNo * beat;
+    kick(t0 + t, beatNo % 4 === 0 ? 0.26 : 0.14);
+    if (beatNo >= 4) {
+      const lane = Math.floor(Math.random() * 4);
+      notes.push({ lane, t });
+      if (Math.random() < 0.24) notes.push({ lane: (lane + 2) % 4, t });
+    }
+    beatNo++;
+  }
+}
+let kicks = [];
+function kick(at, vol) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.setValueAtTime(120, at); o.frequency.exponentialRampToValueAtTime(45, at + 0.12);
+  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.14);
+  o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at + 0.15);
+  kicks.push(o); o.onended = () => { kicks = kicks.filter((k) => k !== o); };
+}
 let best = Number(localStorage.getItem('wl_rhythm_best') || 0);
 const flashes = [0, 0, 0, 0];
 
@@ -77,12 +101,13 @@ function hitLane(lane) {
   pad.classList.add('lit'); setTimeout(() => pad.classList.remove('lit'), 90);
   if (!running) { synth(FREQS[lane]); return; }
 
-  let bestIdx = -1, bestDist = 62;
-  notes.forEach((n, i) => { if (n.lane === lane) { const d = Math.abs(n.y - HIT_Y); if (d < bestDist) { bestDist = d; bestIdx = i; } } });
+  let bestIdx = -1, bestDist = 0.17;
+  const at = nowT() - (ac.outputLatency || 0);
+  notes.forEach((n, i) => { if (n.lane === lane) { const d = Math.abs(n.t - at); if (d < bestDist) { bestDist = d; bestIdx = i; } } });
   const jd = document.getElementById('jd');
   if (bestIdx >= 0) {
     notes.splice(bestIdx, 1); combo++; hits++;
-    const perfect = bestDist < 24;
+    const perfect = bestDist < 0.065;
     score += (perfect ? 100 : 50) + combo * 6;
     jd.textContent = perfect ? 'PERFECT!' : 'GOOD'; jd.style.color = perfect ? '#fde047' : '#38bdf8';
     synth(FREQS[lane]);
@@ -94,7 +119,7 @@ function hitLane(lane) {
 }
 
 document.querySelectorAll('.pad').forEach((p) => { p.addEventListener('pointerdown', (e) => { e.preventDefault(); hitLane(Number(p.dataset.l)); }); });
-window.addEventListener('keydown', (e) => { const map = { d: 0, f: 1, j: 2, k: 3 }; const k = e.key.toLowerCase(); if (k in map && !e.repeat) hitLane(map[k]); });
+window.addEventListener('keydown', (e) => { const map = { d: 0, f: 1, j: 2, k: 3 }; const k = e.code.replace('Key', '').toLowerCase(); if (k in map && !e.repeat && !e.ctrlKey && !e.metaKey) hitLane(map[k]); });
 
 function loop() {
   ctx.fillStyle = '#090d1d'; ctx.fillRect(0, 0, W, H);
@@ -106,31 +131,34 @@ function loop() {
   ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, HIT_Y); ctx.lineTo(W, HIT_Y); ctx.stroke();
 
   if (running) {
-    spawnTick++;
-    if (spawnTick % tr.intv === 0) {
-      const lane = Math.floor(Math.random() * 4);
-      notes.push({ lane, y: -20 });
-      if (Math.random() < 0.24) notes.push({ lane: (lane + 2) % 4, y: -20 });
-      if (spawnTick % (tr.intv * 2) === 0) synth(65, 'sine', 0.12, 0.18); // subtle bass kick
-    }
+    schedule(tr);
     for (let i = notes.length - 1; i >= 0; i--) {
-      const n = notes[i]; n.y += tr.spd;
+      const n = notes[i]; const y = HIT_Y - (n.t - nowT()) * tr.spd * 60;
       ctx.fillStyle = COLORS[n.lane]; ctx.shadowColor = COLORS[n.lane]; ctx.shadowBlur = 12;
-      ctx.beginPath(); ctx.roundRect(n.lane * lw + 10, n.y - 10, lw - 20, 20, 6); ctx.fill(); ctx.shadowBlur = 0;
-      if (n.y > H + 15) { notes.splice(i, 1); combo = 0; misses++; document.getElementById('jd').textContent = 'MISS'; document.getElementById('jd').style.color = '#f43f5e'; updateStats(); }
+      ctx.beginPath(); ctx.roundRect(n.lane * lw + 10, y - 10, lw - 20, 20, 6); ctx.fill(); ctx.shadowBlur = 0;
+      if (nowT() - n.t > 0.19) { notes.splice(i, 1); combo = 0; misses++; document.getElementById('jd').textContent = 'MISS'; document.getElementById('jd').style.color = '#f43f5e'; updateStats(); }
     }
   }
   requestAnimationFrame(loop);
 }
 
-document.getElementById('b-start').onclick = (e) => {
-  running = !running;
-  if (running) { notes = []; score = 0; combo = 0; hits = 0; misses = 0; updateStats(); }
-  e.currentTarget.textContent = running ? '⏹ 정지' : '▶ 비트 시작';
-};
+function setRunning(on) {
+  running = on;
+  kicks.forEach((k) => { k.onended = null; k.stop(); }); kicks = [];
+  notes = [];
+  if (on) {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    score = 0; combo = 0; hits = 0; misses = 0; beatNo = 0; t0 = ac.currentTime + 0.6; updateStats();
+  }
+  document.getElementById('b-start').textContent = on ? '⏹ 정지' : '▶ 비트 시작';
+}
+document.getElementById('b-start').onclick = () => setRunning(!running);
+document.addEventListener('visibilitychange', () => { if (document.hidden && running) setRunning(false); });
 document.getElementById('b-bpm').onclick = (e) => {
   trackIdx = (trackIdx + 1) % TRACKS.length;
   e.currentTarget.textContent = '🎵 ' + TRACKS[trackIdx].name;
+  if (running) setRunning(true); // 빠르기를 바꾸면 처음부터 다시
 };
 loop();
 </script>

@@ -40,7 +40,7 @@
 </div>
 <div class="play-box">
   <button class="play-btn" id="b-hear">🔊 문제 듣기</button>
-  <p class="msg" id="msg">버튼을 눌러 첫 번째 음을 들어보세요</p>
+  <p class="msg" id="msg" aria-live="polite">버튼을 눌러 첫 번째 음을 들어보세요</p>
 </div>
 <div class="keys" id="keys"></div>
 <script>
@@ -54,7 +54,7 @@ const CHORDS = [
   { ko:'도미넌트 7th', en:'Dom7 · 블루지', semi:[0,4,7,10] },
   { ko:'디미니시드', en:'Dim · 긴장감', semi:[0,3,6] }
 ];
-let ac = null, mode = 'note', target = 0, streak = 0, total = 0, hits = 0;
+let ac = null, mode = 'note', target = Math.floor(Math.random() * 8), root = 261.63, heard = false, lock = false, round = 0, streak = 0, total = 0, hits = 0;
 let best = Number(localStorage.getItem('wl_pitch_best') || 0);
 document.getElementById('best').textContent = best;
 
@@ -71,10 +71,18 @@ function playFreq(freq, delay = 0) {
 }
 function playTarget() {
   if (mode === 'chord') {
-    const root = 261.63 * Math.pow(2, Math.floor(Math.random() * 5) / 12);
+
     CHORDS[target].semi.forEach((s, i) => playFreq(root * Math.pow(2, s / 12), i * 0.04));
   } else playFreq(NOTES[target].f);
 }
+
+// 새 문제를 낸다. 밑음은 문제마다 한 번만 정해 다시 들어도 같은 소리가 난다
+function nextQuestion() {
+  target = Math.floor(Math.random() * (mode === 'chord' ? CHORDS.length : NOTES.length));
+  root = 261.63 * Math.pow(2, Math.floor(Math.random() * 5) / 12);
+  lock = false; round++;
+}
+nextQuestion();
 
 function buildKeys() {
   const keysEl = document.getElementById('keys');
@@ -86,6 +94,10 @@ function buildKeys() {
     b.className = 'key'; b.innerHTML = `${item.ko}<span>${item.en}</span>`;
     b.onclick = () => {
       if (mode === 'free') { playFreq(item.f); document.getElementById('msg').textContent = `자유 연주: ${item.ko} (${item.en})`; return; }
+      if (lock) return;
+      if (!heard) { document.getElementById('msg').textContent = '먼저 문제를 들어 보세요'; return; }
+      lock = true;
+      const my = round;
       if (mode === 'note') playFreq(item.f);
       total++;
       if (i === target) {
@@ -95,12 +107,16 @@ function buildKeys() {
           window.WonderLab?.record({ streak: best }, (p, n) => n.streak > (p.streak || 0));
         }
         b.classList.add('ok');
-        document.getElementById('msg').textContent = `정답! ${item.ko} — 다음 문제를 들어보세요`;
-        setTimeout(() => { b.classList.remove('ok'); target = Math.floor(Math.random() * list.length); playTarget(); }, 650);
+        document.getElementById('msg').textContent = `정답! ${item.ko} — 다음 문제예요`;
+        setTimeout(() => { b.classList.remove('ok'); if (my === round) { nextQuestion(); playTarget(); } }, 800);
       } else {
         streak = 0; b.classList.add('bad');
         document.getElementById('msg').textContent = `아쉬워요! 정답은 ${list[target].ko}였습니다`;
-        setTimeout(() => b.classList.remove('bad'), 450);
+        // 정답 소리를 다시 들려주고 새 문제로 넘어간다
+        const right = keysEl.children[target];
+        right.classList.add('ok');
+        setTimeout(() => { if (my === round) playTarget(); }, 700);
+        setTimeout(() => { b.classList.remove('bad'); right.classList.remove('ok'); if (my === round) { nextQuestion(); playTarget(); document.getElementById('msg').textContent = '새 문제예요. 무엇일까요?'; } }, 2100);
       }
       document.getElementById('str').textContent = streak;
       document.getElementById('best').textContent = best;
@@ -114,12 +130,14 @@ document.querySelectorAll('[data-m]').forEach((b) => {
   b.onclick = () => {
     mode = b.dataset.m;
     document.querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('on', x === b));
-    target = Math.floor(Math.random() * (mode === 'chord' ? CHORDS.length : NOTES.length));
+    nextQuestion(); heard = false; streak = 0;
+    document.getElementById('str').textContent = 0;
+    document.getElementById('b-hear').hidden = mode === 'free';
     buildKeys();
     document.getElementById('msg').textContent = mode === 'free' ? '자유 건반 모드: 음정을 익혀보세요' : '문제 듣기 버튼을 눌러주세요';
   };
 });
-document.getElementById('b-hear').onclick = () => { playTarget(); document.getElementById('msg').textContent = mode === 'chord' ? '어떤 화음일까요?' : '어떤 계이름일까요?'; };
+document.getElementById('b-hear').onclick = () => { if (lock) return; heard = true; playTarget(); document.getElementById('msg').textContent = mode === 'chord' ? '어떤 화음일까요?' : '어떤 계이름일까요?'; };
 buildKeys();
 </script>
 <script src="../hub-back.js"></script>

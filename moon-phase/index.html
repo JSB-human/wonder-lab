@@ -26,14 +26,14 @@
 <body>
 <div class="wrap">
   <h1>달의 위상 & 만조 시뮬레이터 Pro</h1>
-  <p class="sub">실제 오늘 밤 달의 위상 자동 계산 · 개기월식(블러드문) 시뮬레이션 · 사리/조금 조석</p>
+  <p class="sub">오늘 달의 위상(평균 주기로 계산해 반나절쯤 다를 수 있어요) · 개기월식(블러드문) 시뮬레이션 · 사리/조금 조석</p>
   <canvas id="cv" width="560" height="420"></canvas>
   <div class="card">
     <div class="head">
       <span class="name" id="p-name">보름달</span>
-      <span class="mono" id="p-day">음력 14.8일 · 조도 100%</span>
+      <span class="mono" id="p-day">월령 14.8일 · 조도 100%</span>
     </div>
-    <input id="day" type="range" min="0" max="29.53" step="0.1" value="14.76">
+    <input id="day" type="range" min="0" max="29.53" step="0.01" aria-label="월령(삭에서 지난 날수)" value="14.76">
     <p style="font-size:12px;color:#cbd5e1" id="p-tide"></p>
     <div class="btns">
       <button id="b-today" class="on">📅 오늘 밤 달</button>
@@ -69,22 +69,32 @@ function phaseName(d) {
   return '그믐달 (Waning Crescent)';
 }
 
-function draw() {
+// 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
+let nextTs = 0;
+const due = (ts) => {
+  if (ts < nextTs - 2) return false;
+  nextTs = Math.max(nextTs + 1000 / 60, ts);
+  return true;
+};
+function draw(ts) {
+  if (!due(ts)) { requestAnimationFrame(draw); return; }
+  const pb = document.getElementById('b-play'), pl = playing ? '⏸ 정지' : '▶ 자동 공전';
+  if (pb.textContent !== pl) { pb.textContent = pl; pb.classList.toggle('on', playing); }
   if (playing) dayEl.value = ((parseFloat(dayEl.value) + 0.06) % 29.53).toFixed(2);
   const d = parseFloat(dayEl.value), phase = d / 29.53, ang = phase * Math.PI * 2;
   const illum = Math.round((1 - Math.cos(ang)) * 50), spring = Math.abs(Math.cos(ang));
 
   document.getElementById('p-name').textContent = phaseName(d);
-  document.getElementById('p-day').textContent = `음력 ${d.toFixed(1)}일 · 조도 ${illum}%`;
+  document.getElementById('p-day').textContent = `월령 ${d.toFixed(1)}일 · 조도 ${illum}%`;
   document.getElementById('p-tide').textContent = eclipse
     ? '🩸 개기월식: 지구의 본그림자 속으로 달이 들어가 붉은 빛만 굴절되어 비칩니다.'
-    : spring > 0.72 ? '🌊 대조기(사리): 태양·지구·달 일직선 — 조수 간만의 차가 최대입니다.'
-    : spring < 0.35 ? '💧 소조기(조금): 태양과 달이 직각 — 밀물·썰물이 가장 완만합니다.'
+    : spring > 0.72 ? '🌊 대조기(사리): 태양·지구·달 일직선 — 조수 간만의 차가 커집니다. (실제로는 하루 이틀 늦게 가장 커요)'
+    : spring < 0.35 ? '💧 소조기(조금): 태양과 달이 직각 — 조수 간만의 차가 작아집니다.'
     : '〰️ 중조기: 달의 인력 방향으로 바닷물이 부드럽게 부풀어 오릅니다.';
 
   ctx.fillStyle = '#070d1e'; ctx.fillRect(0, 0, cv.width, cv.height);
   const ex = 190, ey = 210, orbitR = 128;
-  ctx.fillStyle = '#fbbf24'; ctx.font = '700 12px "Noto Sans KR",sans-serif'; ctx.fillText('← ☀️ 태양빛', 16, 26);
+  ctx.fillStyle = '#fbbf24'; ctx.font = '700 12px "Noto Sans KR",sans-serif'; ctx.fillText('☀️ 태양빛 →', 16, 26);
 
   ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.arc(ex, ey, orbitR, 0, Math.PI * 2); ctx.stroke();
@@ -95,7 +105,7 @@ function draw() {
   }
 
   const bulge = 14 + spring * 14;
-  ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang);
+  ctx.save(); ctx.translate(ex, ey); ctx.rotate(-ang); // 달이 있는 쪽과 그 반대쪽이 부풀어 오른다
   ctx.fillStyle = 'rgba(56,189,248,0.35)';
   ctx.beginPath(); ctx.ellipse(0, 0, 36 + bulge, 34 - bulge * 0.2, 0, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
@@ -137,7 +147,7 @@ document.getElementById('b-eclipse').onclick = (e) => { eclipse = !eclipse; play
 document.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { playing = false; eclipse = false; document.getElementById('b-eclipse').classList.remove('red'); dayEl.value = b.dataset.d; }; });
 dayEl.oninput = () => { playing = false; eclipse = false; document.getElementById('b-eclipse').classList.remove('red'); };
 dayEl.value = todayLunarDay().toFixed(2);
-draw();
+requestAnimationFrame(draw);
 </script>
 <script src="../hub-back.js"></script>
 </body>

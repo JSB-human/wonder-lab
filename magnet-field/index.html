@@ -27,7 +27,7 @@
   body{background:#060a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
   canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
   .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{pointer-events:auto;background:rgba(10,16,30,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
+  .card{max-width:400px;pointer-events:auto;background:rgba(10,16,30,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
   h1{font-size:17px;font-weight:900}
   .sub{font-size:11px;color:#94a3b8}
   .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
@@ -42,7 +42,7 @@
 <div class="hud">
   <div class="card">
     <h1>자기장 나침반 실험실 Pro</h1>
-    <p class="sub">자석을 드래그하거나 더블탭해 극성(N↔S)을 뒤집어보세요 · 흐르는 자기력선 입자</p>
+    <p class="sub">자석을 드래그하거나 더블탭해 극성(N↔S)을 뒤집어보세요 · 실제 자석은 두 극이 늘 한 쌍이지만, 여기서는 극만 따로 떼어 봤어요</p>
   </div>
   <div class="btns">
     <button id="add-n" class="n">+ N극</button>
@@ -61,7 +61,7 @@ function fieldAt(x, y) {
   for (const p of poles) {
     const dx = x - p.x, dy = y - p.y;
     const r2 = dx * dx + dy * dy + 220;
-    const f = p.q / Math.pow(r2, 1.35);
+    const f = p.q / Math.pow(r2, 1.5); // 극 하나의 세기는 거리의 제곱에 반비례
     bx += dx * f; by += dy * f;
   }
   return [bx, by];
@@ -69,7 +69,12 @@ function fieldAt(x, y) {
 function spawnSparks() {
   sparks = Array.from({ length: 140 }, () => ({ x: Math.random() * W, y: Math.random() * H, life: Math.random() * 80 }));
 }
-function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; if (!poles.length) reset(); spawnSparks(); }
+function resize() { const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!poles.length) reset();
+  poles.forEach((p) => { p.x = Math.min(p.x, W - 20); p.y = Math.min(p.y, H - 20); }); spawnSparks(); }
 function reset() { poles = [{ x: W * 0.36, y: H * 0.5, q: 1 }, { x: W * 0.64, y: H * 0.5, q: -1 }]; }
 
 cv.addEventListener('pointerdown', (e) => {
@@ -83,14 +88,27 @@ cv.addEventListener('pointerdown', (e) => {
 });
 cv.addEventListener('pointermove', (e) => { if (drag) { drag.x = e.clientX; drag.y = e.clientY; } });
 cv.addEventListener('pointerup', () => { drag = null; });
+cv.addEventListener('pointercancel', () => { drag = null; });
+function addPole(q) {
+  if (poles.length < 12) poles.push({ x: W * (0.25 + Math.random() * 0.5), y: H * (0.3 + Math.random() * 0.4), q });
+  else window.WonderLab?.toast('극은 12개까지 놓을 수 있어요.');
+}
 
-function loop() {
+// 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
+let nextTs = 0;
+const due = (ts) => {
+  if (ts < nextTs - 2) return false;
+  nextTs = Math.max(nextTs + 1000 / 60, ts);
+  return true;
+};
+function loop(ts) {
+  if (!due(ts)) { requestAnimationFrame(loop); return; }
   ctx.fillStyle = 'rgba(6,10,20,0.38)'; ctx.fillRect(0, 0, W, H);
   const step = W < 560 ? 32 : 36;
   for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) {
     const [bx, by] = fieldAt(x, y);
     const mag = Math.hypot(bx, by), ang = Math.atan2(by, bx);
-    const alpha = Math.min(0.9, 0.22 + mag * 420);
+    const alpha = 0.22 + 0.68 * Math.min(1, Math.sqrt(mag) * 60);
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
     ctx.strokeStyle = `rgba(248,113,113,${alpha})`; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(9, 0); ctx.stroke();
@@ -125,13 +143,13 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-document.getElementById('add-n').onclick = () => poles.push({ x: W * (0.25 + Math.random() * 0.5), y: H * (0.3 + Math.random() * 0.4), q: 1 });
-document.getElementById('add-s').onclick = () => poles.push({ x: W * (0.25 + Math.random() * 0.5), y: H * (0.3 + Math.random() * 0.4), q: -1 });
+document.getElementById('add-n').onclick = () => addPole(1);
+document.getElementById('add-s').onclick = () => addPole(-1);
 document.getElementById('b-flow').onclick = (e) => { showFlow = !showFlow; e.currentTarget.textContent = '✨ 자기력선: ' + (showFlow ? 'ON' : 'OFF'); e.currentTarget.classList.toggle('on', showFlow); };
 document.getElementById('b-quad').onclick = () => { poles = [{ x: W*0.35, y: H*0.35, q: 1 }, { x: W*0.65, y: H*0.35, q: -1 }, { x: W*0.35, y: H*0.65, q: -1 }, { x: W*0.65, y: H*0.65, q: 1 }]; };
 document.getElementById('b-reset').onclick = reset;
 window.addEventListener('resize', resize);
-resize(); loop();
+resize(); requestAnimationFrame(loop);
 </script>
 <script src="../hub-back.js"></script>
 </body>
