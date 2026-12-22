@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>서울 밤하늘 별자리 관측기 Pro — 이상한 실험실</title>
-  <meta name="description" content="북두칠성·오리온·카시오페이아·백조자리를 드래그해 찾고 유성우를 감상하는 미니 천문대.">
+<meta name="description" content="실제 별 좌표로 지금 서울 하늘에 뜬 별자리를 계산해 보여 주는 미니 천문대. 시간을 돌리고 계절을 바꾸며 북두칠성·오리온·전갈자리를 찾아보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -12,161 +12,326 @@
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="서울 밤하늘 별자리 관측기 Pro — 이상한 실험실">
-  <meta property="og:description" content="북두칠성·오리온·카시오페이아·백조자리를 드래그해 찾고 유성우를 감상하는 미니 천문대.">
+  <meta property="og:description" content="실제 별 좌표로 지금 서울 하늘에 뜬 별자리를 계산해 보여 주는 미니 천문대. 시간을 돌리고 계절을 바꾸며 북두칠성·오리온·전갈자리를 찾아보세요.">
   <meta property="og:image" content="../og/constellations.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="서울 밤하늘 별자리 관측기 Pro — 이상한 실험실">
-  <meta name="twitter:description" content="북두칠성·오리온·카시오페이아·백조자리를 드래그해 찾고 유성우를 감상하는 미니 천문대.">
+  <meta name="twitter:description" content="실제 별 좌표로 지금 서울 하늘에 뜬 별자리를 계산해 보여 주는 미니 천문대. 시간을 돌리고 계절을 바꾸며 북두칠성·오리온·전갈자리를 찾아보세요.">
   <meta name="twitter:image" content="../og/constellations.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
+  [hidden]{display:none!important}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{background:#030612;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
   .top{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{pointer-events:auto;background:rgba(7,12,26,.86);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
+  .card{pointer-events:auto;background:rgba(7,12,26,.84);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;max-width:340px}
   h1{font-size:17px;font-weight:900}
-  .sub{font-size:11px;color:#94a3b8}
+  .sub{font-size:12px;color:#94a3b8;margin-top:2px}
   .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
-  button{background:rgba(16,24,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 10px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
+  button,select{background:rgba(16,24,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
   button.on{background:#6366f1;border-color:#818cf8;color:#fff}
-  .myth{position:fixed;right:12px;bottom:76px;width:min(320px,calc(100vw - 24px));background:rgba(7,12,26,.92);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:13px}
-  .myth h2{font-size:15px;font-weight:900;color:#93c5fd}
-  .myth p{font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.5}
+  .panel{position:fixed;right:12px;bottom:12px;width:min(340px,calc(100vw - 24px));background:rgba(7,12,26,.9);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:13px}
+  .panel h2{font-size:15px;font-weight:900;color:#93c5fd}
+  .panel p{font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.5}
+  .time{display:flex;align-items:center;gap:8px;margin-top:10px;font:700 12px "IBM Plex Mono",monospace;color:#fde68a}
+  .time input{flex:1;min-width:0;accent-color:#818cf8}
+  @media (max-width:720px){.panel{bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
-<canvas id="cv"></canvas>
+<canvas id="cv" aria-label="서울에서 본 밤하늘"></canvas>
 <div class="top">
   <div class="card">
     <h1>서울 밤하늘 별자리 관측기 Pro</h1>
-    <p class="sub" id="sub">6대 별자리 관측 + 은하수 + 별자리 찾기 퀴즈 모드</p>
+    <p class="sub">하늘을 끌어 둘러보세요. 밝은 별은 실제 좌표로 계산한 위치예요. (흐린 잔별은 장식)</p>
   </div>
   <div class="btns">
-    <button id="b-lines" class="on">별자리 선: ON</button>
+    <select id="find" aria-label="별자리 찾기"><option value="">별자리 찾기</option></select>
+    <button id="b-lines" class="on">별자리 선</button>
     <button id="b-quiz">🎯 찾기 퀴즈</button>
-    <button id="b-meteor">🌠 유성우</button>
+    <button id="b-meteor">🌠 별똥별</button>
   </div>
 </div>
-<div class="myth">
-  <h2 id="m-name">북두칠성 (큰곰자리)</h2>
-  <p id="m-desc">국자 모양의 7개 밝은 별. 끝의 두 별을 5배 연장하면 북극성을 찾을 수 있습니다.</p>
+<div class="panel">
+  <h2 id="m-name">서울 하늘</h2>
+  <p id="m-desc" aria-live="polite">별을 누르거나 별자리를 골라 보세요.</p>
+  <button id="q-next" style="margin-top:8px" hidden>정답 보기</button>
+  <div class="time"><span id="clock"></span><input id="hour" type="range" min="-12" max="12" step="0.1" value="0" aria-label="시간 이동"></div>
+  <div class="btns" style="margin-top:8px">
+    <button id="s-now" class="on">지금</button>
+    <button data-m="4">봄 밤</button>
+    <button data-m="7">여름 밤</button>
+    <button data-m="10">가을 밤</button>
+    <button data-m="1">겨울 밤</button>
+  </div>
 </div>
 <script>
+const LAT = 37.5665, LON = 126.978, RAD = Math.PI / 180;
+// [적경(시), 적위(도), 겉보기 등급, 이름] — J2000 좌표
 const CONS = [
-  { name:'북두칠성 (큰곰자리)', desc:'국자 모양의 7개 밝은 별. 끝의 두 별을 5배 연장하면 북극성을 찾을 수 있습니다.', stars:[[0.14,0.26],[0.21,0.24],[0.27,0.28],[0.32,0.33],[0.33,0.42],[0.41,0.43],[0.43,0.33]], edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]] },
-  { name:'오리온자리 (Orion)', desc:'겨울 밤하늘의 왕. 허리띠를 이루는 삼태성과 붉은 거성 베텔게우스가 돋보입니다.', stars:[[0.66,0.24],[0.78,0.26],[0.69,0.39],[0.72,0.38],[0.75,0.37],[0.67,0.54],[0.79,0.52]], edges:[[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6],[5,6]] },
-  { name:'카시오페이아자리', desc:'북극성 반대편에서 W 모양으로 빛나는 가을 밤하늘의 이정표.', stars:[[0.14,0.68],[0.20,0.77],[0.27,0.70],[0.34,0.79],[0.40,0.67]], edges:[[0,1],[1,2],[2,3],[3,4]] },
-  { name:'백조자리 (Cygnus)', desc:'은하수를 가로지르며 날개를 펼친 십자가 모양의 여름철 대표 별자리.', stars:[[0.52,0.58],[0.59,0.66],[0.67,0.75],[0.51,0.73],[0.67,0.59]], edges:[[0,1],[1,2],[3,1],[1,4]] },
-  { name:'전갈자리 (Scorpius)', desc:'붉은 심장 안타레스와 S자 독침 꼬리를 가진 여름철 남쪽 하늘의 거대 별자리.', stars:[[0.82,0.64],[0.86,0.68],[0.85,0.75],[0.82,0.82],[0.88,0.85],[0.93,0.81]], edges:[[0,1],[1,2],[2,3],[3,4],[4,5]] },
-  { name:'사자자리 (Leo)', desc:'물음표 모양의 갈기와 밝은 별 레굴루스를 품은 봄철 대표 별자리.', stars:[[0.46,0.22],[0.50,0.18],[0.55,0.22],[0.53,0.29],[0.48,0.34],[0.57,0.36]], edges:[[0,1],[1,2],[2,3],[3,4],[4,5]] }
+  { name:'북두칠성 (큰곰자리)', season:'봄', desc:'국자 모양의 밝은 별 일곱 개. 국자 끝의 두 별(메라크→두베)을 그 간격의 다섯 배쯤 이으면 북극성이 나옵니다.',
+    stars:[[11.0621,61.751,1.8,'두베'],[11.0307,56.382,2.4,'메라크'],[11.8972,53.695,2.4],[12.2571,57.033,3.3],[12.9005,55.960,1.8],[13.3988,54.925,2.2,'미자르'],[13.7923,49.313,1.9]],
+    edges:[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]] },
+  { name:'작은곰자리', season:'봄', desc:'꼬리 끝이 북극성입니다. 북극성은 늘 북쪽 하늘에, 서울에서는 약 37.6° 높이에 머뭅니다.',
+    stars:[[2.5303,89.264,2.0,'북극성'],[17.5369,86.586,4.4],[16.7661,82.037,4.2],[15.7343,77.794,4.3],[16.2918,75.755,5.0],[15.3455,71.834,3.0],[14.8451,74.156,2.1]],
+    edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]] },
+  { name:'카시오페이아자리', season:'가을', desc:'북극성을 사이에 두고 북두칠성의 맞은편에서 W 또는 M 모양으로 빛납니다.',
+    stars:[[0.1530,59.150,2.3],[0.6751,56.537,2.2],[0.9451,60.717,2.5],[1.4303,60.235,2.7],[1.9066,63.670,3.4]],
+    edges:[[0,1],[1,2],[2,3],[3,4]] },
+  { name:'오리온자리', season:'겨울', desc:'허리띠를 이루는 세 별과 붉은 베텔게우스, 푸른빛의 리겔이 돋보이는 겨울 별자리.',
+    stars:[[5.9195,7.407,0.4,'베텔게우스'],[5.4189,6.350,1.6],[5.5334,-0.299,2.2],[5.6036,-1.202,1.7],[5.6793,-1.943,1.8],[5.2423,-8.202,0.1,'리겔'],[5.7959,-9.670,2.1]],
+    edges:[[0,1],[1,2],[2,3],[3,4],[4,0],[2,5],[4,6],[5,6]] },
+  { name:'큰개자리', season:'겨울', desc:'밤하늘에서 가장 밝게 보이는 별 시리우스가 있습니다. 오리온의 허리띠를 왼쪽 아래로 이으면 만납니다.',
+    stars:[[6.7525,-16.716,-1.5,'시리우스'],[6.3783,-17.956,2.0],[6.9771,-28.972,1.5],[7.1399,-26.393,1.8],[7.4016,-29.303,2.5]],
+    edges:[[0,1],[0,3],[3,2],[3,4]] },
+  { name:'쌍둥이자리', season:'겨울', desc:'나란한 두 별 카스토르와 폴룩스가 쌍둥이의 머리입니다.',
+    stars:[[7.5767,31.888,1.6,'카스토르'],[7.7553,28.026,1.1,'폴룩스'],[7.1857,30.245,4.4],[6.7322,25.131,3.0],[6.3827,22.514,2.9],[7.3354,21.982,3.5],[7.0685,20.570,3.8],[6.6285,16.399,1.9]],
+    edges:[[0,1],[0,2],[2,3],[3,4],[1,5],[5,6],[6,7]] },
+  { name:'황소자리', season:'겨울', desc:'붉은 별 알데바란이 황소의 눈입니다. 가까이에 플레이아데스 성단(좀생이별)이 있습니다.',
+    stars:[[4.5987,16.509,0.9,'알데바란'],[4.3299,15.628,3.7],[4.3823,17.543,3.8],[4.4769,19.180,3.5],[5.4382,28.608,1.7],[5.6274,21.143,3.0],[4.0113,12.490,3.5],[3.7914,24.105,2.9,'플레이아데스']],
+    edges:[[0,1],[1,2],[2,3],[3,4],[0,5],[1,6]] },
+  { name:'사자자리', season:'봄', desc:'물음표를 뒤집은 모양이 사자의 갈기, 그 아래 끝의 밝은 별이 레굴루스입니다.',
+    stars:[[10.1395,11.967,1.4,'레굴루스'],[10.1222,16.763,3.5],[10.3328,19.842,2.1],[10.2782,23.417,3.4],[9.8794,26.007,3.9],[9.7642,23.774,3.0],[11.2351,20.524,2.6],[11.8177,14.572,2.1,'데네볼라'],[11.2373,15.430,3.3]],
+    edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[6,7],[7,8],[8,0],[6,8]] },
+  { name:'거문고자리', season:'여름', desc:'여름밤 머리 위 가까이에서 빛나는 베가(직녀성)가 있습니다.',
+    stars:[[18.6156,38.784,0.0,'베가(직녀)'],[18.7462,37.605,4.4],[18.8347,33.363,3.5],[18.9824,32.690,3.2],[18.9084,36.899,4.3]],
+    edges:[[0,1],[1,2],[2,3],[3,4],[4,1]] },
+  { name:'독수리자리', season:'여름', desc:'알타이르가 있는 별자리. 베가·데네브와 함께 여름의 대삼각형을 이룹니다.',
+    stars:[[19.8464,8.868,0.8,'알타이르'],[19.7710,10.613,2.7],[19.9219,6.407,3.7],[19.4250,3.115,3.4],[19.0902,13.863,3.0],[20.1884,-0.821,3.2],[19.1042,-4.883,3.4]],
+    edges:[[1,0],[0,2],[1,4],[2,5],[0,3],[3,6]] },
+  { name:'백조자리', season:'여름', desc:'은하수를 따라 날개를 편 십자가 모양. 꼬리가 데네브, 부리가 알비레오입니다.',
+    stars:[[20.6905,45.280,1.3,'데네브'],[20.3705,40.257,2.2],[20.7702,33.970,2.5],[19.7496,45.131,2.9],[19.9384,35.083,3.9],[19.5120,27.960,3.1,'알비레오']],
+    edges:[[0,1],[1,4],[4,5],[3,1],[1,2]] },
+  { name:'전갈자리', season:'여름', desc:'붉은 별 안타레스가 심장입니다. 여름밤 남쪽 하늘 낮은 곳에 S자로 누워 있습니다.',
+    stars:[[16.4901,-26.432,1.0,'안타레스'],[16.0906,-19.805,2.6],[16.0056,-22.622,2.3],[15.9809,-26.114,2.9],[16.3531,-25.593,2.9],[16.5981,-28.216,2.8],[16.8361,-34.293,2.3],[16.8645,-38.047,3.0],[16.9097,-42.362,3.6],[17.2026,-43.239,3.3],[17.6219,-42.998,1.9],[17.7931,-40.127,3.0],[17.7081,-39.030,2.4],[17.5601,-37.104,1.6]],
+    edges:[[1,2],[2,3],[2,4],[4,0],[0,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13]] },
+  { name:'가을의 대사각형', season:'가을', desc:'페가수스자리의 세 별과 안드로메다자리의 알페라츠가 만드는 커다란 네모입니다.',
+    stars:[[23.0794,15.205,2.5],[23.0629,28.083,2.4],[0.1398,29.090,2.1,'알페라츠'],[0.2206,15.184,2.8]],
+    edges:[[0,1],[1,2],[2,3],[3,0]] }
 ];
+const LONE = [[7.6550,5.225,0.3,'프로키온'],[5.2782,45.998,0.1,'카펠라'],[14.2610,19.182,0.0,'아크투루스'],[13.4199,-11.161,1.0,'스피카'],[22.9608,-29.622,1.2,'포말하우트']];
+const DUST = Array.from({ length: 420 }, () => [Math.random() * 24, Math.asin(Math.random() * 2 - 1) / RAD, Math.random()]);
+
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, ox = 0, oy = 0, showLines = true, quizOn = false, quizTarget = 0, quizScore = 0, t = 0;
-let bgStars = [], meteors = [];
+const $ = (id) => document.getElementById(id);
+let W = 0, H = 0, K = 1, az0 = 180, alt0 = 40, showLines = true, selected = -1;
+let quiz = null; // { target, done, streak }
+let base = Date.now(), live = true, meteors = [];
 
 function resize() {
-  W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
-  bgStars = Array.from({ length: 260 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + 0.3, p: Math.random() * 6.28 }));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  K = Math.max(H, W * 0.8) / 2 / (2 * Math.tan(27 * RAD));
 }
 
-let drag = false, lx = 0, ly = 0;
-cv.addEventListener('pointerdown', (e) => {
-  drag = true; lx = e.clientX; ly = e.clientY;
-  CONS.forEach((c, idx) => {
-    for (const [sx, sy] of c.stars) {
-      if (Math.hypot(sx * W + ox - e.clientX, sy * H + oy - e.clientY) < 28) {
-        if (quizOn) {
-          if (idx === quizTarget) {
-            quizScore++;
-            document.getElementById('m-name').textContent = `🎉 정답! ${c.name} (점수: ${quizScore})`;
-            quizTarget = Math.floor(Math.random() * CONS.length);
-            document.getElementById('m-desc').textContent = `다음 문제: "${CONS[quizTarget].name}"을(를) 찾아 탭하세요!`;
-          } else {
-            document.getElementById('m-desc').textContent = `그건 ${c.name}입니다! "${CONS[quizTarget].name}"을(를) 찾아보세요.`;
-          }
-        } else {
-          document.getElementById('m-name').textContent = c.name;
-          document.getElementById('m-desc').textContent = c.desc;
-        }
-      }
-    }
-  });
-});
+const timeMs = () => (live ? Date.now() : base) + Number($('hour').value) * 36e5;
+// 지방 항성시(시)
+function lst(ms) {
+  const d = ms / 864e5 + 2440587.5 - 2451545;
+  return (((18.697374558 + 24.06570982441908 * d + LON / 15) % 24) + 24) % 24;
+}
+// 적도 좌표 → 고도·방위각 (북 0°, 동 90°)
+function altaz(ra, dec, st) {
+  const h = (st - ra) * 15 * RAD, d = dec * RAD, p = LAT * RAD;
+  const alt = Math.asin(Math.sin(d) * Math.sin(p) + Math.cos(d) * Math.cos(p) * Math.cos(h));
+  const az = Math.atan2(-Math.cos(d) * Math.sin(h), Math.sin(d) * Math.cos(p) - Math.cos(d) * Math.cos(h) * Math.sin(p));
+  return [alt / RAD, ((az / RAD) + 360) % 360];
+}
+// 보는 방향을 중심으로 한 평사도법 투영
+function project(alt, az) {
+  const a = alt * RAD, z = (az - az0) * RAD, c = alt0 * RAD;
+  const cosd = Math.sin(a) * Math.sin(c) + Math.cos(a) * Math.cos(c) * Math.cos(z);
+  const k = (2 * K) / Math.max(0.02, 1 + cosd);
+  return [W / 2 + k * Math.cos(a) * Math.sin(z), H / 2 - k * (Math.sin(a) * Math.cos(c) - Math.cos(a) * Math.sin(c) * Math.cos(z)), cosd > -0.5];
+}
+
+function show(i) {
+  selected = i;
+  $('m-name').textContent = CONS[i].name;
+  $('m-desc').textContent = CONS[i].desc;
+}
+function middle(c, st) {
+  // 별자리 가운데 방향 (단위 벡터 평균)
+  let x = 0, y = 0, z = 0;
+  for (const s of c.stars) {
+    const [al, a] = altaz(s[0], s[1], st);
+    x += Math.cos(al * RAD) * Math.sin(a * RAD); y += Math.cos(al * RAD) * Math.cos(a * RAD); z += Math.sin(al * RAD);
+  }
+  return [Math.atan2(z, Math.hypot(x, y)) / RAD, ((Math.atan2(x, y) / RAD) + 360) % 360];
+}
+
+// 퀴즈: 지금 하늘에 충분히 높이 뜬 별자리만 문제로 낸다
+const isUp = (i) => middle(CONS[i], lst(timeMs()))[0] > 15;
+function ask() {
+  const pool = CONS.map((_, i) => i).filter((i) => i !== quiz.target && isUp(i));
+  quiz.target = pool[Math.floor(Math.random() * pool.length)];
+  quiz.done = false; selected = -1;
+  $('m-name').textContent = `🎯 ${CONS[quiz.target].name}${quiz.streak ? ` · 연속 ${quiz.streak}` : ''}`;
+  $('m-desc').textContent = '하늘을 끌어 둘러보고, 이 별자리의 별을 눌러 보세요.';
+  $('q-next').textContent = '정답 보기';
+}
+function answer(i) {
+  if (quiz.done) return;
+  if (i !== quiz.target) {
+    quiz.streak = 0;
+    $('m-name').textContent = `🎯 ${CONS[quiz.target].name}`;
+    $('m-desc').textContent = `그건 ${CONS[i].name}${/형$/.test(CONS[i].name) ? "이에요" : "예요"}. 다시 찾아보세요.`;
+    return;
+  }
+  quiz.streak++; quiz.done = true; show(i);
+  $('m-name').textContent = `정답! ${CONS[i].name} · 연속 ${quiz.streak}`;
+  $('q-next').textContent = '다음 문제';
+  window.WonderLab?.record({ streak: quiz.streak }, (p, n) => n.streak > (p.streak || 0));
+}
+function lookAt(i) {
+  const [alt, az] = middle(CONS[i], lst(timeMs()));
+  az0 = az; alt0 = Math.max(12, Math.min(88, alt));
+  return alt;
+}
+$('q-next').onclick = () => {
+  if (quiz.done) { ask(); return; }
+  quiz.streak = 0; quiz.done = true;
+  show(quiz.target); lookAt(quiz.target);
+  $('q-next').textContent = '다음 문제';
+};
+$('b-quiz').onclick = (e) => {
+  quiz = quiz ? null : { target: -1, done: false, streak: 0 };
+  e.currentTarget.classList.toggle('on', !!quiz);
+  $('q-next').hidden = !quiz; $('find').hidden = !!quiz;
+  if (quiz) { ask(); return; }
+  selected = -1;
+  $('m-name').textContent = '서울 하늘'; $('m-desc').textContent = '별을 누르거나 별자리를 골라 보세요.';
+};
+// 시각을 바꿔 문제의 별자리가 지면 새 문제를 낸다
+function timeChanged() { if (quiz && !quiz.done && !isUp(quiz.target)) ask(); }
+$('hour').onchange = timeChanged;
+
+CONS.forEach((c, i) => $('find').add(new Option(`${c.name} · ${c.season}`, i)));
+$('find').onchange = (e) => {
+  if (e.target.value === '') return;
+  const i = Number(e.target.value);
+  show(i);
+  const alt = lookAt(i);
+  if (alt < 3) $('m-desc').textContent = `지금 고른 시각에는 지평선 아래나 가까이에 있어요. '${CONS[i].season} 밤'을 눌러 보세요.`;
+  e.target.value = '';
+};
+
+let drag = null;
+cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', (e) => {
   if (!drag) return;
-  ox = Math.max(-140, Math.min(140, ox + (e.clientX - lx)));
-  oy = Math.max(-120, Math.min(120, oy + (e.clientY - ly)));
-  lx = e.clientX; ly = e.clientY;
+  az0 = (az0 - (e.clientX - drag.x) / (K * RAD) / Math.max(0.3, Math.cos(alt0 * RAD)) + 360) % 360;
+  alt0 = Math.max(8, Math.min(88, alt0 + (e.clientY - drag.y) / (K * RAD)));
+  drag.x = e.clientX; drag.y = e.clientY;
 });
-cv.addEventListener('pointerup', () => { drag = false; });
+cv.addEventListener('pointerup', (e) => {
+  if (drag && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 8) {
+    const st = lst(timeMs());
+    let bd = 34, hit = -1;
+    CONS.forEach((c, i) => c.stars.forEach((s) => {
+      const [al, a] = altaz(s[0], s[1], st);
+      if (al < 0) return;
+      const [x, y, ok] = project(al, a), d = Math.hypot(x - e.clientX, y - e.clientY);
+      if (ok && d < bd) { bd = d; hit = i; }
+    }));
+    if (hit >= 0) { if (quiz) answer(hit); else show(hit); }
+  }
+  drag = null;
+});
+cv.addEventListener('pointercancel', () => { drag = null; });
 
-function spawnMeteor() { meteors.push({ x: Math.random() * W * 0.8 + W * 0.2, y: Math.random() * H * 0.35, vx: -10 - Math.random() * 6, vy: 5 + Math.random() * 4, life: 1 }); }
-
-function loop() {
-  t += 0.03;
+function draw(ts) {
+  const ms = timeMs(), st = lst(ms), names = !quiz || quiz.done; // 문제를 푸는 동안은 이름을 숨긴다
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, '#020512'); g.addColorStop(1, '#0c1836');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-  // Subtle Milky Way band
-  ctx.save(); ctx.translate(W * 0.5, H * 0.5); ctx.rotate(-0.45);
-  const mw = ctx.createLinearGradient(0, -110, 0, 110);
-  mw.addColorStop(0, 'rgba(99,102,241,0)'); mw.addColorStop(0.5, 'rgba(129,140,248,0.08)'); mw.addColorStop(1, 'rgba(99,102,241,0)');
-  ctx.fillStyle = mw; ctx.fillRect(-W, -110, W * 2, 220); ctx.restore();
-
-  for (const s of bgStars) {
-    const a = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t + s.p));
-    ctx.fillStyle = `rgba(226,232,240,${a})`;
-    ctx.beginPath(); ctx.arc((s.x + ox * 0.3 + W) % W, (s.y + oy * 0.3 + H) % H, s.r, 0, Math.PI * 2); ctx.fill();
+  for (const [ra, dec, p] of DUST) {
+    const [al, a] = altaz(ra, dec, st);
+    if (al < 0) continue;
+    const [x, y, ok] = project(al, a);
+    if (!ok || x < 0 || y < 0 || x > W || y > H) continue;
+    ctx.fillStyle = `rgba(203,213,225,${0.12 + 0.22 * p})`;
+    ctx.fillRect(x, y, 1.3, 1.3);
   }
 
-  for (const c of CONS) {
+  const star = (s, pos) => {
+    const [x, y] = pos, r = Math.max(1.1, 4.4 - s[2] * 0.78);
+    ctx.fillStyle = '#fff'; ctx.shadowColor = '#93c5fd'; ctx.shadowBlur = r * 3;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    if (s[3] && names) { ctx.fillStyle = 'rgba(253,230,138,0.85)'; ctx.font = '500 11px "Noto Sans KR",sans-serif'; ctx.fillText(s[3], x + r + 4, y + 4); }
+  };
+  ctx.textAlign = 'left';
+  CONS.forEach((c, i) => {
+    const pos = c.stars.map((s) => { const [al, a] = altaz(s[0], s[1], st); const p = project(al, a); return [p[0], p[1], p[2] && al > 0]; });
     if (showLines) {
-      ctx.strokeStyle = 'rgba(129,140,248,0.45)'; ctx.lineWidth = 1.6;
+      ctx.strokeStyle = i === selected ? 'rgba(165,180,252,0.95)' : 'rgba(129,140,248,0.42)';
+      ctx.lineWidth = i === selected ? 2.2 : 1.4;
       for (const [a, b] of c.edges) {
-        ctx.beginPath(); ctx.moveTo(c.stars[a][0] * W + ox, c.stars[a][1] * H + oy);
-        ctx.lineTo(c.stars[b][0] * W + ox, c.stars[b][1] * H + oy); ctx.stroke();
+        if (!pos[a][2] || !pos[b][2]) continue;
+        ctx.beginPath(); ctx.moveTo(pos[a][0], pos[a][1]); ctx.lineTo(pos[b][0], pos[b][1]); ctx.stroke();
       }
     }
-    for (const [sx, sy] of c.stars) {
-      const x = sx * W + ox, y = sy * H + oy;
-      ctx.fillStyle = '#fff'; ctx.shadowColor = '#93c5fd'; ctx.shadowBlur = 12;
-      ctx.beginPath(); ctx.arc(x, y, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    const seen = pos.filter((p) => p[2]);
+    c.stars.forEach((s, k) => { if (pos[k][2]) star(s, pos[k]); });
+    if (names && seen.length > c.stars.length / 2) {
+      ctx.fillStyle = 'rgba(191,219,254,0.9)'; ctx.font = '700 13px "Noto Sans KR",sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(c.name.split(' (')[0], seen.reduce((a, p) => a + p[0], 0) / seen.length, Math.max(...seen.map((p) => p[1])) + 22);
+      ctx.textAlign = 'left';
     }
-    if (!quizOn) {
-      const ls = c.stars[0];
-      ctx.fillStyle = 'rgba(191,219,254,0.85)'; ctx.font = '700 12px "Noto Sans KR",sans-serif';
-      ctx.fillText(c.name.split(' ')[0], ls[0] * W + ox + 10, ls[1] * H + oy - 8);
-    }
-  }
+  });
+  for (const s of LONE) { const [al, a] = altaz(s[0], s[1], st); const p = project(al, a); if (al > 0 && p[2]) star(s, p); }
+
+  // 지평선 아래는 땅으로 가린다
+  ctx.beginPath(); ctx.rect(0, 0, W, H);
+  for (let a = 0; a <= 360; a += 3) { const [x, y] = project(0, a); a ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.fillStyle = '#05080f'; ctx.fill('evenodd');
+  ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.font = '900 14px "Noto Sans KR",sans-serif';
+  ['북', '북동', '동', '남동', '남', '남서', '서', '북서'].forEach((n, i) => {
+    const [x, y, ok] = project(0, i * 45);
+    if (ok) { ctx.fillStyle = i % 2 ? '#64748b' : '#fbbf24'; ctx.fillText(n, x, y + 20); }
+  });
+
   for (let i = meteors.length - 1; i >= 0; i--) {
-    const m = meteors[i]; m.x += m.vx; m.y += m.vy; m.life -= 0.03;
-    ctx.strokeStyle = `rgba(253,224,71,${m.life})`; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 3, m.y - m.vy * 3); ctx.stroke();
-    if (m.life <= 0) meteors.splice(i, 1);
+    const m = meteors[i], age = (ts - m.t) / 1000;
+    if (age < 0) continue;
+    if (age > 0.7) { meteors.splice(i, 1); continue; }
+    const x = m.x + m.vx * age, y = m.y + m.vy * age;
+    ctx.strokeStyle = `rgba(253,224,71,${1 - age / 0.7})`; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - m.vx * 0.06, y - m.vy * 0.06); ctx.stroke();
   }
-  requestAnimationFrame(loop);
+  $('clock').textContent = new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  requestAnimationFrame(draw);
 }
 
-document.getElementById('b-lines').onclick = (e) => { showLines = !showLines; e.currentTarget.textContent = '별자리 선: ' + (showLines ? 'ON' : 'OFF'); e.currentTarget.classList.toggle('on', showLines); };
-document.getElementById('b-quiz').onclick = (e) => {
-  quizOn = !quizOn; e.currentTarget.classList.toggle('on', quizOn);
-  if (quizOn) {
-    quizScore = 0; quizTarget = Math.floor(Math.random() * CONS.length);
-    document.getElementById('m-name').textContent = '🎯 별자리 찾기 퀴즈';
-    document.getElementById('m-desc').textContent = `"${CONS[quizTarget].name}"을(를) 밤하늘에서 찾아 탭하세요!`;
-  } else {
-    document.getElementById('m-name').textContent = CONS[0].name;
-    document.getElementById('m-desc').textContent = CONS[0].desc;
-  }
+$('b-lines').onclick = (e) => { showLines = !showLines; e.currentTarget.classList.toggle('on', showLines); };
+$('b-meteor').onclick = () => {
+  const now = performance.now();
+  for (let i = 0; i < 6; i++) meteors.push({ t: now + i * 180, x: W * (0.3 + Math.random() * 0.7), y: Math.random() * H * 0.3, vx: -500 - Math.random() * 300, vy: 260 + Math.random() * 200 });
 };
-document.getElementById('b-meteor').onclick = () => { for (let i = 0; i < 6; i++) setTimeout(spawnMeteor, i * 160); };
+function setBtn(btn) { document.querySelectorAll('.panel button').forEach((b) => b.classList.toggle('on', b === btn)); $('hour').value = 0; timeChanged(); }
+$('s-now').onclick = (e) => { live = true; setBtn(e.currentTarget); };
+document.querySelectorAll('[data-m]').forEach((b) => {
+  b.onclick = () => {
+    // 그 달 15일 밤 9시 (한국 시각)
+    live = false;
+    base = Date.UTC(new Date().getFullYear(), Number(b.dataset.m) - 1, 15, 12);
+    setBtn(b);
+  };
+});
 window.addEventListener('resize', resize);
-resize(); loop();
+resize();
+requestAnimationFrame(draw);
 </script>
 <script src="../hub-back.js"></script>
 </body>

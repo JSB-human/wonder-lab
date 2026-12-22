@@ -1029,7 +1029,7 @@
         </div>
         <div class="tile__body"><div class="tile__meta"><span class="mono tile__no">43</span><span class="tile__tag">밤하늘 · 플라네타리움</span></div>
           <h2 class="tile__title">서울 밤하늘 별자리 관측기</h2>
-          <p class="tile__desc">북두칠성·오리온·카시오페이아·백조자리를 드래그해 찾고 유성우를 감상하는 미니 천문대.</p>
+          <p class="tile__desc">실제 별 좌표로 지금 서울 하늘에 뜬 별자리를 보여 주는 미니 천문대. 계절을 바꾸고 찾기 퀴즈도 풀어 보세요.</p>
           <p class="tile__rec mono" hidden></p></div>
       </a>
 
@@ -1190,6 +1190,7 @@
         'color-blind': (b) => `최고 색감 ${b.score}점`,
         'snake-neon': (b) => `최고 점수 ${b.score}점`,
         '2048-neon': (b) => `최고 ${Number(b.score).toLocaleString('ko-KR')}점 (${b.maxTile})`,
+        'constellations': (b) => `최고 연속 ${b.streak}개 찾기`,
         'pitch-trainer': (b) => `최고 연속 ${b.streak}정답`,
         'rhythm-tap': (b) => `최고 ${Number(b.score).toLocaleString('ko-KR')}점 (${b.rank || 'A'})`
       };
