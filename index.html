@@ -29,98 +29,158 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap topbar__inner">
+  <div class="nav-wrap">
+    <header class="topbar">
       <a class="brand" href="./">
+        <span class="brand__mark" aria-hidden="true"></span>
         <span class="brand__name">이상한 실험실</span>
         <span class="mono brand__count">100</span>
       </a>
-      <div class="topbar__actions">
-        <button class="theme-btn" type="button" id="btn-theme">라이트 모드</button>
-        <button class="rand-btn" type="button" id="btn-random">랜덤 실험</button>
+      <nav class="nav-links" aria-label="주요 섹션">
+        <a href="#showcase">라이브 체험</a>
+        <a href="#worlds">5개 세계</a>
+        <a href="#archive">100개 도감</a>
+      </nav>
+      <button class="rand-btn" type="button" id="btn-random">랜덤 실험</button>
+    </header>
+  </div>
+
+  <!-- CHAPTER 1: FULL-VIEWPORT CINEMATIC HERO -->
+  <section class="cinematic-hero" aria-labelledby="hero-title">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-glow" aria-hidden="true"></div>
+
+    <div class="hero-inner">
+      <div class="hero-badge">
+        <span class="mono hero-badge__num">EDITION 100</span>
+        <span>브라우저에서 바로 만지고 깨뜨려 보는 인터랙티브 웹 실험실</span>
+      </div>
+      <h1 class="hero-title" id="hero-title">이상한<br>실험실</h1>
+      <p class="hero-sub">블랙홀 중력렌즈, 100조 원 탕진, 1인칭 3D 미로, 푸리에 신시사이저, 17가지 시각 착시까지. 설치도 로그인도 없이 지금 바로 백 가지 세계를 열어보세요.</p>
+      <div class="hero-actions">
+        <a class="cta-main" href="#archive">100개 실험실 입장하기</a>
+        <button class="cta-glass" type="button" id="btn-hero-rand">랜덤으로 하나 열기</button>
+      </div>
+      <div class="hero-metrics" aria-label="실험실 현황">
+        <div class="metric"><span>수록 작품</span><strong class="mono">100</strong></div>
+        <div class="metric"><span>체험 완료</span><strong class="mono" id="stat-vis">0 / 100</strong></div>
+        <div class="metric"><span>즐겨찾기</span><strong class="mono" id="stat-fav">0</strong></div>
+        <div class="metric"><span>등급</span><strong id="stat-rank">견습 연구원</strong></div>
+      </div>
+      <div class="progress" id="progress" hidden>
+        <div class="progress__bar"><span class="progress__fill" id="progress-fill"></span></div>
+        <p class="progress__text mono" id="progress-text"></p>
       </div>
     </div>
-  </header>
 
-  <main class="wrap main">
-    <section class="hero-stage" aria-labelledby="hero-title">
-      <div class="hero">
-        <h1 class="hero__title" id="hero-title">만지고 깨뜨려 보는<br>백 가지 웹 실험실.</h1>
-        <p class="hero__lead">시각 착시, 우주 스케일, 물리 시뮬레이션, 두뇌 퍼즐, 사운드 악기까지 로그인 없이 브라우저에서 바로 열어봅니다.</p>
-        <div class="hero__cta">
-          <button class="btn-primary" type="button" id="btn-hero-rand">랜덤 실험 시작</button>
-          <a class="btn-ghost" href="#archive">전체 100개 도감</a>
-        </div>
-        <div class="hero__ledger" aria-label="실험실 현황">
-          <div class="ledger-item">
-            <span class="ledger-item__k">수록 작품</span>
-            <span class="ledger-item__v mono">100</span>
-          </div>
-          <div class="ledger-item">
-            <span class="ledger-item__k">체험 완료</span>
-            <span class="ledger-item__v mono" id="stat-vis">0 / 100</span>
-          </div>
-          <div class="ledger-item">
-            <span class="ledger-item__k">즐겨찾기</span>
-            <span class="ledger-item__v mono" id="stat-fav">0</span>
-          </div>
-          <div class="ledger-item">
-            <span class="ledger-item__k">등급</span>
-            <span class="ledger-item__v" id="stat-rank">견습 연구원</span>
-          </div>
-        </div>
-        <div class="progress" id="progress" hidden>
-          <div class="progress__bar"><span class="progress__fill" id="progress-fill"></span></div>
-          <p class="progress__text mono" id="progress-text"></p>
-        </div>
+    <div class="marquee" aria-label="대표 실험 미리보기">
+      <div class="marquee__track">
+        <a class="mq-pill" href="./black-hole/"><span>61</span>블랙홀 중력렌즈</a>
+        <a class="mq-pill" href="./spend-100t/"><span>02</span>100조 원 탕진기</a>
+        <a class="mq-pill" href="./deep-sea/"><span>03</span>마리아나 해구 잠수</a>
+        <a class="mq-pill" href="./cosmic-zoom/"><span>04</span>우주 스케일 무한 줌</a>
+        <a class="mq-pill" href="./tetris-neon/"><span>81</span>가이드라인 테트리스</a>
+        <a class="mq-pill" href="./raycast-3d/"><span>99</span>1인칭 3D 레이캐스팅</a>
+        <a class="mq-pill" href="./cloth-sim/"><span>32</span>네온 천 찢기 물리</a>
+        <a class="mq-pill" href="./fireworks/"><span>28</span>한강 불꽃놀이 디렉터</a>
+        <a class="mq-pill" href="./kalimba/"><span>29</span>네온 칼림바 & 오르골</a>
+        <a class="mq-pill" href="./sand-alchemy/"><span>13</span>픽셀 물리 모래 연금술</a>
+        <a class="mq-pill" href="./illusions/"><span>01</span>착시 연감 17종</a>
+        <a class="mq-pill" href="./rhythm-tap/"><span>50</span>4레인 리듬 게임</a>
+        <!-- duplicate for seamless infinite loop -->
+        <a class="mq-pill" href="./black-hole/"><span>61</span>블랙홀 중력렌즈</a>
+        <a class="mq-pill" href="./spend-100t/"><span>02</span>100조 원 탕진기</a>
+        <a class="mq-pill" href="./deep-sea/"><span>03</span>마리아나 해구 잠수</a>
+        <a class="mq-pill" href="./cosmic-zoom/"><span>04</span>우주 스케일 무한 줌</a>
+        <a class="mq-pill" href="./tetris-neon/"><span>81</span>가이드라인 테트리스</a>
+        <a class="mq-pill" href="./raycast-3d/"><span>99</span>1인칭 3D 레이캐스팅</a>
+        <a class="mq-pill" href="./cloth-sim/"><span>32</span>네온 천 찢기 물리</a>
+        <a class="mq-pill" href="./fireworks/"><span>28</span>한강 불꽃놀이 디렉터</a>
+        <a class="mq-pill" href="./kalimba/"><span>29</span>네온 칼림바 & 오르골</a>
+        <a class="mq-pill" href="./sand-alchemy/"><span>13</span>픽셀 물리 모래 연금술</a>
+        <a class="mq-pill" href="./illusions/"><span>01</span>착시 연감 17종</a>
+        <a class="mq-pill" href="./rhythm-tap/"><span>50</span>4레인 리듬 게임</a>
       </div>
+    </div>
+  </section>
 
-      <div class="stage-card">
-        <canvas id="hero-toy" width="520" height="390" aria-label="인터랙티브 중력 궤도 실험"></canvas>
-        <div class="stage-card__bar">
-          <span><strong>라이브 궤도 실험</strong> — 캔버스를 탭해 행성을 던져보세요</span>
-          <a class="stage-card__link" href="./black-hole/">전체 화면</a>
+  <main class="wrap sections">
+    <!-- CHAPTER 2: LIVE PLAYABLE SHOWCASE -->
+    <section id="showcase" aria-labelledby="sc-title">
+      <div class="sec-header">
+        <span class="sec-kicker">01 / INTERACTIVE PREVIEW</span>
+        <h2 class="sec-title" id="sc-title">들어가기 전에, 여기서 바로 만져보세요.</h2>
+        <p class="sec-desc">정적인 스크린샷이 아닙니다. 아래 캔버스 위를 직접 탭하거나 드래그해 세 가지 물리·아트 엔진을 즉시 체험해 보세요.</p>
+      </div>
+      <div class="showcase-shell">
+        <div class="showcase-tabs">
+          <div class="showcase-tab-group" role="tablist">
+            <button class="sc-tab is-on" type="button" data-demo="gravity">블랙홀 중력 궤도</button>
+            <button class="sc-tab" type="button" data-demo="ripple">파동 간섭 리플</button>
+            <button class="sc-tab" type="button" data-demo="kaleido">12면 네온 만화경</button>
+          </div>
+          <a class="sc-open" id="sc-open" href="./black-hole/">전체 화면으로 열기</a>
+        </div>
+        <div class="showcase-stage">
+          <canvas id="live-showcase" width="1120" height="480"></canvas>
+          <div class="showcase-caption" id="sc-cap">캔버스를 탭해 새로운 행성을 블랙홀 궤도에 던져보세요</div>
         </div>
       </div>
     </section>
 
-    <section class="bento-sec" aria-label="큐레이션 대표 실험">
-      <div class="sec-head">
-        <h2 class="sec-head__title">대표 실험 3선</h2>
-        <p class="sec-head__note">처음 방문했다면 여기부터 시작해 보세요</p>
+    <!-- CHAPTER 3: 5 WORLDS PORTAL -->
+    <section id="worlds" aria-labelledby="worlds-title">
+      <div class="sec-header">
+        <span class="sec-kicker">02 / FIVE DOMAINS</span>
+        <h2 class="sec-title" id="worlds-title">다섯 개의 세계로 떠나는 탐험.</h2>
+        <p class="sec-desc">원하는 분야를 고르면 아래 100개 도감에서 해당 세계의 작품만 모아 바로 펼쳐집니다.</p>
       </div>
-      <div class="bento">
-        <a class="bento-card bento-card--lead" href="./black-hole/">
+      <div class="worlds-grid">
+        <button class="world-card" type="button" data-jump-cat="physics" style="--w-col:#38bdf8">
+          <span class="world-card__cnt">21 EXPERIMENTS</span>
           <div>
-            <span class="mono bento-card__no">61 / 우주 시뮬레이션</span>
-            <h3 class="bento-card__title">블랙홀 중력렌즈 (가르강튀아)</h3>
-            <p class="bento-card__desc">배경 별빛이 아인슈타인 링으로 휘어지고, 던져 넣은 별이 강착원반으로 빨려 들며 조석 파괴되는 상대성이론 시뮬레이션.</p>
+            <h3 class="world-card__name">물리 · 시뮬</h3>
+            <p class="world-card__sub">천 찢기, 도미노, 뉴턴의 요람, 모래 연금술, 자기장</p>
           </div>
-          <span class="bento-card__foot">바로 열기</span>
-        </a>
-        <div class="bento__stack">
-          <a class="bento-card" href="./tetris-neon/">
-            <div>
-              <span class="mono bento-card__no">81 / 아케이드</span>
-              <h3 class="bento-card__title">네온 가이드라인 테트리스</h3>
-              <p class="bento-card__desc">고스트 착지 가이드, HOLD, 하드 드롭, 신스 사운드까지 갖춘 정통 테트리스.</p>
-            </div>
-            <span class="bento-card__foot">바로 열기</span>
-          </a>
-          <a class="bento-card" href="./raycast-3d/">
-            <div>
-              <span class="mono bento-card__no">99 / 3D 엔진</span>
-              <h3 class="bento-card__title">1인칭 3D 레이캐스팅 던전</h3>
-              <p class="bento-card__desc">실시간 시야각 미니맵과 텍스처 벽면으로 구현한 1인칭 3D 미로 탈출.</p>
-            </div>
-            <span class="bento-card__foot">바로 열기</span>
-          </a>
-        </div>
+        </button>
+        <button class="world-card" type="button" data-jump-cat="cosmos" style="--w-col:#fbbf24">
+          <span class="world-card__cnt">20 EXPERIMENTS</span>
+          <div>
+            <h3 class="world-card__name">우주 · 자연</h3>
+            <p class="world-card__sub">블랙홀, 우주 무한 줌, 마리아나 해구, 태양계, 오로라</p>
+          </div>
+        </button>
+        <button class="world-card" type="button" data-jump-cat="brain" style="--w-col:#a855f7">
+          <span class="world-card__cnt">17 EXPERIMENTS</span>
+          <div>
+            <h3 class="world-card__name">착시 · 두뇌</h3>
+            <p class="world-card__sub">17종 착시 연감, 절대 색감, 2-Back, 지뢰찾기, 암호</p>
+          </div>
+        </button>
+        <button class="world-card" type="button" data-jump-cat="game" style="--w-col:#f43f5e">
+          <span class="world-card__cnt">21 EXPERIMENTS</span>
+          <div>
+            <h3 class="world-card__name">게임 · 도전</h3>
+            <p class="world-card__sub">테트리스, 100조 탕진, 4레인 리듬, 2048, 무적 AI</p>
+          </div>
+        </button>
+        <button class="world-card" type="button" data-jump-cat="art" style="--w-col:#34d399">
+          <span class="world-card__cnt">21 EXPERIMENTS</span>
+          <div>
+            <h3 class="world-card__name">소리 · 아트</h3>
+            <p class="world-card__sub">3D 레이캐스팅, 한강 불꽃놀이, 피아노 롤, 만화경</p>
+          </div>
+        </button>
       </div>
     </section>
 
-    <section class="archive-sec" id="archive" aria-label="전체 100개 도감">
-      <div class="hub-controls" aria-label="작품 필터 및 검색">
+    <!-- CHAPTER 4: 100-EXPERIMENT ARCHIVE -->
+    <section class="archive-sec" id="archive" aria-labelledby="archive-title">
+      <div class="sec-header" style="margin-bottom:20px">
+        <span class="sec-kicker">03 / THE COMPLETE ARCHIVE</span>
+        <h2 class="sec-title" id="archive-title">100가지 전체 도감.</h2>
+      </div>
+      <div class="archive-bar" aria-label="작품 필터 및 검색">
         <div class="hub-cats" role="tablist">
           <button class="hub-cat is-active" type="button" data-cat="all">전체 100</button>
           <button class="hub-cat" type="button" data-cat="fav">즐겨찾기</button>
@@ -2301,98 +2361,163 @@
   <button class="hub-top" id="hub-top" type="button" hidden aria-label="맨 위로">↑</button>
   <script>
     (() => {
-      // Theme toggle (Obsidian Dark <-> Warm Alabaster Light)
-      const themeBtn = document.getElementById('btn-theme');
-      const savedTheme = localStorage.getItem('wl_theme') || 'dark';
-      if (savedTheme === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-        if (themeBtn) themeBtn.textContent = '다크 모드';
-      }
-      if (themeBtn) {
-        themeBtn.onclick = () => {
-          const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-          if (isLight) {
-            document.documentElement.removeAttribute('data-theme');
-            localStorage.setItem('wl_theme', 'dark');
-            themeBtn.textContent = '라이트 모드';
-          } else {
-            document.documentElement.setAttribute('data-theme', 'light');
-            localStorage.setItem('wl_theme', 'light');
-            themeBtn.textContent = '다크 모드';
-          }
-        };
-      }
-
-      // Hero secondary random button
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const heroRand = document.getElementById('btn-hero-rand');
       if (heroRand) heroRand.onclick = () => document.getElementById('btn-random')?.click();
 
-      // Live Interactive Orbital Gravity Stage inside Hero
-      const toy = document.getElementById('hero-toy');
-      if (toy) {
-        const ctx = toy.getContext('2d');
-        const W = toy.width, H = toy.height, cx = W / 2, cy = H / 2;
-        const bodies = [];
-        const cols = ['#ea4c2b', '#f4f2ec', '#38bdf8', '#e5b84b', '#a855f7'];
-        function spawnBody(x, y) {
-          const dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy) + 1;
-          const sp = Math.sqrt(1850 / Math.max(40, d));
-          bodies.push({
-            x, y,
-            vx: (-dy / d) * sp,
-            vy: (dx / d) * sp,
-            r: 3 + Math.random() * 2.5,
-            c: cols[bodies.length % cols.length],
-            trail: []
-          });
-          if (bodies.length > 26) bodies.shift();
-        }
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2, r = 68 + i * 19;
-          spawnBody(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-        }
-        toy.addEventListener('pointerdown', (e) => {
-          const rect = toy.getBoundingClientRect();
-          spawnBody(((e.clientX - rect.left) / rect.width) * W, ((e.clientY - rect.top) / rect.height) * H);
-        });
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        function drawToy() {
-          ctx.fillStyle = 'rgba(6, 7, 11, 0.24)';
+      // 1. Full-Viewport Hero 3D-Projected Orbital Particle Nebula
+      const hc = document.getElementById('hero-canvas');
+      if (hc) {
+        const ctx = hc.getContext('2d');
+        let W = 0, H = 0, mx = 0, my = 0, t = 0;
+        const pts = Array.from({ length: 160 }, (_, i) => ({
+          a: (i / 160) * Math.PI * 2,
+          r: 120 + (i % 14) * 34 + Math.random() * 20,
+          z: (Math.random() - 0.5) * 260,
+          sp: 0.002 + Math.random() * 0.004,
+          c: ['#ff5a36', '#38bdf8', '#a855f7', '#fbbf24', '#f8fafc'][i % 5]
+        }));
+        function resize() { W = hc.width = hc.offsetWidth; H = hc.height = hc.offsetHeight; }
+        window.addEventListener('resize', resize);
+        window.addEventListener('pointermove', (e) => {
+          mx = (e.clientX / (window.innerWidth || 1) - 0.5) * 2;
+          my = (e.clientY / (window.innerHeight || 1) - 0.5) * 2;
+        }, { passive: true });
+        resize();
+        function drawHero() {
+          t += 0.008;
+          ctx.fillStyle = 'rgba(5, 6, 10, 0.25)';
           ctx.fillRect(0, 0, W, H);
-          // Subtle architectural reference rings
-          ctx.strokeStyle = 'rgba(244, 242, 236, 0.06)';
-          ctx.lineWidth = 1;
-          [65, 115, 165].forEach((r) => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); });
-
-          // Central attractor
-          const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 34);
-          g.addColorStop(0, '#f4f2ec'); g.addColorStop(0.45, '#ea4c2b'); g.addColorStop(1, 'rgba(234, 76, 43, 0)');
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.fill();
-
-          for (const b of bodies) {
-            if (!reduced) {
-              const dx = cx - b.x, dy = cy - b.y, d2 = dx * dx + dy * dy + 160, d = Math.sqrt(d2);
-              b.vx += (dx / d) * (1850 / d2);
-              b.vy += (dy / d) * (1850 / d2);
-              b.x += b.vx; b.y += b.vy;
-              b.trail.push([b.x, b.y]);
-              if (b.trail.length > 34) b.trail.shift();
-            }
-            if (b.trail.length > 1) {
-              ctx.strokeStyle = b.c; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.4;
-              ctx.beginPath();
-              b.trail.forEach(([tx, ty], k) => (k === 0 ? ctx.moveTo(tx, ty) : ctx.lineTo(tx, ty)));
-              ctx.stroke();
-              ctx.globalAlpha = 1;
-            }
-            ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+          const cx = W / 2 + mx * 36, cy = H / 2 + my * 24;
+          for (const p of pts) {
+            if (!reduced) p.a += p.sp;
+            const x3 = Math.cos(p.a) * p.r;
+            const y3 = Math.sin(p.a) * p.r * 0.48 + Math.sin(t + p.a * 2) * 26;
+            const z3 = Math.sin(p.a) * 180 + p.z;
+            const scale = 420 / (560 - z3);
+            const sx = cx + x3 * scale, sy = cy + y3 * scale;
+            ctx.fillStyle = p.c;
+            ctx.globalAlpha = Math.max(0.18, Math.min(0.9, scale * 0.72));
+            ctx.beginPath(); ctx.arc(sx, sy, Math.max(1.2, 2.4 * scale), 0, Math.PI * 2); ctx.fill();
           }
-          if (!reduced) requestAnimationFrame(drawToy);
+          ctx.globalAlpha = 1;
+          if (!reduced) requestAnimationFrame(drawHero);
         }
-        drawToy();
+        drawHero();
       }
 
-      // Hero Ledger Stats & Rank
+      // 2. Chapter 2 Live Playable 3-Engine Showcase
+      const sc = document.getElementById('live-showcase');
+      if (sc) {
+        const sctx = sc.getContext('2d');
+        let mode = 'gravity', bodies = [], ripples = [], drawing = false, lx = 0, ly = 0, hue = 0;
+        const W = sc.width, H = sc.height, cx = W / 2, cy = H / 2;
+        const META = {
+          gravity: { href: './black-hole/', cap: '캔버스를 탭해 새로운 행성을 블랙홀 궤도에 던져보세요' },
+          ripple: { href: './fluid-ink/', cap: '수면을 탭하거나 문질러 빛나는 파동 간섭을 일으켜보세요' },
+          kaleido: { href: './kaleidoscope/', cap: '마우스나 손가락으로 그리면 12면 대칭 네온 만화경이 탄생합니다' }
+        };
+        function initMode(m) {
+          mode = m;
+          sctx.fillStyle = '#04060d'; sctx.fillRect(0, 0, W, H);
+          bodies = []; ripples = [];
+          if (m === 'gravity') {
+            for (let i = 0; i < 8; i++) {
+              const a = (i / 8) * Math.PI * 2, r = 90 + i * 24;
+              const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.65;
+              const sp = Math.sqrt(3600 / r);
+              bodies.push({ x, y, vx: -Math.sin(a) * sp, vy: Math.cos(a) * sp * 0.75, c: ['#ff5a36','#38bdf8','#fbbf24','#a855f7'][i % 4], tr: [] });
+            }
+          } else if (m === 'ripple') {
+            ripples.push({ x: cx - 120, y: cy, r: 10, a: 1, h: 195 }, { x: cx + 120, y: cy, r: 10, a: 1, h: 330 });
+          }
+          document.getElementById('sc-open').href = META[m].href;
+          document.getElementById('sc-cap').textContent = META[m].cap;
+          document.querySelectorAll('.sc-tab').forEach((b) => b.classList.toggle('is-on', b.dataset.demo === m));
+        }
+        function getSCXY(e) { const r = sc.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; }
+        sc.addEventListener('pointerdown', (e) => {
+          drawing = true; sc.setPointerCapture(e.pointerId);
+          const [x, y] = getSCXY(e); lx = x; ly = y;
+          if (mode === 'gravity') {
+            const dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy) + 1, sp = Math.sqrt(3600 / Math.max(50, d));
+            bodies.push({ x, y, vx: (-dy / d) * sp, vy: (dx / d) * sp, c: `hsl(${Math.random() * 360},95%,68%)`, tr: [] });
+            if (bodies.length > 28) bodies.shift();
+          } else if (mode === 'ripple') {
+            ripples.push({ x, y, r: 8, a: 1, h: (hue = (hue + 38) % 360) });
+          }
+        });
+        sc.addEventListener('pointermove', (e) => {
+          if (!drawing) return;
+          const [x, y] = getSCXY(e);
+          if (mode === 'ripple' && Math.random() < 0.35) {
+            ripples.push({ x, y, r: 6, a: 0.9, h: (hue = (hue + 14) % 360) });
+          } else if (mode === 'kaleido') {
+            hue = (hue + 2.5) % 360;
+            sctx.strokeStyle = `hsl(${hue},95%,65%)`; sctx.lineWidth = 2.6; sctx.lineCap = 'round';
+            const dx1 = lx - cx, dy1 = ly - cy, dx2 = x - cx, dy2 = y - cy;
+            for (let i = 0; i < 12; i++) {
+              sctx.save(); sctx.translate(cx, cy); sctx.rotate((i / 12) * Math.PI * 2);
+              sctx.beginPath(); sctx.moveTo(dx1, dy1); sctx.lineTo(dx2, dy2); sctx.stroke();
+              sctx.scale(1, -1);
+              sctx.beginPath(); sctx.moveTo(dx1, dy1); sctx.lineTo(dx2, dy2); sctx.stroke();
+              sctx.restore();
+            }
+          }
+          lx = x; ly = y;
+        });
+        sc.addEventListener('pointerup', () => { drawing = false; });
+        document.querySelectorAll('.sc-tab').forEach((b) => { b.onclick = () => initMode(b.dataset.demo); });
+
+        function loopSC() {
+          if (mode === 'gravity') {
+            sctx.fillStyle = 'rgba(4,6,13,0.22)'; sctx.fillRect(0, 0, W, H);
+            const g = sctx.createRadialGradient(cx, cy, 8, cx, cy, 72);
+            g.addColorStop(0, '#000'); g.addColorStop(0.35, '#000'); g.addColorStop(0.5, '#fb923c'); g.addColorStop(1, 'rgba(0,0,0,0)');
+            sctx.fillStyle = g; sctx.beginPath(); sctx.arc(cx, cy, 72, 0, Math.PI * 2); sctx.fill();
+            for (const b of bodies) {
+              const dx = cx - b.x, dy = cy - b.y, d2 = dx * dx + dy * dy + 220, d = Math.sqrt(d2);
+              b.vx += (dx / d) * (3600 / d2); b.vy += (dy / d) * (3600 / d2);
+              b.x += b.vx; b.y += b.vy;
+              b.tr.push([b.x, b.y]); if (b.tr.length > 36) b.tr.shift();
+              sctx.strokeStyle = b.c; sctx.lineWidth = 1.8; sctx.beginPath();
+              b.tr.forEach(([tx, ty], i) => i === 0 ? sctx.moveTo(tx, ty) : sctx.lineTo(tx, ty)); sctx.stroke();
+              sctx.fillStyle = '#fff'; sctx.beginPath(); sctx.arc(b.x, b.y, 3.2, 0, Math.PI * 2); sctx.fill();
+            }
+          } else if (mode === 'ripple') {
+            sctx.fillStyle = 'rgba(4,6,13,0.16)'; sctx.fillRect(0, 0, W, H);
+            for (let i = ripples.length - 1; i >= 0; i--) {
+              const r = ripples[i]; r.r += 3.2; r.a -= 0.011;
+              sctx.strokeStyle = `hsla(${r.h},95%,65%,${Math.max(0, r.a)})`; sctx.lineWidth = 2.4;
+              sctx.beginPath(); sctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); sctx.stroke();
+              if (r.a <= 0) ripples.splice(i, 1);
+            }
+          }
+          requestAnimationFrame(loopSC);
+        }
+        initMode('gravity');
+        loopSC();
+      }
+
+      // 3. 5-World Portal Jump buttons
+      document.querySelectorAll('[data-jump-cat]').forEach((btn) => {
+        btn.onclick = () => {
+          const catBtn = document.querySelector(`.hub-cat[data-cat="${btn.dataset.jumpCat}"]`);
+          if (catBtn) catBtn.click();
+          document.getElementById('archive')?.scrollIntoView({ behavior: 'smooth' });
+        };
+      });
+
+      // 4. Cursor-tracking Spotlight Glow on Archive Cards
+      document.querySelector('.grid')?.addEventListener('pointermove', (e) => {
+        const tile = e.target.closest('.tile');
+        if (!tile) return;
+        const r = tile.getBoundingClientRect();
+        tile.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        tile.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
+
+      // 5. Stats, Rank, View Toggle, Sort, Top FAB
       let d = {};
       try { d = JSON.parse(localStorage.getItem('wonderlab:v1')) || {}; } catch {}
       const tiles = [...document.querySelectorAll('.tile[data-slug]')];
@@ -2404,32 +2529,23 @@
       if (elV) elV.textContent = vis + ' / ' + tiles.length;
       if (elF) elF.textContent = String(favs);
 
-      // Gallery <-> Swiss Index List View Toggle
-      const viewBtn = document.getElementById('hub-view');
-      const grid = document.querySelector('.grid');
+      const viewBtn = document.getElementById('hub-view'), grid = document.querySelector('.grid');
       if (viewBtn && grid) {
         viewBtn.onclick = () => {
           const isList = grid.classList.toggle('is-list');
           viewBtn.textContent = isList ? '갤러리 보기' : '목록 보기';
         };
       }
-
-      // Sort handler
       const sortEl = document.getElementById('hub-sort');
       if (sortEl && grid) {
         const origOrder = tiles.slice();
         sortEl.addEventListener('change', () => {
           let list = origOrder.slice();
-          if (sortEl.value === 'unvisited') {
-            list.sort((a, b) => (d[a.dataset.slug]?.visits ? 1 : 0) - (d[b.dataset.slug]?.visits ? 1 : 0));
-          } else if (sortEl.value === 'shuffle') {
-            list.sort(() => Math.random() - 0.5);
-          }
+          if (sortEl.value === 'unvisited') list.sort((a, b) => (d[a.dataset.slug]?.visits ? 1 : 0) - (d[b.dataset.slug]?.visits ? 1 : 0));
+          else if (sortEl.value === 'shuffle') list.sort(() => Math.random() - 0.5);
           list.forEach((t) => grid.appendChild(t));
         });
       }
-
-      // Scroll-to-top FAB
       const topBtn = document.getElementById('hub-top');
       if (topBtn) {
         window.addEventListener('scroll', () => { topBtn.hidden = window.scrollY < 480; }, { passive: true });
