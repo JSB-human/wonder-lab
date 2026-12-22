@@ -52,12 +52,12 @@
   .wl-dock.is-hidden{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
   .wl-dock.is-top.is-hidden{transform:translateY(calc(-100% - 24px))}
   .wl-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:999px;
-    background:rgba(12,16,26,.88);color:#f4f6fb;border:1px solid rgba(255,255,255,.22);
-    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-    font:700 13px/1 "Noto Sans KR",system-ui,sans-serif;text-decoration:none;
-    box-shadow:0 6px 20px rgba(0,0,0,.35)}
-  .wl-back:focus-visible{outline:2px solid #ff5a36;outline-offset:2px}
-  .wl-back--next{background:rgba(255,90,54,.92);border-color:rgba(255,140,110,.5);color:#fff}
+    background:rgba(20,20,19,.88);color:#fffdf9;border:1px solid rgba(255,253,249,.2);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    font:700 13px/1 "Pretendard","Noto Sans KR",system-ui,sans-serif;text-decoration:none;
+    box-shadow:0 8px 24px rgba(0,0,0,.28)}
+  .wl-back:focus-visible{outline:2px solid #1b4dff;outline-offset:2px}
+  .wl-back--next{background:#1b4dff;border-color:rgba(255,255,255,.25);color:#fff}
   .wl-back--icon{padding:0 11px;cursor:pointer}
   .wl-back--fav.is-on{color:#fbbf24;border-color:rgba(251,191,36,.55);background:rgba(45,35,10,.9)}
   .wl-drawer-bg{position:fixed;inset:0;z-index:10001;background:rgba(4,7,14,.68);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;padding:14px}
