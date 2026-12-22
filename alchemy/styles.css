@@ -321,6 +321,58 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
 .confirm p { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
 .confirm__btns { display: flex; justify-content: flex-end; gap: 8px; }
 
+/* ---------- phone / narrow: 실험대와 원소 목록을 한 화면에 ---------- */
+@media (max-width: 899px) {
+  .top { padding: 12px 14px 6px; }
+  .top .eyebrow { display: none; }
+  .progress { margin-top: 8px; }
+
+  .lab { padding: 4px 14px 96px; gap: 8px; }
+  /* bench의 자식들을 .lab 그리드로 끌어올려 순서를 바꾼다 */
+  .bench { display: contents; }
+  .board { order: 1; height: clamp(210px, 33svh, 360px); }
+  /* 선택·결과 문구가 바뀌어도 아래 원소 목록이 밀리지 않게 높이를 고정 */
+  .msg { order: 2; height: 1.4em; min-height: 0; font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hint-out { order: 3; margin: 0; }
+  .selbar {
+    order: 4;
+    height: 92px;
+    min-height: 0;
+    padding: 8px 10px;
+    flex-wrap: nowrap;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .selbar__info { flex: none; }
+  .selbar__text strong { font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .selbar__btns { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .selbar__btns .chip { min-height: 30px; }
+  .selbar__hint { text-align: center; width: 100%; }
+  .shelf { order: 5; padding: 10px; gap: 8px; }
+  .goals { order: 6; margin-top: 6px; }
+
+  .selbar__icon { font-size: 1.5rem; }
+  .selbar__text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .search input, .sort select { min-height: 38px; }
+  .inv { min-height: 150px; max-height: max(150px, calc(100svh - 33svh - 440px)); }
+  .shelf__foot { font-size: 0.7rem; }
+
+  /* 공용 '← 실험실' 버튼이 원소 목록 위에 겹치지 않게 오른쪽 위로 옮긴다 */
+  .top__title { padding-right: 96px; }
+  body .wl-back { top: calc(12px + env(safe-area-inset-top, 0px)); right: 14px; bottom: auto; left: auto; min-height: 36px; padding: 0 12px; }
+  body .wl-back.is-hidden { transform: translateY(calc(-100% - 24px)); }
+}
+
+/* 키가 작은 휴대폰: 실험대를 줄여 원소 목록 두세 줄이 첫 화면에 보이게 */
+@media (max-width: 899px) and (max-height: 720px) {
+  .board { height: clamp(150px, 26svh, 220px); }
+  .selbar { height: 80px; padding-block: 6px; }
+  .progress { margin-top: 4px; }
+}
+
 @media (max-width: 520px) {
   .top__actions .btn { min-height: 38px; padding: 0 11px; font-size: 0.8rem; }
   .board__tools .chip { font-size: 0.72rem; padding: 0 10px; }
