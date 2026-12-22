@@ -3,6 +3,7 @@
   --k-panel: #f6ecd8; --k-accent: #a8431c; --k-on-accent: #fff6e8; --k-radius: 6px;
   --k-font: "Gowun Dodum", "Noto Sans KR", sans-serif;
 }
+body { -webkit-user-select: none; user-select: none; }
 #c { cursor: crosshair; outline-offset: -4px; }
 h1, h2 { font-family: "Gowun Batang", serif; font-weight: 700; }
 .top { position: fixed; z-index: 3; inset: 0 0 auto; padding: calc(14px + env(safe-area-inset-top, 0px)) 24px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; pointer-events: none; }

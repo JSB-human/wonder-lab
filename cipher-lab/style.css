@@ -75,6 +75,6 @@ textarea, .out { width: 100%; font: 400 16px/1.6 var(--mono); padding: 10px 12px
   .top { padding: 10px 12px 2px; } h1 { font-size: 24px; }
   .tabs { padding: 6px 8px 0; gap: 3px; } .tab { min-width: 0; flex: 1; padding: 0 4px; font-size: 13px; } .tab.is-done::after { content: "✓"; margin-left: 3px; } .tab--tool { flex: 1.5; }
   .desk { grid-template-columns: 1fr; gap: 14px; padding: 0 8px; } .folder { min-height: 0; padding: 14px 14px 12px; gap: 8px; border-width: 8px 6px 6px; } .folder h2 { font-size: 25px; } .story { font-size: 15px; line-height: 1.6; }
-  .bench { min-height: 0; padding: 0 4px; align-content: start; } #wheel { width: min(100%, 38dvh, 380px); min-width: 250px; } .stamp { font-size: 24px; right: 8px; top: 8px; padding: 7px 9px; }
+  .bench { min-height: 0; padding: 0 4px; align-content: start; } #wheel { width: min(100%, 32dvh, 380px); min-width: 250px; } .stamp { font-size: 24px; right: 8px; top: 8px; padding: 7px 9px; }
   .cell { width: 21px; font-size: 20px; } .disc .k-btn { padding: 0 12px; } #tape { height: 92px; }
 }

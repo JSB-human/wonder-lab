@@ -1,242 +1,52 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>도트 픽셀 아틀리에 Pro — 이상한 실험실</title>
-  <meta name="description" content="좌우대칭 그리기, 채우기, 스포이드, 32×32 전환까지 지원하는 네온 픽셀 아트 작업실.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>픽셀 공작실 — 이상한 실험실</title>
+  <meta name="description" content="한 칸씩 찍어 그린 그림이 옆 무대에서 바로 걸어 다닙니다. 여러 장을 그려 움직이게 하고 GIF, 스프라이트 시트, PNG로 저장하세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="도트 픽셀 아틀리에 Pro — 이상한 실험실">
-  <meta property="og:description" content="좌우대칭 그리기, 채우기, 스포이드, 32×32 전환까지 지원하는 네온 픽셀 아트 작업실.">
-  <meta property="og:image" content="https://wonder-lab-mauve.vercel.app/og/pixel-art.png">
+  <meta property="og:title" content="픽셀 공작실 — 이상한 실험실">
+  <meta property="og:description" content="한 칸씩 찍어 그린 그림이 옆 무대에서 바로 걸어 다닙니다. 여러 장을 그려 움직이게 하고 GIF, 스프라이트 시트, PNG로 저장하세요.">
+  <meta property="og:image" content="https://lab.jsbean.art/og/pixel-art.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:url" content="https://wonder-lab-mauve.vercel.app/pixel-art/">
-  <link rel="canonical" href="https://wonder-lab-mauve.vercel.app/pixel-art/">
+  <meta property="og:url" content="https://lab.jsbean.art/pixel-art/">
+  <link rel="canonical" href="https://lab.jsbean.art/pixel-art/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="도트 픽셀 아틀리에 Pro — 이상한 실험실">
-  <meta name="twitter:description" content="좌우대칭 그리기, 채우기, 스포이드, 32×32 전환까지 지원하는 네온 픽셀 아트 작업실.">
-  <meta name="twitter:image" content="https://wonder-lab-mauve.vercel.app/og/pixel-art.png">
+  <meta name="twitter:title" content="픽셀 공작실 — 이상한 실험실">
+  <meta name="twitter:description" content="한 칸씩 찍어 그린 그림이 옆 무대에서 바로 걸어 다닙니다. 여러 장을 그려 움직이게 하고 GIF, 스프라이트 시트, PNG로 저장하세요.">
+  <meta name="twitter:image" content="https://lab.jsbean.art/og/pixel-art.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#090d16;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:16px 14px 86px;overflow-x:hidden}
-  header{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
-  h1{font-size:20px;font-weight:900;letter-spacing:-0.02em}
-  .sub{font-size:12px;color:#8fa0c2}
-  .bar{width:100%;max-width:560px;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
-  button{background:#141c2e;color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:7px 10px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px;transition:.15s}
-  button.on{background:#6366f1;border-color:#818cf8;color:#fff;box-shadow:0 0 14px rgba(99,102,241,.45)}
-  button:active{transform:scale(.96)}
-  input[type=color]{width:36px;height:36px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:none;cursor:pointer;padding:2px}
-  .stage{width:100%;max-width:520px;aspect-ratio:1/1;background:#0f172a;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:8px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
-  canvas{width:100%;height:100%;image-rendering:pixelated;border-radius:10px;touch-action:none;cursor:crosshair;background:#0b1020}
-  .palette{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin-top:12px}
-  .swatch{aspect-ratio:1/1;border-radius:10px;border:2px solid rgba(255,255,255,.15);cursor:pointer;transition:.15s;min-height:34px}
-  .swatch.on{border-color:#fff;transform:scale(1.1);box-shadow:0 0 14px rgba(255,255,255,.45)}
-  .meta{font-family:"IBM Plex Mono",monospace;font-size:12px;color:#94a3b8;margin-top:10px}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-<header>
-  <div>
-    <h1>도트 픽셀 아틀리에 Pro</h1>
-    <p class="sub">4방향 만다라 대칭 · 프리셋 도안 · 커스텀 컬러 · PNG 저장</p>
-  </div>
-  <div style="display:flex;gap:6px;align-items:center">
-    <input type="color" id="custom-col" value="#38bdf8" title="직접 색 고르기" aria-label="직접 색 고르기">
-    <button id="btn-save" class="on">PNG 저장</button>
-  </div>
-</header>
-
-<div class="bar">
-  <button id="t-pen" class="on">✏️ 펜</button>
-  <button id="t-fill">🪣 채우기</button>
-  <button id="t-pick">💉 스포이드</button>
-  <button id="t-erase">🧽 지우개</button>
-  <button id="t-mirror">🪞 대칭: OFF</button>
-  <button id="t-grid" class="on"># 격자</button>
-  <button id="t-size">16×16</button>
-  <button id="t-tpl">🎨 도안: 하트</button>
-  <button id="t-undo">↩ 취소</button>
-  <button id="t-redo">↪ 복구</button>
-  <button id="t-clear">🗑 비우기</button>
-</div>
-
-<div class="stage"><canvas id="cv" width="512" height="512"></canvas></div>
-<div class="palette" id="pal"></div>
-<p class="meta" id="info">16×16 · 펜 · 대칭 OFF</p>
-
-<script>
-const COLORS = ['#ffffff','#cbd5e1','#475569','#0f172a','#ef4444','#f97316','#fbbf24','#84cc16','#22c55e','#14b8a6','#38bdf8','#3b82f6','#6366f1','#a855f7','#ec4899','#f43f5e'];
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let size = 16, pixels = new Array(256).fill(null), history = [], redoStack = [];
-let color = '#38bdf8', tool = 'pen', symMode = 0, showGrid = true, drawing = false, tplIdx = 0;
-const SYM_NAMES = ['OFF', '좌우', '4방향 만다라'];
-const TPL_NAMES = ['하트', '우주선', '고양이'];
-
-const pal = document.getElementById('pal');
-COLORS.forEach((c) => {
-  const b = document.createElement('button');
-  b.className = 'swatch' + (c === color ? ' on' : '');
-  b.style.background = c;
-  b.setAttribute('aria-label', `색 ${c}`);
-  b.onclick = () => {
-    color = c; document.getElementById('custom-col').value = c;
-    if (tool === 'erase' || tool === 'pick') setTool('pen');
-    pal.querySelectorAll('.swatch').forEach((s) => s.classList.toggle('on', s === b));
-  };
-  pal.appendChild(b);
-});
-document.getElementById('custom-col').oninput = (e) => {
-  color = e.target.value;
-  pal.querySelectorAll('.swatch').forEach((s) => s.classList.remove('on'));
-  if (tool === 'erase' || tool === 'pick') setTool('pen');
-};
-
-function pushHistory() { history.push({ size, pixels: pixels.slice() }); redoStack = []; if (history.length > 40) history.shift(); }
-
-function render() {
-  const cell = cv.width / size;
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    ctx.fillStyle = pixels[y * size + x] || ((x + y) % 2 === 0 ? '#0d1424' : '#111a2e');
-    ctx.fillRect(x * cell, y * cell, cell, cell);
-  }
-  if (showGrid) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1;
-    for (let i = 1; i < size; i++) {
-      ctx.beginPath(); ctx.moveTo(i * cell, 0); ctx.lineTo(i * cell, cv.height); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, i * cell); ctx.lineTo(cv.width, i * cell); ctx.stroke();
-    }
-  }
-  if (symMode > 0) {
-    ctx.strokeStyle = 'rgba(244,63,94,0.55)'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
-    ctx.beginPath(); ctx.moveTo(cv.width / 2, 0); ctx.lineTo(cv.width / 2, cv.height); ctx.stroke();
-    if (symMode === 2) { ctx.beginPath(); ctx.moveTo(0, cv.height / 2); ctx.lineTo(cv.width, cv.height / 2); ctx.stroke(); }
-    ctx.setLineDash([]);
-  }
-  const labels = { pen: '펜', fill: '채우기', pick: '스포이드', erase: '지우개' };
-  document.getElementById('info').textContent = `${size}×${size} · ${labels[tool]} · 대칭 ${SYM_NAMES[symMode]}`;
-}
-
-function floodFill(sx, sy, target, repl) {
-  if (target === repl) return;
-  const stack = [[sx, sy]];
-  while (stack.length) {
-    const [x, y] = stack.pop();
-    if (x < 0 || y < 0 || x >= size || y >= size) continue;
-    const i = y * size + x;
-    if (pixels[i] !== target) continue;
-    pixels[i] = repl;
-    stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
-  }
-}
-
-function setPx(x, y, val) {
-  pixels[y * size + x] = val;
-  if (symMode >= 1) pixels[y * size + (size - 1 - x)] = val;
-  if (symMode === 2) {
-    pixels[(size - 1 - y) * size + x] = val;
-    pixels[(size - 1 - y) * size + (size - 1 - x)] = val;
-  }
-}
-
-function getXY(e) {
-  const r = cv.getBoundingClientRect();
-  return [
-    Math.max(0, Math.min(size - 1, Math.floor(((e.clientX - r.left) / r.width) * size))),
-    Math.max(0, Math.min(size - 1, Math.floor(((e.clientY - r.top) / r.height) * size)))
-  ];
-}
-
-let lastXY = null;
-function paint(e, first) {
-  const [x, y] = getXY(e);
-  if (tool === 'pick') {
-    const c = pixels[y * size + x];
-    if (c) { color = c; document.getElementById('custom-col').value = c; setTool('pen'); }
-    return;
-  }
-  if (first) pushHistory();
-  if (tool === 'fill') {
-    const spots = [[x, y]];
-    if (symMode >= 1) spots.push([size - 1 - x, y]);
-    if (symMode === 2) spots.push([x, size - 1 - y], [size - 1 - x, size - 1 - y]);
-    spots.forEach(([a, b]) => floodFill(a, b, pixels[b * size + a], color));
-  }
-  else {
-    // 빠르게 그어도 점이 끊기지 않게 직전 칸부터 잇는다
-    const [fx, fy] = first || !lastXY ? [x, y] : lastXY;
-    const n = Math.max(1, Math.abs(x - fx), Math.abs(y - fy));
-    for (let k = 0; k <= n; k++) setPx(Math.round(fx + ((x - fx) * k) / n), Math.round(fy + ((y - fy) * k) / n), tool === 'erase' ? null : color);
-    lastXY = [x, y];
-  }
-  render();
-}
-
-cv.addEventListener('pointerdown', (e) => { drawing = true; cv.setPointerCapture(e.pointerId); paint(e, true); });
-cv.addEventListener('pointermove', (e) => { if (drawing && tool !== 'fill') paint(e, false); });
-cv.addEventListener('pointerup', () => { drawing = false; });
-cv.addEventListener('pointercancel', () => { drawing = false; });
-
-function setTool(t) { tool = t; ['pen','fill','pick','erase'].forEach((k) => document.getElementById('t-' + k).classList.toggle('on', k === t)); render(); }
-['pen','fill','pick','erase'].forEach((k) => { document.getElementById('t-' + k).onclick = () => setTool(k); });
-document.getElementById('t-mirror').onclick = (e) => {
-  symMode = (symMode + 1) % 3;
-  e.currentTarget.textContent = '🪞 대칭: ' + SYM_NAMES[symMode];
-  e.currentTarget.classList.toggle('on', symMode > 0);
-  render();
-};
-document.getElementById('t-grid').onclick = (e) => { showGrid = !showGrid; e.currentTarget.classList.toggle('on', showGrid); render(); };
-document.getElementById('t-size').onclick = (e) => {
-  // 그림은 새 격자에 맞춰 옮기고, 취소하면 원래 크기로 돌아간다
-  pushHistory();
-  const old = pixels, os = size;
-  size = size === 16 ? 24 : size === 24 ? 32 : 16;
-  pixels = Array.from({ length: size * size }, (_, i) => old[Math.floor((Math.floor(i / size) * os) / size) * os + Math.floor(((i % size) * os) / size)]);
-  e.currentTarget.textContent = `${size}×${size}`; render();
-};
-document.getElementById('t-undo').onclick = () => { if (history.length) { redoStack.push({ size, pixels: pixels.slice() }); ({ size, pixels } = history.pop()); document.getElementById('t-size').textContent = `${size}×${size}`; render(); } };
-document.getElementById('t-redo').onclick = () => { if (redoStack.length) { history.push({ size, pixels: pixels.slice() }); ({ size, pixels } = redoStack.pop()); document.getElementById('t-size').textContent = `${size}×${size}`; render(); } };
-document.getElementById('t-clear').onclick = () => { pushHistory(); pixels.fill(null); render(); };
-
-function loadTemplate(idx) {
-  size = 16; document.getElementById('t-size').textContent = '16×16';
-  pixels = new Array(256).fill(null);
-  if (idx === 0) {
-    [[5,4],[6,4],[9,4],[10,4],[4,5],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],[4,6],[5,6],[6,6],[7,6],[8,6],[9,6],[10,6],[11,6],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[6,8],[7,8],[8,8],[9,8],[7,9],[8,9]].forEach(([x,y]) => { pixels[y*16+x]='#f43f5e'; });
-    pixels[5*16+5]='#ffffff';
-  } else if (idx === 1) {
-    [[7,2],[8,2],[7,3],[8,3],[6,4],[7,4],[8,4],[9,4],[6,5],[7,5],[8,5],[9,5],[5,6],[6,6],[7,6],[8,6],[9,6],[10,6],[5,7],[6,7],[9,7],[10,7],[4,8],[5,8],[6,8],[7,8],[8,8],[9,8],[10,8],[11,8],[6,9],[9,9]].forEach(([x,y]) => { pixels[y*16+x]='#38bdf8'; });
-    [[7,5],[8,5]].forEach(([x,y]) => { pixels[y*16+x]='#ffffff'; });
-    [[6,10],[7,10],[8,10],[9,10],[7,11],[8,11]].forEach(([x,y]) => { pixels[y*16+x]='#f97316'; });
-  } else {
-    [[4,3],[11,3],[4,4],[5,4],[10,4],[11,4],[4,5],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],[4,6],[5,6],[6,6],[7,6],[8,6],[9,6],[10,6],[11,6],[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[11,7],[5,8],[6,8],[7,8],[8,8],[9,8],[10,8],[6,9],[7,9],[8,9],[9,9]].forEach(([x,y]) => { pixels[y*16+x]='#fbbf24'; });
-    pixels[6*16+6]='#0f172a'; pixels[6*16+9]='#0f172a'; pixels[7*16+7]='#f43f5e'; pixels[7*16+8]='#f43f5e';
-  }
-  render();
-}
-document.getElementById('t-tpl').onclick = (e) => {
-  pushHistory();
-  tplIdx = (tplIdx + 1) % TPL_NAMES.length;
-  e.currentTarget.textContent = '🎨 도안: ' + TPL_NAMES[tplIdx];
-  loadTemplate(tplIdx);
-};
-document.getElementById('btn-save').onclick = () => {
-  const out = document.createElement('canvas'); out.width = 512; out.height = 512;
-  const octx = out.getContext('2d'), cell = 512 / size;
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (pixels[y * size + x]) { octx.fillStyle = pixels[y * size + x]; octx.fillRect(x * cell, y * cell, cell, cell); }
-  const a = document.createElement('a'); a.download = `pixel-art-${size}x${size}.png`; a.href = out.toDataURL('image/png'); a.click();
-};
-loadTemplate(0);
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <main class="desk">
+    <header class="head"><h1>픽셀 공작실</h1><div class="k-row"><button class="k-btn" type="button" id="mute"></button><button class="k-btn k-btn--go" type="button" id="more" aria-expanded="false">도안과 저장</button></div></header>
+    <section class="stage" aria-label="무대"><canvas id="stage" role="button" tabindex="0" aria-label="무대. 누르면 그림이 뛰어오릅니다"></canvas><div class="acts"><button class="k-btn" type="button" id="bg">배경: 들판</button><button class="k-btn" type="button" id="mv">걷기</button></div></section>
+    <section class="tools" role="group" aria-label="도구" id="tools"></section>
+    <section class="paper"><canvas id="ed" tabindex="0" aria-label="그림판. 화살표로 칸을 옮기고 스페이스로 찍습니다"></canvas></section>
+    <section class="reel" aria-label="장면"><div class="k-strip" id="frames"></div><div class="reelc"><button class="k-btn" type="button" id="add">장면 추가</button><button class="k-btn" type="button" id="del">장면 삭제</button><button class="k-btn" type="button" id="onion" aria-pressed="true">비쳐 보기</button><button class="k-btn" type="button" id="fps">1초 8장</button></div></section>
+    <section class="pal" aria-label="색"><div class="sw" id="sw" role="group"></div><label class="mix">이 색 바꾸기<input type="color" id="mix"></label></section>
+    <section class="drawer" id="drawer">
+      <button class="k-btn shut" type="button" id="shut">닫기</button>
+      <h2>시작 도안</h2><div class="tpl" id="tpl"></div>
+      <h2>색판</h2><div class="opts" id="pals" role="group"></div>
+      <h2>칸 수</h2><div class="opts" id="sizes" role="group"></div>
+      <h2>저장</h2><div class="opts"><button class="k-btn" type="button" id="gif">GIF</button><button class="k-btn" type="button" id="sheet">시트</button><button class="k-btn" type="button" id="png">이 장면 PNG</button></div>
+      <p class="fine">그림은 이 브라우저에 저절로 저장됩니다.</p>
+    </section>
+  </main>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

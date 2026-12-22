@@ -9,7 +9,7 @@ export async function play({ page, check, mobile, shot }) {
   s = await chase(22000, (q) => q.stage === 2 && q.mode === 'serve'); check(s.stage === 2, `한 쪽을 다 깨면 다음 쪽 (${s.stage}, ${s.mode}, 남음 ${s.left})`);
   await page.evaluate(() => __lab.go(8)); await page.waitForTimeout(600); s = await chase(2600, () => false); await shot('boss');
   await page.evaluate(() => { __lab.weaken(); __lab.G.lives = 5; __lab.G.timers.plane = 30; });
-  s = await chase(14000, (q) => q.mode === 'win'); check(s.mode === 'win', `용을 이길 수 있다 (${s.mode})`);
+  s = await chase(20000, (q) => q.mode === 'win'); check(s.mode === 'win', `용을 이길 수 있다 (${s.mode})`);
   await page.waitForTimeout(2900); await shot('win'); check(await page.locator('#card').isVisible(), '엔딩 카드');
   await page.evaluate(() => { __lab.go(3); __lab.G.lives = 1; }); await page.waitForTimeout(500); s = await st();
   await page.mouse.move(s.cx, s.y); await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(150);

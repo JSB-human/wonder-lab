@@ -1,0 +1,30 @@
+:root { --k-bg: #081a1c; --k-ink: #eef3dc; --k-dim: #b4c7b4; --k-line: rgba(214, 235, 190, .22); --k-panel: rgba(12, 36, 36, .84); --k-accent: #dcec7c; --k-on-accent: #16240c; --k-radius: 999px; --k-font: "Gowun Dodum", system-ui, sans-serif; }
+.pads { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.pads button { position: absolute; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; pointer-events: auto; transform: translate(-50%, -50%); touch-action: manipulation; }
+.pads button:focus-visible { outline: 3px solid #f3ffc0; }
+.head { position: fixed; z-index: 2; left: 30px; right: 30px; top: 22px; display: flex; align-items: center; gap: 22px; pointer-events: none; }
+.head .k-btn { pointer-events: auto; margin-left: auto; }
+h1, h2 { font-family: "Song Myung", serif; font-weight: 400; }
+h1 { font-size: 32px; }
+.lv { font-size: 18px; color: var(--k-accent); }
+.lamps { display: flex; gap: 6px; } .lamps svg { width: 22px; height: 26px; } .lamps svg.off { opacity: .25; filter: grayscale(1); }
+.k-btn { font-size: 15px; } .k-btn[aria-pressed="true"] { background: var(--k-panel); color: var(--k-ink); border-color: var(--k-line); } .k-btn--go { font-weight: 700; }
+.say { position: fixed; z-index: 2; left: 50%; bottom: 30px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); font-size: 19px; text-align: center; text-shadow: 0 0 12px #04100f, 0 0 4px #04100f; pointer-events: none; }
+.menu { position: fixed; z-index: 2; right: 36px; top: 50%; transform: translateY(-50%); width: 252px; display: grid; gap: 12px; }
+.menu button { text-align: left; padding: 15px 20px 14px; border: 1px solid var(--k-line); border-radius: 22px 22px 22px 4px; background: rgba(12, 38, 36, .82); cursor: pointer; transition: background .2s, transform .2s; }
+.menu button:hover { background: rgba(40, 74, 48, .9); transform: translateX(-4px); }
+.menu b { display: block; font: 400 25px/1.2 "Song Myung", serif; color: var(--k-accent); } .menu span { font-size: 15px; } .menu i { display: block; font-style: normal; font-size: 14px; color: var(--k-dim); } .menu i:empty { display: none; }
+.stop { position: fixed; z-index: 2; right: 30px; bottom: 26px; }
+.card { position: fixed; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(400px, calc(100vw - 20px)); padding: 24px 24px 22px; text-align: center; background: rgba(8, 28, 29, .95); border: 1px solid var(--k-line); border-radius: 26px 26px 26px 6px; animation: up .5s ease-out; }
+@keyframes up { from { opacity: 0; transform: translate(-50%, -44%); } }
+.card h2 { font-size: 34px; margin: 2px 0 14px; } .card p { color: var(--k-dim); font-size: 15px; } .card #c-tag { color: var(--k-accent); font-size: 16px; } .card .k-row { justify-content: center; margin-top: 16px; } .card .k-btn { padding: 0 15px; }
+.chart { display: flex; justify-content: center; align-items: flex-end; gap: 7px; min-height: 96px; margin-bottom: 14px; }
+.chart div { min-width: 24px; display: grid; justify-items: center; gap: 4px; } .chart u { width: 14px; height: 14px; border-radius: 50%; background: #dcec7c; box-shadow: 0 0 10px #c5dc5c; } .chart u.x { background: none; border: 2px solid #7d9a8a; box-shadow: none; } .chart small { font-size: 13px; color: var(--k-dim); }
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .head { left: 14px; right: 12px; top: 10px; gap: 12px; } h1 { font-size: 23px; } .playing h1 { display: none; } .lv { font-size: 17px; }
+  .say { bottom: calc(var(--k-dock) + 56px); font-size: 17px; } .menu ~ .say { bottom: auto; }
+  .menu { left: 12px; right: 12px; top: auto; bottom: calc(var(--k-dock) + 8px); width: auto; transform: none; grid-template-columns: repeat(3, 1fr); gap: 8px; } .menu button { padding: 11px 10px 10px; } .menu b { font-size: 21px; } .menu span { font-size: 13px; line-height: 1.35; display: block; } .menu i { font-size: 13px; }
+  body:not(.playing) .say { bottom: calc(var(--k-dock) + 148px); }
+  .stop { right: 12px; bottom: calc(var(--k-dock) + 4px); }
+}
+@media (max-height: 720px) and (max-width: 900px) { body:not(.playing) .say { display: none; } }

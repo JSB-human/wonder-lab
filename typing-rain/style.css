@@ -13,7 +13,7 @@ h1 { font: 700 17px var(--k-font); color: #e8dfcf; }
 @keyframes blink { 50% { opacity: 0; } }
 .paper input { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: none; opacity: 0; font-size: 18px; }
 .intro { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: min(440px, calc(100% - 28px)); padding: 18px 22px 20px; text-align: center; background: rgba(24, 33, 45, .86); border: 1px solid var(--k-line); border-radius: 10px; }
-.intro p { font-size: 17px; margin-bottom: 14px; } .k-row { justify-content: center; }
+.intro p { text-wrap: balance; font-size: 17px; margin-bottom: 14px; } .k-row { justify-content: center; }
 .k-btn { font-size: 15px; } .k-btn[aria-pressed="true"] { background: var(--k-panel); color: var(--k-ink); border-color: var(--k-line); }
 .sheet { position: absolute; left: 50%; top: 45%; width: min(380px, calc(100% - 24px)); max-height: calc(100% - 84px); overflow: auto; transform: translate(-50%, -50%) rotate(-.7deg); padding: 24px 26px 22px; background: #f6efdf linear-gradient(transparent 31px, rgba(110, 90, 60, .13) 32px) 0 0/100% 32px; color: #2b2622; box-shadow: 0 22px 60px rgba(0, 0, 0, .55); animation: feed .7s cubic-bezier(.2, .8, .3, 1); }
 @keyframes feed { from { transform: translate(-50%, 40%) rotate(1deg); opacity: 0; } }
@@ -26,3 +26,5 @@ h1 { font: 700 17px var(--k-font); color: #e8dfcf; }
 @media (max-width: 760px) { .hud { left: 14px; right: 14px; top: 9px; } h1 { font-size: 13px; } .hud b { font-size: 30px; } .hud span { font-size: 16px; margin-left: 9px; } .hud__r { font-size: 14px; } .intro p { font-size: 15px; } }
 body.playing .intro { display: none; }
 body.playing.touch .wl-dock { display: none; }
+body.over .intro { display: none; }
+.sheet .k-btn { padding: 0 13px; }

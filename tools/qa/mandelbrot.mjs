@@ -1,0 +1,14 @@
+export async function play({ page, check, shot, mobile }) {
+  const get = (f, a) => page.evaluate(f, a); page.setDefaultTimeout(5000); const { width: w, height: h } = page.viewportSize(); const ready = () => page.waitForFunction(() => { const s = __lab.state(); return s.A?.full && !s.job && !s.dirty; }, null, { timeout: 9000 });
+  await ready(); await shot('first'); const s0 = await get(() => __lab.v.s); await page.mouse.move(w * .5, h * .4); if (mobile) await page.mouse.click(w * .5, h * .4); else await page.mouse.wheel(0, -500); await page.waitForTimeout(700); check(await get((s) => __lab.v.s < s * .7, s0), '확대');
+  const c0 = await get(() => __lab.num(__lab.v.cx)); await page.mouse.down(); await page.mouse.move(w * .5 + 60, h * .4, { steps: 4 }); await page.mouse.up(); check(await get((c) => __lab.num(__lab.v.cx) < c, c0), '끌어서 이동');
+  await page.click('#spots .k-btn:nth-child(3)'); await page.waitForTimeout(1800); check(await get(() => !!__lab.S.fly), '자동 비행'); await shot('fly'); await page.click('#spots .k-btn:nth-child(3)');
+  for (const [i, k] of [[0, 'seahorse'], [3, 'spiral'], [4, 'tree'], ...(mobile ? [] : [[1, 'elephant'], [2, 'triple']])]) { await get((i) => __lab.jump(i), i); await page.waitForTimeout(150); await ready().then(() => check(true, k), () => check(false, `${k} 그리기 시간 초과`)); await page.waitForTimeout(i ? 200 : 900); await shot(k); if (i === 0) { const bad = await get(verify); check(bad.length === 0, `정밀 계산과 비교: ${bad.join(' ')}`); } if (i === 3) await page.click('#b-look'); }
+  await get(() => { window.__u = null; WonderLab.share = (o) => { window.__u = o; }; __lab.share(); }); check(await get(() => { const a = __lab.v.cx, s = __lab.v.s; __lab.v.cx = 0n; const ok = __lab.read(location.hash); return ok && Math.abs(__lab.num(__lab.v.cx - a)) < s * 1e-3; }), '좌표 링크 왕복');
+  await get(() => __lab.jump(0, .02)); await page.click('#julia'); await page.waitForTimeout(200); await ready(); await shot('julia'); check(await get(() => !!__lab.S.julia), '줄리아');
+}
+
+// 화면 화소 몇 개를 큰 정수로 직접 반복해 GPU가 센 횟수와 견준다
+function verify() {
+  const P = 160n, bad = []; for (let k = 0; k < 9; k++) { const a = __lab.probe(0, 0), x = Math.floor(a.w * (.04 + k * .115)), y = Math.floor(a.h * ((k * .618) % 1)), r = __lab.probe(x, y); if (r.v[0] !== -1) continue; const f = (d) => BigInt(Math.round(d * 2 ** 160)), cx = BigInt(r.cx) + f((x + .5 - r.w / 2) * r.px), cy = BigInt(r.cy) + f((y + .5 - r.h / 2) * r.px); let X = 0n, Y = 0n, n = 0, m = 0; for (; n < 60000; ) { const t = ((X * X - Y * Y) >> P) + cx; Y = ((X * Y) >> (P - 1n)) + cy; X = t; n++; m = (Number(X) / 2 ** 160) ** 2 + (Number(Y) / 2 ** 160) ** 2; if (m > 1e4) break; } const s = n + 2.2 - Math.log2(.5 * Math.log(m)); if (Math.abs(s - r.v[1]) > .6) bad.push(`${s.toFixed(1)}/${r.v[1].toFixed(1)}`); } return bad;
+}

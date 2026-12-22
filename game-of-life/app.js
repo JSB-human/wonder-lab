@@ -68,7 +68,7 @@ const keyOf = (c) => { const mx = Math.min(...c.map((p) => p[0])), my = Math.min
 const SHAPE = new Map(); DEX.forEach(([, ...rs], i) => rs.forEach((r) => { let c = rle(r); for (let f = 0; f < 2; f++) { for (let k = 0; k < 4; k++) { SHAPE.set(keyOf(c), i); c = c.map(([x, y]) => [-y, x]); } c = c.map(([x, y]) => [-x, y]); } }));
 const found = new Set(lab?.load()['game-of-life']?.dex || []), seen = new Uint8Array(SZ), notes = [];
 function census() {
-  if (pop > 9000 || rule > 1) return; seen.fill(0); const st = [];
+  if (pop > 9000 || rule > 1 || notes.some((n) => n.t < 2)) return; seen.fill(0); const st = [];
   for (let y = box[1]; y <= box[3]; y++) for (let x = box[0]; x <= box[2]; x++) {
     const i = y * N + x; if (!cur[i] || seen[i]) continue; const c = []; st.push(i); seen[i] = 1;
     while (st.length) { const j = st.pop(); c.push([j % N, (j / N) | 0]); for (const d of [-N - 1, -N, -N + 1, -1, 1, N - 1, N, N + 1]) if (cur[j + d] && !seen[j + d]) { seen[j + d] = 1; st.push(j + d); } }
@@ -179,7 +179,7 @@ function overlay(dt) {
     const [cx, cy] = toCell(hover).map(Math.floor), z = cam.z; x.fillStyle = 'rgba(142,47,111,.34)'; if (PAT[sel].soup) { const [a, b] = toPx(cx + 0.5, cy + 0.5); x.beginPath(); x.arc(a, b, 6.5 * z, 0, 7); x.fillStyle = 'rgba(142,47,111,.14)'; x.fill(); } else for (const [i, j] of turned()) { const [a, b] = toPx(cx + i, cy + j); x.fillRect(a + 0.5, b + 0.5, Math.max(1, z - 1), Math.max(1, z - 1)); }
     x.save(); x.translate(hover.x, hover.y - 4); x.rotate(0.5); x.fillStyle = 'rgba(214,232,236,.75)'; x.strokeStyle = 'rgba(50,60,70,.75)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(-1.5, 0); x.lineTo(-4.5, -26); x.lineTo(-4.5, -62); x.lineTo(4.5, -62); x.lineTo(4.5, -26); x.lineTo(1.5, 0); x.closePath(); x.fill(); x.stroke(); x.fillStyle = 'rgba(178,60,130,.75)'; x.beginPath(); x.moveTo(-1, -2); x.lineTo(-3.5, -26); x.lineTo(-3.5, -40); x.lineTo(3.5, -40); x.lineTo(3.5, -26); x.lineTo(1, -2); x.fill(); x.fillStyle = '#8a3b2c'; x.beginPath(); x.roundRect(-8, -92, 16, 32, 7); x.fill(); x.stroke(); x.restore();
   }
-  for (const n of notes) { n.t += dt; const [a, b] = toPx(n.x + 1, n.y + 1), al = clamp(Math.min(n.t * 5, (3.2 - n.t) * 2)); if (al <= 0 || a < 20 || b < 20 || a > w - 20 || b > h - 20) continue; const r = Math.max(16, cam.z * 3.4); x.globalAlpha = al; x.strokeStyle = '#1f4f86'; x.lineWidth = 2.4; x.beginPath(); x.ellipse(a, b, r * 1.1, r, 0.3, 0.2, 6.5); x.stroke(); x.font = '400 27px "Nanum Pen Script"'; x.lineWidth = 5; x.strokeStyle = 'rgba(255,250,235,.95)'; x.fillStyle = '#1f4f86'; x.textAlign = 'center'; const ty = b - r - 10 < 40 ? b + r + 24 : b - r - 10, tx = clamp(a, 80, w - 80); x.strokeText(`${n.n} 발견`, tx, ty); x.fillText(`${n.n} 발견`, tx, ty); x.globalAlpha = 1; } while (notes.length && notes[0].t > 3.3) notes.shift();
+  for (const n of notes) { n.t += dt; const [a, b] = toPx(n.x + 1, n.y + 1), al = clamp(Math.min(n.t * 5, (2.4 - n.t) * 3)); if (al <= 0 || a < 20 || b < 20 || a > w - 20 || b > h - 20) continue; const r = Math.max(16, cam.z * 3.4); x.globalAlpha = al; x.strokeStyle = '#1f4f86'; x.lineWidth = 2.4; x.beginPath(); x.ellipse(a, b, r * 1.1, r, 0.3, 0.2, 6.5); x.stroke(); x.font = '400 27px "Nanum Pen Script"'; x.lineWidth = 5; x.strokeStyle = 'rgba(255,250,235,.95)'; x.fillStyle = '#1f4f86'; x.textAlign = 'center'; const ty = b - r - 10 < 40 ? b + r + 24 : b - r - 10, tx = clamp(a, 80, w - 80); x.strokeText(`${n.n} 발견`, tx, ty); x.fillText(`${n.n} 발견`, tx, ty); x.globalAlpha = 1; } while (notes.length && notes[0].t > 2.5) notes.shift();
 }
 
 let acc = 0, cens = 0;
@@ -195,7 +195,7 @@ loop({
   }
 });
 
-/* 시작 장면: 글라이더 총과 물방울 몇 개 */
+/* 시작 장면: 글라이더 총과 물방울 하나 */
 setRule(0); setTool('drop'); paintDex(); wipeAll(); cam.z = cam.tz = Math.max(5.2, view.w / 78);
-sel = 2; drop(N / 2 - 6, N / 2 - 14, true); sel = 0; drop(N / 2 - 22, N / 2 + 20, true); drop(N / 2 + 2, N / 2 + 25, true); pick(); paint();
+sel = 2; drop(N / 2 - 6, N / 2 - 14, true); sel = 0; drop(N / 2 - 21, N / 2 + 20, true); pick(); paint();
 window.__lab = { DEX, wipe: wipeAll, drop(i, x, y) { sel = i; turn = 0; drop(x, y, true); }, run: setRun, adv(n) { for (let i = 0; i < n; i++) step(); }, rule: setRule, seek, cells() { const o = []; for (let i = 0; i < SZ; i++) if (cur[i]) o.push([i % N, (i / N) | 0]); return o; }, cam, get s() { return { gen, pop, at, hist: hist.length, running, rule, found: found.size, gl: !!prog, z: cam.tz }; } };

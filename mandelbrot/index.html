@@ -1,233 +1,58 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>무한 프랙탈 만델브로트 줌 — 이상한 실험실</title>
-  <meta name="description" content="원하는 지점을 누를수록 새로운 무늬가 나타나는 프랙탈 탐험기. 약 1조 배까지 확대하고 줄리아 집합과 비교합니다.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>끝없는 해안선 — 이상한 실험실</title>
+<meta name="description" content="만델브로트 집합 속으로 끊김 없이 내려갑니다. 1조 배보다 더 깊은 곳까지 같은 규칙이 만든 무늬가 이어집니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="무한 프랙탈 만델브로트 줌 — 이상한 실험실">
-  <meta property="og:description" content="원하는 지점을 누를수록 새로운 무늬가 나타나는 프랙탈 탐험기. 약 1조 배까지 확대하고 줄리아 집합과 비교합니다.">
-  <meta property="og:image" content="https://wonder-lab-mauve.vercel.app/og/mandelbrot.png">
+  <meta property="og:title" content="끝없는 해안선 — 이상한 실험실">
+  <meta property="og:description" content="만델브로트 집합 속으로 끊김 없이 내려갑니다. 1조 배보다 더 깊은 곳까지 같은 규칙이 만든 무늬가 이어집니다.">
+  <meta property="og:image" content="https://lab.jsbean.art/og/mandelbrot.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:url" content="https://wonder-lab-mauve.vercel.app/mandelbrot/">
-  <link rel="canonical" href="https://wonder-lab-mauve.vercel.app/mandelbrot/">
+  <meta property="og:url" content="https://lab.jsbean.art/mandelbrot/">
+  <link rel="canonical" href="https://lab.jsbean.art/mandelbrot/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="무한 프랙탈 만델브로트 줌 — 이상한 실험실">
-  <meta name="twitter:description" content="원하는 지점을 누를수록 새로운 무늬가 나타나는 프랙탈 탐험기. 약 1조 배까지 확대하고 줄리아 집합과 비교합니다.">
-  <meta name="twitter:image" content="https://wonder-lab-mauve.vercel.app/og/mandelbrot.png">
-  <!-- /wl:meta -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#05070e; --panel:rgba(11,15,26,0.85); --border:rgba(148,163,184,0.24); --ink:#f4f7ff; --muted:#94a3b8; --amber:#fbbf24; --cyan:#38bdf8; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; user-select:none; }
-    canvas { position:fixed; inset:0; width:100%; height:100%; cursor:zoom-in; touch-action:none; }
-    .tip { position:fixed; right:12px; bottom:14px; z-index:10; max-width:min(300px, calc(100% - 24px)); padding:6px 12px; border-radius:12px; background:var(--panel); border:1px solid var(--border); font-size:0.74rem; color:var(--muted); pointer-events:none; }
-    @media (max-width:720px) { .tip { bottom:calc(66px + env(safe-area-inset-bottom,0px)); } }
-    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
-    .hud { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
-    .box { pointer-events:auto; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:8px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .title { font-weight:900; font-size:0.92rem; }
-    .zoom { font-size:0.8rem; color:var(--amber); font-weight:700; }
-    .btn { min-height:34px; padding:0 11px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); font-weight:700; font-size:0.76rem; cursor:pointer; white-space:nowrap; }
-    .btn:hover { border-color:var(--cyan); }
-  </style>
+  <meta name="twitter:title" content="끝없는 해안선 — 이상한 실험실">
+  <meta name="twitter:description" content="만델브로트 집합 속으로 끊김 없이 내려갑니다. 1조 배보다 더 깊은 곳까지 같은 규칙이 만든 무늬가 이어집니다.">
+  <meta name="twitter:image" content="https://lab.jsbean.art/og/mandelbrot.png">
+  <!-- /wl:meta -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/kit.css">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <canvas id="c" aria-label="만델브로트 프랙탈 인터랙티브 캔버스"></canvas>
-  <header class="hud">
-    <div class="box">
-      <span class="title">만델브로트 프랙탈</span>
-      <span class="mono zoom" id="z-read">×1.0</span>
-    </div>
-    <div class="box">
-      <button class="btn" type="button" id="btn-julia">줄리아 집합</button>
-      <button class="btn" type="button" data-spot="seahorse">해마 계곡</button>
-      <button class="btn" type="button" data-spot="elephant">코끼리 계곡</button>
-      <button class="btn" type="button" data-spot="spiral">나선 소용돌이</button>
-      <button class="btn" type="button" id="btn-out">축소 (-)</button>
-      <button class="btn" type="button" id="btn-pal">색상 변경</button>
-      <button class="btn" type="button" id="btn-save">PNG 저장</button>
-      <button class="btn" type="button" id="btn-reset">초기화</button>
-    </div>
-  </header>
-  <div class="tip" id="tip" aria-live="polite">누르면 확대 · 끌면 이동 · 두 손가락이나 휠로 확대·축소</div>
-
-  <script>
-    (() => {
-      const canvas = document.getElementById('c');
-      const ctx = canvas.getContext('2d');
-      const zRead = document.getElementById('z-read');
-
-      let cx = -0.5, cy = 0.0, scale = 3.2;
-      let palIdx = 0;
-      let juliaMode = false;
-      let J_CR = -0.74543, J_CI = 0.11301;
-    // 배정밀도 실수의 유효숫자(약 16자리)로 이웃 픽셀을 구분할 수 있는 한계
-    const MIN_SCALE = 3e-12;
-    const tip = document.getElementById('tip');
-    const TIP = tip.textContent;
-    let fullTimer = 0;
-    // 움직이는 동안은 거칠게, 멈추면 선명하게 다시 그린다
-    function draft() { render(0.3); clearTimeout(fullTimer); fullTimer = setTimeout(() => render(1), 140); }
-    function zoomAt(clientX, clientY, factor) {
-      const rect = canvas.getBoundingClientRect();
-      const aspect = rect.height / rect.width;
-      const nx = (clientX - rect.left) / rect.width - 0.5, ny = ((clientY - rect.top) / rect.height - 0.5) * aspect;
-      const next = Math.min(4.5, Math.max(MIN_SCALE, scale * factor));
-      cx += nx * (scale - next);
-      cy += ny * (scale - next);
-      scale = next;
-      tip.textContent = scale === MIN_SCALE
-        ? '여기가 끝입니다. 도형은 더 이어지지만, 브라우저가 쓰는 숫자(유효숫자 약 16자리)로는 더 구분할 수 없어요.'
-        : TIP;
-    }
-
-      function colorMap(iter, maxIter) {
-        if (iter >= maxIter) return [5, 7, 14];
-        const t = iter / maxIter;
-        if (palIdx === 0) { // Neon Cosmos
-          return [
-            Math.floor(9 * (1 - t) * t * t * t * 255 * 2.2),
-            Math.floor(15 * (1 - t) * (1 - t) * t * t * 255 * 1.9),
-            Math.floor(8.5 * (1 - t) * (1 - t) * (1 - t) * t * 255 * 2.4)
-          ];
-        }
-        if (palIdx === 1) { // Molten Gold
-          return [
-            Math.min(255, Math.floor(Math.pow(t, 0.45) * 255)),
-            Math.min(255, Math.floor(Math.pow(t, 0.95) * 220)),
-            Math.min(255, Math.floor(Math.pow(t, 2.2) * 160))
-          ];
-        }
-        // Aurora Emerald
-        return [
-          Math.min(255, Math.floor(Math.sin(t * 9) * 100 + 110)),
-          Math.min(255, Math.floor(Math.pow(t, 0.5) * 245)),
-          Math.min(255, Math.floor(Math.cos(t * 6) * 90 + 150))
-        ];
-      }
-
-      function render(q = 1) {
-      const w = Math.floor(Math.min(900, Math.max(360, window.innerWidth * 0.85)) * q);
-        const h = Math.floor((w * window.innerHeight) / window.innerWidth);
-        canvas.width = w;
-        canvas.height = h;
-
-        const img = ctx.createImageData(w, h);
-        const d = img.data;
-        const zoomFactor = 3.2 / scale;
-        const maxIter = Math.min(900, Math.floor(90 + Math.log10(Math.max(1, zoomFactor)) * 75));
-        const aspect = h / w;
-
-        let idx = 0;
-        for (let py = 0; py < h; py++) {
-          const y0 = cy + (py / h - 0.5) * scale * aspect;
-          for (let px = 0; px < w; px++) {
-            const x0 = cx + (px / w - 0.5) * scale;
-            let x = juliaMode ? x0 : 0, y = juliaMode ? y0 : 0, iter = 0;
-            const cr = juliaMode ? J_CR : x0, ci = juliaMode ? J_CI : y0;
-            while (x * x + y * y <= 16 && iter < maxIter) {
-              const xt = x * x - y * y + cr;
-              y = 2 * x * y + ci;
-              x = xt;
-              iter++;
-            }
-            const smooth = iter < maxIter ? iter + 1 - Math.log(Math.log(Math.hypot(x, y))) / Math.LN2 : maxIter;
-            const [r, g, b] = colorMap(Math.max(0, smooth), maxIter);
-            d[idx++] = r; d[idx++] = g; d[idx++] = b; d[idx++] = 255;
-          }
-        }
-        ctx.putImageData(img, 0, 0);
-        zRead.textContent = zoomFactor >= 1000 ? `×${Math.round(zoomFactor).toLocaleString('ko-KR')}` : `×${zoomFactor.toFixed(1)}`;
-      }
-
-      const ptrs = new Map();
-    let moved = false;
-    canvas.addEventListener('pointerdown', (e) => {
-      try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
-      if (!ptrs.size) moved = false;
-      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
-      if (ptrs.size > 1) moved = true;
-    });
-    canvas.addEventListener('pointermove', (e) => {
-      const p = ptrs.get(e.pointerId);
-      if (!p) return;
-      if (!moved && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 7) return;
-      moved = true;
-      const perPx = scale / canvas.getBoundingClientRect().width;
-      if (ptrs.size === 1) {
-        cx -= (e.clientX - p.x) * perPx;
-        cy -= (e.clientY - p.y) * perPx;
-      } else {
-        const o = [...ptrs].find(([id]) => id !== e.pointerId)[1];
-        const before = Math.hypot(p.x - o.x, p.y - o.y), after = Math.hypot(e.clientX - o.x, e.clientY - o.y);
-        cx -= ((e.clientX - p.x) / 2) * perPx;
-        cy -= ((e.clientY - p.y) / 2) * perPx;
-        if (before > 10 && after > 10) zoomAt((e.clientX + o.x) / 2, (e.clientY + o.y) / 2, before / after);
-      }
-      p.x = e.clientX; p.y = e.clientY;
-      draft();
-    });
-    canvas.addEventListener('pointerup', (e) => {
-      if (!ptrs.delete(e.pointerId) || moved) return;
-      zoomAt(e.clientX, e.clientY, 0.36);
-      draft();
-    });
-    canvas.addEventListener('pointercancel', (e) => { ptrs.delete(e.pointerId); });
-    canvas.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      zoomAt(e.clientX, e.clientY, Math.exp(Math.max(-1, Math.min(1, e.deltaY * (e.deltaMode ? 30 : 1) * 0.0018))));
-      draft();
-    }, { passive: false });
-
-      document.querySelectorAll('[data-spot]').forEach((b) => {
-        b.addEventListener('click', () => {
-        setJulia(false);
-        tip.textContent = TIP;
-        if (b.dataset.spot === 'seahorse') { cx = -0.743643887; cy = 0.131825904; scale = 0.008; }
-          else if (b.dataset.spot === 'elephant') { cx = 0.2925; cy = 0.0149; scale = 0.03; }
-          else { cx = -0.1592; cy = 1.0317; scale = 0.045; }
-          render();
-        });
-      });
-      document.getElementById('btn-save').addEventListener('click', () => {
-        const a = document.createElement('a');
-        a.download = 'mandelbrot-fractal.png';
-        a.href = canvas.toDataURL('image/png');
-        a.click();
-      });
-      document.getElementById('btn-out').addEventListener('click', () => { scale = Math.min(4.5, scale * 2.6); tip.textContent = TIP; draft(); });
-      document.getElementById('btn-pal').addEventListener('click', () => { palIdx = (palIdx + 1) % 3; render(); });
-      const jBtn = document.getElementById('btn-julia');
-      function setJulia(on) {
-      juliaMode = on;
-      jBtn.textContent = on ? '만델브로트 복귀' : '줄리아 집합';
-    }
-    jBtn.addEventListener('click', () => {
-      // 확대해 둔 상태라면 지금 화면 한가운데 값으로 줄리아 집합을 만든다
-      if (!juliaMode && scale < 1) { J_CR = cx; J_CI = cy; }
-      else if (!juliaMode) { J_CR = -0.74543; J_CI = 0.11301; }
-      setJulia(!juliaMode);
-      tip.textContent = juliaMode ? `c = ${J_CR.toFixed(5)} ${J_CI < 0 ? '−' : '+'} ${Math.abs(J_CI).toFixed(5)}i 로 만든 줄리아 집합` : TIP;
-        cx = juliaMode ? 0 : -0.5; cy = 0; scale = 3.2;
-        render();
-      });
-      document.getElementById('btn-reset').addEventListener('click', () => { cx = juliaMode ? 0 : -0.5; cy = 0; scale = 3.2; tip.textContent = TIP; render(); });
-      window.addEventListener('resize', draft);
-
-      render();
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+<body class="k-stage" data-look="nacre">
+<canvas id="gl" class="k-fill" tabindex="0" aria-label="만델브로트 집합. 휠이나 두 손가락으로 확대하고 끌어서 옮깁니다. 더하기와 빼기 키, 방향키도 됩니다."></canvas>
+<header>
+  <h1>끝없는 해안선</h1>
+  <p id="hint">휠이나 두 손가락으로 내려가 보세요. 길게 누르면 그곳으로 계속 내려갑니다.</p>
+</header>
+<section class="depth" aria-label="깊이">
+  <div class="num"><p id="zoom"><b>1</b>배</p>
+  <p id="like"></p></div>
+  <canvas id="gauge" aria-hidden="true"></canvas>
+</section>
+<button id="julia" aria-label="지금 자리의 줄리아 집합을 크게 보기"><canvas id="jc" width="264" height="264"></canvas><span>줄리아</span></button>
+<section class="bar" aria-label="여행">
+  <div class="spots k-strip" id="spots" role="group" aria-label="명소로 가기"></div>
+  <div class="k-strip acts">
+    <button class="k-btn" id="b-up">처음으로</button>
+    <button class="k-btn" id="b-look">자개</button>
+    <button class="k-btn" id="b-share">이 자리 보내기</button>
+    <button class="k-btn" id="b-save">그림 저장</button>
+    <button class="k-btn" id="b-mute"></button>
+  </div>
+</section>
+<p class="k-sr" id="live" aria-live="polite"></p>
+<script src="../hub-back.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

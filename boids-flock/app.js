@@ -35,6 +35,8 @@ const hawk = { on: false, held: false, x: 0, y: 0, z: 0, u: 0, v: 0, w: 0, tx: 0
 const lead = { on: false, x: 0, y: 0, z: 0 };
 function callHawk(p) {
   if (!hawk.on) {
+    let n = 0, mx = 0, my = 0, mz = 0; for (let i = 0; i < N; i += 3) if (Math.hypot(X[i] - p.x, Y[i] - p.y) < 13) { n++; mx += X[i]; my += Y[i]; mz += Z[i]; } // 누른 곳 가까이의 무리 한가운데를 노린다
+    if (n > 30) p = { x: mx / n, y: my / n, z: mz / n };
     const s = p.x > c.x ? 1 : -1; Object.assign(hawk, { on: true, x: p.x + s * 15, y: p.y + 25, z: p.z + 12, u: 0, v: 0, w: 0, age: 0 });
     audio.tone({ freq: 2600, slideTo: 1900, dur: .22, gain: .05, send: .9, type: 'triangle' }); audio.tone({ freq: 2500, slideTo: 1750, dur: .3, gain: .05, send: .9, type: 'triangle', at: audio.now + .3 });
   }

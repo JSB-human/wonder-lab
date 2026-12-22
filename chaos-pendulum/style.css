@@ -3,6 +3,7 @@
   --k-panel: rgba(48, 12, 8, .88); --k-accent: #ff5b3a; --k-on-accent: #1c0402; --k-radius: 3px;
   --k-font: "Hahmlet", "Noto Serif KR", serif;
 }
+body { -webkit-user-select: none; user-select: none; }
 #c { cursor: grab; outline-offset: -4px; }
 #c.is-held { cursor: grabbing; }
 h1 { font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }

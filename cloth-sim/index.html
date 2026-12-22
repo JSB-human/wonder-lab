@@ -1,207 +1,46 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>네온 천 찢기 물리 Pro — 이상한 실험실</title>
-  <meta name="description" content="바람에 흔들리는 네온 그물 천을 손으로 잡아당기거나 가위 모드로 시원하게 찢어보는 물리 실험.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>옥상 빨래 — 이상한 실험실</title>
+  <meta name="description" content="옥상 빨랫줄에 널린 비단과 무명, 데님, 레이스를 당기고 찢으며 천마다 다른 질김을 느껴 봅니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="네온 천 찢기 물리 Pro — 이상한 실험실">
-  <meta property="og:description" content="바람에 흔들리는 네온 그물 천을 손으로 잡아당기거나 가위 모드로 시원하게 찢어보는 물리 실험.">
-  <meta property="og:image" content="https://wonder-lab-mauve.vercel.app/og/cloth-sim.png">
+  <meta property="og:title" content="옥상 빨래 — 이상한 실험실">
+  <meta property="og:description" content="옥상 빨랫줄에 널린 비단과 무명, 데님, 레이스를 당기고 찢으며 천마다 다른 질김을 느껴 봅니다.">
+  <meta property="og:image" content="https://lab.jsbean.art/og/cloth-sim.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:url" content="https://wonder-lab-mauve.vercel.app/cloth-sim/">
-  <link rel="canonical" href="https://wonder-lab-mauve.vercel.app/cloth-sim/">
+  <meta property="og:url" content="https://lab.jsbean.art/cloth-sim/">
+  <link rel="canonical" href="https://lab.jsbean.art/cloth-sim/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="네온 천 찢기 물리 Pro — 이상한 실험실">
-  <meta name="twitter:description" content="바람에 흔들리는 네온 그물 천을 손으로 잡아당기거나 가위 모드로 시원하게 찢어보는 물리 실험.">
-  <meta name="twitter:image" content="https://wonder-lab-mauve.vercel.app/og/cloth-sim.png">
+  <meta name="twitter:title" content="옥상 빨래 — 이상한 실험실">
+  <meta name="twitter:description" content="옥상 빨랫줄에 널린 비단과 무명, 데님, 레이스를 당기고 찢으며 천마다 다른 질김을 느껴 봅니다.">
+  <meta name="twitter:image" content="https://lab.jsbean.art/og/cloth-sim.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#060912;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
-  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px;flex-wrap:wrap;z-index:10}
-  .card{pointer-events:auto;background:rgba(12,17,30,.84);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900}
-  .sub{font-size:11px;color:#94a3b8;margin-top:2px}
-  .controls{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
-  button{background:rgba(20,28,46,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 10px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-  button.on{background:#f43f5e;border-color:#fb7185;color:#fff;box-shadow:0 0 14px rgba(244,63,94,.45)}
-  button.alt{background:#0ea5e9;border-color:#38bdf8;color:#fff}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=Gothic+A1:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-<div class="hud">
-  <div class="card">
-    <h1>네온 천 찢기 물리 Pro</h1>
-    <p class="sub">당기기 · 가위 찢기 · 핀 고정 · 무중력 · 3가지 프리셋</p>
+<body class="k-stage">
+<canvas id="c" class="k-fill" tabindex="0" role="application" aria-label="옥상 빨랫줄에 널린 천. 천을 잡아 끌면 당겨지고, 빈 곳을 끌면 시선이 돌아갑니다."></canvas>
+  <header class="label"><h1>옥상 빨래</h1><p id="care">비단 100%</p><p id="note" role="status">천을 잡아당겨 보세요.</p></header>
+  <nav class="acts"><button type="button" id="b-list" aria-haspopup="dialog">할 일 <b id="cnt">0/4</b></button><button type="button" id="b-hang">빨랫줄</button><button type="button" id="b-new">새 천</button><button type="button" id="b-mute">소리</button></nav>
+  <div class="tools">
+    <div class="sw" id="sw" role="group" aria-label="천 고르기"></div>
+    <label class="wind"><span>바람 <b id="wv">3 m/s</b></span><input type="range" id="wind" min="0" max="16" step="0.5" value="3.5"></label>
+    <div class="modes" id="modes" role="group" aria-label="도구"><button type="button" data-m="pull">당기기</button><button type="button" data-m="cut">가위</button><button type="button" data-m="peg">집게</button><button type="button" data-m="ball">공</button></div>
   </div>
-  <div class="controls">
-    <button id="m-drag" class="on">✋ 당기기</button>
-    <button id="m-cut">✂️ 찢기</button>
-    <button id="m-pin">📌 핀 토글</button>
-    <button id="m-wind" class="alt">💨 바람: 약</button>
-    <button id="m-grav">🪐 중력: 지구</button>
-    <button id="m-pre">🕸️ 커튼</button>
-    <button id="m-reset">↺ 새 천</button>
-  </div>
-</div>
-<canvas id="cv"></canvas>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, pts = [], links = [], mode = 'drag', windLevel = 1, zeroG = false, preset = 0, ac = null;
-const PRESETS = ['커튼', '해먹', '거미줄'];
-let pointer = { down: false, x: 0, y: 0, px: 0, py: 0, grabbed: null };
-
-function ripSound() {
-  try {
-    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-    const buf = ac.createBuffer(1, ac.sampleRate * 0.05, ac.sampleRate);
-    const ch = buf.getChannelData(0);
-    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
-    const src = ac.createBufferSource(), g = ac.createGain();
-    g.gain.value = 0.07; src.buffer = buf; src.connect(g); g.connect(ac.destination); src.start();
-  } catch {}
-}
-
-function buildCloth() {
-  pts = []; links = [];
-  if (preset === 2) {
-    // Spiderweb radial preset
-    const cx = W / 2, cy = H * 0.52, rings = 7, spokes = 16, maxR = Math.min(W, H) * 0.4;
-    pts.push({ x: cx, y: cy, ox: cx, oy: cy, pin: false });
-    for (let r = 1; r <= rings; r++) {
-      for (let s = 0; s < spokes; s++) {
-        const a = (s / spokes) * Math.PI * 2;
-        const rad = (r / rings) * maxR;
-        const x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
-        pts.push({ x, y, ox: x, oy: y, pin: r === rings && s % 2 === 0 });
-        const cur = (r - 1) * spokes + s + 1;
-        const prev = r === 1 ? 0 : (r - 2) * spokes + s + 1;
-        links.push({ a: prev, b: cur, len: maxR / rings });
-        const nextS = (r - 1) * spokes + ((s + 1) % spokes) + 1;
-        const chord = 2 * rad * Math.sin(Math.PI / spokes);
-        links.push({ a: cur, b: nextS, len: chord });
-      }
-    }
-    return;
-  }
-  const cols = W < 560 ? 22 : 34, rows = W < 560 ? 16 : 22;
-  const spacing = Math.min((W - 40) / (cols - 1), (H * 0.48) / rows);
-  const startX = (W - spacing * (cols - 1)) / 2, startY = Math.max(H * 0.14, document.querySelector('.hud').getBoundingClientRect().bottom + 16);
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-    const px = startX + x * spacing, py = startY + y * spacing;
-    const pin = preset === 0
-      ? (y === 0 && (x === 0 || x === cols - 1 || x % 4 === 0))
-      : (y === 0 && (x === 0 || x === cols - 1));
-    pts.push({ x: px, y: py, ox: px, oy: py, pin });
-    const idx = y * cols + x;
-    if (x > 0) links.push({ a: idx - 1, b: idx, len: spacing });
-    if (y > 0) links.push({ a: idx - cols, b: idx, len: spacing });
-  }
-}
-
-function resize() { const dpr = Math.min(window.devicePixelRatio || 1, 2), oldW = W;
-  W = window.innerWidth; H = window.innerHeight;
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  // 휴대폰 주소창이 접히며 높이만 바뀔 때는 천을 새로 만들지 않는다
-  if (!pts.length || oldW !== W) buildCloth(); }
-function distSeg(px, py, x1, y1, x2, y2) {
-  const dx = x2 - x1, dy = y2 - y1;
-  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy + 1e-6)));
-  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
-}
-
-cv.addEventListener('pointerdown', (e) => {
-  pointer.down = true; pointer.x = pointer.px = e.clientX; pointer.y = pointer.py = e.clientY;
-  cv.setPointerCapture(e.pointerId);
-  let best = null, bd = 42;
-  for (const p of pts) { const d = Math.hypot(p.x - pointer.x, p.y - pointer.y); if (d < bd) { bd = d; best = p; } }
-  if (mode === 'pin' && best) { best.pin = !best.pin; return; }
-  if (mode === 'drag') pointer.grabbed = best;
-});
-cv.addEventListener('pointermove', (e) => {
-  pointer.px = pointer.x; pointer.py = pointer.y; pointer.x = e.clientX; pointer.y = e.clientY;
-  if (pointer.down && mode === 'cut') {
-    const before = links.length;
-    links = links.filter((l) => {
-      const a = pts[l.a], b = pts[l.b];
-      return distSeg((a.x + b.x) / 2, (a.y + b.y) / 2, pointer.px, pointer.py, pointer.x, pointer.y) > Math.max(9, l.len * 0.62);
-    });
-    if (links.length < before) ripSound();
-  }
-});
-cv.addEventListener('pointerup', () => { pointer.down = false; pointer.grabbed = null; });
-cv.addEventListener('pointercancel', () => { pointer.down = false; pointer.grabbed = null; });
-
-let t = 0;
-// 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
-let nextTs = 0;
-const due = (ts) => {
-  if (ts < nextTs - 2) return false;
-  nextTs = Math.max(nextTs + 1000 / 60, ts);
-  return true;
-};
-function loop(ts) {
-  if (!due(ts)) { requestAnimationFrame(loop); return; }
-  t += 0.03;
-  const wind = windLevel === 0 ? 0 : (windLevel === 1 ? 0.14 : 0.45) * (Math.sin(t) + 0.6 * Math.sin(t * 2.3));
-  const grav = zeroG ? 0.02 : 0.36;
-  for (const p of pts) {
-    if (p.pin) continue;
-    const vx = (p.x - p.ox) * 0.985, vy = (p.y - p.oy) * 0.985;
-    p.ox = p.x; p.oy = p.y;
-    p.x += vx + wind; p.y += vy + grav;
-    if (p.y > H - 10) { p.y = H - 10; p.ox = p.x; }
-  }
-  if (pointer.down && mode === 'drag' && pointer.grabbed) { pointer.grabbed.x = pointer.x; pointer.grabbed.y = pointer.y; }
-  for (let iter = 0; iter < 5; iter++) {
-    for (let i = links.length - 1; i >= 0; i--) {
-      const l = links[i], a = pts[l.a], b = pts[l.b];
-      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.001;
-      if (d > l.len * 3.8) { links.splice(i, 1); continue; }
-      const diff = (l.len - d) / d * 0.5;
-      if (!a.pin) { a.x -= dx * diff; a.y -= dy * diff; }
-      if (!b.pin) { b.x += dx * diff; b.y += dy * diff; }
-    }
-  }
-  ctx.fillStyle = '#060912'; ctx.fillRect(0, 0, W, H);
-  ctx.lineWidth = 1.6;
-  for (const l of links) {
-    const a = pts[l.a], b = pts[l.b];
-    const stretch = Math.min(1, Math.max(0, (Math.hypot(b.x - a.x, b.y - a.y) - l.len) / (l.len * 1.4)));
-    ctx.strokeStyle = `hsla(${205 - stretch * 190}, 92%, ${60 + stretch * 12}%, 0.88)`;
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-  }
-  for (const p of pts) if (p.pin) { ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill(); }
-  if (pointer.down && mode === 'cut') {
-    ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(pointer.px, pointer.py); ctx.lineTo(pointer.x, pointer.y); ctx.stroke();
-  }
-  requestAnimationFrame(loop);
-}
-
-function setMode(m) {
-  mode = m;
-  ['drag','cut','pin'].forEach((k) => document.getElementById('m-' + k).classList.toggle('on', k === m));
-}
-['drag','cut','pin'].forEach((k) => { document.getElementById('m-' + k).onclick = () => setMode(k); });
-document.getElementById('m-wind').onclick = (e) => { windLevel = (windLevel + 1) % 3; e.currentTarget.textContent = '💨 바람: ' + ['없음','약','강풍'][windLevel]; e.currentTarget.classList.toggle('alt', windLevel > 0); };
-document.getElementById('m-grav').onclick = (e) => { zeroG = !zeroG; e.currentTarget.textContent = zeroG ? '🪐 무중력' : '🪐 중력: 지구'; e.currentTarget.classList.toggle('alt', zeroG); };
-document.getElementById('m-pre').onclick = (e) => { preset = (preset + 1) % PRESETS.length; e.currentTarget.textContent = '🕸️ ' + PRESETS[preset]; buildCloth(); };
-document.getElementById('m-reset').onclick = buildCloth;
-window.addEventListener('resize', resize);
-resize(); requestAnimationFrame(loop);
-</script>
-<script src="../hub-back.js"></script>
+  <div class="force k-num" id="force" hidden></div>
+  <dialog id="list" aria-labelledby="list-h"><h2 id="list-h">오늘 할 일</h2><ul id="todo"></ul><p>실을 약 4 cm마다 한 올로 줄여 계산해서 실제 옷감보다 훨씬 쉽게 찢어집니다. 천끼리 겹치는 것은 막지 않습니다.</p><button type="button" id="list-x">닫기</button></dialog>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

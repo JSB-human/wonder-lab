@@ -1,0 +1,24 @@
+:root { --k-bg: #14110f; --k-ink: #f3ead9; --k-dim: #cdc1ad; --k-line: rgba(243, 234, 217, .24); --k-panel: rgba(28, 23, 20, .78); --k-accent: #e8b65a; --k-on-accent: #2a1a05; --k-radius: 3px; --k-font: "Gowun Dodum", "Noto Sans KR", sans-serif; }
+#gl { touch-action: none; outline-offset: -4px; }
+header { position: fixed; left: 34px; top: 28px; width: 250px; pointer-events: none; text-shadow: 0 1px 8px #000; }
+h1 { font: 400 34px/1.15 "Song Myung", serif; } #hint { margin-top: 10px; font-size: 14px; line-height: 1.6; color: #ded3c0; }
+.designs { position: fixed; left: 34px; top: 176px; display: grid; gap: 2px; justify-items: start; }
+.designs button, .seg button { border: 0; background: none; color: var(--k-dim); font: 400 17px/1.2 "Song Myung", serif; min-height: 44px; padding: 0 12px 0 0; cursor: pointer; text-align: left; text-shadow: 0 1px 6px #000; }
+.designs [aria-pressed="true"], .seg [aria-pressed="true"] { color: var(--k-accent); }
+.tools { position: fixed; right: 34px; top: 34px; width: 176px; } .seg { display: grid; justify-items: end; } .seg button { padding: 0 0 0 12px; text-align: right; }
+.glass { display: grid; grid-template-columns: repeat(4, 44px); gap: 0; margin-top: 12px; }
+.glass button { width: 44px; height: 44px; border: 0; padding: 5px; background: none; cursor: pointer; } .glass i { display: block; width: 100%; height: 100%; background: radial-gradient(circle at 35% 30%, #ffffff66, transparent 45%), var(--c); clip-path: polygon(18% 4%, 86% 0, 100% 62%, 66% 100%, 4% 84%); }
+.glass [aria-pressed="true"] { outline: 2px solid var(--k-accent); outline-offset: -2px; }
+.foot { position: fixed; right: 28px; bottom: 16px; left: 372px; display: grid; gap: 6px; justify-items: end; }
+.day { display: grid; grid-template-columns: 118px 1fr; align-items: center; width: min(560px, 100%); padding: 0 12px; background: var(--k-panel); border-radius: 3px; font-size: 15px; text-shadow: 0 1px 6px #000; } .day span { white-space: nowrap; } .day input { width: 100%; height: 32px; accent-color: var(--k-accent); }
+.acts { gap: 6px; max-width: 100%; } .k-btn { padding: 0 13px; font-size: 14px; }
+@media (max-width: 1080px) and (min-width: 861px) { .designs { left: 22px; } .tools { right: 16px; } }
+@media (max-width: 860px) {
+  body::after { content: ''; position: fixed; inset: auto 0 0; height: calc(var(--k-dock) + 182px); background: linear-gradient(transparent, rgba(17, 14, 12, .80) 16%, rgba(17, 14, 12, .88)); pointer-events: none; } .tools, .foot { z-index: 1; }
+  header { left: 18px; top: 12px; width: auto; right: 18px; } h1 { font-size: 24px; } #hint { font-size: 13px; margin-top: 2px; }
+  .designs { left: 0; right: 0; top: 62px; padding: 0 18px; display: flex; gap: 18px; } .designs button { padding: 0; font-size: 16px; white-space: nowrap; }
+  .tools { left: 14px; right: 14px; width: auto; top: auto; bottom: calc(var(--k-dock) + 90px); } .seg { display: flex; justify-content: space-between; } .seg button { padding: 0 6px; font-size: 16px; min-height: 40px; }
+  .glass { display: flex; margin-top: 0; justify-content: space-between; } .glass button { width: 100%; min-width: 0; height: 36px; padding: 2px; } .glass i { max-width: 30px; margin: auto; }
+  .foot { left: 14px; right: 14px; bottom: var(--k-dock); gap: 0; } .day { grid-template-columns: 108px 1fr; font-size: 14px; width: 100%; padding: 0; background: none; }
+}
+@media (max-height: 700px) and (max-width: 860px) { #hint { display: none; } .designs { top: 38px; } }

@@ -3,169 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>네온 스파이로그래프 아틀리에 — 이상한 실험실</title>
-  <meta name="description" content="기어 비율을 조절해 빛나는 만다라 기하학 작품을 실시간으로 그리고 PNG 이미지로 소장하세요.">
+  <title>스파이로그래프 책상 — 이상한 실험실</title>
+  <meta name="description" content="투명한 톱니바퀴를 틀 안에서 굴리면 펜이 꽃무늬를 남깁니다. 톱니 수를 바꿔 꽃잎 수를 맞히고, 색을 겹쳐 그림을 완성하세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="네온 스파이로그래프 아틀리에 — 이상한 실험실">
-  <meta property="og:description" content="기어 비율을 조절해 빛나는 만다라 기하학 작품을 실시간으로 그리고 PNG 이미지로 소장하세요.">
-  <meta property="og:image" content="https://wonder-lab-mauve.vercel.app/og/spirograph.png">
+  <meta property="og:title" content="스파이로그래프 책상 — 이상한 실험실">
+  <meta property="og:description" content="투명한 톱니바퀴를 틀 안에서 굴리면 펜이 꽃무늬를 남깁니다. 톱니 수를 바꿔 꽃잎 수를 맞히고, 색을 겹쳐 그림을 완성하세요.">
+  <meta property="og:image" content="https://lab.jsbean.art/og/spirograph.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:url" content="https://wonder-lab-mauve.vercel.app/spirograph/">
-  <link rel="canonical" href="https://wonder-lab-mauve.vercel.app/spirograph/">
+  <meta property="og:url" content="https://lab.jsbean.art/spirograph/">
+  <link rel="canonical" href="https://lab.jsbean.art/spirograph/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="네온 스파이로그래프 아틀리에 — 이상한 실험실">
-  <meta name="twitter:description" content="기어 비율을 조절해 빛나는 만다라 기하학 작품을 실시간으로 그리고 PNG 이미지로 소장하세요.">
-  <meta name="twitter:image" content="https://wonder-lab-mauve.vercel.app/og/spirograph.png">
+  <meta name="twitter:title" content="스파이로그래프 책상 — 이상한 실험실">
+  <meta name="twitter:description" content="투명한 톱니바퀴를 틀 안에서 굴리면 펜이 꽃무늬를 남깁니다. 톱니 수를 바꿔 꽃잎 수를 맞히고, 색을 겹쳐 그림을 완성하세요.">
+  <meta name="twitter:image" content="https://lab.jsbean.art/og/spirograph.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#05070d; --panel:rgba(12,16,28,0.86); --border:rgba(148,163,184,0.22); --ink:#f4f7ff; --muted:#94a3b8; --cyan:#38bdf8; --amber:#fbbf24; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; }
-    canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
-    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
-    .hud { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
-    .box { pointer-events:auto; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:8px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .title { font-weight:900; font-size:0.92rem; }
-    .btn { min-height:34px; padding:0 11px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); font-weight:700; font-size:0.76rem; cursor:pointer; white-space:nowrap; }
-    .btn:hover { border-color:var(--cyan); }
-    .sliders { position:fixed; right:12px; bottom:12px; z-index:10; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:10px 12px; display:grid; gap:6px; width:min(250px, calc(100% - 140px)); font-size:0.74rem; color:var(--muted); }
-    .s-row { display:flex; align-items:center; gap:8px; }
-    .s-row span { width:56px; flex-shrink:0; }
-    .s-row input { flex:1; min-width:0; accent-color:var(--cyan); }
-    @media (max-width:720px) { .sliders { left:12px; width:auto; bottom:calc(66px + env(safe-area-inset-bottom,0px)); } }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-  <canvas id="c" aria-label="스파이로그래프 기하학 만다라 캔버스"></canvas>
-  <header class="hud">
-    <div class="box">
-      <span class="title">스파이로그래프 아틀리에</span>
-      <span class="mono" id="eq" style="font-size:0.76rem;color:#fbbf24">R:160 r:62 d:115</span>
-    </div>
-    <div class="box">
-      <button class="btn" type="button" id="btn-rand">랜덤 만다라</button>
-      <button class="btn" type="button" id="btn-pal">색상 전환</button>
-      <button class="btn" type="button" id="btn-save">PNG 저장</button>
-      <button class="btn" type="button" id="btn-clear">새 도화지</button>
-    </div>
-  </header>
-
-  <aside class="sliders" aria-label="기어 비율 조절">
-    <label class="s-row"><span>외부 R</span><input id="s-R" type="range" min="80" max="240" value="160"></label>
-    <label class="s-row"><span>내부 r</span><input id="s-r" type="range" min="15" max="150" value="62"></label>
-    <label class="s-row"><span>펜 거리 d</span><input id="s-d" type="range" min="15" max="180" value="115"></label>
-  </aside>
-
-  <script>
-    (() => {
-      const canvas = document.getElementById('c');
-      const ctx = canvas.getContext('2d');
-      const sR = document.getElementById('s-R');
-      const sr = document.getElementById('s-r');
-      const sd = document.getElementById('s-d');
-      const eq = document.getElementById('eq');
-
-      let w = 0, h = 0, t = 0, lastPt = null, palIdx = 0, tEnd = 0, geo = null;
-    const gcd = (a, b) => (b ? gcd(b, a % b) : a);
-    // 곡선은 안쪽 원이 r / gcd(R, r)바퀴 돌면 처음 자리로 돌아와 닫힌다
-    function setup() {
-      const R = Number(sR.value), d = Number(sd.value);
-      let r = Number(sr.value);
-      if (r === R) r -= 1; // R = r이면 한 점에서 멈춘다
-      const g = gcd(R, r);
-      const top = document.querySelector('.hud').getBoundingClientRect().bottom;
-      const side = document.querySelector('.sliders').getBoundingClientRect();
-      const bottom = side.width > w * 0.7 ? side.top : h;
-      geo = {
-        R, r, d, k: (R - r) / r, petals: R / g,
-        cx: w / 2, cy: (top + bottom) / 2,
-        scale: (Math.min(w, bottom - top) / 2 - 12) / (Math.abs(R - r) + d)
-      };
-      tEnd = (2 * Math.PI * r) / g;
-    }
-      const PALS = [
-        (a) => `hsl(${(a * 18) % 360}, 92%, 62%)`,
-        (a) => `hsl(${180 + Math.sin(a) * 55}, 95%, 64%)`,
-        (a) => `hsl(${25 + Math.sin(a * 0.7) * 28}, 95%, 60%)`
-      ];
-
-      function clearCanvas() {
-        ctx.fillStyle = '#05070d';
-        ctx.fillRect(0, 0, w, h);
-        t = 0;
-      lastPt = null;
-      setup();
-      eq.textContent = `R:${geo.R} r:${geo.r} d:${geo.d} · 꼭짓점 ${geo.petals}개`;
-      }
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth; h = window.innerHeight;
-        canvas.width = w * dpr; canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        clearCanvas();
-      }
-      window.addEventListener('resize', resize);
-      resize();
-
-      [sR, sr, sd].forEach((el) => el.addEventListener('input', clearCanvas));
-      document.getElementById('btn-clear').addEventListener('click', clearCanvas);
-      document.getElementById('btn-pal').addEventListener('click', () => { palIdx = (palIdx + 1) % PALS.length; clearCanvas(); });
-      document.getElementById('btn-rand').addEventListener('click', () => {
-        sR.value = String(110 + Math.floor(Math.random() * 110));
-        sr.value = String(24 + Math.floor(Math.random() * 96));
-        sd.value = String(35 + Math.floor(Math.random() * 130));
-        clearCanvas();
-      });
-      document.getElementById('btn-save').addEventListener('click', () => {
-        const a = document.createElement('a');
-        a.download = 'spirograph-art.png';
-        a.href = canvas.toDataURL('image/png');
-        a.click();
-      });
-
-      // 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
-    let nextTs = 0;
-    const due = (ts) => {
-      if (ts < nextTs - 2) return false;
-      nextTs = Math.max(nextTs + 1000 / 60, ts);
-      return true;
-    };
-    function tick(ts) {
-      if (!due(ts)) { requestAnimationFrame(tick); return; }
-      const { R, r, d, k: ratio, cx, cy, scale } = geo;
-      // 바퀴가 빨리 돌수록 더 잘게 나눠 그려 꺾이지 않게 한다
-      const dt = 0.05 / Math.max(1, Math.abs(ratio));
-      const steps = Math.max(9, Math.ceil(tEnd / dt / 900));
-
-        ctx.lineWidth = 1.6;
-        for (let k = 0; k < steps && t < tEnd; k++) {
-        t = Math.min(tEnd, t + dt);
-          const x = cx + ((R - r) * Math.cos(t) + d * Math.cos(ratio * t)) * scale;
-          const y = cy + ((R - r) * Math.sin(t) - d * Math.sin(ratio * t)) * scale;
-          if (lastPt) {
-            ctx.strokeStyle = PALS[palIdx](t);
-            ctx.beginPath();
-            ctx.moveTo(lastPt[0], lastPt[1]);
-            ctx.lineTo(x, y);
-            ctx.stroke();
-          }
-          lastPt = [x, y];
-        }
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+<body class="k-stage">
+  <canvas id="wood" aria-hidden="true"></canvas>
+  <main class="desk">
+    <header class="head"><h1>스파이로그래프 책상</h1><div class="k-row"><button class="k-btn" type="button" id="mute"></button><button class="k-btn" type="button" id="more" aria-expanded="false">틀과 도안</button></div></header>
+    <section class="sheet"><canvas id="cv" tabindex="0" aria-label="종이와 톱니 자. 톱니바퀴를 잡고 돌리거나 왼쪽 오른쪽 화살표로 굴립니다"></canvas></section>
+    <section class="note" aria-live="polite"><b id="ratio"></b><p id="why"></p></section>
+    <section class="acts"><button class="k-btn k-btn--go" type="button" id="go">저절로 돌리기</button><button class="k-btn" type="button" id="fast" aria-pressed="false">빨리</button><button class="k-btn" type="button" id="undo">되돌리기</button><button class="k-btn" type="button" id="fresh">새 종이</button></section>
+    <section class="tray" aria-label="톱니바퀴"><div id="gears"></div></section>
+    <section class="pens"><label class="hole"><span id="holet">펜 구멍</span><input type="range" id="hole" min="0" step="1"></label><div class="cols" id="cols" role="group" aria-label="펜 색"></div></section>
+    <section class="box" id="box"><button class="k-btn shut" type="button" id="shut">닫기</button>
+      <div class="two"><div><h2>틀</h2><div class="opts" id="rings"></div></div><div><h2>펜과 종이</h2><div class="opts"><button class="k-btn" type="button" id="nib">볼펜</button><button class="k-btn" type="button" id="paper">흰 종이</button><button class="k-btn" type="button" id="save">PNG 저장</button></div></div></div>
+      <h2>같은 무늬를 그려 보세요 <span id="got"></span></h2><div class="cards" id="cards"></div></section>
+  </main>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

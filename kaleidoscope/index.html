@@ -1,150 +1,53 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>만화경 거울 드로잉 Pro — 이상한 실험실</title>
-  <meta name="description" content="손가락 한 획이 6~16면 대칭으로 복제되어 환상적인 네온 만화경 패턴이 그려지는 드로잉 캔버스.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>만화경 통 — 이상한 실험실</title>
+  <meta name="description" content="통을 돌리면 색유리와 구슬, 꽃잎이 굴러떨어지며 거울 속 무늬가 바뀝니다. 직접 그은 선도 색실이 되어 통에 들어갑니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="만화경 거울 드로잉 Pro — 이상한 실험실">
-  <meta property="og:description" content="손가락 한 획이 6~16면 대칭으로 복제되어 환상적인 네온 만화경 패턴이 그려지는 드로잉 캔버스.">
-  <meta property="og:image" content="https://wonder-lab-mauve.vercel.app/og/kaleidoscope.png">
+  <meta property="og:title" content="만화경 통 — 이상한 실험실">
+  <meta property="og:description" content="통을 돌리면 색유리와 구슬, 꽃잎이 굴러떨어지며 거울 속 무늬가 바뀝니다. 직접 그은 선도 색실이 되어 통에 들어갑니다.">
+  <meta property="og:image" content="https://lab.jsbean.art/og/kaleidoscope.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:url" content="https://wonder-lab-mauve.vercel.app/kaleidoscope/">
-  <link rel="canonical" href="https://wonder-lab-mauve.vercel.app/kaleidoscope/">
+  <meta property="og:url" content="https://lab.jsbean.art/kaleidoscope/">
+  <link rel="canonical" href="https://lab.jsbean.art/kaleidoscope/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="만화경 거울 드로잉 Pro — 이상한 실험실">
-  <meta name="twitter:description" content="손가락 한 획이 6~16면 대칭으로 복제되어 환상적인 네온 만화경 패턴이 그려지는 드로잉 캔버스.">
-  <meta name="twitter:image" content="https://wonder-lab-mauve.vercel.app/og/kaleidoscope.png">
+  <meta name="twitter:title" content="만화경 통 — 이상한 실험실">
+  <meta name="twitter:description" content="통을 돌리면 색유리와 구슬, 꽃잎이 굴러떨어지며 거울 속 무늬가 바뀝니다. 직접 그은 선도 색실이 되어 통에 들어갑니다.">
+  <meta name="twitter:image" content="https://lab.jsbean.art/og/kaleidoscope.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#04060e;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;transition:transform .1s linear}
-  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:5}
-  .card{pointer-events:auto;background:rgba(8,12,24,.84);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
-  h1{font-size:16px;font-weight:900}
-  .row{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:#cbd5e1}
-  .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
-  button{background:rgba(17,24,42,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 10px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-  button.on{background:#ec4899;border-color:#f472b6;color:#fff}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
-<div class="hud">
-  <div class="card">
-    <h1>만화경 거울 드로잉 Pro</h1>
-    <div class="row"><span>브러시</span><input id="sz" aria-label="브러시 굵기" type="range" min="1" max="9" value="3" style="width:90px;accent-color:#ec4899"><span id="sz-v">3px</span></div>
-  </div>
-  <div class="btns">
-    <button id="b-sym" class="on">대칭: 12면</button>
-    <button id="b-pal">색상: 무지개</button>
-    <button id="b-auto">✨ 자동 그리기</button>
-    <button id="b-spin">🌀 회전: OFF</button>
-    <button id="b-clear">🗑 비우기</button>
-    <button id="b-save">PNG</button>
-  </div>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-const szEl = document.getElementById('sz');
-let W = 0, H = 0, sym = 12, hue = 0, drawing = false, lx = 0, ly = 0, autoOn = false, spinOn = false, spinAng = 0, at = 0, palIdx = 0;
-const PALS = ['무지개', '사이버 시안', '로즈 골드'];
-
-function clearBg() {
-  ctx.fillStyle = '#04060e'; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1;
-  const cx = W / 2, cy = H / 2, R = Math.hypot(cx, cy);
-  for (let i = 0; i < sym; i++) {
-    const a = (i / sym) * Math.PI * 2;
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke();
-  }
-}
-function resize() { const keep = W ? document.createElement('canvas') : null, ow = W, oh = H;
-  if (keep) { keep.width = cv.width; keep.height = cv.height; keep.getContext('2d').drawImage(cv, 0, 0); }
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth; H = window.innerHeight;
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  clearBg();
-  // 창 크기가 바뀌어도 그리던 그림을 가운데에 남긴다
-  if (keep) ctx.drawImage(keep, (W - ow) / 2, (H - oh) / 2, ow, oh); }
-
-function nextColor() {
-  hue = (hue + 2) % 360;
-  if (palIdx === 1) return `hsl(${175 + Math.sin(hue * 0.04) * 35}, 95%, 64%)`;
-  if (palIdx === 2) return `hsl(${335 + Math.sin(hue * 0.04) * 28}, 92%, 68%)`;
-  return `hsl(${hue}, 95%, 64%)`;
-}
-
-function strokeSym(x1, y1, x2, y2) {
-  const cx = W / 2, cy = H / 2;
-  const dx1 = x1 - cx, dy1 = y1 - cy, dx2 = x2 - cx, dy2 = y2 - cy;
-  const col = nextColor(), lw = Number(szEl.value);
-  document.getElementById('sz-v').textContent = lw + 'px';
-  ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10; ctx.lineWidth = lw; ctx.lineCap = 'round';
-  for (let i = 0; i < sym; i++) {
-    const a = (i / sym) * Math.PI * 2;
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
-    ctx.beginPath(); ctx.moveTo(dx1, dy1); ctx.lineTo(dx2, dy2); ctx.stroke();
-    ctx.scale(1, -1);
-    ctx.beginPath(); ctx.moveTo(dx1, dy1); ctx.lineTo(dx2, dy2); ctx.stroke();
-    ctx.restore();
-  }
-  ctx.shadowBlur = 0;
-}
-
-// 캔버스가 회전 중이면 누른 자리를 회전 전 좌표로 되돌린다
-function at0(e) {
-  if (!spinOn) return [e.clientX, e.clientY];
-  const a = (-spinAng * Math.PI) / 180, x = (e.clientX - W / 2) / 1.18, y = (e.clientY - H / 2) / 1.18;
-  return [W / 2 + x * Math.cos(a) - y * Math.sin(a), H / 2 + x * Math.sin(a) + y * Math.cos(a)];
-}
-cv.addEventListener('pointerdown', (e) => { drawing = true; [lx, ly] = at0(e); cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', (e) => { if (!drawing) return; const [x, y] = at0(e); strokeSym(lx, ly, x, y); lx = x; ly = y; });
-cv.addEventListener('pointerup', () => { drawing = false; });
-cv.addEventListener('pointercancel', () => { drawing = false; });
-
-// 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
-let nextTs = 0;
-const due = (ts) => {
-  if (ts < nextTs - 2) return false;
-  nextTs = Math.max(nextTs + 1000 / 60, ts);
-  return true;
-};
-function loop(ts) {
-  if (!due(ts)) { requestAnimationFrame(loop); return; }
-  if (autoOn) {
-    const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.36;
-    const x1 = cx + Math.cos(at) * Math.sin(at * 0.37) * R, y1 = cy + Math.sin(at * 1.3) * Math.cos(at * 0.5) * R;
-    at += 0.055;
-    const x2 = cx + Math.cos(at) * Math.sin(at * 0.37) * R, y2 = cy + Math.sin(at * 1.3) * Math.cos(at * 0.5) * R;
-    strokeSym(x1, y1, x2, y2);
-  }
-  if (spinOn) { spinAng = (spinAng + 0.35) % 360; cv.style.transform = `rotate(${spinAng}deg) scale(1.18)`; }
-  requestAnimationFrame(loop);
-}
-
-document.getElementById('b-sym').onclick = (e) => { sym = sym === 6 ? 8 : sym === 8 ? 12 : sym === 12 ? 16 : 6; e.currentTarget.textContent = `대칭: ${sym}면`; clearBg(); };
-document.getElementById('b-pal').onclick = (e) => { palIdx = (palIdx + 1) % PALS.length; e.currentTarget.textContent = '색상: ' + PALS[palIdx]; };
-document.getElementById('b-auto').onclick = (e) => { autoOn = !autoOn; e.currentTarget.classList.toggle('on', autoOn); };
-document.getElementById('b-spin').onclick = (e) => {
-  spinOn = !spinOn; e.currentTarget.textContent = '🌀 회전: ' + (spinOn ? 'ON' : 'OFF'); e.currentTarget.classList.toggle('on', spinOn);
-  if (!spinOn) cv.style.transform = 'none';
-};
-document.getElementById('b-clear').onclick = clearBg;
-document.getElementById('b-save').onclick = () => { const a = document.createElement('a'); a.download = 'kaleidoscope-pro.png'; a.href = cv.toDataURL(); a.click(); };
-window.addEventListener('resize', resize);
-resize(); requestAnimationFrame(loop);
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <main class="room">
+    <canvas id="cv" class="k-fill" tabindex="0" role="slider" aria-label="만화경 통. 좌우 화살표로 돌립니다." aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></canvas>
+    <header class="head"><h1>만화경 통</h1><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+    <section class="panel">
+      <p id="msg" aria-live="polite">통을 잡고 둥글게 돌려 보세요.</p>
+      <div class="set"><h2 id="h-in">통 속</h2><div class="opt" id="pal" role="radiogroup" aria-labelledby="h-in"></div></div>
+      <div class="set"><h2 id="h-mi">거울</h2><div class="opt" id="mir" role="radiogroup" aria-labelledby="h-mi"></div></div>
+      <div class="set" id="draw-set"><h2 id="h-th">색실</h2><div class="opt opt--c" id="cols" role="radiogroup" aria-labelledby="h-th"></div></div>
+      <div class="acts">
+        <button class="k-btn k-btn--go" id="b-draw" type="button" aria-pressed="false">색실 그려 넣기</button>
+        <button class="k-btn" id="b-shake" type="button">흔들기</button>
+        <button class="k-btn" id="b-auto" type="button" aria-pressed="true">천천히 돌기</button>
+        <button class="k-btn" id="b-pull" type="button" hidden>색실 빼기</button>
+        <button class="k-btn" id="b-save" type="button">그림 저장</button>
+      </div>
+    </section>
+  </main>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

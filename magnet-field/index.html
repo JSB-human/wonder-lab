@@ -1,158 +1,45 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>자기장 나침반 실험실 Pro — 이상한 실험실</title>
-  <meta name="description" content="N/S 자석을 여러 개 배치하고 드래그하면 수백 개 나침반 바늘이 자기력선을 따라 휘어집니다.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>쇳가루 종이 — 이상한 실험실</title>
+  <meta name="description" content="종이에 뿌린 쇳가루가 자석을 따라 늘어서고, 나침반 바늘을 목표 방향으로 맞춥니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="자기장 나침반 실험실 Pro — 이상한 실험실">
-  <meta property="og:description" content="N/S 자석을 여러 개 배치하고 드래그하면 수백 개 나침반 바늘이 자기력선을 따라 휘어집니다.">
-  <meta property="og:image" content="https://wonder-lab-mauve.vercel.app/og/magnet-field.png">
+  <meta property="og:title" content="쇳가루 종이 — 이상한 실험실">
+  <meta property="og:description" content="종이에 뿌린 쇳가루가 자석을 따라 늘어서고, 나침반 바늘을 목표 방향으로 맞춥니다.">
+  <meta property="og:image" content="https://lab.jsbean.art/og/magnet-field.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:url" content="https://wonder-lab-mauve.vercel.app/magnet-field/">
-  <link rel="canonical" href="https://wonder-lab-mauve.vercel.app/magnet-field/">
+  <meta property="og:url" content="https://lab.jsbean.art/magnet-field/">
+  <link rel="canonical" href="https://lab.jsbean.art/magnet-field/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="자기장 나침반 실험실 Pro — 이상한 실험실">
-  <meta name="twitter:description" content="N/S 자석을 여러 개 배치하고 드래그하면 수백 개 나침반 바늘이 자기력선을 따라 휘어집니다.">
-  <meta name="twitter:image" content="https://wonder-lab-mauve.vercel.app/og/magnet-field.png">
-  <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#060a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{max-width:400px;pointer-events:auto;background:rgba(10,16,30,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900}
-  .sub{font-size:11px;color:#94a3b8}
-  .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
-  button{background:rgba(18,26,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 10px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-  button.n{background:#ef4444;border-color:#f87171;color:#fff}
-  button.s{background:#3b82f6;border-color:#60a5fa;color:#fff}
-  button.on{background:#10b981;border-color:#34d399;color:#052e16}
-</style>
+  <meta name="twitter:title" content="쇳가루 종이 — 이상한 실험실">
+  <meta name="twitter:description" content="종이에 뿌린 쇳가루가 자석을 따라 늘어서고, 나침반 바늘을 목표 방향으로 맞춥니다.">
+  <meta name="twitter:image" content="https://lab.jsbean.art/og/magnet-field.png">
+  <!-- /wl:meta -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Dodum&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
-<div class="hud">
-  <div class="card">
-    <h1>자기장 나침반 실험실 Pro</h1>
-    <p class="sub">자석을 드래그하거나 더블탭해 극성(N↔S)을 뒤집어보세요 · 실제 자석은 두 극이 늘 한 쌍이지만, 여기서는 극만 따로 떼어 봤어요</p>
-  </div>
-  <div class="btns">
-    <button id="add-n" class="n">+ N극</button>
-    <button id="add-s" class="s">+ S극</button>
-    <button id="b-flow" class="on">✨ 자기력선: ON</button>
-    <button id="b-quad">🧲 4극 프리셋</button>
-    <button id="b-reset">↺ 초기화</button>
-  </div>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, poles = [], drag = null, showFlow = true, sparks = [], lastTap = 0;
-
-function fieldAt(x, y) {
-  let bx = 0, by = 0;
-  for (const p of poles) {
-    const dx = x - p.x, dy = y - p.y;
-    const r2 = dx * dx + dy * dy + 220;
-    const f = p.q / Math.pow(r2, 1.5); // 극 하나의 세기는 거리의 제곱에 반비례
-    bx += dx * f; by += dy * f;
-  }
-  return [bx, by];
-}
-function spawnSparks() {
-  sparks = Array.from({ length: 140 }, () => ({ x: Math.random() * W, y: Math.random() * H, life: Math.random() * 80 }));
-}
-function resize() { const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth; H = window.innerHeight;
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (!poles.length) reset();
-  poles.forEach((p) => { p.x = Math.min(p.x, W - 20); p.y = Math.min(p.y, H - 20); }); spawnSparks(); }
-function reset() { poles = [{ x: W * 0.36, y: H * 0.5, q: 1 }, { x: W * 0.64, y: H * 0.5, q: -1 }]; }
-
-cv.addEventListener('pointerdown', (e) => {
-  cv.setPointerCapture(e.pointerId);
-  let hit = null, bd = 36;
-  for (const p of poles) { const d = Math.hypot(p.x - e.clientX, p.y - e.clientY); if (d < bd) { bd = d; hit = p; } }
-  const now = performance.now();
-  if (hit && now - lastTap < 320) { hit.q *= -1; lastTap = 0; return; }
-  lastTap = now;
-  drag = hit;
-});
-cv.addEventListener('pointermove', (e) => { if (drag) { drag.x = e.clientX; drag.y = e.clientY; } });
-cv.addEventListener('pointerup', () => { drag = null; });
-cv.addEventListener('pointercancel', () => { drag = null; });
-function addPole(q) {
-  if (poles.length < 12) poles.push({ x: W * (0.25 + Math.random() * 0.5), y: H * (0.3 + Math.random() * 0.4), q });
-  else window.WonderLab?.toast('극은 12개까지 놓을 수 있어요.');
-}
-
-// 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
-let nextTs = 0;
-const due = (ts) => {
-  if (ts < nextTs - 2) return false;
-  nextTs = Math.max(nextTs + 1000 / 60, ts);
-  return true;
-};
-function loop(ts) {
-  if (!due(ts)) { requestAnimationFrame(loop); return; }
-  ctx.fillStyle = 'rgba(6,10,20,0.38)'; ctx.fillRect(0, 0, W, H);
-  const step = W < 560 ? 32 : 36;
-  for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) {
-    const [bx, by] = fieldAt(x, y);
-    const mag = Math.hypot(bx, by), ang = Math.atan2(by, bx);
-    const alpha = 0.22 + 0.68 * Math.min(1, Math.sqrt(mag) * 60);
-    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-    ctx.strokeStyle = `rgba(248,113,113,${alpha})`; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(9, 0); ctx.stroke();
-    ctx.strokeStyle = `rgba(96,165,250,${alpha})`;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-9, 0); ctx.stroke();
-    ctx.restore();
-  }
-
-  if (showFlow) {
-    ctx.fillStyle = '#34d399';
-    for (const s of sparks) {
-      const [bx, by] = fieldAt(s.x, s.y);
-      const m = Math.hypot(bx, by) || 1e-6;
-      s.x += (bx / m) * 2.8; s.y += (by / m) * 2.8; s.life--;
-      if (s.life <= 0 || s.x < 0 || s.x > W || s.y < 0 || s.y > H) {
-        s.x = Math.random() * W; s.y = Math.random() * H; s.life = 50 + Math.random() * 60;
-      }
-      ctx.beginPath(); ctx.arc(s.x, s.y, 1.8, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-
-  for (const p of poles) {
-    const g = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, 38);
-    g.addColorStop(0, p.q > 0 ? 'rgba(239,68,68,0.55)' : 'rgba(59,130,246,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, 38, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = p.q > 0 ? '#ef4444' : '#3b82f6';
-    ctx.beginPath(); ctx.arc(p.x, p.y, 18, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.font = '900 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(p.q > 0 ? 'N' : 'S', p.x, p.y + 1);
-  }
-  requestAnimationFrame(loop);
-}
-
-document.getElementById('add-n').onclick = () => addPole(1);
-document.getElementById('add-s').onclick = () => addPole(-1);
-document.getElementById('b-flow').onclick = (e) => { showFlow = !showFlow; e.currentTarget.textContent = '✨ 자기력선: ' + (showFlow ? 'ON' : 'OFF'); e.currentTarget.classList.toggle('on', showFlow); };
-document.getElementById('b-quad').onclick = () => { poles = [{ x: W*0.35, y: H*0.35, q: 1 }, { x: W*0.65, y: H*0.35, q: -1 }, { x: W*0.35, y: H*0.65, q: -1 }, { x: W*0.65, y: H*0.65, q: 1 }]; };
-document.getElementById('b-reset').onclick = reset;
-window.addEventListener('resize', resize);
-resize(); requestAnimationFrame(loop);
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+<canvas id="paper" class="k-fill" aria-hidden="true"></canvas>
+  <canvas id="iron" class="k-fill" aria-hidden="true"></canvas>
+  <canvas id="c" class="k-fill" tabindex="0" role="application" aria-label="쇳가루를 뿌린 종이. 자석을 끌면 쇳가루가 다시 늘어섭니다. N 키로 물건을 고르고 화살표로 옮기고 대괄호로 돌립니다."></canvas>
+  <header class="head"><h1>쇳가루 종이</h1><p id="note" role="status">자석을 끌고, 종이를 톡톡 두드려 보세요.</p></header>
+  <nav class="acts"><button type="button" id="b-task" aria-haspopup="dialog">과제 <b id="cnt">0/5</b></button><button type="button" id="b-lines" aria-pressed="false">역선</button><button type="button" id="b-dust">다시 뿌리기</button><button type="button" id="b-mute">소리</button></nav>
+  <div class="box" id="box" role="group" aria-label="올려놓을 것"><button type="button" data-add="bar"><canvas width="112" height="64"></canvas>막대자석</button><button type="button" data-add="shoe"><canvas width="112" height="64"></canvas>말굽자석</button><button type="button" data-add="wire"><canvas width="112" height="64"></canvas>전류 도선</button><button type="button" data-add="comp"><canvas width="112" height="64"></canvas>나침반</button></div>
+  <button type="button" id="b-free" hidden>과제 그만하기</button>
+  <div class="tag" id="tag" hidden><button type="button" id="t-flip">뒤집기</button><button type="button" id="t-del">치우기</button></div>
+  <dialog id="tasks" aria-labelledby="tasks-h"><h2 id="tasks-h">나침반 과제</h2><ol id="list"></ol><p>나침반마다 붉은 화살표가 있습니다. 자석을 옮기고 돌려 바늘의 붉은 끝을 모두 맞추면 됩니다. 멀리 두면 지구 자기장이 바늘을 북쪽으로 당깁니다.</p><p>자극을 점으로 나눠 계산한 근사이고, 자석끼리 당기는 힘은 뺐습니다. 도선은 종이를 꿰뚫는 500 A 다발입니다.</p><button type="button" id="tasks-x">닫기</button></dialog>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

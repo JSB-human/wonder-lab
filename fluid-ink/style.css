@@ -2,6 +2,7 @@
   --k-bg: #26332f; --k-ink: #f1efe2; --k-dim: #b9c5bb; --k-line: rgba(241, 239, 226, .3); --k-panel: rgba(38, 51, 47, .9);
   --k-accent: #e9b949; --k-on-accent: #22190a; --k-radius: 4px; --k-font: "IBM Plex Sans KR", "Noto Sans KR", sans-serif;
 }
+body { -webkit-user-select: none; user-select: none; }
 #c { pointer-events: none; }
 #top { cursor: crosshair; outline-offset: -4px; } #top.is-grab { cursor: grab; }
 .head { position: fixed; z-index: 2; left: 28px; right: 28px; top: 0; height: 66px; display: flex; align-items: center; gap: 30px; pointer-events: none; }

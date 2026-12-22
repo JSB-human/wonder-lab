@@ -3,147 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>보로노이 스테인드글라스 Pro — 이상한 실험실</title>
-  <meta name="description" content="살아 움직이는 보로노이 세포 조각을 탭으로 추가하고 유클리드·맨해튼 거리로 변환하는 아트 캔버스.">
+<title>햇빛이 그리는 창 — 이상한 실험실</title>
+<meta name="description" content="성당의 색유리 창을 직접 짜고, 하루의 햇빛이 돌바닥에 그리는 색 그림자를 봅니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="보로노이 스테인드글라스 Pro — 이상한 실험실">
-  <meta property="og:description" content="살아 움직이는 보로노이 세포 조각을 탭으로 추가하고 유클리드·맨해튼 거리로 변환하는 아트 캔버스.">
-  <meta property="og:image" content="https://wonder-lab-mauve.vercel.app/og/voronoi-art.png">
+  <meta property="og:title" content="햇빛이 그리는 창 — 이상한 실험실">
+  <meta property="og:description" content="성당의 색유리 창을 직접 짜고, 하루의 햇빛이 돌바닥에 그리는 색 그림자를 봅니다.">
+  <meta property="og:image" content="https://lab.jsbean.art/og/voronoi-art.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:url" content="https://wonder-lab-mauve.vercel.app/voronoi-art/">
-  <link rel="canonical" href="https://wonder-lab-mauve.vercel.app/voronoi-art/">
+  <meta property="og:url" content="https://lab.jsbean.art/voronoi-art/">
+  <link rel="canonical" href="https://lab.jsbean.art/voronoi-art/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="보로노이 스테인드글라스 Pro — 이상한 실험실">
-  <meta name="twitter:description" content="살아 움직이는 보로노이 세포 조각을 탭으로 추가하고 유클리드·맨해튼 거리로 변환하는 아트 캔버스.">
-  <meta name="twitter:image" content="https://wonder-lab-mauve.vercel.app/og/voronoi-art.png">
+  <meta name="twitter:title" content="햇빛이 그리는 창 — 이상한 실험실">
+  <meta name="twitter:description" content="성당의 색유리 창을 직접 짜고, 하루의 햇빛이 돌바닥에 그리는 색 그림자를 봅니다.">
+  <meta name="twitter:image" content="https://lab.jsbean.art/og/voronoi-art.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#050812;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{pointer-events:auto;background:rgba(8,12,24,.84);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900}
-  .sub{font-size:11px;color:#94a3b8}
-  .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
-  button{background:rgba(17,24,42,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 10px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-  button.on{background:#a855f7;border-color:#c084fc;color:#fff}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/kit.css">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
-<div class="hud">
-  <div class="card">
-    <h1>보로노이 스테인드글라스 Pro</h1>
-    <p class="sub">탭으로 씨앗 추가 · 5가지 테마 · 로이드 균일 정렬(벌집화)</p>
+<body class="k-stage">
+<canvas id="gl" class="k-fill" tabindex="0" aria-label="햇빛이 드는 성당의 색유리 창. 유리를 끌어 옮기고, 바닥을 끌어 해를 움직입니다. 방향키로 고른 조각을 옮깁니다."></canvas>
+<header>
+  <h1>햇빛이 그리는 창</h1>
+  <p id="hint">유리 조각을 끌어 보세요. 바닥을 끌면 해가 움직입니다.</p>
+</header>
+<section class="tools" aria-label="창 만들기">
+  <div class="seg" id="tools" role="group" aria-label="도구">
+    <button data-tool="move" aria-pressed="true">옮기기</button><button data-tool="split">쪼개기</button><button data-tool="paint">색 바꾸기</button><button data-tool="join">합치기</button>
   </div>
-  <div class="btns">
-    <button id="b-theme" class="on">테마: 스테인드</button>
-    <button id="b-metric">거리: 유클리드</button>
-    <button id="b-relax">🍯 균일 정렬</button>
-    <button id="b-move" class="on">부유: ON</button>
-    <button id="b-rand">🎲 랜덤</button>
-    <button id="b-save">PNG</button>
+  <div class="glass" id="glass" role="group" aria-label="유리 색"></div>
+</section>
+<section class="foot" aria-label="빛과 도안">
+  <label class="day"><span id="hour">오전 10시</span><input type="range" id="time" min="6.6" max="17.8" step="0.02" aria-label="시각"></label>
+  <div class="k-strip acts">
+    <button class="k-btn" id="b-day" aria-pressed="false">하루 보내기</button>
+    <button class="k-btn" id="b-relax">고르게</button>
+    <button class="k-btn" id="b-undo">되돌리기</button>
+    <button class="k-btn" id="b-photo">내 사진으로</button>
+    <button class="k-btn" id="b-save">그림 저장</button>
+    <button class="k-btn" id="b-share">보내기</button>
+    <button class="k-btn" id="b-mute"></button>
   </div>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let rw = 260, rh = 210, seeds = [], theme = 0, manhattan = false, moving = true;
-const THEMES = ['스테인드', '네온 사이버', '오션 산호', '열화상', '골드 럭셔리'];
-const PALS = [
-  [[244,63,94],[249,115,22],[251,191,36],[34,197,94],[56,189,248],[168,85,247],[236,72,153]],
-  [[14,165,233],[99,102,241],[217,70,239],[244,63,94],[16,185,129],[20,184,166]],
-  [[8,145,178],[14,116,144],[6,182,212],[56,189,248],[52,211,153],[251,146,60],[244,114,182]],
-  [[29,78,216],[124,58,237],[220,38,38],[249,115,22],[250,204,21],[254,249,195]],
-  [[251,191,36],[217,119,6],[180,83,9],[253,224,71],[120,53,15],[245,158,11]]
-];
-
-function resize() { const aspect = window.innerWidth / window.innerHeight; rh = 200; rw = Math.round(rh * aspect); cv.width = rw; cv.height = rh; }
-let nextColor = 28;
-function makeSeeds(n = 28) {
-  seeds = Array.from({ length: n }, (_, i) => ({ x: Math.random() * rw, y: Math.random() * rh, vx: (Math.random() - 0.5) * 0.7, vy: (Math.random() - 0.5) * 0.7, ci: i }));
-}
-
-function lloydRelax() {
-  const sx = new Float64Array(seeds.length), sy = new Float64Array(seeds.length), cnt = new Int32Array(seeds.length);
-  for (let y = 0; y < rh; y += 2) for (let x = 0; x < rw; x += 2) {
-    let best = 0, d1 = 1e9;
-    for (let i = 0; i < seeds.length; i++) {
-      const dx = x - seeds[i].x, dy = y - seeds[i].y, d = dx * dx + dy * dy;
-      if (d < d1) { d1 = d; best = i; }
-    }
-    sx[best] += x; sy[best] += y; cnt[best]++;
-  }
-  for (let i = 0; i < seeds.length; i++) if (cnt[i] > 0) {
-    seeds[i].x = seeds[i].x * 0.35 + (sx[i] / cnt[i]) * 0.65;
-    seeds[i].y = seeds[i].y * 0.35 + (sy[i] / cnt[i]) * 0.65;
-  }
-}
-
-cv.addEventListener('pointerdown', (e) => {
-  const r = cv.getBoundingClientRect();
-  const x = ((e.clientX - r.left) / r.width) * rw, y = ((e.clientY - r.top) / r.height) * rh;
-  if (seeds.length >= 64) seeds.shift();
-  seeds.push({ x, y, vx: (Math.random() - 0.5) * 0.8, vy: (Math.random() - 0.5) * 0.8, ci: nextColor++ });
-});
-
-// 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
-let nextTs = 0;
-const due = (ts) => {
-  if (ts < nextTs - 2) return false;
-  nextTs = Math.max(nextTs + 1000 / 60, ts);
-  return true;
-};
-function loop(ts) {
-  if (!due(ts)) { requestAnimationFrame(loop); return; }
-  if (moving) for (const s of seeds) {
-    s.x += s.vx; s.y += s.vy;
-    if (s.x < 0) s.vx = Math.abs(s.vx); else if (s.x > rw) s.vx = -Math.abs(s.vx);
-      if (s.y < 0) s.vy = Math.abs(s.vy); else if (s.y > rh) s.vy = -Math.abs(s.vy);
-  }
-  render(ctx, rw, rh, 1);
-  requestAnimationFrame(loop);
-}
-
-// k배로 키워 그린다 (저장할 때는 크게)
-function render(ctx, w, h, k) {
-  const img = ctx.createImageData(w, h), data = img.data, pal = PALS[theme], n = seeds.length;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let d1 = 1e9, d2 = 1e9, best = 0;
-    for (let i = 0; i < n; i++) {
-      const dx = x / k - seeds[i].x, dy = y / k - seeds[i].y;
-      const d = manhattan ? Math.abs(dx) + Math.abs(dy) : dx * dx + dy * dy;
-      if (d < d1) { d2 = d1; d1 = d; best = i; } else if (d < d2) { d2 = d; }
-    }
-    const edge = manhattan ? (d2 - d1) : (Math.sqrt(d2) - Math.sqrt(d1));
-    const idx = (y * w + x) * 4;
-    if (edge < 1.35) { data[idx] = 8; data[idx + 1] = 12; data[idx + 2] = 22; data[idx + 3] = 255; }
-    else {
-      const col = pal[seeds[best].ci % pal.length];
-      const shade = Math.max(0.45, 1.06 - Math.sqrt(manhattan ? d1 * d1 : d1) / 92);
-      data[idx] = Math.min(255, col[0] * shade); data[idx + 1] = Math.min(255, col[1] * shade); data[idx + 2] = Math.min(255, col[2] * shade); data[idx + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  ctx.fillStyle = 'rgba(255,255,255,0.65)';
-  for (const s of seeds) { ctx.beginPath(); ctx.arc(s.x * k, s.y * k, 1.3 * k, 0, Math.PI * 2); ctx.fill(); }
-}
-
-document.getElementById('b-theme').onclick = (e) => { theme = (theme + 1) % THEMES.length; e.currentTarget.textContent = '테마: ' + THEMES[theme]; };
-document.getElementById('b-metric').onclick = (e) => { manhattan = !manhattan; e.currentTarget.textContent = '거리: ' + (manhattan ? '맨해튼' : '유클리드'); };
-document.getElementById('b-relax').onclick = () => { moving = false; document.getElementById('b-move').textContent = '부유: OFF'; document.getElementById('b-move').classList.remove('on'); lloydRelax(); lloydRelax(); };
-document.getElementById('b-move').onclick = (e) => { moving = !moving; e.currentTarget.textContent = '부유: ' + (moving ? 'ON' : 'OFF'); e.currentTarget.classList.toggle('on', moving); };
-document.getElementById('b-rand').onclick = () => makeSeeds(28);
-document.getElementById('b-save').onclick = () => { const a = document.createElement('a'); a.download = 'voronoi-pro.png'; const big = document.createElement('canvas'); const k = 1200 / Math.max(rw, rh); big.width = Math.round(rw * k); big.height = Math.round(rh * k); render(big.getContext('2d'), big.width, big.height, k); a.href = big.toDataURL(); a.click(); };
-resize(); makeSeeds(28); window.addEventListener('resize', () => { const ow = rw; resize(); seeds.forEach((s) => { s.x *= rw / ow; }); }); requestAnimationFrame(loop);
-</script>
+</section>
+<div class="designs k-strip" id="designs" role="group" aria-label="도안"></div>
+<input type="file" id="file" accept="image/*" hidden>
 <script src="../hub-back.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

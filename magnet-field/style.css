@@ -1,0 +1,21 @@
+:root {
+  --k-bg: #a8763f; --k-ink: #2a2320; --k-dim: #6b5d52; --k-line: #d8cdb9; --k-panel: #fbf7ec; --k-accent: #b8322a; --k-on-accent: #fff;
+  --k-radius: 4px; --k-font: "Gowun Dodum", "Noto Sans KR", sans-serif;
+}
+body { -webkit-user-select: none; user-select: none; }
+#paper, #iron { pointer-events: none; } #c { cursor: default; outline-offset: -4px; }
+.head { position: fixed; left: 26px; top: 14px; display: flex; align-items: baseline; gap: 18px; pointer-events: none; color: #2a1a0c; } h1 { font: 400 28px/1.2 "Song Myung", serif; } #note { font-size: 15px; font-weight: 700; }
+.acts { position: fixed; right: 24px; top: 11px; display: flex; gap: 6px; }
+.acts button, dialog button, #b-free, .tag button { min-height: 44px; padding: 0 15px; border: 1px solid #8a6a43; border-radius: 4px; background: var(--k-panel); font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 0 #7d5a31; touch-action: manipulation; } .acts button:hover, #b-free:hover { background: #fff; } .acts button:active { transform: translateY(1px); box-shadow: 0 1px 0 #7d5a31; } .acts b { color: var(--k-accent); } .acts button[aria-pressed="true"]:not(#b-mute) { background: #2a2320; color: #fbf7ec; }
+/* 자석이 담긴 나무 상자 */
+.box { position: fixed; right: 24px; bottom: 12px; display: flex; padding: 5px; gap: 5px; background: #6d4522; border-radius: 5px; box-shadow: inset 0 2px 6px rgba(20, 8, 0, .6), 0 2px 0 #c99a62; } .box[hidden] { display: none; }
+.box button { width: 100px; height: 58px; padding: 2px 0 0; border: 0; border-radius: 3px; background: #8d5f33; color: #fff6e2; font-size: 13px; font-weight: 700; cursor: pointer; display: grid; justify-items: center; align-content: center; box-shadow: inset 0 1px 5px rgba(30, 12, 0, .5); touch-action: manipulation; } .box button:hover { background: #9a6b3c; } .box canvas { width: 56px; height: 32px; }
+#b-free { position: fixed; right: 24px; bottom: 18px; }
+.tag { position: fixed; z-index: 3; left: 0; top: 0; display: flex; gap: 5px; } .tag[hidden] { display: none; } .tag button { padding: 0 11px; min-height: 40px; font-size: 14px; }
+dialog { width: min(470px, calc(100vw - 24px)); max-height: 86dvh; overflow: auto; border: 0; background: var(--k-panel); color: var(--k-ink); padding: 26px; border-radius: 4px; box-shadow: 0 20px 60px rgba(30, 14, 0, .5); } dialog::backdrop { background: rgba(50, 28, 8, .5); } h2 { font: 400 26px "Song Myung", serif; } dialog p { font-size: 14px; line-height: 1.65; color: var(--k-dim); margin: 10px 0; }
+#list { list-style: none; padding: 0; margin: 12px 0; } #list li { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 8px 0; border-top: 1px solid var(--k-line); font-weight: 700; font-size: 16px; } #list small { grid-column: 1; font-weight: 400; color: var(--k-dim); font-size: 14px; } #list button { grid-column: 2; grid-row: 1 / 3; } #list .done > span::after { content: "맞췄음"; margin-left: 8px; font-size: 13px; color: var(--k-accent); }
+@media (max-width: 760px) {
+  .head { left: 12px; right: 12px; top: calc(9px + env(safe-area-inset-top, 0px)); gap: 10px; } h1 { font-size: 21px; white-space: nowrap; } #note { font-size: 13px; line-height: 1.35; }
+  .acts { left: 8px; right: 8px; top: calc(48px + env(safe-area-inset-top, 0px)); } .acts button { flex: 1; padding: 0 2px; font-size: 14px; }
+  .box { left: 8px; right: 8px; bottom: var(--k-dock); } .box button { flex: 1; width: auto; height: 56px; } #b-free { right: 8px; left: 8px; bottom: calc(var(--k-dock) + 8px); }
+}

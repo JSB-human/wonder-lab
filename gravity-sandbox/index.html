@@ -3,294 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>미니 태양계 중력 샌드박스 — 이상한 실험실</title>
-  <meta name="description" content="손가락으로 당겨 행성을 새총처럼 발사해 공전 궤도를 만들고 쌍성계·행성 충돌을 실험합니다.">
+  <title>중력 항해도 — 이상한 실험실</title>
+  <meta name="description" content="옛 해도 위에 별과 행성을 띄워 궤도를 만들고, 쌍둥이 별과 세 별의 춤을 지켜봅니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="미니 태양계 중력 샌드박스 — 이상한 실험실">
-  <meta property="og:description" content="손가락으로 당겨 행성을 새총처럼 발사해 공전 궤도를 만들고 쌍성계·행성 충돌을 실험합니다.">
-  <meta property="og:image" content="https://wonder-lab-mauve.vercel.app/og/gravity-sandbox.png">
+  <meta property="og:title" content="중력 항해도 — 이상한 실험실">
+  <meta property="og:description" content="옛 해도 위에 별과 행성을 띄워 궤도를 만들고, 쌍둥이 별과 세 별의 춤을 지켜봅니다.">
+  <meta property="og:image" content="https://lab.jsbean.art/og/gravity-sandbox.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:url" content="https://wonder-lab-mauve.vercel.app/gravity-sandbox/">
-  <link rel="canonical" href="https://wonder-lab-mauve.vercel.app/gravity-sandbox/">
+  <meta property="og:url" content="https://lab.jsbean.art/gravity-sandbox/">
+  <link rel="canonical" href="https://lab.jsbean.art/gravity-sandbox/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="미니 태양계 중력 샌드박스 — 이상한 실험실">
-  <meta name="twitter:description" content="손가락으로 당겨 행성을 새총처럼 발사해 공전 궤도를 만들고 쌍성계·행성 충돌을 실험합니다.">
-  <meta name="twitter:image" content="https://wonder-lab-mauve.vercel.app/og/gravity-sandbox.png">
+  <meta name="twitter:title" content="중력 항해도 — 이상한 실험실">
+  <meta name="twitter:description" content="옛 해도 위에 별과 행성을 띄워 궤도를 만들고, 쌍둥이 별과 세 별의 춤을 지켜봅니다.">
+  <meta name="twitter:image" content="https://lab.jsbean.art/og/gravity-sandbox.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#03050c; --panel:rgba(10,14,26,0.85); --border:rgba(148,163,184,0.22); --ink:#f4f7ff; --muted:#94a3b8; --gold:#fbbf24; --cyan:#38bdf8; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; user-select:none; }
-    canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; }
-    .hud { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
-    .box { pointer-events:auto; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:8px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .title { font-weight:900; font-size:0.92rem; }
-    .sub { font-size:0.74rem; color:var(--muted); }
-    .btn { min-height:34px; padding:0 11px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); font-weight:700; font-size:0.76rem; cursor:pointer; white-space:nowrap; }
-    .btn.is-on { background:var(--gold); border-color:var(--gold); color:#141004; }
-    .mono { font-family:"IBM Plex Mono",monospace; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-  <canvas id="c" aria-label="N-체 중력 궤도 샌드박스 캔버스"></canvas>
-  <header class="hud">
-    <div class="box">
-      <span class="title">미니 태양계 샌드박스</span>
-      <span class="sub">드래그해서 행성을 새총처럼 발사하세요</span>
-      <span class="mono sub" id="cnt" style="color:#fbbf24">천체 0개</span>
-    </div>
-    <div class="box">
-      <button class="btn is-on" type="button" data-mass="18">지구급</button>
-      <button class="btn" type="button" data-mass="120">목성급</button>
-      <button class="btn" type="button" data-mass="900">항성</button>
-      <button class="btn" type="button" id="btn-solar">태양계</button>
-      <button class="btn" type="button" id="btn-binary">쌍성계</button>
-      <button class="btn" type="button" id="btn-fig8">삼체 8자</button>
-      <button class="btn" type="button" id="btn-clear">초기화</button>
-    </div>
-  </header>
-
-  <script>
-    (() => {
-      const canvas = document.getElementById('c');
-      const ctx = canvas.getContext('2d');
-      const cntEl = document.getElementById('cnt');
-      let w = 0, h = 0;
-
-      const G = 0.55, SOFT = 140;
-    // 위쪽 버튼을 피해 궤도를 놓을 수 있는 반지름
-    const fit = () => Math.min(w / 2 - 14, h / 2 - 20, 325);
-      let bodies = [];
-      let sparks = [];
-      let spawnMass = 18;
-      let drag = null;
-
-      const COLORS = ['#38bdf8', '#34d399', '#f472b6', '#a78bfa', '#fb923c', '#facc15'];
-
-      function radiusOf(m) {
-        return Math.max(4, Math.min(26, Math.pow(m, 0.34) * 2.1));
-      }
-
-      function addBody(x, y, vx, vy, m, color) {
-        bodies.push({
-          x, y, vx, vy, m,
-          r: radiusOf(m),
-          color: color || (m >= 600 ? '#facc15' : COLORS[bodies.length % COLORS.length]),
-          trail: []
-        });
-      }
-
-      function loadSolar() {
-        bodies = [];
-        const cx = w / 2, cy = h / 2;
-        addBody(cx, cy, 0, 0, 1200, '#facc15');
-      const s = fit() / 325; // 휴대폰에서도 네 행성이 모두 화면 안에 들어오게
-      [
-        { d: 95, m: 12, c: '#38bdf8' },
-          { d: 155, m: 22, c: '#34d399' },
-          { d: 225, m: 55, c: '#fb923c' },
-          { d: 300, m: 18, c: '#a78bfa' }
-        ].forEach((q, idx) => {
-        const p = { ...q, d: q.d * s, m: q.m * Math.min(1, s) };
-        const v = Math.sqrt((G * 1200 * p.d * p.d) / (p.d * p.d + SOFT)) / Math.sqrt(p.d);
-          const ang = idx * 1.4;
-          addBody(cx + Math.cos(ang) * p.d, cy + Math.sin(ang) * p.d, -Math.sin(ang) * v, Math.cos(ang) * v, p.m, p.c);
-        });
-      }
-
-      function loadBinary() {
-        bodies = [];
-        const cx = w / 2, cy = h / 2, S = fit();
-      // 두 별 사이 거리의 약 2.5배보다 바깥이라야 행성이 두 별을 함께 안정적으로 돈다
-      const sep = S * 0.125, M = 420, D = 2 * sep;
-      const v = Math.sqrt((G * M * sep) / (D * D + SOFT));
-      addBody(cx - sep, cy, 0, -v, M, '#facc15');
-      addBody(cx + sep, cy, 0, v, M, '#38bdf8');
-      [[0.65, '#f472b6', 1], [0.95, '#34d399', -1]].forEach(([k, col, side]) => {
-        const r = S * k, vp = Math.sqrt((G * 2 * M * r * r) / (r * r + SOFT) / r);
-        addBody(cx + side * r, cy, 0, side * vp, 0.3, col);
-      });
-      }
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth; h = window.innerHeight;
-        canvas.width = w * dpr; canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (bodies.length === 0) loadSolar();
-      }
-      window.addEventListener('resize', resize);
-      resize();
-
-      canvas.addEventListener('pointerdown', (e) => {
-        canvas.setPointerCapture?.(e.pointerId);
-        drag = { sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY };
-      });
-      canvas.addEventListener('pointermove', (e) => {
-        if (!drag) return;
-        drag.cx = e.clientX; drag.cy = e.clientY;
-      });
-      window.addEventListener('pointercancel', () => { drag = null; });
-    window.addEventListener('pointerup', () => {
-        if (!drag) return;
-        const vx = (drag.sx - drag.cx) * 0.032;
-        const vy = (drag.sy - drag.cy) * 0.032;
-        addBody(drag.sx, drag.sy, vx, vy, spawnMass);
-        drag = null;
-      });
-
-      document.querySelectorAll('[data-mass]').forEach((b) => {
-        b.addEventListener('click', () => {
-          spawnMass = Number(b.dataset.mass);
-          document.querySelectorAll('[data-mass]').forEach((x) => x.classList.toggle('is-on', x === b));
-        });
-      });
-      function loadFig8() {
-        bodies = [];
-        const cx = w / 2, cy = h / 2, sc = Math.min(135, fit() * 0.85);
-        const m = 260;
-        const vScale = Math.sqrt((G * m) / sc);
-        addBody(cx - 0.97000436 * sc, cy + 0.24308753 * sc, 0.46620368 * vScale, 0.43236573 * vScale, m, '#38bdf8');
-        addBody(cx + 0.97000436 * sc, cy - 0.24308753 * sc, 0.46620368 * vScale, 0.43236573 * vScale, m, '#f472b6');
-        addBody(cx, cy, -0.93240737 * vScale, -0.86473146 * vScale, m, '#fbbf24');
-      }
-
-      document.getElementById('btn-solar').addEventListener('click', loadSolar);
-      document.getElementById('btn-binary').addEventListener('click', loadBinary);
-      document.getElementById('btn-fig8').addEventListener('click', loadFig8);
-      document.getElementById('btn-clear').addEventListener('click', () => { bodies = []; sparks = []; });
-
-      // 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
-    let nextTs = 0;
-    const due = (ts) => {
-      if (ts < nextTs - 2) return false;
-      nextTs = Math.max(nextTs + 1000 / 60, ts);
-      return true;
-    };
-    function tick(ts) {
-      if (!due(ts)) { requestAnimationFrame(tick); return; }
-        ctx.fillStyle = '#03050c';
-        ctx.fillRect(0, 0, w, h);
-
-        // 화면에서 한참 벗어난 천체는 정리한다
-      const far = Math.max(w, h) * 4;
-      bodies = bodies.filter((b) => Math.hypot(b.x - w / 2, b.y - h / 2) < far);
-
-      // N-body gravity + inelastic merge collisions
-        for (let i = 0; i < bodies.length; i++) {
-          for (let j = i + 1; j < bodies.length; j++) {
-            const a = bodies[i], b = bodies[j];
-            if (!a || !b) continue;
-            const dx = b.x - a.x, dy = b.y - a.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < a.r + b.r) {
-              // Merge into heavier body
-              const totalM = a.m + b.m;
-              const big = a.m >= b.m ? a : b;
-              big.vx = (a.vx * a.m + b.vx * b.m) / totalM;
-              big.vy = (a.vy * a.m + b.vy * b.m) / totalM;
-              big.x = (a.x * a.m + b.x * b.m) / totalM;
-              big.y = (a.y * a.m + b.y * b.m) / totalM;
-              big.m = totalM;
-              big.r = radiusOf(totalM);
-              if (totalM >= 600) big.color = '#facc15';
-              for (let s = 0; s < 14; s++) {
-                const sa = Math.random() * Math.PI * 2, sp = 1 + Math.random() * 3.5;
-                sparks.push({ x: big.x, y: big.y, vx: Math.cos(sa) * sp, vy: Math.sin(sa) * sp, a: 1, col: '#fbbf24' });
-              }
-              bodies.splice(big === a ? j : i, 1);
-              j--;
-              continue;
-            }
-            const f = (G * a.m * b.m) / (dist * dist + 140);
-            const fx = (f * dx) / dist;
-            const fy = (f * dy) / dist;
-            a.vx += fx / a.m; a.vy += fy / a.m;
-            b.vx -= fx / b.m; b.vy -= fy / b.m;
-          }
-        }
-
-        // Update positions & draw
-        for (const b of bodies) {
-          b.x += b.vx; b.y += b.vy;
-          b.trail.push([b.x, b.y]);
-          if (b.trail.length > 90) b.trail.shift();
-
-          if (b.trail.length > 2) {
-            ctx.strokeStyle = b.color;
-            ctx.globalAlpha = 0.36;
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            b.trail.forEach(([tx, ty], idx) => {
-              if (idx === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
-            });
-            ctx.stroke();
-            ctx.globalAlpha = 1;
-          }
-
-          // Luminous halo for stars
-          if (b.m >= 600) {
-            const g = ctx.createRadialGradient(b.x, b.y, b.r * 0.4, b.x, b.y, b.r * 2.8);
-            g.addColorStop(0, b.color);
-            g.addColorStop(1, 'rgba(250,204,21,0)');
-            ctx.fillStyle = g;
-            ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 2.8, 0, Math.PI * 2); ctx.fill();
-          }
-
-          ctx.fillStyle = b.color;
-          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-        }
-
-        // Collision sparks
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const sp = sparks[i];
-          sp.x += sp.vx; sp.y += sp.vy; sp.a -= 0.03;
-          if (sp.a <= 0) { sparks.splice(i, 1); continue; }
-          ctx.save(); ctx.globalAlpha = sp.a; ctx.fillStyle = sp.col;
-          ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        }
-
-        // Slingshot launch + 70-step predicted trajectory preview!
-        if (drag) {
-          let px = drag.sx, py = drag.sy;
-          let pvx = (drag.sx - drag.cx) * 0.032, pvy = (drag.sy - drag.cy) * 0.032;
-          ctx.strokeStyle = 'rgba(56,189,248,0.55)';
-          ctx.lineWidth = 1.6;
-          ctx.setLineDash([4, 5]);
-          ctx.beginPath();
-          ctx.moveTo(px, py);
-          for (let step = 0; step < 70; step++) {
-            for (const b of bodies) {
-              const dx = b.x - px, dy = b.y - py;
-              const d = Math.hypot(dx, dy);
-              const f = (G * b.m) / (d * d + 140);
-              pvx += (f * dx) / Math.max(1, d);
-              pvy += (f * dy) / Math.max(1, d);
-            }
-            px += pvx; py += pvy;
-            ctx.lineTo(px, py);
-          }
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.fillStyle = '#38bdf8';
-          ctx.beginPath(); ctx.arc(drag.sx, drag.sy, radiusOf(spawnMass), 0, Math.PI * 2); ctx.fill();
-        }
-
-        cntEl.textContent = `천체 ${bodies.length}개`;
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+<body class="k-stage">
+<canvas id="c" class="k-fill" tabindex="0" role="application" aria-label="중력 항해도. 빈 곳을 누르면 둥근 궤도로 천체가 놓이고, 끌었다 놓으면 새총처럼 날아갑니다."></canvas>
+  <header class="head"><h1>중력 항해도</h1><p id="year" class="k-num">0.0년째</p></header>
+  <div class="task" id="task" role="status"></div>
+  <nav class="acts"><button type="button" id="b-task" aria-haspopup="dialog">항해 과제</button><button type="button" id="b-map" aria-expanded="false" aria-controls="maps">다른 해도</button><button type="button" id="b-pause">멈추기</button><button type="button" id="b-fast" aria-pressed="false">빨리</button><button type="button" id="b-mute">소리</button></nav>
+  <div class="maps" id="maps" hidden>
+    <button type="button" data-map="solar">태양 둘레<small>실제 거리와 속도의 네 행성</small></button><button type="button" data-map="binary">쌍둥이 별<small>두 별을 함께 도는 행성</small></button><button type="button" data-map="eight">여덟 팔 자<small>2000년에 증명된 세 별의 춤</small></button><button type="button" data-map="trojan">앞서가는 소행성<small>거대 행성의 앞뒤 60°</small></button><button type="button" data-map="empty">빈 해도<small>별 하나 없는 바다</small></button>
+  </div>
+  <div class="dock2"><div class="kinds" id="kinds" role="group" aria-label="놓을 천체"></div></div>
+  <div class="tag" id="tag" hidden></div>
+  <dialog id="tasks" aria-labelledby="tasks-h"><h2 id="tasks-h">항해 과제</h2><ol id="task-list"></ol><p>거리는 천문단위, 질량은 태양을 1로 둔 실제 뉴턴 중력입니다. 크기만 보이도록 키웠고, 그래서 충돌은 실제보다 잦습니다.</p><button type="button" id="tasks-x">접어 두기</button></dialog>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

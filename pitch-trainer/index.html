@@ -1,164 +1,56 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>절대음감 & 화음 트레이너 Pro — 이상한 실험실</title>
-  <meta name="description" content="합성한 음을 듣고 계이름(도~높은 도)을 맞추는 청음 퀴즈와 자유 건반 트레이너.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>피아노 학원 청음 연습실 — 이상한 실험실</title>
+  <meta name="description" content="피아노 소리를 듣고 음, 음정, 화음을 맞힙니다. 자주 틀리는 소리를 더 자주 들려주고, 익힌 만큼 진도 카드의 포도알이 채워집니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="절대음감 &amp; 화음 트레이너 Pro — 이상한 실험실">
-  <meta property="og:description" content="합성한 음을 듣고 계이름(도~높은 도)을 맞추는 청음 퀴즈와 자유 건반 트레이너.">
-  <meta property="og:image" content="https://wonder-lab-mauve.vercel.app/og/pitch-trainer.png">
+  <meta property="og:title" content="피아노 학원 청음 연습실 — 이상한 실험실">
+  <meta property="og:description" content="피아노 소리를 듣고 음, 음정, 화음을 맞힙니다. 자주 틀리는 소리를 더 자주 들려주고, 익힌 만큼 진도 카드의 포도알이 채워집니다.">
+  <meta property="og:image" content="https://lab.jsbean.art/og/pitch-trainer.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:url" content="https://wonder-lab-mauve.vercel.app/pitch-trainer/">
-  <link rel="canonical" href="https://wonder-lab-mauve.vercel.app/pitch-trainer/">
+  <meta property="og:url" content="https://lab.jsbean.art/pitch-trainer/">
+  <link rel="canonical" href="https://lab.jsbean.art/pitch-trainer/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="절대음감 &amp; 화음 트레이너 Pro — 이상한 실험실">
-  <meta name="twitter:description" content="합성한 음을 듣고 계이름(도~높은 도)을 맞추는 청음 퀴즈와 자유 건반 트레이너.">
-  <meta name="twitter:image" content="https://wonder-lab-mauve.vercel.app/og/pitch-trainer.png">
+  <meta name="twitter:title" content="피아노 학원 청음 연습실 — 이상한 실험실">
+  <meta name="twitter:description" content="피아노 소리를 듣고 음, 음정, 화음을 맞힙니다. 자주 틀리는 소리를 더 자주 들려주고, 익힌 만큼 진도 카드의 포도알이 채워집니다.">
+  <meta name="twitter:image" content="https://lab.jsbean.art/og/pitch-trainer.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 14px 86px}
-  h1{font-size:22px;font-weight:900;text-align:center}
-  .sub{font-size:12px;color:#94a3b8;margin-top:4px;text-align:center}
-  .modes{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;justify-content:center}
-  .modes button{background:#121b2e;color:#cbd5e1;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer}
-  .modes button.on{background:#6366f1;color:#fff;border-color:#818cf8}
-  .stats{display:flex;gap:10px;margin:14px 0;font-family:"IBM Plex Mono",monospace;font-size:13px}
-  .pill{background:#121b2e;border:1px solid rgba(255,255,255,.12);padding:7px 12px;border-radius:999px}
-  .play-box{width:min(420px,92vw);background:#0f172a;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px;text-align:center;margin-bottom:14px}
-  .play-btn{background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;border:none;border-radius:999px;padding:13px 30px;font:900 16px "Noto Sans KR",sans-serif;cursor:pointer;box-shadow:0 8px 26px rgba(129,140,248,.4)}
-  .msg{margin-top:10px;font-size:14px;font-weight:700;min-height:22px;color:#93c5fd}
-  .keys{width:min(440px,94vw);display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  .key{background:#152038;color:#f8fafc;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:15px 8px;font:900 15px "Noto Sans KR",sans-serif;cursor:pointer;transition:.12s}
-  .key span{display:block;font:600 11px "IBM Plex Mono",monospace;color:#94a3b8;margin-top:2px}
-  .key.ok{background:#22c55e;color:#052e16;border-color:#86efac}
-  .key.bad{background:#f43f5e;color:#fff;border-color:#fda4af}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;800&family=Hi+Melody&family=Gowun+Dodum&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<h1>절대음감 & 화음 트레이너 Pro</h1>
-<p class="sub">단음 계이름 퀴즈 · 메이저/마이너 화음 퀴즈 · 자유 건반 모드</p>
-<div class="modes">
-  <button data-m="note" class="on">🎵 단음 퀴즈</button>
-  <button data-m="chord">🎹 화음 퀴즈</button>
-  <button data-m="free">✨ 자유 건반</button>
-</div>
-<div class="stats">
-  <span class="pill">연속 <strong id="str">0</strong></span>
-  <span class="pill">정확도 <strong id="acc">0%</strong></span>
-  <span class="pill">최고 <strong id="best">0</strong></span>
-</div>
-<div class="play-box">
-  <button class="play-btn" id="b-hear">🔊 문제 듣기</button>
-  <p class="msg" id="msg" aria-live="polite">버튼을 눌러 첫 번째 음을 들어보세요</p>
-</div>
-<div class="keys" id="keys"></div>
-<script>
-const NOTES = [
-  { ko:'도', en:'C4', f:261.63 }, { ko:'레', en:'D4', f:293.66 }, { ko:'미', en:'E4', f:329.63 }, { ko:'파', en:'F4', f:349.23 },
-  { ko:'솔', en:'G4', f:392.00 }, { ko:'라', en:'A4', f:440.00 }, { ko:'시', en:'B4', f:493.88 }, { ko:'높은 도', en:'C5', f:523.25 }
-];
-const CHORDS = [
-  { ko:'메이저 (장3화음)', en:'Major · 밝음', semi:[0,4,7] },
-  { ko:'마이너 (단3화음)', en:'Minor · 서정', semi:[0,3,7] },
-  { ko:'도미넌트 7th', en:'Dom7 · 블루지', semi:[0,4,7,10] },
-  { ko:'디미니시드', en:'Dim · 긴장감', semi:[0,3,6] }
-];
-let ac = null, mode = 'note', target = Math.floor(Math.random() * 8), root = 261.63, heard = false, lock = false, round = 0, streak = 0, total = 0, hits = 0;
-let best = Number(localStorage.getItem('wl_pitch_best') || 0);
-document.getElementById('best').textContent = best;
-
-function playFreq(freq, delay = 0) {
-  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-  if (ac.state === 'suspended') ac.resume();
-  const now = ac.currentTime + delay;
-  const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain();
-  o1.type = 'triangle'; o1.frequency.value = freq;
-  o2.type = 'sine'; o2.frequency.value = freq * 2;
-  g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.2, now + 0.02); g.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
-  o1.connect(g); o2.connect(g); g.connect(ac.destination);
-  o1.start(now); o2.start(now); o1.stop(now + 0.9); o2.stop(now + 0.9);
-}
-function playTarget() {
-  if (mode === 'chord') {
-
-    CHORDS[target].semi.forEach((s, i) => playFreq(root * Math.pow(2, s / 12), i * 0.04));
-  } else playFreq(NOTES[target].f);
-}
-
-// 새 문제를 낸다. 밑음은 문제마다 한 번만 정해 다시 들어도 같은 소리가 난다
-function nextQuestion() {
-  target = Math.floor(Math.random() * (mode === 'chord' ? CHORDS.length : NOTES.length));
-  root = 261.63 * Math.pow(2, Math.floor(Math.random() * 5) / 12);
-  lock = false; round++;
-}
-nextQuestion();
-
-function buildKeys() {
-  const keysEl = document.getElementById('keys');
-  keysEl.innerHTML = '';
-  const list = mode === 'chord' ? CHORDS : NOTES;
-  keysEl.style.gridTemplateColumns = mode === 'chord' ? 'repeat(2,1fr)' : 'repeat(4,1fr)';
-  list.forEach((item, i) => {
-    const b = document.createElement('button');
-    b.className = 'key'; b.innerHTML = `${item.ko}<span>${item.en}</span>`;
-    b.onclick = () => {
-      if (mode === 'free') { playFreq(item.f); document.getElementById('msg').textContent = `자유 연주: ${item.ko} (${item.en})`; return; }
-      if (lock) return;
-      if (!heard) { document.getElementById('msg').textContent = '먼저 문제를 들어 보세요'; return; }
-      lock = true;
-      const my = round;
-      if (mode === 'note') playFreq(item.f);
-      total++;
-      if (i === target) {
-        hits++; streak++;
-        if (streak > best) {
-          best = streak; localStorage.setItem('wl_pitch_best', best);
-          window.WonderLab?.record({ streak: best }, (p, n) => n.streak > (p.streak || 0));
-        }
-        b.classList.add('ok');
-        document.getElementById('msg').textContent = `정답! ${item.ko} — 다음 문제예요`;
-        setTimeout(() => { b.classList.remove('ok'); if (my === round) { nextQuestion(); playTarget(); } }, 800);
-      } else {
-        streak = 0; b.classList.add('bad');
-        document.getElementById('msg').textContent = `아쉬워요! 정답은 ${list[target].ko}였습니다`;
-        // 정답 소리를 다시 들려주고 새 문제로 넘어간다
-        const right = keysEl.children[target];
-        right.classList.add('ok');
-        setTimeout(() => { if (my === round) playTarget(); }, 700);
-        setTimeout(() => { b.classList.remove('bad'); right.classList.remove('ok'); if (my === round) { nextQuestion(); playTarget(); document.getElementById('msg').textContent = '새 문제예요. 무엇일까요?'; } }, 2100);
-      }
-      document.getElementById('str').textContent = streak;
-      document.getElementById('best').textContent = best;
-      document.getElementById('acc').textContent = `${Math.round((hits / total) * 100)}%`;
-    };
-    keysEl.appendChild(b);
-  });
-}
-
-document.querySelectorAll('[data-m]').forEach((b) => {
-  b.onclick = () => {
-    mode = b.dataset.m;
-    document.querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('on', x === b));
-    nextQuestion(); heard = false; streak = 0;
-    document.getElementById('str').textContent = 0;
-    document.getElementById('b-hear').hidden = mode === 'free';
-    buildKeys();
-    document.getElementById('msg').textContent = mode === 'free' ? '자유 건반 모드: 음정을 익혀보세요' : '문제 듣기 버튼을 눌러주세요';
-  };
-});
-document.getElementById('b-hear').onclick = () => { if (lock) return; heard = true; playTarget(); document.getElementById('msg').textContent = mode === 'chord' ? '어떤 화음일까요?' : '어떤 계이름일까요?'; };
-buildKeys();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+  <main class="studio">
+    <header class="top">
+      <h1>청음 연습실</h1>
+      <div class="top__b"><button class="k-btn" id="b-card" type="button" aria-expanded="false">진도 카드</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div>
+    </header>
+    <section class="stand">
+      <article class="page" id="page">
+        <div class="tabs" role="radiogroup" aria-label="연습 종류" id="tabs">
+          <button type="button" role="radio" data-m="note">단음</button><button type="button" role="radio" data-m="iv">음정</button><button type="button" role="radio" data-m="chord">화음</button><button type="button" role="radio" data-m="free">자유 연주</button>
+        </div>
+        <canvas id="staff" role="img" aria-label="오선지"></canvas>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <div class="go"><button class="k-btn k-btn--go" id="b-hear" type="button">첫 문제 듣기</button><button class="k-btn" id="b-ref" type="button" aria-pressed="true">기준음 도 먼저 듣기</button></div>
+        <div class="ans" id="ans"></div>
+        <div class="tally"><div id="circles" aria-label="오늘 연습 열 번"></div><p class="k-num">연속 <b id="s-now">0</b> · 최고 <b id="s-best">0</b></p></div>
+      </article>
+      <aside class="card" id="card" aria-label="진도 카드"><div class="card__h"><h2>진도 카드</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div><div id="grapes"></div></aside>
+    </section>
+    <section class="piano" id="piano" aria-label="피아노 건반"></section>
+  </main>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

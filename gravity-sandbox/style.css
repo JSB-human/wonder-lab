@@ -1,0 +1,36 @@
+:root {
+  --k-bg: #dcc79c; --k-ink: #3b2614; --k-dim: #6b4c2e; --k-line: rgba(59, 38, 20, .45); --k-panel: #efe0bd; --k-accent: #9c2f1c; --k-on-accent: #fbf1d8;
+  --k-radius: 2px; --k-font: "Nanum Myeongjo", "Noto Serif KR", serif;
+}
+body { -webkit-user-select: none; user-select: none; }
+#c { cursor: crosshair; outline-offset: -4px; }
+.head { position: fixed; left: 58px; top: 48px; pointer-events: none; text-align: center; padding: 12px 24px 12px; background: rgba(240, 226, 192, .82); border: 1.5px solid var(--k-ink); outline: 1px solid var(--k-line); outline-offset: 3px; }
+h1 { font-size: 25px; font-weight: 800; letter-spacing: .04em; line-height: 1.2; }
+.head p { font-size: 16px; color: var(--k-dim); }
+.task { position: fixed; left: 50%; top: 50px; transform: translateX(-50%); font: 400 26px/1.15 "Nanum Pen Script", cursive; text-align: center; pointer-events: none; color: var(--k-accent); max-width: 400px; word-break: keep-all; }
+.task b { display: block; font-weight: 400; color: var(--k-ink); font-size: 22px; }
+.acts { position: fixed; right: 56px; top: 48px; display: flex; }
+.acts button, dialog button { min-height: 42px; padding: 0 14px; border: 1.5px solid var(--k-ink); margin-left: -1.5px; background: rgba(240, 226, 192, .92); font-weight: 700; font-size: 15px; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.acts button:hover, dialog button:hover { background: #faf0d6; } .acts button[aria-pressed="true"]:not(#b-mute), .acts button[aria-expanded="true"] { background: var(--k-ink); color: #f3e6c4; }
+.maps { position: fixed; z-index: 4; right: 56px; top: 98px; width: 250px; background: var(--k-panel); border: 1.5px solid var(--k-ink); padding: 5px; box-shadow: 0 12px 28px rgba(60, 35, 10, .35); }
+.maps button { display: block; width: 100%; padding: 9px 12px; min-height: 46px; border: 0; background: none; text-align: left; font-weight: 700; font-size: 16px; cursor: pointer; } .maps button:hover { background: #e2cd9d; }
+.maps small { display: block; font-weight: 400; font-size: 13px; color: var(--k-dim); }
+.dock2 { position: fixed; z-index: 2; right: 56px; bottom: 44px; }
+.kinds { display: flex; background: rgba(240, 226, 192, .92); border: 1.5px solid var(--k-ink); }
+.kinds button { width: 84px; padding: 4px 2px 8px; border: 0; border-left: 1px solid var(--k-line); background: none; font-weight: 700; font-size: 14px; cursor: pointer; display: grid; justify-items: center; gap: 1px; touch-action: manipulation; } .kinds button:first-child { border: 0; }
+.kinds canvas { width: 44px; height: 44px; } .kinds button[aria-pressed="true"] { background: #3b2614; color: #f3e6c4; } .kinds button[aria-pressed="true"] canvas { background: #efe0bd; border-radius: 50%; } .kinds canvas { margin: 3px 0; }
+.tag { position: fixed; z-index: 3; width: 218px; padding: 12px 14px; background: #f7ebcb; border: 1.5px solid var(--k-ink); font-size: 14px; line-height: 1.55; box-shadow: 3px 4px 0 rgba(60, 35, 10, .25); }
+.tag b { font: 400 25px/1.1 "Nanum Pen Script", cursive; display: block; } .tag div { display: flex; gap: 6px; margin-top: 8px; } .tag button { flex: 1; min-height: 38px; border: 1px solid var(--k-ink); background: none; cursor: pointer; font-size: 14px; font-weight: 700; }
+dialog { width: min(560px, calc(100vw - 24px)); max-height: 84dvh; overflow: auto; background: #f1e3bf; color: var(--k-ink); border: 2px solid var(--k-ink); padding: 26px 30px; } dialog::backdrop { background: rgba(50, 30, 10, .5); }
+h2 { font-size: 24px; font-weight: 800; } dialog > p { font-size: 14px; line-height: 1.7; color: var(--k-dim); margin: 14px 0; }
+#task-list { list-style: none; padding: 0; margin: 12px 0 0; } #task-list li { border-top: 1px solid var(--k-line); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 14px; padding: 12px 0; } #task-list b { font-size: 17px; font-weight: 800; } #task-list span { grid-column: 1; font-size: 14px; color: var(--k-dim); } #task-list button { grid-column: 2; grid-row: 1 / 3; margin: 0; }
+#task-list .done b::after { content: " 해냄"; color: var(--k-accent); font: 400 22px "Nanum Pen Script", cursive; }
+@media (min-width: 901px) and (max-width: 1240px) { .task { top: 104px; } }
+@media (max-width: 900px) {
+  .head { left: 24px; top: calc(24px + env(safe-area-inset-top, 0px)); padding: 7px 12px; display: flex; gap: 10px; align-items: baseline; } h1 { font-size: 18px; } .head p { font-size: 14px; }
+  .acts { left: 22px; right: 22px; top: calc(74px + env(safe-area-inset-top, 0px)); } .acts button { flex: 1; padding: 0 2px; font-size: 13px; }
+  .task { top: calc(122px + env(safe-area-inset-top, 0px)); max-width: 86vw; width: 86vw; font-size: 22px; } .task b { font-size: 19px; }
+  .maps { right: 22px; top: calc(120px + env(safe-area-inset-top, 0px)); }
+  .dock2 { left: 20px; right: 20px; bottom: calc(var(--k-dock) + 12px); } .kinds button { flex: 1; width: auto; font-size: 13px; padding-bottom: 6px; } .kinds canvas { width: 36px; height: 36px; }
+  dialog { padding: 20px; }
+}

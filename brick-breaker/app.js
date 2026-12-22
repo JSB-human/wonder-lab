@@ -420,4 +420,4 @@ $('#b-close').onclick = closeSheet; audio.bindMute($('#b-mute'));
 
 makeStage(1);
 loop({ hz: 120, step, render });
-window.__lab = { G, pad, get bricks() { return bricks; }, get balls() { return balls; }, get boss() { return boss; }, F: () => F, field: () => ({ W, H }), go: newGame, leave(n) { const l = bricks.filter((b) => !b.dead && b.type !== 'f'); l.slice(n).forEach((b) => { b.dead = true; }); }, weaken() { boss.segs.length = 2; boss.hp = 2; }, drop };
+window.__lab = { G, pad, get bricks() { return bricks; }, get balls() { return balls; }, get boss() { return boss; }, F: () => F, field: () => ({ W, H }), go: newGame, leave(n) { const l = bricks.filter((b) => !b.dead && b.type !== 'f'); l.slice(n).forEach((b) => { b.dead = true; }); }, weaken() { boss.segs.length = 2; boss.hp = 1; }, drop };

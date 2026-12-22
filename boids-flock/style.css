@@ -2,6 +2,7 @@
   --k-bg: #3a2440; --k-ink: #fff1e2; --k-dim: #f0cdb8; --k-line: rgba(255, 225, 200, .34); --k-panel: rgba(40, 20, 36, .72);
   --k-accent: #ffb066; --k-on-accent: #2a1024; --k-radius: 999px; --k-font: "Gothic A1", "Noto Sans KR", sans-serif;
 }
+body { -webkit-user-select: none; user-select: none; }
 #c { cursor: crosshair; outline-offset: -4px; }
 .head { position: fixed; left: 40px; top: 34px; pointer-events: none; text-shadow: 0 1px 14px rgba(40, 10, 30, .55); }
 h1 { font: 400 38px/1.15 "Song Myung", serif; letter-spacing: -.01em; }
@@ -19,7 +20,7 @@ h1 { font: 400 38px/1.15 "Song Myung", serif; letter-spacing: -.01em; }
 @media (max-width: 720px) {
   .head { left: 20px; top: calc(18px + env(safe-area-inset-top, 0px)); } h1 { font-size: 29px; } .head p { font-size: 14px; margin-top: 4px; }
   .hint { font-size: 19px; top: 24%; }
-  .bar { left: 10px; right: 10px; bottom: var(--k-dock); justify-content: space-between; gap: 5px; }
-  .bar .k-btn { padding: 0 12px; } .seg button { padding: 0 11px; }
+  .bar { left: 10px; right: 10px; bottom: var(--k-dock); display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.05fr) minmax(0, .85fr); gap: 6px; }
+  .bar .k-btn, .seg button { min-width: 0; padding: 0; font-size: 13px; letter-spacing: -.03em; white-space: nowrap; } .seg button { flex: 1; }
   .rule { left: 10px; right: 10px; width: auto; bottom: calc(var(--k-dock) + 54px); padding: 16px; gap: 6px; }
 }

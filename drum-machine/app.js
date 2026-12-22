@@ -150,7 +150,7 @@ const pct = (v) => `${Math.round(v * 100)}`;
 const masterKnobs = [
   knob('빠르기', () => (st.bpm - 60) / 120, (v) => { st.bpm = Math.round(60 + v * 120); }, () => `${st.bpm}`, { reset: 0.33 }),
   knob('스윙', () => st.swing, (v) => { st.swing = v; }, () => `${Math.round(50 + st.swing * 20)}%`, { reset: 0 }),
-  knob('필터', () => (st.filter + 1) / 2, (v) => { st.filter = v * 2 - 1; applyFx(); }, () => (Math.abs(st.filter) < 0.03 ? '열림' : st.filter < 0 ? '낮은 음만' : '높은 음만'), { big: true, bi: true }),
+  knob('필터', () => (st.filter + 1) / 2, (v) => { st.filter = v * 2 - 1; applyFx(); }, () => (Math.abs(st.filter) < 0.03 ? '열림' : `${st.filter < 0 ? '어둡게' : '얇게'} ${Math.round(Math.abs(st.filter) * 100)}`), { big: true, bi: true }),
   knob('거칠기', () => st.drive, (v) => { st.drive = v; applyFx(); }, () => pct(st.drive), { reset: 0.25 })
 ];
 $('#master').append(...masterKnobs);

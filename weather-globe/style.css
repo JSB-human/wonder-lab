@@ -29,3 +29,4 @@ h1 { font: 400 30px/1.2 "Song Myung", serif; }
 }
 body.day header, body.day .time { color: #38200f; text-shadow: 0 0 10px rgba(255, 244, 226, .7); }
 body.day #hint { color: #4e3019; }
+@media (max-width: 860px) and (max-height: 700px) { #hint { display: none; } }
