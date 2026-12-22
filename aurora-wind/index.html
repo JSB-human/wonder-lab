@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>태양풍 오로라 생성기 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#020612;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
+  canvas{width:100%;height:100%;display:block;touch-action:none}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .card{pointer-events:auto;background:rgba(5,12,24,.8);backdrop-filter:blur(10px);border:1px solid rgba(52,211,153,.25);border-radius:14px;padding:10px 14px}
+  h1{font-size:17px;font-weight:900;color:#6ee7b7}
+  .sub{font-size:11px;color:#cbd5e1}
+  .btns{pointer-events:auto;display:flex;gap:6px}
+  button{background:rgba(16,28,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="card"><h1>태양풍 오로라 생성기</h1><p class="sub">밤하늘을 문질러 태양풍 오로라 커튼을 직접 흔들어보세요</p></div>
+  <div class="btns">
+    <button id="b-pal">색상: 에메랄드</button>
+    <button id="b-kp">지자기: Kp 7</button>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, t = 0, mx = 0.5, my = 0.4, pal = 0, kp = 1, stars = [];
+const PALS = [['에메랄드','#10b981','#38bdf8','#a855f7'], ['자홍 폭풍','#ec4899','#8b5cf6','#38bdf8'], ['극지 골드','#34d399','#fbbf24','#f43f5e']];
+
+function resize() {
+  W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
+  stars = Array.from({ length: 180 }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.72, r: Math.random() * 1.4 + 0.3 }));
+}
+cv.addEventListener('pointermove', (e) => { mx = e.clientX / W; my = e.clientY / H; });
+cv.addEventListener('pointerdown', (e) => { mx = e.clientX / W; my = e.clientY / H; });
+
+function loop() {
+  t += 0.015 * kp;
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#020612'); bg.addColorStop(0.75, '#071b2e'); bg.addColorStop(1, '#030812');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  for (const s of stars) ctx.fillRect(s.x, s.y, s.r, s.r);
+
+  const p = PALS[pal];
+  for (let band = 0; band < 3; band++) {
+    for (let x = 0; x < W; x += 6) {
+      const nx = x / W;
+      const wave = Math.sin(nx * 5 + t + band * 1.4 + mx * 3) * 65 + Math.cos(nx * 11 - t * 1.3 + band) * 28;
+      const baseY = H * (0.24 + band * 0.1 + (my - 0.5) * 0.18) + wave;
+      const h = 110 + Math.sin(nx * 7 + t) * 45;
+      const gr = ctx.createLinearGradient(0, baseY - h, 0, baseY + 40);
+      gr.addColorStop(0, 'rgba(0,0,0,0)');
+      gr.addColorStop(0.55, p[band + 1] + '55');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gr;
+      ctx.fillRect(x, baseY - h, 7, h + 40);
+    }
+  }
+  // Mountain silhouette
+  ctx.fillStyle = '#030711';
+  ctx.beginPath(); ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 40) ctx.lineTo(x, H * 0.82 + Math.sin(x * 0.012) * 26 + Math.cos(x * 0.03) * 14);
+  ctx.lineTo(W, H); ctx.fill();
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('b-pal').onclick = (e) => { pal = (pal + 1) % PALS.length; e.currentTarget.textContent = '색상: ' + PALS[pal][0]; };
+document.getElementById('b-kp').onclick = (e) => { kp = kp === 1 ? 2.2 : kp === 2.2 ? 0.5 : 1; e.currentTarget.textContent = '지자기: ' + (kp === 2.2 ? 'Kp 9' : kp === 1 ? 'Kp 7' : 'Kp 4'); };
+window.addEventListener('resize', resize);
+resize(); loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

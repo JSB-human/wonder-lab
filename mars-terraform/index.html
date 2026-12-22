@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>화성 테라포밍 시뮬레이터 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#050712;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
+  h1{font-size:21px;font-weight:900;text-align:center}
+  .sub{font-size:12px;color:#94a3b8;margin-top:4px;margin-bottom:14px;text-align:center}
+  canvas{width:min(320px,84vw);height:min(320px,84vw);border-radius:50%;box-shadow:0 0 60px rgba(249,115,22,.2)}
+  .card{width:min(440px,94vw);background:#0e1526;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;margin-top:16px}
+  .row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:12px}
+  .row span{width:78px;color:#cbd5e1}
+  .row input{flex:1;accent-color:#38bdf8}
+  .row strong{width:44px;text-align:right;font-family:"IBM Plex Mono",monospace}
+  .stat{margin-top:10px;padding:10px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12px;color:#fde68a;text-align:center;font-weight:700}
+</style>
+</head>
+<body>
+<h1>화성 테라포밍 시뮬레이터</h1>
+<p class="sub">온도·바다·산소·식생을 높여 붉은 화성을 제2의 푸른 지구로 바꿔보세요</p>
+<canvas id="cv" width="340" height="340"></canvas>
+<div class="card">
+  <div class="row"><span>🌡️ 온실가스</span><input id="r-atmo" type="range" min="0" max="100" value="15"><strong id="v-atmo">15%</strong></div>
+  <div class="row"><span>🌊 해양 수위</span><input id="r-sea" type="range" min="0" max="100" value="10"><strong id="v-sea">10%</strong></div>
+  <div class="row"><span>🌿 식생 번식</span><input id="r-bio" type="range" min="0" max="100" value="0"><strong id="v-bio">0%</strong></div>
+  <div class="stat" id="stat">현재 상태: 영하 63°C 불모의 붉은 사막</div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const atmoEl = document.getElementById('r-atmo'), seaEl = document.getElementById('r-sea'), bioEl = document.getElementById('r-bio');
+let rot = 0;
+
+function draw() {
+  rot += 0.008;
+  const atmo = Number(atmoEl.value), sea = Number(seaEl.value), bio = Number(bioEl.value);
+  document.getElementById('v-atmo').textContent = atmo + '%';
+  document.getElementById('v-sea').textContent = sea + '%';
+  document.getElementById('v-bio').textContent = bio + '%';
+
+  const temp = Math.round(-63 + atmo * 0.78);
+  const score = Math.round((atmo + sea + bio) / 3);
+  document.getElementById('stat').textContent =
+    score >= 85 ? `🌍 테라포밍 완료! 평균 ${temp}°C · 인류 거주 가능` :
+    score >= 50 ? `🌱 초기 생태계 형성 중 · 평균 ${temp}°C · 강우 시작` :
+    score >= 25 ? `💧 극지방 빙하 해빙 중 · 평균 ${temp}°C` :
+    `🔴 불모의 붉은 화성 · 평균 ${temp}°C`;
+
+  const W = cv.width, H = cv.height, cx = W / 2, cy = H / 2, R = 152;
+  ctx.clearRect(0, 0, W, H);
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+
+  // Base terrain color interpolating red Mars -> green Earth
+  const g = ctx.createRadialGradient(cx - 45, cy - 45, 20, cx, cy, R);
+  g.addColorStop(0, `rgb(${Math.round(215 - bio * 1.4)}, ${Math.round(92 + bio * 0.85)}, ${Math.round(52 + bio * 0.3)})`);
+  g.addColorStop(1, `rgb(${Math.round(115 - bio * 0.7)}, ${Math.round(40 + bio * 0.55)}, ${Math.round(25 + bio * 0.25)})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // Oceans
+  if (sea > 2) {
+    ctx.fillStyle = `rgba(37, 99, 235, ${Math.min(0.88, sea / 95)})`;
+    for (let i = 0; i < 6; i++) {
+      const a = rot + i * 1.1;
+      ctx.beginPath();
+      ctx.ellipse(cx + Math.cos(a) * 62, cy + Math.sin(i * 2) * 58, 30 + sea * 0.75, 22 + sea * 0.5, i, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Clouds
+  if (atmo > 18) {
+    ctx.fillStyle = `rgba(255,255,255,${(atmo - 18) / 140})`;
+    for (let i = 0; i < 8; i++) {
+      const x = ((i * 55 + rot * 180) % (W + 100)) - 50;
+      ctx.beginPath(); ctx.ellipse(x, 60 + (i % 5) * 54, 48, 13, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Polar ice caps
+  ctx.fillStyle = `rgba(241,245,249,${Math.max(0.18, 0.9 - atmo * 0.006)})`;
+  ctx.beginPath(); ctx.ellipse(cx, cy - R + 8, 66, 20, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Atmosphere rim glow
+  const rim = ctx.createRadialGradient(cx, cy, R * 0.82, cx, cy, R);
+  rim.addColorStop(0, 'rgba(56,189,248,0)');
+  rim.addColorStop(1, `rgba(56,189,248,${atmo / 120})`);
+  ctx.fillStyle = rim; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

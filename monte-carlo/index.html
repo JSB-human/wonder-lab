@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>몬테카를로 π(파이) 추정기 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
+  h1{font-size:21px;font-weight:900}
+  .sub{font-size:12px;color:#94a3b8;margin:4px 0 12px;text-align:center}
+  .pi{font:700 28px "IBM Plex Mono",monospace;color:#38bdf8;margin-bottom:8px}
+  canvas{width:min(340px,88vw);aspect-ratio:1/1;background:#0d1426;border:1px solid rgba(255,255,255,.16);border-radius:14px}
+  .bar{display:flex;gap:8px;margin-top:12px}
+  button{background:#152038;color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 14px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
+  button.on{background:#38bdf8;color:#061222}
+</style>
+</head>
+<body>
+<h1>몬테카를로 π(파이) 추정기</h1>
+<p class="sub">정사각형 안에 무작위 다트를 던져 원 내부 비율 × 4로 원주율(3.14159...)을 구합니다</p>
+<div class="pi" id="pi">π ≈ 0.00000</div>
+<canvas id="cv" width="360" height="360"></canvas>
+<p style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#94a3b8;margin-top:8px" id="cnt">총 0개 · 원 내부 0개</p>
+<div class="bar">
+  <button id="b-run" class="on">⏸ 일시정지</button>
+  <button id="b-1k">+1,000 다트</button>
+  <button id="b-reset">↺ 초기화</button>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let total = 0, inside = 0, running = true;
+
+function clear() {
+  total = 0; inside = 0;
+  ctx.fillStyle = '#0d1426'; ctx.fillRect(0, 0, 360, 360);
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(180, 180, 180, 0, Math.PI * 2); ctx.stroke();
+}
+function drop(n) {
+  for (let i = 0; i < n; i++) {
+    const x = Math.random() * 2 - 1, y = Math.random() * 2 - 1;
+    const hit = x * x + y * y <= 1;
+    total++; if (hit) inside++;
+    ctx.fillStyle = hit ? '#38bdf8' : '#f43f5e';
+    ctx.fillRect((x + 1) * 180, (y + 1) * 180, 2, 2);
+  }
+  const est = (4 * inside / total).toFixed(5);
+  document.getElementById('pi').textContent = `π ≈ ${est}`;
+  document.getElementById('cnt').textContent = `총 ${total.toLocaleString()}개 · 원 내부 ${inside.toLocaleString()}개 (오차 ${Math.abs(Math.PI - est).toFixed(5)})`;
+}
+function loop() { if (running && total < 40000) drop(25); requestAnimationFrame(loop); }
+
+document.getElementById('b-run').onclick = (e) => { running = !running; e.currentTarget.textContent = running ? '⏸ 일시정지' : '▶ 재개'; };
+document.getElementById('b-1k').onclick = () => drop(1000);
+document.getElementById('b-reset').onclick = clear;
+clear(); loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>지진파(P파·S파) 전파 실험실 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#060a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+  canvas{flex:1;width:100%;display:block;touch-action:none;cursor:crosshair}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .card{pointer-events:auto;background:rgba(10,16,30,.86);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
+  h1{font-size:17px;font-weight:900}
+  .sub{font-size:11px;color:#94a3b8}
+  button{pointer-events:auto;background:#f43f5e;color:#fff;border:none;border-radius:10px;padding:8px 13px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="card"><h1>지진파(P파·S파) 전파 실험실</h1><p class="sub" id="st">지도 위를 탭해 진앙을 만드세요 · 빠른 P파(파랑) 뒤로 파괴적인 S파(빨강)가 전파됩니다</p></div>
+  <button id="b-mag">규모: M 6.5</button>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, quakes = [], mag = 6.5, trace = new Array(160).fill(0);
+
+function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+cv.addEventListener('pointerdown', (e) => { quakes.push({ x: e.clientX, y: e.clientY, p: 0, s: 0, m: mag }); });
+
+function loop() {
+  ctx.fillStyle = '#060a14'; ctx.fillRect(0, 0, W, H);
+  // Subtle map grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  const sx = W * 0.5, sy = H * 0.5;
+  let vib = 0;
+  for (let i = quakes.length - 1; i >= 0; i--) {
+    const q = quakes[i];
+    q.p += 5.5; q.s += 3.1;
+    const a = Math.max(0, 1 - q.s / Math.max(W, H));
+    ctx.strokeStyle = `rgba(56,189,248,${a * 0.8})`; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(q.x, q.y, q.p, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = `rgba(244,63,94,${a})`; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(q.x, q.y, q.s, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(q.x, q.y, 5, 0, Math.PI * 2); ctx.fill();
+
+    const d = Math.hypot(sx - q.x, sy - q.y);
+    if (Math.abs(d - q.p) < 20) vib += (Math.random() - 0.5) * q.m * 2.2;
+    if (Math.abs(d - q.s) < 28) vib += (Math.random() - 0.5) * q.m * 6.5;
+    if (a <= 0) quakes.splice(i, 1);
+  }
+
+  // Seismograph station at center
+  ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(sx, sy, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#cbd5e1'; ctx.font = '700 11px "Noto Sans KR",sans-serif'; ctx.fillText('서울 관측소', sx + 10, sy + 4);
+
+  // Live seismogram bar at bottom right
+  trace.push(vib); trace.shift();
+  const gx = W - 220, gy = H - 110;
+  ctx.fillStyle = 'rgba(10,16,30,0.88)'; ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(gx - 10, gy - 42, 210, 84, 12); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  trace.forEach((v, i) => { const x = gx + (i / trace.length) * 190, y = gy + Math.max(-34, Math.min(34, v)); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+  ctx.stroke();
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('b-mag').onclick = (e) => { mag = mag === 6.5 ? 8.2 : mag === 8.2 ? 4.5 : 6.5; e.currentTarget.textContent = `규모: M ${mag}`; };
+window.addEventListener('resize', resize);
+resize(); quakes.push({ x: W * 0.25, y: H * 0.4, p: 0, s: 0, m: 6.5 }); loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

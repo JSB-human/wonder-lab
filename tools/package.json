@@ -6,6 +6,10 @@
     "og": "node og.mjs"
   },
   "devDependencies": {
-    "@resvg/resvg-js": "^2.6.2"
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0"
   }
 }

@@ -25,246 +25,32 @@
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#050811; --panel:rgba(11,16,28,0.85); --border:rgba(148,163,184,0.22); --ink:#f4f7ff; --muted:#94a3b8; --cyan:#38bdf8; --coral:#ff5a36; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; user-select:none; }
-    canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; }
-    .hud { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
-    .box { pointer-events:auto; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:8px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .title { font-weight:900; font-size:0.92rem; }
-    .sub { font-size:0.74rem; color:var(--muted); }
-    .btn { min-height:34px; padding:0 11px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); font-weight:700; font-size:0.76rem; cursor:pointer; white-space:nowrap; }
-    .btn.is-food { background:var(--cyan); border-color:var(--cyan); color:#04131d; }
-    .btn.is-pred { background:var(--coral); border-color:var(--coral); color:#fff; }
-    .sliders { position:fixed; right:12px; bottom:12px; z-index:10; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:10px 12px; display:grid; gap:6px; width:min(240px, calc(100% - 130px)); font-size:0.74rem; color:var(--muted); }
-    .s-row { display:flex; align-items:center; gap:8px; }
-    .s-row span { width:44px; flex-shrink:0; }
-    .s-row input { flex:1; min-width:0; accent-color:var(--cyan); }
-    @media (max-width:720px) { .sliders { left:12px; width:auto; bottom:calc(66px + env(safe-area-inset-bottom,0px)); } }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Song+Myung&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-  <canvas id="c" aria-label="210마리 새 떼 군집 AI 시뮬레이션"></canvas>
-  <header class="hud">
-    <div class="box">
-      <span class="title">새 떼 군집 AI (Boids)</span>
-      <span class="sub">화면을 터치·드래그해 새 떼를 조종해 보세요</span>
-    </div>
-    <div class="box">
-      <button class="btn is-pred" type="button" id="btn-mode">포인터: 포식자</button>
-      <button class="btn" type="button" id="btn-hawk">AI 매 소환</button>
-      <button class="btn" type="button" id="btn-color">색상: 심해</button>
-      <button class="btn" type="button" id="btn-trail">잔상 켜기</button>
-    </div>
+<body class="k-stage">
+<canvas id="c" class="k-fill" tabindex="0" role="application" aria-label="해질녘 물 위를 나는 새 떼. 하늘을 누르면 매가 덮칩니다. 화살표로 자리를 옮기고 스페이스를 누르고 있어도 됩니다."></canvas>
+  <header class="head">
+    <h1>가창오리 군무</h1>
+    <p id="state" role="status">한 무리로 날고 있습니다.</p>
   </header>
-
-  <aside class="sliders" aria-label="군집 규칙 조절">
-    <label class="s-row"><span>분리</span><input id="s-sep" type="range" min="0" max="3" step="0.1" value="1.5"></label>
-    <label class="s-row"><span>정렬</span><input id="s-ali" type="range" min="0" max="3" step="0.1" value="1.1"></label>
-    <label class="s-row"><span>응집</span><input id="s-coh" type="range" min="0" max="3" step="0.1" value="0.9"></label>
-  </aside>
-
-  <script>
-    (() => {
-      const canvas = document.getElementById('c');
-      const ctx = canvas.getContext('2d');
-      let w = 0, h = 0;
-      const COUNT = 210;
-      const boids = [];
-
-      let mode = 'predator'; // 'predator' | 'food'
-      let trails = false;
-      let hawkOn = false;
-      let colorIdx = 0;
-      const COLOR_BASES = [
-        { name: '심해', base: 185, span: 45 },
-        { name: '석양', base: 18, span: 40 },
-        { name: '네온', base: 285, span: 55 }
-      ];
-      const hawk = { x: w * 0.5, y: h * 0.5, vx: 3.2, vy: 1.8 };
-      let ptr = { active: false, x: 0, y: 0 };
-
-      const sSep = document.getElementById('s-sep');
-      const sAli = document.getElementById('s-ali');
-      const sCoh = document.getElementById('s-coh');
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth; h = window.innerHeight;
-        canvas.width = w * dpr; canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      window.addEventListener('resize', resize);
-      resize();
-
-      for (let i = 0; i < COUNT; i++) {
-        const a = Math.random() * Math.PI * 2;
-        boids.push({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          vx: Math.cos(a) * 2.6,
-          vy: Math.sin(a) * 2.6,
-          hue: 185 + Math.random() * 45
-        });
-      }
-
-      const modeBtn = document.getElementById('btn-mode');
-      modeBtn.addEventListener('click', () => {
-        mode = mode === 'predator' ? 'food' : 'predator';
-        modeBtn.className = `btn ${mode === 'predator' ? 'is-pred' : 'is-food'}`;
-        modeBtn.textContent = mode === 'predator' ? '포인터: 포식자' : '포인터: 먹이';
-      });
-      const hawkBtn = document.getElementById('btn-hawk');
-      hawkBtn.addEventListener('click', () => {
-        hawkOn = !hawkOn;
-      if (hawkOn) { hawk.x = 0; hawk.y = h * 0.5; hawk.vx = 3.2; hawk.vy = 1.8; }
-        hawkBtn.classList.toggle('is-pred', hawkOn);
-        hawkBtn.textContent = hawkOn ? 'AI 매 제거' : 'AI 매 소환';
-      });
-      const colBtn = document.getElementById('btn-color');
-      colBtn.addEventListener('click', () => {
-        colorIdx = (colorIdx + 1) % COLOR_BASES.length;
-        colBtn.textContent = `색상: ${COLOR_BASES[colorIdx].name}`;
-        boids.forEach((b) => { b.hue = COLOR_BASES[colorIdx].base + Math.random() * COLOR_BASES[colorIdx].span; });
-      });
-      const trailBtn = document.getElementById('btn-trail');
-      trailBtn.addEventListener('click', () => {
-        trails = !trails;
-        trailBtn.textContent = trails ? '잔상 끄기' : '잔상 켜기';
-      });
-
-      canvas.addEventListener('pointerdown', (e) => { ptr = { active: true, x: e.clientX, y: e.clientY }; });
-      canvas.addEventListener('pointermove', (e) => { ptr = { active: true, x: e.clientX, y: e.clientY }; });
-      window.addEventListener('pointerup', () => { ptr.active = false; });
-    window.addEventListener('pointercancel', () => { ptr.active = false; });
-      canvas.addEventListener('pointerleave', () => { ptr.active = false; });
-
-      // 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
-    let nextTs = 0;
-    const due = (ts) => {
-      if (ts < nextTs - 2) return false;
-      nextTs = Math.max(nextTs + 1000 / 60, ts);
-      return true;
-    };
-    function tick(ts) {
-      if (!due(ts)) { requestAnimationFrame(tick); return; }
-        ctx.fillStyle = trails ? 'rgba(5, 8, 17, 0.14)' : '#050811';
-        ctx.fillRect(0, 0, w, h);
-
-        const wSep = Number(sSep.value);
-        const wAli = Number(sAli.value);
-        const wCoh = Number(sCoh.value);
-        const maxSpd = 3.8;
-        const perc = 58;
-
-        for (let i = 0; i < COUNT; i++) {
-          const b = boids[i];
-          let sx = 0, sy = 0, ax = 0, ay = 0, cx = 0, cy = 0, n = 0;
-
-          for (let j = 0; j < COUNT; j++) {
-            if (i === j) continue;
-            const o = boids[j];
-            const dx = b.x - o.x, dy = b.y - o.y;
-            const d2 = dx * dx + dy * dy;
-            if (d2 > 0 && d2 < perc * perc) {
-              n++;
-              ax += o.vx; ay += o.vy;
-              cx += o.x; cy += o.y;
-              if (d2 < 24 * 24) {
-                const d = Math.sqrt(d2);
-                sx += dx / d; sy += dy / d;
-              }
-            }
-          }
-
-          if (n > 0) {
-            ax /= n; ay /= n;
-            cx = (cx / n - b.x) * 0.012;
-            cy = (cy / n - b.y) * 0.012;
-            b.vx += sx * 0.12 * wSep + (ax - b.vx) * 0.04 * wAli + cx * wCoh;
-            b.vy += sy * 0.12 * wSep + (ay - b.vy) * 0.04 * wAli + cy * wCoh;
-          }
-
-          if (ptr.active) {
-          const dx = b.x - ptr.x, dy = b.y - ptr.y;
-            const d = Math.hypot(dx, dy);
-            if (d > 1 && d < 170) {
-              const f = (1 - d / 170) * (mode === 'predator' ? 0.85 : -0.38);
-              b.vx += (dx / d) * f;
-              b.vy += (dy / d) * f;
-            }
-          }
-
-          if (hawkOn) {
-            const dx = b.x - hawk.x, dy = b.y - hawk.y;
-            const d = Math.hypot(dx, dy);
-            if (d > 1 && d < 145) {
-              const f = (1 - d / 145) * 1.1;
-              b.vx += (dx / d) * f;
-              b.vy += (dy / d) * f;
-            }
-          }
-
-          const spd = Math.hypot(b.vx, b.vy);
-          if (spd > maxSpd) { b.vx = (b.vx / spd) * maxSpd; b.vy = (b.vy / spd) * maxSpd; }
-          if (spd < 1.6) { b.vx = (b.vx / (spd || 1)) * 1.6; b.vy = (b.vy / (spd || 1)) * 1.6; }
-
-          b.x += b.vx; b.y += b.vy;
-          if (b.x < 0) b.x += w; if (b.x > w) b.x -= w;
-          if (b.y < 0) b.y += h; if (b.y > h) b.y -= h;
-
-          // Draw sleek glowing arrow boid
-          const ang = Math.atan2(b.vy, b.vx);
-          ctx.save();
-          ctx.translate(b.x, b.y);
-          ctx.rotate(ang);
-          ctx.fillStyle = `hsl(${b.hue}, 90%, 68%)`;
-          ctx.beginPath();
-          ctx.moveTo(8, 0);
-          ctx.lineTo(-5, 3.8);
-          ctx.lineTo(-2.5, 0);
-          ctx.lineTo(-5, -3.8);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-
-        if (hawkOn) {
-          // 매는 가장 가까운 새를 쫓는다 (프레임당 한 번)
-          let prey = boids[0], best = Infinity;
-        for (const b of boids) {
-          const d2 = (b.x - hawk.x) ** 2 + (b.y - hawk.y) ** 2;
-          if (d2 < best) { best = d2; prey = b; }
-        }
-        const pd = Math.sqrt(best) || 1;
-        hawk.vx += ((prey.x - hawk.x) / pd) * 0.16;
-        hawk.vy += ((prey.y - hawk.y) / pd) * 0.16;
-          const hs = Math.hypot(hawk.vx, hawk.vy);
-          if (hs > 4.6) { hawk.vx = (hawk.vx / hs) * 4.6; hawk.vy = (hawk.vy / hs) * 4.6; }
-          hawk.x = (hawk.x + hawk.vx + w) % w;
-          hawk.y = (hawk.y + hawk.vy + h) % h;
-          const ha = Math.atan2(hawk.vy, hawk.vx);
-          ctx.save();
-          ctx.translate(hawk.x, hawk.y);
-          ctx.rotate(ha);
-          ctx.fillStyle = '#ff5a36';
-          ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-9, 8); ctx.lineTo(-4, 0); ctx.lineTo(-9, -8); ctx.closePath(); ctx.fill();
-          ctx.restore();
-        }
-
-        if (ptr.active) {
-          ctx.strokeStyle = mode === 'predator' ? 'rgba(255,90,54,0.65)' : 'rgba(56,189,248,0.65)';
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(ptr.x, ptr.y, 18, 0, Math.PI * 2); ctx.stroke();
-        }
-
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+  <p class="hint" id="hint">하늘을 눌러 보세요. 매가 그리로 덮칩니다.</p>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="손짓"><button type="button" data-tool="hawk" aria-pressed="true">매 부르기</button><button type="button" data-tool="lead" aria-pressed="false">이끌기</button></div>
+    <button class="k-btn" type="button" id="b-land">물에 앉히기</button>
+    <button class="k-btn" type="button" id="b-rule" aria-expanded="false" aria-controls="rule">세 규칙</button>
+  </div>
+  <section class="rule" id="rule" hidden aria-label="무리의 규칙">
+    <p>대장은 없습니다. 새마다 가까운 이웃 몇 마리만 보고 세 가지를 지킵니다.</p>
+    <label><b>거리 두기</b><span>너무 가까우면 비켜난다</span><input id="s-sep" type="range" min="0" max="2.5" step="0.05" value="1"></label>
+    <label><b>방향 맞추기</b><span>이웃과 같은 쪽으로 난다</span><input id="s-ali" type="range" min="0" max="2.5" step="0.05" value="1"></label>
+    <label><b>모이기</b><span>이웃의 가운데로 다가간다</span><input id="s-coh" type="range" min="0" max="2.5" step="0.05" value="1"></label>
+    <label><b>해</b><span>노을에서 밤으로</span><input id="s-sun" type="range" min="0" max="1" step="0.01" value="0"></label>
+    <div class="k-row"><button class="k-btn" type="button" id="b-def">처음 값으로</button><button class="k-btn" type="button" id="b-mute">소리</button><button class="k-btn" type="button" id="rule-x">닫기</button></div>
+    <small>흩어지지 않도록 무리 전체를 물 위로 붙드는 약한 힘을 더했습니다.</small>
+  </section>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

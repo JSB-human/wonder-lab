@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>풍동 공기역학 실험실 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#050914;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
+  canvas{width:100%;height:100%;display:block;touch-action:none}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .card{pointer-events:auto;background:rgba(9,14,28,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
+  h1{font-size:17px;font-weight:900}
+  .sub{font-size:11px;color:#94a3b8}
+  .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
+  button{background:rgba(18,26,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
+  button.on{background:#38bdf8;color:#061222;border-color:#7dd3fc}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="card"><h1>풍동 공기역학 실험실</h1><p class="sub">장애물을 드래그하거나 형태를 바꿔 공기 유선(Streamline)과 와류를 관찰하세요</p></div>
+  <div class="btns">
+    <button id="b-shape" class="on">형태: 원기둥</button>
+    <button id="b-spd">풍속: 보통</button>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, ox = 0, oy = 0, shape = 0, windSpd = 5, drag = false, pts = [];
+const SHAPES = ['원기둥', '비행기 날개', '사각 벽'];
+
+function resize() {
+  W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
+  ox = W * 0.42; oy = H * 0.5;
+  pts = Array.from({ length: 420 }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: windSpd, vy: 0 }));
+}
+cv.addEventListener('pointerdown', (e) => { drag = true; ox = e.clientX; oy = e.clientY; });
+cv.addEventListener('pointermove', (e) => { if (drag) { ox = e.clientX; oy = e.clientY; } });
+cv.addEventListener('pointerup', () => { drag = false; });
+
+function loop() {
+  ctx.fillStyle = 'rgba(5,9,20,0.24)'; ctx.fillRect(0, 0, W, H);
+  for (const p of pts) {
+    const dx = p.x - ox, dy = p.y - oy, d = Math.hypot(dx, dy);
+    const rad = shape === 1 ? 58 : 48;
+    if (d < rad + 36) {
+      const push = (rad + 36 - d) * 0.14;
+      p.vy += (dy >= 0 ? 1 : -1) * push * (shape === 1 ? 0.65 : 1.1);
+      if (shape === 2 && d < rad) p.vx *= 0.6;
+    } else if (dx > 0 && dx < 220 && Math.abs(dy) < rad * 1.1) {
+      p.vy += Math.sin(p.x * 0.06 + performance.now() * 0.01) * (shape === 1 ? 0.15 : 0.6);
+    }
+    p.vx += (windSpd - p.vx) * 0.08;
+    p.vy *= 0.93;
+    const px = p.x, py = p.y;
+    p.x += p.vx; p.y += p.vy;
+    if (p.x > W + 10) { p.x = -5; p.y = Math.random() * H; p.vx = windSpd; p.vy = 0; }
+    const turb = Math.min(1, Math.abs(p.vy) / 5);
+    ctx.strokeStyle = `hsl(${195 - turb * 160}, 95%, 64%)`; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(p.x, p.y); ctx.stroke();
+  }
+
+  ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+  if (shape === 0) { ctx.beginPath(); ctx.arc(ox, oy, 44, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  else if (shape === 1) { ctx.beginPath(); ctx.ellipse(ox, oy, 72, 22, -0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.roundRect(ox - 24, oy - 52, 48, 104, 6); ctx.fill(); ctx.stroke(); }
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('b-shape').onclick = (e) => { shape = (shape + 1) % SHAPES.length; e.currentTarget.textContent = '형태: ' + SHAPES[shape]; };
+document.getElementById('b-spd').onclick = (e) => { windSpd = windSpd === 5 ? 9 : windSpd === 9 ? 3 : 5; e.currentTarget.textContent = '풍속: ' + (windSpd === 9 ? '초강풍' : windSpd === 5 ? '보통' : '미풍'); };
+window.addEventListener('resize', resize);
+resize(); loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>네온 당구 물리 테이블 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#050a0e;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 10px 80px}
+  .hud{width:min(560px,96vw);display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px}
+  canvas{width:min(560px,96vw);aspect-ratio:16/9;background:#082f23;border:8px solid #1e293b;border-radius:18px;touch-action:none;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+  button{background:#10b981;color:#042f2e;border:none;border-radius:10px;padding:7px 14px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
+</style>
+</head>
+<body>
+<div class="hud">
+  <span><strong>네온 당구</strong> · 흰 공을 뒤로 당겨 샷!</span>
+  <span>포켓: <strong id="pk">0</strong> / 6</span>
+  <button id="b-reset">↺ 새 랙</button>
+</div>
+<canvas id="cv" width="640" height="360"></canvas>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height, R = 11;
+const POCKETS = [[14,14],[W/2,10],[W-14,14],[14,H-14],[W/2,H-10],[W-14,H-14]];
+let balls = [], pocketed = 0, aiming = false, aimX = 0, aimY = 0;
+
+function reset() {
+  pocketed = 0; document.getElementById('pk').textContent = 0;
+  balls = [{ x: 150, y: H / 2, vx: 0, vy: 0, c: '#ffffff', cue: true }];
+  const cols = ['#f43f5e','#f97316','#fbbf24','#22c55e','#38bdf8','#a855f7'];
+  let k = 0;
+  for (let row = 0; row < 3; row++) for (let i = 0; i <= row; i++) {
+    balls.push({ x: 430 + row * 22, y: H / 2 + (i - row / 2) * 24, vx: 0, vy: 0, c: cols[k++ % cols.length] });
+  }
+}
+
+function getXY(e) { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; }
+cv.addEventListener('pointerdown', (e) => { aiming = true; cv.setPointerCapture(e.pointerId); [aimX, aimY] = getXY(e); });
+cv.addEventListener('pointermove', (e) => { if (aiming) [aimX, aimY] = getXY(e); });
+cv.addEventListener('pointerup', () => {
+  if (!aiming) return; aiming = false;
+  const cue = balls[0];
+  const dx = cue.x - aimX, dy = cue.y - aimY;
+  cue.vx = Math.max(-18, Math.min(18, dx * 0.14));
+  cue.vy = Math.max(-18, Math.min(18, dy * 0.14));
+});
+
+function loop() {
+  ctx.fillStyle = '#082f23'; ctx.fillRect(0, 0, W, H);
+  // Pockets
+  ctx.fillStyle = '#020617';
+  for (const [px, py] of POCKETS) { ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.fill(); }
+
+  for (let i = balls.length - 1; i >= 0; i--) {
+    const b = balls[i];
+    b.x += b.vx; b.y += b.vy; b.vx *= 0.986; b.vy *= 0.986;
+    if (Math.hypot(b.vx, b.vy) < 0.05) { b.vx = 0; b.vy = 0; }
+    if (b.x < R) { b.x = R; b.vx *= -0.9; } if (b.x > W - R) { b.x = W - R; b.vx *= -0.9; }
+    if (b.y < R) { b.y = R; b.vy *= -0.9; } if (b.y > H - R) { b.y = H - R; b.vy *= -0.9; }
+    if (POCKETS.some(([px, py]) => Math.hypot(b.x - px, b.y - py) < 17)) {
+      if (b.cue) { b.x = 150; b.y = H / 2; b.vx = 0; b.vy = 0; }
+      else { balls.splice(i, 1); pocketed++; document.getElementById('pk').textContent = pocketed; }
+    }
+  }
+  for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+    const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    if (d > 0 && d < R * 2) {
+      const nx = dx / d, ny = dy / d, ov = (R * 2 - d) / 2;
+      a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+      const p = (a.vx * nx + a.vy * ny) - (b.vx * nx + b.vy * ny);
+      if (p > 0) { a.vx -= p * nx; a.vy -= p * ny; b.vx += p * nx; b.vy += p * ny; }
+    }
+  }
+  if (aiming) {
+    const cue = balls[0];
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cue.x, cue.y); ctx.lineTo(cue.x + (cue.x - aimX) * 1.4, cue.y + (cue.y - aimY) * 1.4); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  for (const b of balls) {
+    ctx.fillStyle = b.c; ctx.shadowColor = b.c; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+  }
+  requestAnimationFrame(loop);
+}
+document.getElementById('b-reset').onclick = reset;
+reset(); loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

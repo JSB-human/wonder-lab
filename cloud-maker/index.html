@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>뭉게구름 & 날씨 생성기 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#0c4a6e;color:#fff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
+  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .card{pointer-events:auto;background:rgba(15,23,42,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 14px}
+  h1{font-size:17px;font-weight:900}
+  .sub{font-size:11px;color:#e2e8f0}
+  .btns{pointer-events:auto;display:flex;gap:6px}
+  button{background:rgba(15,23,42,.8);color:#fff;border:1px solid rgba(255,255,255,.24);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="card"><h1>뭉게구름 & 날씨 생성기</h1><p class="sub">하늘을 문질러 푹신한 뭉게구름을 직접 그려 띄워보세요</p></div>
+  <div class="btns">
+    <button id="b-sky">☀️ 푸른 하늘</button>
+    <button id="b-clear">🗑 하늘 비우기</button>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, puffs = [], down = false, sky = 0;
+const SKIES = [['☀️ 푸른 하늘','#0284c7','#bae6fd'],['🌅 분홍 노을','#7e22ce','#fda4af'],['🌙 달밤','#0f172a','#334155']];
+
+function addPuff(x, y) {
+  for (let i = 0; i < 4; i++) {
+    puffs.push({ x: x + (Math.random() - 0.5) * 44, y: y + (Math.random() - 0.5) * 24, r: 22 + Math.random() * 28, sp: 0.25 + Math.random() * 0.45 });
+  }
+  if (puffs.length > 220) puffs.splice(0, 4);
+}
+cv.addEventListener('pointerdown', (e) => { down = true; addPuff(e.clientX, e.clientY); });
+cv.addEventListener('pointermove', (e) => { if (down) addPuff(e.clientX, e.clientY); });
+cv.addEventListener('pointerup', () => { down = false; });
+
+function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+function loop() {
+  const s = SKIES[sky];
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, s[1]); g.addColorStop(1, s[2]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  for (const p of puffs) {
+    p.x += p.sp; if (p.x - p.r > W) p.x = -p.r;
+    const cg = ctx.createRadialGradient(p.x - p.r * 0.2, p.y - p.r * 0.2, 4, p.x, p.y, p.r);
+    cg.addColorStop(0, sky === 2 ? 'rgba(226,232,240,0.65)' : 'rgba(255,255,255,0.88)');
+    cg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+  }
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('b-sky').onclick = (e) => { sky = (sky + 1) % SKIES.length; e.currentTarget.textContent = SKIES[sky][0]; };
+document.getElementById('b-clear').onclick = () => { puffs = []; };
+window.addEventListener('resize', resize);
+resize(); addPuff(W * 0.35, H * 0.4); addPuff(W * 0.65, H * 0.48); loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

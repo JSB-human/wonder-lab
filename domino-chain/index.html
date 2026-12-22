@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>네온 도미노 연쇄 반응 Pro — 이상한 실험실</title>
+<title>네온 도미노 연쇄 반응 — 이상한 실험실</title>
   <meta name="description" content="직접 경로를 그려 도미노를 세우고 한 번에 찰칵찰칵 쓰러뜨리는 무지개 연쇄 반응 시뮬레이터.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -23,150 +23,32 @@
   <meta name="twitter:description" content="직접 경로를 그려 도미노를 세우고 한 번에 찰칵찰칵 쓰러뜨리는 무지개 연쇄 반응 시뮬레이터.">
   <meta name="twitter:image" content="https://wonder-lab-mauve.vercel.app/og/domino-chain.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#060914;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
-  .card{pointer-events:auto;background:rgba(9,14,28,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900}
-  .sub{font-size:11px;color:#94a3b8}
-  .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
-  button{background:rgba(18,26,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 10px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-  button.go{background:#f97316;border-color:#fb923c;color:#fff}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/kit.css">
+<link rel="stylesheet" href="./style.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
-<div class="hud">
-  <div class="card">
-    <h1>네온 도미노 연쇄 반응 Pro</h1>
-    <p class="sub" id="stat">도미노 0개 · 쓰러짐 0개</p>
-  </div>
-  <div class="btns">
-    <button id="b-topple" class="go">👉 밀기!</button>
-    <button id="b-pre">🌀 프리셋: 소용돌이</button>
-    <button id="b-stand">↺ 다시 세우기</button>
-    <button id="b-clear">🗑 비우기</button>
-  </div>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, doms = [], drawing = false, lastPt = null, fallen = 0, presetIdx = 0, ac = null;
-const PRESETS = ['소용돌이', '하트 웨이브', '갈래길 트리'];
-
-function clickSound(i) {
-  try {
-    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'triangle'; o.frequency.value = 300 + (i % 28) * 26;
-    g.gain.setValueAtTime(0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.045);
-    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.045);
-  } catch {}
-}
-
-function updateStat() { document.getElementById('stat').textContent = `도미노 ${doms.length}개 · 쓰러짐 ${fallen}개 · 선을 그어 세우고 톡 눌러 밀기`; }
-function resize() { const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth; H = window.innerHeight;
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-function addDomino(x, y, ang) { doms.push({ x, y, ang, state: 0, prog: 0, hue: (doms.length * 6) % 360, idx: doms.length }); }
-
-function buildPreset(idx) {
-  doms = []; fallen = 0;
-  const cx = W / 2, cy = H / 2;
-  if (idx === 0) {
-    let px = null, py = null;
-    for (let a = 0.6; a < 22; a += 0.12) {
-      const r = a * (Math.min(W, H) * 0.017), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
-      if (px !== null && Math.hypot(x - px, y - py) >= 21) { addDomino(x, y, Math.atan2(y - py, x - px)); px = x; py = y; }
-      else if (px === null) { px = x; py = y; }
-    }
-  } else if (idx === 1) {
-    let px = null, py = null;
-    const sc = Math.min(W, H) * 0.018;
-    for (let t = 0; t < Math.PI * 2; t += 0.04) {
-      const x = cx + 16 * Math.pow(Math.sin(t), 3) * sc;
-      const y = cy - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * sc;
-      if (px !== null && Math.hypot(x - px, y - py) >= 20) { addDomino(x, y, Math.atan2(y - py, x - px)); px = x; py = y; }
-      else if (px === null) { px = x; py = y; }
-    }
-  } else {
-    // Branching tree
-    function line(x1, y1, x2, y2) {
-      const d = Math.hypot(x2 - x1, y2 - y1), steps = Math.floor(d / 22), ang = Math.atan2(y2 - y1, x2 - x1);
-      for (let i = 0; i <= steps; i++) addDomino(x1 + (x2 - x1) * (i / steps), y1 + (y2 - y1) * (i / steps), ang);
-    }
-    line(cx, H * 0.82, cx, H * 0.56);
-    line(cx, H * 0.56, cx - 120, H * 0.38); line(cx, H * 0.56, cx + 120, H * 0.38);
-    line(cx - 120, H * 0.38, cx - 190, H * 0.22); line(cx - 120, H * 0.38, cx - 50, H * 0.22);
-    line(cx + 120, H * 0.38, cx + 50, H * 0.22); line(cx + 120, H * 0.38, cx + 190, H * 0.22);
-  }
-  updateStat();
-}
-
-let downAt = null;
-cv.addEventListener('pointerdown', (e) => { drawing = true; downAt = { x: e.clientX, y: e.clientY, n: doms.length }; lastPt = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', (e) => {
-  if (!drawing || !lastPt) return;
-  const dx = e.clientX - lastPt.x, dy = e.clientY - lastPt.y;
-  // 빠르게 그어도 사이가 벌어지지 않게 일정한 간격으로 세운다
-  const d = Math.hypot(dx, dy);
-  for (let k = 22; k <= d; k += 22) {
-    lastPt = { x: lastPt.x + (dx / d) * 22, y: lastPt.y + (dy / d) * 22 };
-    addDomino(lastPt.x, lastPt.y, Math.atan2(dy, dx)); updateStat();
-  }
-});
-cv.addEventListener('pointerup', (e) => {
-  // 움직이지 않고 톡 누르면 그 자리의 도미노를 민다
-  if (downAt && doms.length === downAt.n && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 10) {
-    let hit = null, bd = 28;
-    for (const d of doms) { const r = Math.hypot(d.x - e.clientX, d.y - e.clientY); if (d.state === 0 && r < bd) { bd = r; hit = d; } }
-    if (hit) { hit.state = 1; fallen++; clickSound(fallen); updateStat(); }
-  }
-  drawing = false; lastPt = null; downAt = null;
-});
-cv.addEventListener('pointercancel', () => { drawing = false; lastPt = null; downAt = null; });
-
-// 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
-let nextTs = 0;
-const due = (ts) => {
-  if (ts < nextTs - 2) return false;
-  nextTs = Math.max(nextTs + 1000 / 60, ts);
-  return true;
-};
-function loop(ts) {
-  if (!due(ts)) { requestAnimationFrame(loop); return; }
-  ctx.fillStyle = '#060914'; ctx.fillRect(0, 0, W, H);
-  for (let i = 0; i < doms.length; i++) {
-    const d = doms[i];
-    if (d.state === 1) {
-      d.prog += 0.15;
-      if (d.prog >= 0.4 && d.prog < 0.65) {
-        const tx = d.x + Math.cos(d.ang) * 24, ty = d.y + Math.sin(d.ang) * 24;
-        for (const o of doms) {
-          if (o.state === 0 && Math.hypot(o.x - tx, o.y - ty) < 28) { o.state = 1; fallen++; clickSound(fallen); updateStat(); }
-        }
-      }
-      if (d.prog >= 1) { d.prog = 1; d.state = 2; }
-    }
-    ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.ang);
-    ctx.fillStyle = d.state === 0 ? `hsl(${d.hue}, 88%, 62%)` : `hsl(${d.hue}, 95%, 74%)`;
-    if (d.state > 0) { ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 14; }
-    ctx.beginPath(); ctx.roundRect(-3, -11, 6 + d.prog * 18, 22, 3); ctx.fill();
-    ctx.restore();
-  }
-  requestAnimationFrame(loop);
-}
-
-document.getElementById('b-topple').onclick = () => { if (doms.length && doms[0].state === 0) { doms[0].state = 1; fallen++; clickSound(fallen); updateStat(); } };
-document.getElementById('b-pre').onclick = (e) => { presetIdx = (presetIdx + 1) % PRESETS.length; e.currentTarget.textContent = '🌀 프리셋: ' + PRESETS[presetIdx]; buildPreset(presetIdx); };
-document.getElementById('b-stand').onclick = () => { fallen = 0; doms.forEach((d) => { d.state = 0; d.prog = 0; }); updateStat(); };
-document.getElementById('b-clear').onclick = () => { doms = []; fallen = 0; updateStat(); };
-window.addEventListener('resize', resize);
-resize(); buildPreset(0); requestAnimationFrame(loop);
-</script>
+<body class="k-stage">
+<canvas class="k-fill" id="cv" aria-label="책상 위에 세운 도미노. 그리기를 고르고 끌면 도미노가 서고, 도미노를 누르면 넘어집니다."></canvas>
+<header class="head">
+  <h1>도미노 책상</h1>
+  <p id="stat" class="k-num" aria-live="polite"></p>
+</header>
+<nav class="sets k-strip" id="sets" aria-label="배치 고르기"></nav>
+<footer class="bar">
+  <button class="k-btn k-btn--go" id="b-push" disabled>밀기</button>
+  <button class="k-btn" id="b-draw" aria-pressed="false">그리기</button>
+  <button class="k-btn" id="b-more" aria-expanded="false" aria-controls="more">더 보기</button>
+</footer>
+<section class="more" id="more" hidden aria-label="더 많은 조작">
+  <div class="line"><span id="g-lab">도미노 간격</span><div class="seg" role="group" aria-labelledby="g-lab" id="gaps"><button data-v="0.72">좁게</button><button data-v="1" >보통</button><button data-v="1.4">넓게</button></div></div>
+  <div class="line"><span id="t-lab">시간</span><div class="seg" role="group" aria-labelledby="t-lab" id="times"><button data-v="0.2">아주 느리게</button><button data-v="0.5">느리게</button><button data-v="1">실제 속도</button></div></div>
+  <div class="k-row"><button class="k-btn" id="b-undo">한 획 지우기</button><button class="k-btn" id="b-clear">책상 비우기</button><button class="k-btn" id="b-mute"></button><button class="k-btn" id="b-link">배치 공유</button></div>
+  <p class="note">도미노 한 개는 48×24×7.7mm로 계산합니다. 간격을 바꾸면 넘어가는 속도도 달라집니다.</p>
+</section>
+<p class="fallback" id="fallback" hidden>이 브라우저에서는 3D 화면을 열 수 없습니다. 하드웨어 가속을 켜거나 다른 브라우저로 열어 주세요.</p>
 <script src="../hub-back.js"></script>
+<script type="module" src="./app.js"></script>
 </body>
 </html>

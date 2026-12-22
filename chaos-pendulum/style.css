@@ -1,0 +1,67 @@
+:root {
+  --k-bg: #120403; --k-ink: #ffd9c9; --k-dim: #d99c88; --k-line: rgba(255, 130, 100, .28);
+  --k-panel: rgba(48, 12, 8, .88); --k-accent: #ff5b3a; --k-on-accent: #1c0402; --k-radius: 3px;
+  --k-font: "Hahmlet", "Noto Serif KR", serif;
+}
+#c { cursor: grab; outline-offset: -4px; }
+#c.is-held { cursor: grabbing; }
+h1 { font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }
+h2 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.read { position: fixed; left: 40px; top: 36px; width: min(300px, calc(50vw - 40dvh - 30px)); min-width: 230px; pointer-events: none; }
+.read p { color: var(--k-dim); font-size: 15px; margin-top: 8px; }
+.read b { color: var(--k-ink); font-family: "DM Mono", monospace; font-weight: 500; }
+.clock { display: block; margin-top: 34px; font: 400 84px/1 "DM Mono", monospace; letter-spacing: -.07em; color: #ff6a48; text-shadow: 0 0 26px rgba(255, 60, 20, .5); }
+.clock::after { content: "초"; font: 600 20px "Hahmlet", serif; margin-left: 8px; letter-spacing: 0; }
+.clock.is-split { color: #fff0e2; text-shadow: 0 0 34px rgba(255, 190, 130, .75); }
+.read .verdict { color: var(--k-ink); font-size: 17px; line-height: 1.6; margin-top: 14px; min-height: 5em; }
+
+.desk { position: fixed; right: 40px; bottom: 36px; width: 212px; display: grid; gap: 8px; }
+.row { display: grid; gap: 8px; }
+.set { position: fixed; z-index: 5; right: 40px; bottom: 36px; width: 330px; padding: 20px; background: #240906; border: 1px solid var(--k-line); display: grid; gap: 14px; box-shadow: 0 20px 60px #000; }
+.set h2 { font-size: 15px; margin-bottom: 6px; color: var(--k-dim); font-weight: 600; }
+.set .k-btn { padding: 0 12px; min-height: 40px; }
+.note { font-size: 13px; color: var(--k-dim); }
+
+/* 빨랫줄에 말리는 사진 */
+.line { position: fixed; z-index: 2; right: 0; top: 34px; width: 300px; height: 130px; display: flex; gap: 14px; justify-content: flex-end; padding-right: 40px; pointer-events: none; }
+.line::before { content: ""; position: absolute; inset: 7px 0 auto; height: 24px; border-bottom: 1px solid rgba(255, 170, 140, .35); border-radius: 50%; transform: translateY(-14px); }
+.line button { pointer-events: auto; position: relative; width: 74px; height: 92px; padding: 0; margin-top: 12px; border: 0; background: #f3e9dc center / cover; cursor: pointer; transform-origin: 50% -6px; transform: rotate(var(--r)); box-shadow: 0 8px 18px rgba(0, 0, 0, .6); filter: sepia(.4) saturate(1.7) hue-rotate(-24deg) brightness(.72); }
+.line button:hover { filter: none; }
+.line button::before { content: ""; position: absolute; left: 31px; top: -9px; width: 11px; height: 18px; background: #a5623f; border-radius: 2px; }
+
+dialog { background: #1b0705; color: var(--k-ink); border: 1px solid var(--k-line); padding: 26px; max-width: calc(100vw - 20px); max-height: calc(100dvh - 20px); overflow: auto; }
+dialog::backdrop { background: rgba(8, 1, 0, .82); }
+#print { background: none; border: 0; padding: 10px; text-align: center; overflow: visible; }
+#photo { height: min(76dvh, calc((100vw - 48px) * 1.25)); width: auto; margin: 0 auto 18px; background: #f3ebdf; box-shadow: 0 30px 80px #000; }
+#print.is-dev #photo { animation: tray 3.4s ease-in-out; }
+@keyframes tray { 0% { transform: rotate(-1.6deg) translateY(10px); } 30% { transform: rotate(1.1deg); } 60% { transform: rotate(-.8deg) translateY(4px); } 100% { transform: none; } }
+#print .k-row { justify-content: center; }
+#map[open] { display: grid; grid-template-columns: auto 290px; gap: 28px; align-items: center; }
+.map__pic { position: relative; width: min(74dvh, 560px); aspect-ratio: 1; }
+#mapc { width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+#pose { position: absolute; right: 10px; top: 10px; width: 92px; height: 92px; background: rgba(20, 4, 2, .72); pointer-events: none; }
+#pose path { stroke: #ffd9c9; stroke-width: .035; } #pose circle { fill: #ff6a48; }
+#cross { position: absolute; width: 18px; height: 18px; margin: -9px; border: 2px solid #ff5b3a; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 1px #000; }
+.map__txt { display: grid; gap: 14px; } .map__txt p { font-size: 15px; color: var(--k-dim); } .map__txt .pick { color: var(--k-ink); min-height: 4.6em; }
+#diff { width: 560px; } #diff p { color: var(--k-dim); margin: 8px 0 14px; } #diff #diff-sum { color: var(--k-ink); }
+#diff-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 5px; }
+#diff-list li { display: grid; grid-template-columns: 124px 1fr 64px; align-items: center; gap: 10px; font: 400 14px "DM Mono", monospace; }
+#diff-list i { height: 14px; background: linear-gradient(90deg, #6d1b0e, #ff8a62); transform-origin: 0; animation: bar .6s both; }
+@keyframes bar { from { transform: scaleX(0); } }
+#diff-list li span:last-child { text-align: right; }
+
+@media (max-width: 900px) {
+  .read { left: 16px; right: 16px; top: calc(10px + env(safe-area-inset-top, 0px)); width: auto; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; }
+  h1 { font-size: 21px; } .read p { font-size: 13px; margin-top: 2px; }
+  .clock { grid-column: 2; grid-row: 1 / 3; margin: 0; font-size: 46px; } .clock::after { font-size: 14px; margin-left: 3px; }
+  .read .verdict { grid-column: 1 / 3; font-size: 14px; min-height: 0; margin-top: 6px; }
+  .desk { left: 12px; right: 12px; bottom: var(--k-dock); width: auto; }
+  .row { grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .set { left: 12px; right: 12px; bottom: var(--k-dock); width: auto; padding: 16px; gap: 10px; }
+  .set .k-btn { padding: 0 9px; font-size: 13px; }
+  .line { display: none; }
+  #map[open] { grid-template-columns: 1fr; gap: 12px; padding: 14px; } .map__pic { width: min(100%, 52dvh); margin: 0 auto; }
+  .map__txt { gap: 8px; } .map__txt p { font-size: 13px; } .map__txt .pick { min-height: 3em; font-size: 14px; }
+  #diff { padding: 18px; } #diff-list li { grid-template-columns: 108px 1fr 52px; font-size: 13px; }
+}
+@media (max-width: 900px) and (max-height: 700px) { .desk .sub { grid-row: 1; } .set { gap: 6px; } .set h2 { margin-bottom: 2px; } .set .note { display: none; } .set .k-btn { min-height: 36px; } }

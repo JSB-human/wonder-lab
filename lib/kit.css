@@ -1,0 +1,49 @@
+/* 작품 공통 뼈대. 색·글꼴·분위기는 각 작품이 :root 변수를 덮어써서 정한다. */
+:root {
+  --k-bg: #0b0e14;
+  --k-ink: #f4f6fb;
+  --k-dim: #a3aec4;
+  --k-line: rgba(255, 255, 255, .16);
+  --k-panel: rgba(14, 18, 28, .82);
+  --k-accent: #ff5a36;
+  --k-on-accent: #160a06;
+  --k-radius: 12px;
+  --k-font: "Noto Sans KR", system-ui, sans-serif;
+  /* 왼쪽 아래 공통 이동 버튼이 차지하는 높이. 아래쪽 조작부는 이만큼 비워 둔다. */
+  --k-dock: calc(68px + env(safe-area-inset-bottom, 0px));
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--k-bg); color: var(--k-ink); font-family: var(--k-font); -webkit-tap-highlight-color: transparent; }
+body { min-height: 100dvh; line-height: 1.5; word-break: keep-all; }
+body.k-stage { height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+canvas { display: block; }
+.k-fill { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+
+.k-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 16px; border-radius: var(--k-radius);
+  border: 1px solid var(--k-line); background: var(--k-panel); color: var(--k-ink);
+  font-weight: 700; font-size: 14px; line-height: 1.2; cursor: pointer; white-space: nowrap;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.k-btn:active { transform: translateY(1px); }
+.k-btn:disabled { opacity: .45; cursor: default; }
+.k-btn[aria-pressed="true"], .k-btn.is-on { background: var(--k-ink); color: var(--k-bg); border-color: transparent; }
+.k-btn--go { background: var(--k-accent); color: var(--k-on-accent); border-color: transparent; }
+.k-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* 좁은 화면에서 버튼 묶음을 한 줄로 밀어 보는 띠 */
+.k-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.k-strip::-webkit-scrollbar { display: none; }
+.k-strip > * { flex: none; }
+
+:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }
+input[type="range"] { width: 100%; height: 32px; accent-color: var(--k-accent); cursor: pointer; touch-action: pan-y; }
+.k-num { font-variant-numeric: tabular-nums; }
+.k-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

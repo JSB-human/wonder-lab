@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>판게아 대륙이동 타임머신 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#050b18;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
+  h1{font-size:21px;font-weight:900}
+  .sub{font-size:12px;color:#94a3b8;margin-top:4px;margin-bottom:14px;text-align:center}
+  canvas{width:min(540px,94vw);aspect-ratio:16/10;background:#071b36;border:1px solid rgba(56,189,248,.28);border-radius:18px}
+  .ctrl{width:min(540px,94vw);background:#0f172a;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;margin-top:12px}
+  .era{font:700 20px "IBM Plex Mono",monospace;color:#38bdf8;text-align:center}
+  input[type=range]{width:100%;accent-color:#38bdf8;margin:10px 0}
+</style>
+</head>
+<body>
+<h1>판게아 대륙이동 타임머신</h1>
+<p class="sub">2억 5천만 년 전 초대륙 판게아에서 현재 6대륙으로 갈라지는 과정을 돌려보세요</p>
+<canvas id="cv" width="560" height="350"></canvas>
+<div class="ctrl">
+  <div class="era" id="era">2억 5,000만 년 전 · 판게아 (페름기)</div>
+  <input id="yr" type="range" min="0" max="100" value="0">
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), yrEl = document.getElementById('yr');
+const CONT = [
+  { name:'북아메리카', p0:[235,120], p1:[115,105], r:[48,34], c:'#22c55e' },
+  { name:'남아메리카', p0:[248,205], p1:[160,235], r:[32,48], c:'#10b981' },
+  { name:'유라시아', p0:[325,118], p1:[395,105], r:[74,38], c:'#34d399' },
+  { name:'아프리카', p0:[295,190], p1:[305,205], r:[40,46], c:'#eab308' },
+  { name:'인도', p0:[325,248], p1:[392,168], r:[18,22], c:'#f97316' },
+  { name:'호주', p0:[360,265], p1:[465,255], r:[30,22], c:'#fb923c' },
+  { name:'남극', p0:[300,295], p1:[280,322], r:[58,16], c:'#e2e8f0' }
+];
+
+function draw() {
+  const t = Number(yrEl.value) / 100;
+  const mya = Math.round(250 * (1 - t));
+  document.getElementById('era').textContent = mya === 0 ? '현재 (0년 전) · 6대륙 완성'
+    : mya > 180 ? `${mya}백만 년 전 · 초대륙 판게아`
+    : mya > 100 ? `${mya}백만 년 전 · 쥐라기 대륙 분리`
+    : `${mya}백만 년 전 · 대서양 확장 & 인도 북상`;
+
+  ctx.fillStyle = '#071b36'; ctx.fillRect(0, 0, cv.width, cv.height);
+  for (const c of CONT) {
+    const x = c.p0[0] + (c.p1[0] - c.p0[0]) * t;
+    const y = c.p0[1] + (c.p1[1] - c.p0[1]) * t;
+    ctx.fillStyle = c.c; ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(x, y, c.r[0], c.r[1], 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#041224'; ctx.font = '900 11px "Noto Sans KR",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(c.name, x, y + 4);
+  }
+}
+yrEl.oninput = draw;
+draw();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

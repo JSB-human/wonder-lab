@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>커스텀 네온사인 제작기 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#09080f;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 14px 86px}
+  .wall{width:min(580px,94vw);min-height:240px;background:radial-gradient(circle at center,#191429,#07060c);border:1px solid rgba(255,255,255,.12);border-radius:20px;display:grid;place-items:center;padding:24px;text-align:center}
+  .sign{font-size:clamp(32px,8vw,64px);font-weight:900;color:#fff;word-break:break-word;transition:.2s}
+  .sign.flicker{animation:flk 2.6s infinite}
+  @keyframes flk{0%,19%,21%,23%,25%,54%,56%,100%{opacity:1}20%,24%,55%{opacity:.35}}
+  .ctrl{width:min(580px,94vw);display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
+  input[type=text]{flex:1 1 220px;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#121626;color:#fff;font:700 15px "Noto Sans KR",sans-serif}
+  button{background:#151d33;color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:9px 13px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:40px}
+</style>
+</head>
+<body>
+<div class="wall"><div class="sign flicker" id="sign">이상한 실험실</div></div>
+<div class="ctrl">
+  <input id="txt" type="text" value="이상한 실험실" maxlength="24" placeholder="원하는 문구 입력">
+  <button id="b-col">🎨 색상 변경</button>
+  <button id="b-flk">⚡ 깜빡임: ON</button>
+</div>
+<script>
+const COLS = ['#ff2a85','#00f0ff','#fbbf24','#22c55e','#a855f7'];
+let ci = 0;
+const sign = document.getElementById('sign');
+
+function applyColor() {
+  const c = COLS[ci];
+  sign.style.textShadow = `0 0 8px #fff, 0 0 22px ${c}, 0 0 48px ${c}, 0 0 84px ${c}`;
+}
+document.getElementById('txt').oninput = (e) => { sign.textContent = e.target.value || 'NEON'; };
+document.getElementById('b-col').onclick = () => { ci = (ci + 1) % COLS.length; applyColor(); };
+document.getElementById('b-flk').onclick = (e) => {
+  const on = sign.classList.toggle('flicker');
+  e.currentTarget.textContent = '⚡ 깜빡임: ' + (on ? 'ON' : 'OFF');
+};
+applyColor();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

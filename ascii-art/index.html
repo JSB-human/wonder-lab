@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>실시간 ASCII 아트 변환기 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#050812;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 12px 86px}
+  h1{font-size:21px;font-weight:900}
+  .sub{font-size:12px;color:#94a3b8;margin:4px 0 14px;text-align:center}
+  .bar{display:flex;gap:8px;margin-bottom:12px;width:min(540px,94vw)}
+  input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0f172a;color:#fff;font:700 15px "Noto Sans KR",sans-serif}
+  button{background:#10b981;color:#052e16;border:none;border-radius:10px;padding:9px 14px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer}
+  pre{width:min(620px,96vw);overflow-x:auto;background:#0a1020;border:1px solid rgba(52,211,153,.35);border-radius:14px;padding:14px;font:700 9px/1.05 "IBM Plex Mono",monospace;color:#34d399;text-align:center}
+</style>
+</head>
+<body>
+<h1>실시간 ASCII 아트 변환기</h1>
+<p class="sub">한글·영문·이모지를 입력하면 즉시 픽셀 스캔해 ASCII 텍스트 아트로 변환합니다</p>
+<div class="bar">
+  <input id="txt" type="text" value="WONDER" maxlength="10">
+  <button id="b-copy">📋 복사</button>
+</div>
+<pre id="out"></pre>
+<script>
+const cv = document.createElement('canvas'); cv.width = 72; cv.height = 22;
+const ctx = cv.getContext('2d'), chars = ' .:-=+*#%@';
+
+function render() {
+  const s = document.getElementById('txt').value || 'LAB';
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = '#fff'; ctx.font = '900 16px "Noto Sans KR",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(s, cv.width / 2, cv.height / 2 + 1);
+  const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
+  let out = '';
+  for (let y = 0; y < cv.height; y++) {
+    for (let x = 0; x < cv.width; x++) {
+      const lum = d[(y * cv.width + x) * 4];
+      out += chars[Math.floor((lum / 255) * (chars.length - 1))];
+    }
+    out += '\n';
+  }
+  document.getElementById('out').textContent = out;
+}
+document.getElementById('txt').oninput = render;
+document.getElementById('b-copy').onclick = () => { navigator.clipboard?.writeText(document.getElementById('out').textContent); };
+render();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

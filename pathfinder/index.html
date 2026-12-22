@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>A* 길찾기 & 미로 생성기 — 이상한 실험실</title>
-  <meta name="description" content="벽을 그리거나 미로를 자동 생성한 뒤 A*와 BFS 알고리즘이 최단 경로를 찾는 과정을 비교합니다.">
+  <title>A* 길찾기와 미로 생성기 — 이상한 실험실</title>
+  <meta name="description" content="눈 덮인 산악 지도에서 네 가지 길찾기 방법이 동시에 출발합니다. 지형을 고치거나 직접 길을 그어 가장 싼 길과 비교해 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -25,284 +25,33 @@
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#070a11; --panel:#111726; --border:#25304a; --ink:#f4f7ff; --muted:#91a2c0; --cyan:#38bdf8; --amber:#fbbf24; --green:#22c55e; --coral:#ff5a36; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.45; }
-    .wrap { max-width:940px; margin:0 auto; padding:18px 14px 90px; display:grid; gap:14px; }
-    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
-    header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:8px; }
-    h1 { margin:0; font-size:clamp(1.45rem,4.6vw,2.1rem); font-weight:900; letter-spacing:-0.03em; }
-    .sub { margin:2px 0 0; font-size:0.84rem; color:var(--muted); }
-    .stat { font-size:0.8rem; color:var(--amber); font-weight:700; }
-    .stage { background:#04060b; border:1px solid var(--border); border-radius:14px; overflow:hidden; }
-    canvas { display:block; width:100%; height:auto; aspect-ratio:37/23; touch-action:none; cursor:crosshair; }
-    .bar { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
-    .row { display:flex; flex-wrap:wrap; gap:6px; }
-    .btn { min-height:38px; padding:0 13px; border-radius:8px; border:1px solid var(--border); background:#182034; color:var(--ink); font-weight:700; font-size:0.8rem; cursor:pointer; }
-    .btn--go { background:var(--cyan); border-color:var(--cyan); color:#04131d; }
-    .btn--gold { background:var(--amber); border-color:var(--amber); color:#141004; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700;800&family=Gothic+A1:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-  <main class="wrap">
-    <header>
-      <div>
-        <h1>A* 길찾기 & 미로 생성기</h1>
-        <p class="sub">벽을 직접 그리거나 미로를 생성한 뒤 최단 경로 탐색을 실행해 보세요.</p>
-      </div>
-      <span class="mono stat" id="stat">대기 중</span>
-    </header>
+<body class="k-stage">
+  <header class="top">
+    <div><h1>겨울 산 길찾기</h1><p id="peak"></p></div>
+    <button class="k-btn" type="button" id="mute"></button>
+  </header>
 
-    <div class="stage">
-      <canvas id="c" width="925" height="575" aria-label="A* 길찾기 및 미로 생성 캔버스"></canvas>
-    </div>
-
-    <section class="bar">
-      <div class="row">
-        <button class="btn btn--go" type="button" id="btn-astar">A* 탐색</button>
-        <button class="btn" type="button" id="btn-bfs">다익스트라 / BFS</button>
-        <button class="btn" type="button" id="btn-greedy">탐욕적 탐색</button>
-      </div>
-      <div class="row">
-        <button class="btn" type="button" id="btn-brush">브러시: 벽</button>
-        <button class="btn btn--gold" type="button" id="btn-maze">미로 생성</button>
-        <button class="btn" type="button" id="btn-clear">비우기</button>
-      </div>
-    </section>
-    <p class="mono" id="cmp" aria-live="polite" style="margin:0;font-size:0.84rem;line-height:1.7;color:#91a2c0;white-space:pre-line"></p>
+  <main id="main">
+    <div class="panes" id="panes"></div>
+    <div class="big" id="big" hidden><canvas id="bc" tabindex="0" aria-label="산악 지도. 화살표로 움직이고 스페이스로 칠합니다"></canvas></div>
   </main>
 
-  <script>
-    (() => {
-      const COLS = 37, ROWS = 23;
-      const START = [1, 1], GOAL = [COLS - 2, ROWS - 2];
-      // 0: 빈칸, 1: 벽, 4: 진흙(지나는 비용 5). 탐색 흔적은 지형을 덮지 않게 mark에 따로 둔다 (2: 살펴본 칸, 3: 경로)
-    const mark = Array.from({ length: ROWS }, () => new Uint8Array(COLS));
-      let grid = Array.from({ length: ROWS }, () => new Uint8Array(COLS));
+  <aside class="side">
+    <p class="say" id="say" aria-live="polite"></p>
+    <table id="table" hidden><thead><tr><th scope="col">방법</th><th scope="col">살펴본 칸</th><th scope="col">길 비용</th></tr></thead><tbody id="rows"></tbody></table>
+    <div class="brush k-strip" id="brush" role="group" aria-label="지형 고르기"></div>
+    <div class="ctl" id="ctl"></div>
+    <div class="ctl ctl--modes" id="modes" role="group" aria-label="보기">
+      <button class="k-btn" type="button" data-v="race">나란히 경주</button><button class="k-btn" type="button" data-v="walk">직접 걷기</button><button class="k-btn" type="button" data-v="edit">지도 고치기</button>
+    </div>
+    <p class="fine">가상의 산입니다. 비용은 한 칸을 지나는 힘을 뜻하는 상대값이고, 대각선은 1.41배로 셉니다.</p>
+  </aside>
 
-      const canvas = document.getElementById('c');
-      const ctx = canvas.getContext('2d');
-      const statEl = document.getElementById('stat');
-    const cmpEl = document.getElementById('cmp');
-
-      let animId = null;
-      let drawing = false;
-      let drawVal = 1;
-      let brushType = 1; // 1:wall, 4:mud
-
-      function resetSearch() {
-        if (animId) { cancelAnimationFrame(animId); animId = null; }
-        for (let y = 0; y < ROWS; y++) mark[y].fill(0);
-      cmpEl.textContent = '';
-      }
-
-      function generateMaze() {
-        resetSearch();
-        for (let y = 0; y < ROWS; y++) grid[y].fill(1);
-        const stack = [[1, 1]];
-        grid[1][1] = 0;
-        const dirs = [[0,-2],[2,0],[0,2],[-2,0]];
-        while (stack.length) {
-          const [cx, cy] = stack[stack.length - 1];
-          const shuffled = dirs.slice().sort(() => Math.random() - 0.5);
-          let carved = false;
-          for (const [dx, dy] of shuffled) {
-            const nx = cx + dx, ny = cy + dy;
-            if (nx > 0 && nx < COLS - 1 && ny > 0 && ny < ROWS - 1 && grid[ny][nx] === 1) {
-              grid[cy + dy / 2][cx + dx / 2] = 0;
-              grid[ny][nx] = 0;
-              stack.push([nx, ny]);
-              carved = true;
-              break;
-            }
-          }
-          if (!carved) stack.pop();
-        }
-        // Braid a few loops so A* vs BFS differences shine
-        for (let k = 0; k < 22; k++) {
-          const rx = 2 + Math.floor(Math.random() * (COLS - 4));
-          const ry = 2 + Math.floor(Math.random() * (ROWS - 4));
-          grid[ry][rx] = 0;
-        }
-        grid[START[1]][START[0]] = 0;
-        grid[GOAL[1]][GOAL[0]] = 0;
-        statEl.textContent = '미로 생성 완료';
-        render();
-      }
-
-      function solve(mode) {
-        const key = (x, y) => `${x},${y}`;
-        const h = (x, y) => Math.abs(x - GOAL[0]) + Math.abs(y - GOAL[1]);
-        const priority = (g, x, y) => (mode === 'astar' ? g + h(x, y) : (mode === 'greedy' ? h(x, y) : g));
-
-        const open = [[START[0], START[1], 0, priority(0, START[0], START[1])]];
-        const gScore = new Map([[key(START[0], START[1]), 0]]);
-        const parent = new Map();
-        const closed = new Set();
-        const visitedOrder = [];
-        let found = false;
-
-        while (open.length) {
-          open.sort((a, b) => a[3] - b[3]);
-          const [x, y, g] = open.shift();
-          const k = key(x, y);
-          if (closed.has(k)) continue;
-          closed.add(k);
-          visitedOrder.push([x, y]);
-          if (x === GOAL[0] && y === GOAL[1]) { found = true; break; }
-
-          for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-            const nx = x + dx, ny = y + dy;
-            if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || grid[ny][nx] === 1) continue;
-            const nk = key(nx, ny);
-            const stepCost = grid[ny][nx] === 4 ? 5 : 1;
-            const ng = g + stepCost;
-            if (!gScore.has(nk) || ng < gScore.get(nk)) {
-              gScore.set(nk, ng);
-              parent.set(nk, [x, y]);
-              open.push([nx, ny, ng, priority(ng, nx, ny)]);
-            }
-          }
-        }
-
-        const path = [];
-        if (found) {
-          let cur = GOAL;
-          while (cur) {
-            path.push(cur);
-            cur = parent.get(key(cur[0], cur[1]));
-          }
-          path.reverse();
-        }
-
-        return { visitedOrder, path, found, cost: found ? gScore.get(key(GOAL[0], GOAL[1])) : Infinity };
-    }
-
-    const NAMES = { astar: 'A*', bfs: '다익스트라', greedy: '탐욕적 탐색' };
-    function runSearch(mode) {
-      resetSearch();
-      const { visitedOrder, path, found, cost } = solve(mode);
-      const algoName = NAMES[mode];
-      let vi = 0, pi = 0;
-        function stepAnim() {
-          for (let k = 0; k < 5 && vi < visitedOrder.length; k++) {
-            const [vx, vy] = visitedOrder[vi++];
-            mark[vy][vx] = 2;
-          }
-          if (vi >= visitedOrder.length) {
-            for (let k = 0; k < 2 && pi < path.length; k++) {
-              const [px, py] = path[pi++];
-              mark[py][px] = 3;
-            }
-          }
-          render();
-          if (vi < visitedOrder.length || pi < path.length) {
-            statEl.textContent = `${algoName} 탐색 중... (${vi}칸)`;
-            animId = requestAnimationFrame(stepAnim);
-          } else {
-            statEl.textContent = found
-            ? `${algoName} 완료 · 살펴본 칸 ${visitedOrder.length} · 경로 비용 ${cost}`
-            : '도달 가능한 경로가 없습니다!';
-          animId = null;
-          if (found) {
-            const best = solve('bfs').cost;
-            cmpEl.textContent = '같은 지도에서 비교\n' + Object.keys(NAMES).map((m) => {
-              const r = solve(m);
-              return `${m === mode ? '▶' : '·'} ${NAMES[m]}: 살펴본 칸 ${r.visitedOrder.length} · 비용 ${r.cost}${r.cost === best ? ' (최단)' : ` (최단보다 ${r.cost - best} 더 듦)`}`;
-            }).join('\n');
-          }
-          }
-        }
-        animId = requestAnimationFrame(stepAnim);
-      }
-
-      function render() {
-        const w = canvas.width, h = canvas.height;
-        const cw = w / COLS, ch = h / ROWS;
-        ctx.fillStyle = '#04060b';
-        ctx.fillRect(0, 0, w, h);
-
-        for (let y = 0; y < ROWS; y++) {
-          for (let x = 0; x < COLS; x++) {
-            const v = grid[y][x];
-            if (x === START[0] && y === START[1]) ctx.fillStyle = '#22c55e';
-            else if (x === GOAL[0] && y === GOAL[1]) ctx.fillStyle = '#ff5a36';
-            else if (v === 1) ctx.fillStyle = '#334155';
-          else if (v === 4) ctx.fillStyle = '#78350f';
-          else ctx.fillStyle = '#0c111d';
-          ctx.fillRect(x * cw + 1, y * ch + 1, cw - 2, ch - 2);
-          const isEnd = (x === START[0] && y === START[1]) || (x === GOAL[0] && y === GOAL[1]);
-          if (mark[y][x] === 2 && !isEnd) {
-            ctx.fillStyle = 'rgba(56,189,248,0.42)';
-            ctx.fillRect(x * cw + 1, y * ch + 1, cw - 2, ch - 2);
-          } else if (mark[y][x] === 3 && !isEnd) {
-            // 진흙 위를 지나면 테두리로 진흙이 보이게 경로를 조금 작게 그린다
-            const m = v === 4 ? 5 : 1;
-            ctx.fillStyle = '#fbbf24';
-            ctx.fillRect(x * cw + m, y * ch + m, cw - m * 2, ch - m * 2);
-          }
-          }
-        }
-      }
-
-      function cellFromPtr(e) {
-        const r = canvas.getBoundingClientRect();
-        return [
-          Math.max(0, Math.min(COLS - 1, Math.floor(((e.clientX - r.left) / r.width) * COLS))),
-          Math.max(0, Math.min(ROWS - 1, Math.floor(((e.clientY - r.top) / r.height) * ROWS)))
-        ];
-      }
-
-      canvas.addEventListener('pointerdown', (e) => {
-        resetSearch();
-        canvas.setPointerCapture?.(e.pointerId);
-        const [x, y] = cellFromPtr(e);
-        if ((x === START[0] && y === START[1]) || (x === GOAL[0] && y === GOAL[1])) return;
-        drawing = true;
-        drawVal = grid[y][x] === brushType ? 0 : brushType;
-        grid[y][x] = drawVal;
-      lastCell = [x, y];
-      render();
-    });
-    let lastCell = null;
-    canvas.addEventListener('pointermove', (e) => {
-        if (!drawing) return;
-      const [x, y] = cellFromPtr(e);
-      // 빠르게 그어도 벽에 구멍이 나지 않게 직전 칸부터 한 칸씩 잇는다 (대각선으로는 새지 않게)
-      let [cx, cy] = lastCell;
-      while (cx !== x || cy !== y) {
-        if (Math.abs(x - cx) >= Math.abs(y - cy)) cx += Math.sign(x - cx); else cy += Math.sign(y - cy);
-        if ((cx === START[0] && cy === START[1]) || (cx === GOAL[0] && cy === GOAL[1])) continue;
-        grid[cy][cx] = drawVal;
-      }
-      lastCell = [x, y];
-        render();
-      });
-      window.addEventListener('pointerup', () => { drawing = false; });
-    window.addEventListener('pointercancel', () => { drawing = false; });
-
-      document.getElementById('btn-astar').addEventListener('click', () => runSearch('astar'));
-      document.getElementById('btn-bfs').addEventListener('click', () => runSearch('bfs'));
-      document.getElementById('btn-greedy').addEventListener('click', () => runSearch('greedy'));
-      const brushBtn = document.getElementById('btn-brush');
-      brushBtn.addEventListener('click', () => {
-        brushType = brushType === 1 ? 4 : 1;
-        brushBtn.textContent = brushType === 1 ? '브러시: 벽' : '브러시: 진흙(×5)';
-      });
-      document.getElementById('btn-maze').addEventListener('click', generateMaze);
-      document.getElementById('btn-clear').addEventListener('click', () => {
-        resetSearch();
-        for (let y = 0; y < ROWS; y++) grid[y].fill(0);
-        statEl.textContent = '지도를 비웠습니다';
-        render();
-      });
-
-      generateMaze();
-      runSearch('astar');
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

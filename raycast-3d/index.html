@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>1인칭 3D 레이캐스팅 미로 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#04060e;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 10px 84px}
+  h1{font-size:19px;font-weight:900;margin-bottom:8px}
+  canvas{width:min(480px,95vw);aspect-ratio:16/10;border-radius:14px;border:1px solid rgba(56,189,248,.35)}
+  .dpad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;margin-top:12px}
+  button{height:46px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#152038;color:#fff;font:700 15px sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>1인칭 3D 레이캐스팅 미로 (Wolf3D 엔진)</h1>
+<canvas id="cv" width="320" height="200"></canvas>
+<div class="dpad">
+  <div></div><button id="f">▲ 전진</button><div></div>
+  <button id="l">↺ 좌회전</button><button id="b">▼ 후진</button><button id="r">↻ 우회전</button>
+</div>
+<script>
+const MAP = [
+  [1,1,1,1,1,1,1,1],
+  [1,0,0,0,1,0,0,1],
+  [1,0,2,0,1,0,2,1],
+  [1,0,0,0,0,0,0,1],
+  [1,1,0,2,2,0,1,1],
+  [1,0,0,0,0,0,0,1],
+  [1,0,1,0,1,0,3,1],
+  [1,1,1,1,1,1,1,1]
+];
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let px = 1.5, py = 1.5, pa = 0.2;
+
+function move(step) {
+  const nx = px + Math.cos(pa) * step, ny = py + Math.sin(pa) * step;
+  if (MAP[Math.floor(ny)]?.[Math.floor(nx)] === 0 || MAP[Math.floor(ny)]?.[Math.floor(nx)] === 3) { px = nx; py = ny; }
+  draw();
+}
+function draw() {
+  const W = cv.width, H = cv.height;
+  ctx.fillStyle = '#090e1c'; ctx.fillRect(0, 0, W, H / 2);
+  ctx.fillStyle = '#141c2f'; ctx.fillRect(0, H / 2, W, H / 2);
+
+  for (let x = 0; x < W; x += 2) {
+    const rayAng = pa - 0.55 + (x / W) * 1.1;
+    let dist = 0, hit = 0;
+    const dx = Math.cos(rayAng), dy = Math.sin(rayAng);
+    while (dist < 10 && !hit) {
+      dist += 0.04;
+      const mx = Math.floor(px + dx * dist), my = Math.floor(py + dy * dist);
+      hit = MAP[my]?.[mx] || 0;
+    }
+    const perp = dist * Math.cos(rayAng - pa);
+    const h = Math.min(H, (H * 0.9) / (perp + 0.01));
+    const shade = Math.max(0.2, 1 - perp / 8);
+    ctx.fillStyle = hit === 3 ? `rgba(34,197,94,${shade})` : hit === 2 ? `rgba(244,63,94,${shade})` : `rgba(56,189,248,${shade})`;
+    ctx.fillRect(x, (H - h) / 2, 2, h);
+  }
+}
+
+document.getElementById('f').onclick = () => move(0.32);
+document.getElementById('b').onclick = () => move(-0.28);
+document.getElementById('l').onclick = () => { pa -= 0.28; draw(); };
+document.getElementById('r').onclick = () => { pa += 0.28; draw(); };
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowUp' || e.key === 'w') move(0.26);
+  else if (e.key === 'ArrowDown' || e.key === 's') move(-0.22);
+  else if (e.key === 'ArrowLeft' || e.key === 'a') { pa -= 0.18; draw(); }
+  else if (e.key === 'ArrowRight' || e.key === 'd') { pa += 0.18; draw(); }
+});
+draw();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

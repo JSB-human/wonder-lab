@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>진자 파동 (Pendulum Wave) — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#050814;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
+  canvas{width:100%;height:100%;display:block}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .card{pointer-events:auto;background:rgba(9,14,28,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
+  h1{font-size:17px;font-weight:900}
+  .sub{font-size:11px;color:#94a3b8}
+  .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
+  button{background:rgba(18,26,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
+  button.on{background:#a855f7;border-color:#c084fc;color:#fff}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="card"><h1>진자 파동 (Pendulum Wave)</h1><p class="sub">길이가 조금씩 다른 18개 진자가 뱀파동→이중나선→재정렬을 반복합니다</p></div>
+  <div class="btns">
+    <button id="b-sound">🔊 하프 소리: OFF</button>
+    <button id="b-spd" class="on">속도: 1×</button>
+    <button id="b-reset">↺ 재정렬</button>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const N = 18;
+let W = 0, H = 0, t = 0, spd = 1, soundOn = false, ac = null;
+const prevSign = new Array(N).fill(1);
+const SCALE = [261.6,293.7,329.6,392.0,440.0,523.3,587.3,659.3,784.0,880.0];
+
+function pluck(i) {
+  if (!soundOn) return;
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = SCALE[i % SCALE.length];
+    g.gain.setValueAtTime(0.06, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.35);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.36);
+  } catch {}
+}
+function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+
+function loop() {
+  t += 0.016 * spd;
+  ctx.fillStyle = 'rgba(5,8,20,0.32)'; ctx.fillRect(0, 0, W, H);
+  const cx = W / 2, topY = 92, amp = Math.min(W * 0.4, 240);
+  const stepY = (H - 180) / N;
+
+  for (let i = 0; i < N; i++) {
+    const freq = 0.55 + i * 0.045;
+    const s = Math.sin(t * freq * Math.PI);
+    if (s * prevSign[i] < 0) { prevSign[i] = s >= 0 ? 1 : -1; pluck(i); }
+    const x = cx + s * amp, y = topY + i * stepY;
+    const col = `hsl(${185 + i * 10}, 92%, 64%)`;
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, topY - 24); ctx.lineTo(x, y); ctx.stroke();
+    ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('b-sound').onclick = (e) => { soundOn = !soundOn; e.currentTarget.textContent = '🔊 하프 소리: ' + (soundOn ? 'ON' : 'OFF'); e.currentTarget.classList.toggle('on', soundOn); };
+document.getElementById('b-spd').onclick = (e) => { spd = spd === 1 ? 2 : spd === 2 ? 0.5 : 1; e.currentTarget.textContent = `속도: ${spd}×`; };
+document.getElementById('b-reset').onclick = () => { t = 0; };
+window.addEventListener('resize', resize);
+resize(); loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

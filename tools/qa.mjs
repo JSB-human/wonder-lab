@@ -1,0 +1,83 @@
+// 작품 자동 점검: node qa.mjs [slug ...]   (인자가 없으면 전체)
+//
+// 작품마다 PC(1280×800)와 휴대폰(390×844, 2배율) 화면을 열어
+//  - 콘솔 오류·깨진 요청, 가로 넘침, 작은 버튼, 공통 이동 버튼에 가려진 조작부를 찾고
+//  - tools/qa/<slug>.mjs 가 있으면 play({ page, check, mobile }) 를 실행해 실제 플레이를 확인하고
+//  - tools/shots/<slug>-<화면>.png 를 남긴다.
+import { createServer } from 'node:http';
+import { readFile, mkdir, readdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { join, dirname, extname, normalize } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, '..'), SHOTS = join(HERE, 'shots');
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.wasm': 'application/wasm', '.json': 'application/json' };
+const server = createServer(async (req, res) => {
+  let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (/[\\/]$/.test(p)) p = join(p, 'index.html');
+  try {
+    const body = await readFile(join(ROOT, p));
+    res.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream' }); res.end(body);
+  } catch { res.writeHead(404); res.end(); }
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${server.address().port}`;
+await mkdir(SHOTS, { recursive: true });
+
+let slugs = process.argv.slice(2);
+if (!slugs.length) slugs = (await readdir(ROOT, { withFileTypes: true })).filter((d) => d.isDirectory() && existsSync(join(ROOT, d.name, 'index.html'))).map((d) => d.name);
+
+const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
+const VIEWS = { pc: { viewport: { width: 1280, height: 800 } }, mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
+
+async function run(slug, name) {
+  const bad = [];
+  const ctx = await browser.newContext({ ...VIEWS[name], locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(8000);
+  page.on('pageerror', (e) => bad.push(`오류: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') bad.push(`콘솔: ${m.text()}`); });
+  page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) bad.push(`${r.status()} ${r.url()}`); });
+  const check = (ok, msg) => { if (!ok) bad.push(`확인 실패: ${msg}`); };
+  try {
+    await page.goto(`${BASE}/${slug}/`, { waitUntil: 'load' });
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: join(SHOTS, `${slug}-${name}.png`) });
+    bad.push(...await page.evaluate(() => {
+      const out = [];
+      const over = document.documentElement.scrollWidth - innerWidth;
+      if (over > 1) out.push(`가로 넘침 ${over}px`);
+      const dock = document.querySelector('.wl-dock')?.getBoundingClientRect();
+      const fixedPage = document.documentElement.scrollHeight <= innerHeight + 2;
+      for (const el of document.querySelectorAll('button,a[href],input,select,textarea,[role=button]')) {
+        if (el.closest('.wl-dock') || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        const r = el.getBoundingClientRect();
+        if (!r.width) continue;
+        const label = (el.id || el.getAttribute('aria-label') || el.textContent.trim() || el.tagName).slice(0, 24);
+        if (/BUTTON/.test(el.tagName) && (r.height < 36 || r.width < 30)) out.push(`작은 버튼 ${label} ${r.width | 0}×${r.height | 0}`);
+        if (fixedPage && dock && r.left < dock.right && r.right > dock.left && r.top < dock.bottom && r.bottom > dock.top) out.push(`이동 버튼에 가림: ${label}`);
+        if (fixedPage && !el.closest('.k-strip') && (r.bottom > innerHeight + 1 || r.top < -1)) out.push(`화면 밖: ${label}`);
+        if (!(el.getAttribute('aria-label') || el.textContent.trim() || el.labels?.length || el.title || el.placeholder)) out.push(`이름 없는 조작부: ${el.outerHTML.slice(0, 70)}`);
+      }
+      return out.slice(0, 12);
+    }));
+    const file = join(HERE, 'qa', `${slug}.mjs`);
+    if (existsSync(file)) {
+      const { play } = await import(pathToFileURL(file));
+      await play({ page, check, mobile: name === 'mobile', base: BASE, shot: (tag) => page.screenshot({ path: join(SHOTS, `${slug}-${name}-${tag}.png`) }) });
+      await page.screenshot({ path: join(SHOTS, `${slug}-${name}-after.png`) });
+    }
+  } catch (e) { bad.push(`점검 중단: ${e.message.split('\n')[0]}`); }
+  await ctx.close();
+  return { slug, name, bad };
+}
+
+const jobs = slugs.flatMap((s) => Object.keys(VIEWS).map((v) => [s, v])), results = [];
+await Promise.all(Array.from({ length: Math.min(+process.env.QA_JOBS || 6, jobs.length) }, async () => { for (let j; (j = jobs.shift());) results.push(await run(...j)); }));
+await browser.close(); server.close();
+results.sort((a, b) => a.slug.localeCompare(b.slug));
+let fail = 0;
+for (const r of results) { if (r.bad.length) { fail++; console.log(`✗ ${r.slug} [${r.name}]\n   ${[...new Set(r.bad)].join('\n   ')}`); } else console.log(`✓ ${r.slug} [${r.name}]`); }
+console.log(`\n${results.length - fail}/${results.length} 통과`);
+process.exitCode = fail ? 1 : 0;

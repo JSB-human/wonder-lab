@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>네온 2048 퍼즐 Pro — 이상한 실험실</title>
-  <meta name="description" content="스와이프와 1회 실행취소, 최고점 저장을 지원하는 눈부신 네온 컬러 2048 합체 퍼즐.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>도자기 2048 — 이상한 실험실</title>
+  <meta name="description" content="유약이 다른 도자기 타일을 밀어 합치는 2048. 숫자가 커질수록 낮고 깊은 소리가 나고, 매일 같은 판에 도전할 수 있습니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -23,144 +23,42 @@
   <meta name="twitter:description" content="스와이프와 1회 실행취소, 최고점 저장을 지원하는 눈부신 네온 컬러 2048 합체 퍼즐.">
   <meta name="twitter:image" content="https://wonder-lab-mauve.vercel.app/og/2048-neon.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
-  .top{width:min(380px,92vw);display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-  h1{font-size:25px;font-weight:900;background:linear-gradient(90deg,#38bdf8,#a855f7);-webkit-background-clip:text;color:transparent}
-  .scores{display:flex;gap:8px;font-family:"IBM Plex Mono",monospace}
-  .sc{background:#121a2e;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 12px;text-align:center}
-  .sc span{display:block;font-size:10px;color:#94a3b8}
-  .sc strong{font-size:16px}
-  .board{width:min(380px,92vw);aspect-ratio:1/1;background:#0e1526;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:10px;touch-action:none;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-  .tile{border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 26px "IBM Plex Mono",monospace;background:#162038;color:#f8fafc;transition:transform .12s,background .15s}
-  .bar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center}
-  button{background:#141e36;color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:9px 14px;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer;min-height:40px}
-  button.on{background:#6366f1;border-color:#818cf8;color:#fff}
-  .hint{font-size:13px;font-weight:700;color:#93c5fd;margin-top:10px;min-height:20px;text-align:center}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Song+Myung&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-<div class="top">
-  <h1>2048 NEON Pro</h1>
-  <div class="scores">
-    <div class="sc"><span>SCORE</span><strong id="sc">0</strong></div>
-    <div class="sc"><span>BEST</span><strong id="bs">0</strong></div>
-  </div>
-</div>
-<div class="board" id="board" role="img" aria-label="2048 판"></div>
-<div class="bar">
-  <button id="b-hint">💡 추천 방향</button>
-  <button id="b-undo">↩ 1회 취소</button>
-  <button id="b-new" class="on">새 게임</button>
-</div>
-<p class="hint" id="msg" aria-live="polite">스와이프 또는 방향키로 같은 숫자를 합쳐 2048을 만드세요</p>
-<script>
-const COLORS = {0:['#162038','transparent'],2:['#1e293b','#e2e8f0'],4:['#1d4ed8','#fff'],8:['#0284c7','#fff'],16:['#0d9488','#fff'],32:['#16a34a','#fff'],64:['#ca8a04','#fff'],128:['#ea580c','#fff'],256:['#dc2626','#fff'],512:['#db2777','#fff'],1024:['#9333ea','#fff'],2048:['#facc15','#0f172a']};
-let grid, score, prev = null, ac = null, best = Number(localStorage.getItem('wl_2048_best') || 0);
-document.getElementById('bs').textContent = best;
-
-function chime(val) {
-  try {
-    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'triangle'; o.frequency.value = 220 + Math.log2(val || 2) * 58;
-    g.gain.setValueAtTime(0.09, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.09);
-    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.09);
-  } catch {}
-}
-
-function init() {
-  grid = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
-  score = 0; prev = null;
-  document.getElementById('msg').textContent = '스와이프 또는 방향키로 같은 숫자를 합쳐 2048을 만드세요';
-  spawn(); spawn(); draw();
-}
-function spawn() {
-  const empty = [];
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!grid[r][c]) empty.push([r, c]);
-  if (!empty.length) return;
-  const [r, c] = empty[Math.floor(Math.random() * empty.length)];
-  grid[r][c] = Math.random() < 0.9 ? 2 : 4;
-}
-function simSlide(row) {
-  const arr = row.filter(Boolean); let gain = 0, maxM = 0;
-  for (let i = 0; i < arr.length - 1; i++) {
-    if (arr[i] === arr[i + 1]) { arr[i] *= 2; gain += arr[i]; maxM = Math.max(maxM, arr[i]); arr.splice(i + 1, 1); }
-  }
-  while (arr.length < 4) arr.push(0);
-  return { arr, gain, maxM };
-}
-function simMove(g, dir) {
-  let ng = g.map((r) => r.slice()), gain = 0, maxM = 0;
-  if (dir === 'L') ng = ng.map((r) => { const s = simSlide(r); gain += s.gain; maxM = Math.max(maxM, s.maxM); return s.arr; });
-  else if (dir === 'R') ng = ng.map((r) => { const s = simSlide(r.slice().reverse()); gain += s.gain; maxM = Math.max(maxM, s.maxM); return s.arr.reverse(); });
-  else if (dir === 'U') for (let c = 0; c < 4; c++) { const s = simSlide([ng[0][c],ng[1][c],ng[2][c],ng[3][c]]); gain += s.gain; maxM = Math.max(maxM, s.maxM); for (let r = 0; r < 4; r++) ng[r][c] = s.arr[r]; }
-  else if (dir === 'D') for (let c = 0; c < 4; c++) { const s = simSlide([ng[3][c],ng[2][c],ng[1][c],ng[0][c]]); gain += s.gain; maxM = Math.max(maxM, s.maxM); const rev = s.arr.reverse(); for (let r = 0; r < 4; r++) ng[r][c] = rev[r]; }
-  return { ng, gain, maxM, changed: JSON.stringify(ng) !== JSON.stringify(g) };
-}
-
-function move(dir) {
-  const res = simMove(grid, dir);
-  if (!res.changed) return;
-  prev = { grid: grid.map((r) => r.slice()), score };
-  grid = res.ng; score += res.gain;
-  if (res.maxM) chime(res.maxM);
-  spawn();
-  const maxTile = Math.max(...grid.flat());
-  if (score > best) {
-    best = score; localStorage.setItem('wl_2048_best', best);
-    window.WonderLab?.record({ score: best, maxTile }, (p, n) => n.score > (p.score || 0));
-  }
-  draw();
-  if (maxTile >= 2048) document.getElementById('msg').textContent = '🏆 2048 달성! 계속해서 최고 기록에 도전하세요!';
-  else if (!['L','R','U','D'].some((d) => simMove(grid, d).changed)) document.getElementById('msg').textContent = '게임 오버! 취소 또는 새 게임을 눌러주세요.';
-}
-
-function draw() {
-  const board = document.getElementById('board'); board.innerHTML = '';
-  board.setAttribute('aria-label', '2048 판. ' + grid.map((r) => r.map((v) => v || '빈칸').join(' ')).join(' / '));
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
-    const v = grid[r][c], [bg, fg] = COLORS[v] || ['#fbbf24','#0f172a'];
-    const d = document.createElement('div'); d.className = 'tile';
-    d.style.background = bg; d.style.color = fg;
-    if (v >= 128) d.style.boxShadow = `0 0 18px ${bg}`;
-    if (v >= 1024) d.style.fontSize = '21px';
-    d.textContent = v || ''; board.appendChild(d);
-  }
-  document.getElementById('sc').textContent = score;
-  document.getElementById('bs').textContent = best;
-}
-
-document.getElementById('b-hint').onclick = () => {
-  const dirs = [['L','← 왼쪽'],['R','→ 오른쪽'],['U','↑ 위쪽'],['D','↓ 아래쪽']];
-  let bestD = null, bestVal = -1;
-  for (const [d, lbl] of dirs) {
-    const r = simMove(grid, d);
-    if (!r.changed) continue;
-    const empties = r.ng.flat().filter((x) => x === 0).length;
-    const val = r.gain + empties * 18;
-    if (val > bestVal) { bestVal = val; bestD = lbl; }
-  }
-  document.getElementById('msg').textContent = bestD ? `💡 바로 다음 수만 보면 ${bestD}이 좋아 보여요` : '이동할 수 있는 방향이 없습니다.';
-};
-
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowLeft') { e.preventDefault(); move('L'); } else if (e.key === 'ArrowRight') { e.preventDefault(); move('R'); }
-  else if (e.key === 'ArrowUp') { e.preventDefault(); move('U'); } else if (e.key === 'ArrowDown') { e.preventDefault(); move('D'); }
-});
-const boardEl = document.getElementById('board'); let sx = 0, sy = 0;
-boardEl.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
-boardEl.addEventListener('pointerup', (e) => {
-  const dx = e.clientX - sx, dy = e.clientY - sy;
-  if (Math.hypot(dx, dy) < 22) return;
-  if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'R' : 'L'); else move(dy > 0 ? 'D' : 'U');
-});
-document.getElementById('b-undo').onclick = () => { if (prev) { grid = prev.grid; score = prev.score; prev = null; draw(); document.getElementById('msg').textContent = '한 수 되돌렸어요.'; } };
-document.getElementById('b-new').onclick = init;
-init();
-</script>
-<script src="../hub-back.js"></script>
+<body class="k-stage">
+<div class="light" aria-hidden="true"></div>
+  <main class="room">
+    <header class="head">
+      <h1>도자기 2048</h1>
+      <p class="lead">같은 그릇끼리 포개면 가마에서 다음 유약으로 다시 구워집니다.</p>
+      <dl class="nums">
+        <div><dt>점수</dt><dd class="k-num" id="score">0</dd></div>
+        <div><dt>최고</dt><dd class="k-num" id="best">0</dd></div>
+      </dl>
+    </header>
+    <div class="tray" id="tray"><div class="board" id="board" role="img"></div><canvas id="fx" aria-hidden="true"></canvas>
+      <div class="card" id="card" hidden><h2 id="c-title"></h2><p id="c-body"></p><div class="k-row" id="c-acts"></div></div>
+    </div>
+    <section class="tools">
+      <div class="modes" role="group" aria-label="판 고르기">
+        <button class="k-btn" id="m-free">자유 판</button>
+        <button class="k-btn" id="m-day">오늘의 판</button>
+      </div>
+      <p class="say" id="say" aria-live="polite"></p>
+      <div class="acts">
+        <button class="k-btn" id="b-undo">되돌리기 3</button>
+        <button class="k-btn" id="b-hint">어디로 밀까</button>
+        <button class="k-btn" id="b-new">새 판</button>
+        <button class="k-btn" id="b-mute"></button>
+      </div>
+    </section>
+    <section class="shelf" aria-label="지금까지 구운 유약"><ol id="shelf"></ol><p id="glaze"></p></section>
+  </main>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

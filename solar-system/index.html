@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>태양계 실시간 오러리 Pro — 이상한 실험실</title>
+<title>태양계 실시간 오러리 — 이상한 실험실</title>
   <meta name="description" content="수성부터 해왕성까지 오늘 날짜의 실제 방향에서 출발해 도는 태양계 궤도와 행성별 나이·중력 탐색기.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -23,213 +23,64 @@
   <meta name="twitter:description" content="수성부터 해왕성까지 오늘 날짜의 실제 방향에서 출발해 도는 태양계 궤도와 행성별 나이·중력 탐색기.">
   <meta name="twitter:image" content="https://wonder-lab-mauve.vercel.app/og/solar-system.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#040711;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
-  canvas{width:100%;height:100%;display:block;touch-action:none}
-  .top{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;flex-wrap:wrap}
-  .box{pointer-events:auto;background:rgba(9,14,26,.84);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
-  h1{font-size:17px;font-weight:900}
-  .mono{font-family:"IBM Plex Mono",monospace;font-size:12px;color:#93c5fd;margin-top:2px}
-  .btns{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
-  button{background:rgba(17,24,42,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 10px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-  button.on{background:#3b82f6;border-color:#60a5fa;color:#fff}
-  .info{position:fixed;right:12px;bottom:76px;width:min(320px,calc(100vw - 24px));background:rgba(9,14,26,.9);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:13px}
-  .info h2{font-size:15px;font-weight:900;display:flex;align-items:center;gap:8px}
-  .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;font-size:11px}
-  .cell{background:rgba(255,255,255,.05);padding:6px 8px;border-radius:8px}
-  .cell span{display:block;font-size:10px;color:#94a3b8}
-  .cell strong{font-family:"IBM Plex Mono",monospace;font-size:12px;color:#f8fafc}
-  .pills{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;padding-bottom:2px}
-  .pills button{padding:4px 8px;min-height:28px;font-size:11px;flex:0 0 auto}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/kit.css">
+<link rel="stylesheet" href="./style.css">
 </head>
-<body>
-<canvas id="cv"></canvas>
-<div class="top">
-  <div class="box">
-    <h1>태양계 실시간 오러리 Pro</h1>
-    <p class="mono" id="clock"></p>
-    <p style="font-size:11px;color:#94a3b8;margin-top:3px;max-width:300px">행성의 방향은 그 날짜의 실제 위치예요. 거리와 크기는 보기 좋게 줄였어요.</p>
+<body class="k-stage">
+<canvas class="k-fill" id="cv" aria-label="태양계 3차원 모형. 끌어서 돌리고, 행성 이름을 눌러 가까이 갑니다."></canvas>
+<div id="labels"></div>
+
+<header class="head">
+  <h1>태양계 실시간 오러리</h1>
+  <p class="date k-num" id="date"></p>
+</header>
+
+<section class="scale" aria-label="거리 비율">
+  <button class="k-btn" id="b-real" aria-pressed="false">실제 비율로 보기</button>
+  <p id="real-note" hidden></p>
+</section>
+
+<aside class="info" id="info" hidden aria-live="polite">
+  <button class="close" id="b-close" aria-label="전체 보기로 돌아가기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <h2 id="i-name"></h2>
+  <p class="desc" id="i-desc"></p>
+  <p class="sky" id="i-sky"></p>
+  <dl>
+    <div><dt>1년의 길이</dt><dd id="i-year"></dd></div>
+    <div><dt>지금 태양까지</dt><dd id="i-sun"></dd></div>
+    <div id="c-earth"><dt>지금 지구까지</dt><dd id="i-earth"></dd></div>
+    <div><dt>평균 온도</dt><dd id="i-temp"></dd></div>
+    <div><dt>중력</dt><dd id="i-grav"></dd></div>
+    <div id="c-age"><dt>여기서 내 나이</dt><dd id="i-age"></dd></div>
+  </dl>
+</aside>
+
+<footer class="time">
+  <div class="row">
+    <button class="k-btn" id="b-today">오늘</button>
+    <div class="speeds" role="group" aria-label="시간 속도">
+      <button data-s="0">멈춤</button><button data-s="1">하루</button><button data-s="30">한 달</button><button data-s="365.25">1년</button>
+    </div>
+    <span class="per">/ 1초</span>
+    <button class="k-btn" id="b-birth">생일 하늘</button>
   </div>
-  <div class="btns">
-    <button id="b-today">오늘</button>
-    <button id="b-pause">⏸</button>
-    <button id="b-spd" class="on">1× (30일/초)</button>
-    <button id="b-follow">🎯 행성 추적: OFF</button>
-    <button id="b-zoom">🔍 1.0×</button>
-  </div>
-</div>
-<div class="info">
-  <h2><span class="dot" id="p-dot" style="background:#38bdf8"></span><span id="p-name">지구 (Earth)</span></h2>
-  <p style="font-size:11px;color:#cbd5e1;margin-top:4px" id="p-desc"></p>
-  <div class="grid">
-    <div class="cell"><span>공전 주기</span><strong id="p-yr"></strong></div>
-    <div class="cell"><span>태양 거리</span><strong id="p-au"></strong></div>
-    <div class="cell"><span>평균 온도 / 중력</span><strong id="p-tmp"></strong></div>
-    <div class="cell"><span>지구 25세 기준 나이</span><strong id="p-age"></strong></div>
-  </div>
-  <div class="pills" id="pills"></div>
-</div>
-<script>
-const PLANETS = [
-  { el:[252.2503235, 149472.67411175, 0.20563593, 77.45779628], name:'수성 (Mercury)', r:4, orbit:0.12, au:'0.39 AU', period:88, color:'#94a3b8', temp:'167°C · 0.38G', desc:'태양에 가장 가까운 작은 암석 행성. 일교차가 600°C에 달합니다.' },
-  { el:[181.9790995, 58517.81538729, 0.00677672, 131.60246718], name:'금성 (Venus)', r:6, orbit:0.19, au:'0.72 AU', period:225, color:'#fbbf24', temp:'464°C · 0.90G', desc:'두꺼운 CO₂ 온실효과로 태양계에서 가장 뜨거운 행성.' },
-  { el:[100.46457166, 35999.37244981, 0.01671123, 102.93768193], name:'지구 (Earth)', r:6.5, orbit:0.27, au:'1.00 AU', period:365.25, color:'#38bdf8', temp:'15°C · 1.00G', moon:true, desc:'액체 물과 생명이 숨 쉬며 달을 거느린 창백한 푸른 점.' },
-  { el:[-4.55343205, 19140.30268499, 0.0933941, -23.94362959], name:'화성 (Mars)', r:5, orbit:0.35, au:'1.52 AU', period:687, color:'#f97316', temp:'-65°C · 0.38G', desc:'산화철 먼지로 붉게 빛나는 행성. 올림푸스 화산이 있습니다.' },
-  { el:[34.39644051, 3034.74612775, 0.04838624, 14.72847983], name:'목성 (Jupiter)', r:14, orbit:0.50, au:'5.20 AU', period:4333, color:'#eab308', temp:'-110°C · 2.53G', desc:'태양계 최대 거대 가스 행성. 지구보다 큰 대적점이 회전 중.' },
-  { el:[49.95424423, 1222.49362201, 0.05386179, 92.59887831], name:'토성 (Saturn)', r:11.5, orbit:0.65, au:'9.58 AU', period:10759, color:'#fde68a', temp:'-140°C · 1.07G', ring:true, desc:'얼음과 암석 조각으로 이루어진 눈부신 고리의 행성.' },
-  { el:[313.23810451, 428.48202785, 0.04725744, 170.9542763], name:'천왕성 (Uranus)', r:8.5, orbit:0.79, au:'19.2 AU', period:30687, color:'#67e8f9', temp:'-195°C · 0.89G', desc:'자전축이 98도 기울어져 옆으로 누워 굴러가는 얼음 거인.' },
-  { el:[-55.12002969, 218.45945325, 0.00859048, 44.96476227], name:'해왕성 (Neptune)', r:8.5, orbit:0.92, au:'30.1 AU', period:60190, color:'#3b82f6', temp:'-200°C · 1.14G', desc:'시속 2,100km 초음속 폭풍이 몰아치는 태양계 최외곽.' }
-];
-// 황경 계산: JPL 근사 궤도요소 (평균 황경, 100년당 변화, 이심률, 근일점 황경). 1800~2050년에 알맞다.
-const DAY = 864e5, J2000 = Date.UTC(2000, 0, 1, 12);
-function lonOf(p) {
-  const [L0, rate, e, peri] = p.el, rad = Math.PI / 180;
-  const M = (L0 + (rate * days) / 36525 - peri) * rad;
-  let E = M;
-  for (let k = 0; k < 6; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
-  return 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2)) + peri * rad;
-}
-// 핼리 혜성: 1986년 2월 9일 근일점 통과, 공전 주기 약 75년. 행성과 반대로 돈다 (궤도 기울기 162°)
-const HALLEY = { a: 17.834, e: 0.96714, node: 58.42, w: 111.33, inc: 162.26, T: Date.UTC(1986, 1, 9), P: 27510 };
-// 실제 거리(AU)를 행성 궤도와 같은 비율로 줄인다
-function shrink(au) {
-  const P = PLANETS.map((p) => [parseFloat(p.au), p.orbit]);
-  if (au <= P[0][0]) return (au / P[0][0]) * P[0][1];
-  for (let i = 1; i < P.length; i++) if (au <= P[i][0]) {
-    const k = Math.log(au / P[i - 1][0]) / Math.log(P[i][0] / P[i - 1][0]);
-    return P[i - 1][1] + k * (P[i][1] - P[i - 1][1]);
-  }
-  return P[7][1] + Math.log(au / P[7][0]) * 0.29;
-}
-function halleyAt(nu) {
-  const h = HALLEY, rad = Math.PI / 180, u = h.w * rad + nu;
-  const au = (h.a * (1 - h.e * h.e)) / (1 + h.e * Math.cos(nu));
-  const lon = h.node * rad + Math.atan2(Math.sin(u) * Math.cos(h.inc * rad), Math.cos(u));
-  return [Math.cos(lon) * shrink(au), -Math.sin(lon) * shrink(au), au];
-}
-function halleyNow() {
-  const h = HALLEY, turn = (J2000 + days * DAY - h.T) / DAY / h.P;
-  const M = (turn - Math.round(turn)) * Math.PI * 2;
-  let lo = -Math.PI, hi = Math.PI;
-  for (let k = 0; k < 40; k++) { const E = (lo + hi) / 2; if (E - h.e * Math.sin(E) < M) lo = E; else hi = E; }
-  return halleyAt(2 * Math.atan(Math.sqrt((1 + h.e) / (1 - h.e)) * Math.tan((lo + hi) / 4)));
-}
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let W = 0, H = 0, stars = [], belt = [], days = (Date.now() - J2000) / DAY, speedIdx = 1, paused = false, selected = 2, follow = false, zoom = 1;
-const SPEEDS = [5, 30, 180, 720], SP_LBL = ['0.2×', '1× (30일/초)', '6×', '24×'];
+  <input type="range" id="scrub" min="-36524" max="18627" step="1" aria-label="날짜 이동 (1900년부터 2050년)">
+</footer>
 
-const pillsEl = document.getElementById('pills');
-PLANETS.forEach((p, i) => {
-  const b = document.createElement('button');
-  b.textContent = p.name.split(' ')[0];
-  b.onclick = () => selectPlanet(i);
-  pillsEl.appendChild(b);
-});
-
-function initStars() {
-  stars = Array.from({ length: 200 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + 0.3, a: Math.random() * 0.7 + 0.2 }));
-  belt = Array.from({ length: 180 }, () => ({ a: Math.random() * Math.PI * 2, o: 0.415 + Math.random() * 0.035, s: 0.0029 + Math.random() * 0.0023 }));
-}
-function resize() { const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth; H = window.innerHeight;
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-
-function selectPlanet(i) {
-  selected = i;
-  const p = PLANETS[i];
-  document.getElementById('p-dot').style.background = p.color;
-  document.getElementById('p-name').textContent = p.name;
-  document.getElementById('p-desc').textContent = p.desc;
-  document.getElementById('p-yr').textContent = p.period >= 1000 ? `${(p.period / 365.25).toFixed(1)}년` : `${p.period}일`;
-  document.getElementById('p-au').textContent = p.au;
-  document.getElementById('p-tmp').textContent = p.temp;
-  document.getElementById('p-age').textContent = `${(25 * 365.25 / p.period).toFixed(2)}세`;
-  pillsEl.querySelectorAll('button').forEach((b, idx) => b.classList.toggle('on', idx === i));
-}
-
-let last = performance.now();
-function loop(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (!paused) days += dt * SPEEDS[speedIdx];
-  if (days > 18627) days = -36524; // 근사식이 맞는 범위(1900~2050년) 안에서 되돈다
-  document.getElementById('clock').textContent = new Date(J2000 + days * DAY).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
-
-  ctx.fillStyle = '#040711'; ctx.fillRect(0, 0, W, H);
-  for (const s of stars) { ctx.fillStyle = `rgba(255,255,255,${s.a})`; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); ctx.fill(); }
-
-  const maxR = Math.min(W, H) * 0.44 * zoom;
-  let cx = W / 2, cy = H / 2;
-  if (follow) {
-    const sp = PLANETS[selected];
-    const sa = lonOf(sp);
-    cx -= Math.cos(sa) * sp.orbit * maxR;
-    cy += Math.sin(sa) * sp.orbit * maxR;
-  }
-
-  // 핼리 혜성
-  ctx.strokeStyle = 'rgba(125,211,252,0.16)'; ctx.setLineDash([4, 6]);
-  ctx.beginPath();
-  for (let k = 0; k <= 120; k++) { const q = halleyAt((k / 120) * Math.PI * 2); ctx[k ? 'lineTo' : 'moveTo'](cx + q[0] * maxR, cy + q[1] * maxR); }
-  ctx.stroke(); ctx.setLineDash([]);
-  const hp = halleyNow(), hx = cx + hp[0] * maxR, hy = cy + hp[1] * maxR;
-  const tail = 30 * Math.min(1, 2.5 / hp[2]); // 태양에 가까울수록 꼬리가 길다
-  ctx.strokeStyle = 'rgba(186,230,253,0.75)'; ctx.lineWidth = 2;
-  const tailAng = Math.atan2(hy - cy, hx - cx);
-  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(tailAng) * tail, hy + Math.sin(tailAng) * tail); ctx.stroke();
-  ctx.fillStyle = 'rgba(186,230,253,0.7)'; ctx.font = '500 10px "Noto Sans KR",sans-serif'; ctx.fillText('핼리 혜성', hx + 7, hy - 6);
-  ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(hx, hy, 2.8, 0, Math.PI * 2); ctx.fill();
-
-  // Asteroid belt
-  ctx.fillStyle = 'rgba(148,163,184,0.35)';
-  for (const b of belt) { const a = b.a + days * b.s; ctx.fillRect(cx + Math.cos(a) * b.o * maxR, cy - Math.sin(a) * b.o * maxR, 1.5, 1.5); }
-
-  // Sun
-  const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 38 * zoom);
-  g.addColorStop(0, '#fff7ed'); g.addColorStop(0.35, '#fbbf24'); g.addColorStop(1, 'rgba(249,115,22,0)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 38 * zoom, 0, Math.PI * 2); ctx.fill();
-
-  PLANETS.forEach((p, i) => {
-    const R = p.orbit * maxR;
-    ctx.strokeStyle = i === selected ? 'rgba(96,165,250,0.55)' : 'rgba(255,255,255,0.09)';
-    ctx.lineWidth = i === selected ? 1.6 : 1;
-    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
-    const ang = lonOf(p); // 북쪽에서 내려다보면 시계 반대 방향으로 돈다
-    const px = cx + Math.cos(ang) * R, py = cy - Math.sin(ang) * R;
-    const pr = p.r * Math.min(1.6, 0.7 + zoom * 0.3);
-
-    if (p.moon) {
-      const ma = (days / 27.3) * Math.PI * 2;
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath(); ctx.arc(px + Math.cos(ma) * (pr + 7), py - Math.sin(ma) * (pr + 7), 2, 0, Math.PI * 2); ctx.fill();
-    }
-    if (p.ring) {
-      ctx.strokeStyle = 'rgba(253,230,138,0.65)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(px, py, pr * 1.9, pr * 0.7, 0.35, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
-    if (i === selected) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px, py, pr + 5, 0, Math.PI * 2); ctx.stroke(); }
-    ctx.fillStyle = i === selected ? '#fff' : 'rgba(226,232,240,0.75)';
-    ctx.font = '700 11px "Noto Sans KR",sans-serif';
-    ctx.fillText(p.name.split(' ')[0], px + pr + 5, py + 4);
-  });
-  requestAnimationFrame(loop);
-}
-
-document.getElementById('b-today').onclick = () => { days = (Date.now() - J2000) / DAY; };
-document.getElementById('b-pause').onclick = (e) => { paused = !paused; e.currentTarget.textContent = paused ? '▶' : '⏸'; };
-document.getElementById('b-spd').onclick = (e) => { speedIdx = (speedIdx + 1) % SPEEDS.length; e.currentTarget.textContent = SP_LBL[speedIdx]; };
-document.getElementById('b-follow').onclick = (e) => { follow = !follow; e.currentTarget.textContent = '🎯 행성 추적: ' + (follow ? 'ON' : 'OFF'); e.currentTarget.classList.toggle('on', follow); };
-document.getElementById('b-zoom').onclick = (e) => { zoom = zoom === 1 ? 1.8 : zoom === 1.8 ? 2.6 : 1; e.currentTarget.textContent = `🔍 ${zoom.toFixed(1)}×`; };
-
-initStars(); resize(); selectPlanet(2);
-window.addEventListener('resize', resize);
-requestAnimationFrame(loop);
-</script>
+<dialog id="birth">
+  <form method="dialog">
+    <h2>태어난 날의 태양계</h2>
+    <p>그날 행성들이 있던 자리로 갑니다. 날짜는 이 브라우저에만 저장됩니다.</p>
+    <label for="birth-in">생년월일</label>
+    <input type="date" id="birth-in" min="1900-01-02" max="2050-12-31" required>
+    <div class="k-row"><button class="k-btn k-btn--go" value="go">그날로 가기</button><button class="k-btn" value="cancel" formnovalidate>닫기</button></div>
+  </form>
+</dialog>
+<p class="fallback" id="fallback" hidden>이 브라우저에서는 3D 화면을 열 수 없습니다. 브라우저의 하드웨어 가속을 켜거나 다른 브라우저로 열어 주세요.</p>
 <script src="../hub-back.js"></script>
+<script type="module" src="./app.js"></script>
 </body>
 </html>

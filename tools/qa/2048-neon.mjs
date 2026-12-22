@@ -1,0 +1,16 @@
+export async function play({ page, check, mobile, shot }) {
+  const V = () => page.evaluate(() => ({ v: __lab.vals(), score: __lab.G.score, undo: __lab.G.undo, over: __lab.G.over, mode: __lab.G.mode })), key = { L: 'ArrowLeft', R: 'ArrowRight', U: 'ArrowUp', D: 'ArrowDown' };
+  const eq = await page.evaluate(() => { const m = (r) => __lab.slide([...r, ...Array(12).fill(0)].map((v) => (v ? { v } : null)), 'L').out.slice(0, 4).map((t) => t?.v || 0).join(); return [m([2, 2, 2, 2]), m([4, 2, 2, 0]), m([2, 0, 0, 2]), m([2, 2, 4, 0])]; });
+  check(eq.join('|') === '4,4,0,0|4,4,0,0|4,0,0,0|4,4,0,0', `합치기 규칙 ${eq}`);
+  if (mobile) { const b = await page.locator('#board').boundingBox(), a = await V(); for (const [dx, dy] of [[90, 0], [0, 90], [-90, 0]]) { await page.mouse.move(b.x + 180, b.y + 180); await page.mouse.down(); await page.mouse.move(b.x + 180 + dx, b.y + 180 + dy, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(160); } check((await V()).v.join() !== a.v.join(), '밀어서 움직인다'); }
+  const t = Date.now(); while (Date.now() - t < 6500) { const d = await page.evaluate(() => __lab.advise()); if (!d) break; await page.keyboard.press(key[d]); await page.waitForTimeout(30); }
+  await page.waitForTimeout(400); let a = await V(); check(a.score > 200, `실제로 진행 ${a.score}`); await shot('play');
+  await page.locator('#b-hint').click(); check(await page.locator('.arrow').count() === 1, '추천 화살표');
+  const before = await V(), d = await page.evaluate(() => __lab.advise()); await page.keyboard.press(key[d]); await page.waitForTimeout(250); const next = await V(); await page.locator('#b-undo').click(); a = await V(); check(a.v.join() === before.v.join() && a.undo === before.undo - 1, '되돌리기'); await page.keyboard.press(key[d]); await page.waitForTimeout(200); check((await V()).v.join() === next.v.join(), '되돌려도 같은 타일이 나온다');
+  a = await V(); await page.reload(); await page.waitForTimeout(900); check((await V()).v.join() === a.v.join(), '이어 하기');
+  await page.locator('#m-day').click(); const day = await V(); await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(200); await page.locator('#b-new').click(); check((await V()).v.join() === day.v.join() && day.mode === 'day', '오늘의 판은 늘 같다');
+  await page.evaluate(() => __lab.set([1024, 1024, 4096, 64, 512, 256, 128, 32, 16, 8, 4, 2, 0, 0, 0, 0], 20000)); await page.waitForTimeout(400); await shot('glazes'); await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(900); check(await page.locator('#card').isVisible(), '2048 카드'); await shot('win'); await page.locator('#c-acts button').first().click();
+  await page.evaluate(() => __lab.set([2, 4, 8, 16, 32, 64, 128, 256, 1024, 4, 8, 16, 32, 64, 512, 0], 900)); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(900); a = await V();
+  check(a.over && await page.locator('#card').isVisible(), '끝 카드'); await shot('over'); await page.locator('#c-acts button').first().click(); a = await V(); check(a.score === 0 && !a.over && a.v.filter(Boolean).length === 2, '새 판');
+  const r = await page.evaluate(() => [JSON.parse(localStorage['wonderlab:v1'])['2048-neon'].best, +localStorage.wl_2048_best]); check(r[0]?.score === r[1] && r[0].maxTile >= 2048, `기록 ${JSON.stringify(r)}`);
+}

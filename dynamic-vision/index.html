@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>동체시력 순간 포착 테스트 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
+  h1{font-size:21px;font-weight:900}
+  .sub{font-size:12px;color:#94a3b8;margin:4px 0 14px;text-align:center}
+  .track{width:min(520px,94vw);height:110px;background:#0e1526;border:1px solid rgba(56,189,248,.3);border-radius:16px;position:relative;overflow:hidden;display:flex;align-items:center}
+  .fly{position:absolute;font:700 34px "IBM Plex Mono",monospace;color:#fde047;white-space:nowrap}
+  .row{display:flex;gap:8px;margin-top:14px}
+  input{width:130px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0f172a;color:#fff;font:700 18px "IBM Plex Mono",monospace;text-align:center}
+  button{background:#6366f1;color:#fff;border:none;border-radius:10px;padding:10px 16px;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer;min-height:42px}
+  .msg{margin-top:12px;font-size:14px;font-weight:700;color:#93c5fd;min-height:22px}
+</style>
+</head>
+<body>
+<h1>동체시력 순간 포착 테스트</h1>
+<p class="sub">초고속으로 지나가는 3자리 숫자를 읽고 입력하세요! (레벨이 오를수록 빨라집니다)</p>
+<div class="track" id="track"><span class="fly" id="fly" style="left:-200px">---</span></div>
+<div class="row">
+  <input id="inp" type="tel" maxlength="3" placeholder="숫자 3자리">
+  <button id="b-ok">확인</button>
+  <button id="b-go" style="background:#10b981;color:#052e16">▶ 발사</button>
+</div>
+<p class="msg" id="msg">LV 1 · [발사] 버튼을 눌러 숫자를 포착하세요</p>
+<script>
+let lv = 1, ans = '';
+function fire() {
+  ans = String(100 + Math.floor(Math.random() * 900));
+  const fly = document.getElementById('fly'), w = document.getElementById('track').clientWidth;
+  fly.textContent = ans;
+  const dur = Math.max(180, 950 - lv * 85);
+  fly.animate([{ transform: `translateX(${w + 260}px)` }, { transform: 'translateX(-120px)' }], { duration: dur, easing: 'linear' });
+  document.getElementById('inp').value = ''; document.getElementById('inp').focus();
+  document.getElementById('msg').textContent = `LV ${lv} (속도 ${Math.round(1000 / dur * 100)} km/h급) — 무엇을 보셨나요?`;
+}
+document.getElementById('b-go').onclick = fire;
+document.getElementById('b-ok').onclick = () => {
+  if (!ans) return;
+  if (document.getElementById('inp').value.trim() === ans) {
+    lv++; document.getElementById('msg').textContent = `🎉 정답(${ans})! LV ${lv}로 도전하세요!`; ans = '';
+  } else {
+    document.getElementById('msg').textContent = `아쉬워요! 정답은 ${ans}였습니다. (LV 1로 리셋)`; lv = 1; ans = '';
+  }
+};
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

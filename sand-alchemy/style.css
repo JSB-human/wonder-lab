@@ -1,0 +1,74 @@
+:root {
+  --k-bg: #d9c9a8; --k-ink: #3a2a1a; --k-dim: #6a5540; --k-line: rgba(70, 45, 20, .28);
+  --k-panel: #f6ecd8; --k-accent: #a8431c; --k-on-accent: #fff6e8; --k-radius: 6px;
+  --k-font: "Gowun Dodum", "Noto Sans KR", sans-serif;
+}
+#c { cursor: crosshair; outline-offset: -4px; }
+h1, h2 { font-family: "Gowun Batang", serif; font-weight: 700; }
+.top { position: fixed; z-index: 3; inset: 0 0 auto; padding: calc(14px + env(safe-area-inset-top, 0px)) 24px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; pointer-events: none; }
+.top > * { pointer-events: auto; }
+h1 { font-size: 24px; letter-spacing: -.02em; color: #35240f; transition: color .6s; }
+.tool { min-height: 40px; padding: 0 14px; border: 0; border-bottom: 2px solid rgba(70, 45, 20, .45); background: rgba(250, 242, 224, .9); border-radius: 4px 4px 0 0; font-size: 15px; font-weight: 700; cursor: pointer; }
+.tool:hover { background: #fffaf0; }
+.tool[aria-expanded="true"] { background: #4a321c; color: #fff3dc; }
+.tool b { color: var(--k-accent); margin-left: 3px; }
+.pop { position: fixed; z-index: 6; top: calc(62px + env(safe-area-inset-top, 0px)); right: 24px; width: 236px; padding: 6px; background: var(--k-panel); border-radius: 6px; box-shadow: 0 14px 34px rgba(60, 36, 10, .35); }
+.pop button { display: block; width: 100%; min-height: 44px; padding: 8px 12px; text-align: left; background: none; border: 0; border-radius: 4px; font-weight: 700; font-size: 15px; cursor: pointer; }
+.pop button:hover { background: #ead9b8; }
+.pop small { display: block; font-weight: 400; font-size: 13px; color: var(--k-dim); }
+
+/* 과제는 어항 테두리에 끼운 종이 꼬리표 */
+.quest { position: fixed; z-index: 3; transform: translateX(-50%) rotate(-.6deg); border: 0; padding: 9px 18px 10px 30px; min-height: 40px; max-width: 86vw; background: #fbf3df; color: #4a321c; font-size: 15px; cursor: help; clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); }
+.quest::before { content: ""; position: absolute; left: 13px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border-radius: 50%; background: #a98b5e; }
+.quest i { position: absolute; left: 12px; right: 0; bottom: 0; height: 3px; background: rgba(120, 80, 30, .18); }
+.quest u { display: block; height: 100%; width: 0; background: var(--k-accent); transition: width .3s; }
+.quest.is-done { background: #e6efcf; }
+
+.found { position: fixed; z-index: 4; pointer-events: none; opacity: 0; transform: translate(-50%, 10px); transition: opacity .3s, transform .3s; background: rgba(48, 30, 14, .92); color: #fff3dc; padding: 10px 18px; border-radius: 4px; font-size: 15px; text-align: center; max-width: 86vw; }
+.found b { font-family: "Gowun Batang", serif; font-size: 18px; display: block; }
+.found.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+.shelf { position: fixed; z-index: 3; right: 20px; left: 322px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 10px; align-items: flex-end; justify-content: flex-end; }
+.jars { display: grid; grid-template-columns: repeat(18, minmax(0, 50px)); gap: 2px; }
+.jar { position: relative; height: 66px; padding: 0; border: 0; background: none; cursor: pointer; font-size: 13px; line-height: 1; color: #2c1a0a; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; white-space: nowrap; transition: transform .15s; touch-action: manipulation; }
+.jar span { background: rgba(251, 243, 223, .94); padding: 3px 4px; border-radius: 2px; min-width: 36px; }
+.jar i { position: relative; width: 28px; height: 32px; border-radius: 5px 5px 8px 8px; background: linear-gradient(90deg, rgba(255, 255, 255, .75) 3px, transparent 6px 80%, rgba(255, 255, 255, .35)), linear-gradient(transparent 26%, var(--c) 27%); border: 1.5px solid rgba(255, 255, 255, .85); box-shadow: 0 3px 6px rgba(50, 25, 5, .35); }
+.jar i::before { content: ""; position: absolute; left: 4px; right: 4px; top: -6px; height: 7px; background: #b88a55; border-radius: 2px 2px 0 0; }
+.jar[data-el="0"] i { background: none; border: 0; box-shadow: none; }
+.jar[data-el="0"] i::before { left: 1px; right: 1px; top: 10px; height: 17px; border-radius: 3px; background: linear-gradient(90deg, #e9e2d4 55%, #4c6c88 55%); transform: rotate(-14deg); box-shadow: 0 3px 5px rgba(50, 25, 5, .3); }
+.jar:hover { transform: translateY(-3px); }
+.jar[aria-pressed="true"] { transform: translateY(-8px); }
+.jar[aria-pressed="true"] span { background: #4a321c; color: #fff3dc; }
+.brush { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(251, 243, 223, .94); cursor: pointer; display: grid; place-items: center; }
+.brush i { display: block; border-radius: 50%; background: #4a321c; width: var(--s, 12px); height: var(--s, 12px); }
+
+dialog { border: 0; padding: 0; width: min(720px, calc(100vw - 24px)); max-height: min(82dvh, 720px); background: #fbf3df; color: var(--k-ink); border-radius: 4px; box-shadow: 0 30px 80px rgba(40, 20, 0, .5); }
+dialog::backdrop { background: rgba(50, 32, 14, .45); }
+.book__head { position: sticky; top: 0; z-index: 1; background: #fbf3df; display: flex; justify-content: space-between; align-items: center; padding: 18px 24px 12px; border-bottom: 1px solid var(--k-line); }
+h2 { font-size: 22px; }
+#book-list { list-style: none; margin: 0; padding: 8px 24px; columns: 2; column-gap: 32px; }
+#book-list li { break-inside: avoid; padding: 11px 0; border-bottom: 1px dotted var(--k-line); }
+#book-list b { font-family: "Gowun Batang", serif; font-size: 16px; display: block; }
+#book-list span { font-size: 14px; color: var(--k-dim); }
+#book-list li.no b { color: #7d684f; font-weight: 400; }
+.note { padding: 10px 24px 22px; font-size: 13px; color: var(--k-dim); }
+body.is-night h1 { color: #f4e4c4; }
+
+@media (max-width: 1180px) and (min-width: 721px) { .shelf { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); left: 20px; } }
+@media (max-width: 720px) {
+  .top { padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 0; flex-wrap: wrap; gap: 4px; }
+  h1 { font-size: 19px; width: 100%; padding-left: 4px; }
+  .top nav { width: 100%; flex-wrap: nowrap; gap: 5px; }
+  .top .tool { flex: 1; padding: 0 4px; font-size: 14px; }
+  .pop { right: 10px; top: calc(86px + env(safe-area-inset-top, 0px)); }
+  .shelf { left: 6px; right: 6px; bottom: var(--k-dock); display: block; }
+  .jars { grid-template-columns: repeat(9, 1fr); gap: 3px 0; }
+  .jar { height: 52px; font-size: 12px; gap: 3px; }
+  .jar span { padding: 2px 3px; min-width: 32px; }
+  .jar i { width: 25px; height: 27px; }
+  .jar[aria-pressed="true"] { transform: translateY(-3px); }
+  .brush { position: fixed; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  #book-list { columns: 1; }
+  .quest { font-size: 14px; padding-top: 7px; padding-bottom: 8px; }
+}
+@media (max-width: 384px) { .brush { width: 40px; height: 40px; right: 6px; } }

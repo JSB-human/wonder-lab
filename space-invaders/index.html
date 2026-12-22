@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>네온 스페이스 인베이더 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#040712;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 10px 76px;overflow:hidden}
+  .hud{width:min(420px,94vw);display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:13px;margin-bottom:8px}
+  canvas{width:min(420px,94vw);aspect-ratio:4/5;background:#080e20;border:1px solid rgba(168,85,247,.35);border-radius:16px;touch-action:none}
+</style>
+</head>
+<body>
+<div class="hud"><span>SCORE <strong id="sc">0</strong></span><span>WAVE <strong id="wv">1</strong></span><span>드래그로 이동 (자동 발사)</span></div>
+<canvas id="cv" width="400" height="500"></canvas>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let px = 200, bullets = [], aliens = [], dir = 1, score = 0, wave = 1, tick = 0;
+
+function spawnWave() {
+  aliens = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) {
+    aliens.push({ x: 52 + c * 48, y: 50 + r * 36, c: ['#f43f5e','#f97316','#fbbf24','#38bdf8'][r] });
+  }
+}
+function move(clientX) { const r = cv.getBoundingClientRect(); px = Math.max(24, Math.min(376, ((clientX - r.left) / r.width) * 400)); }
+cv.addEventListener('pointermove', (e) => move(e.clientX));
+cv.addEventListener('pointerdown', (e) => move(e.clientX));
+
+function loop() {
+  tick++;
+  ctx.fillStyle = '#080e20'; ctx.fillRect(0, 0, 400, 500);
+  if (tick % 14 === 0) bullets.push({ x: px, y: 452 });
+
+  // Move aliens
+  let hitEdge = false;
+  for (const a of aliens) { a.x += dir * (0.8 + wave * 0.2); if (a.x < 22 || a.x > 378) hitEdge = true; }
+  if (hitEdge) { dir *= -1; aliens.forEach((a) => { a.y += 14; if (a.y > 440) { score = 0; wave = 1; spawnWave(); } }); }
+
+  // Bullets
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i]; b.y -= 8;
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(b.x - 2, b.y - 10, 4, 12);
+    let hit = false;
+    for (let j = aliens.length - 1; j >= 0; j--) {
+      if (Math.hypot(b.x - aliens[j].x, b.y - aliens[j].y) < 18) { aliens.splice(j, 1); score += 20; hit = true; break; }
+    }
+    if (hit || b.y < 0) bullets.splice(i, 1);
+  }
+  if (!aliens.length) { wave++; spawnWave(); }
+
+  for (const a of aliens) {
+    ctx.fillStyle = a.c; ctx.beginPath(); ctx.roundRect(a.x - 13, a.y - 9, 26, 18, 5); ctx.fill();
+    ctx.fillStyle = '#040712'; ctx.fillRect(a.x - 6, a.y - 3, 4, 4); ctx.fillRect(a.x + 2, a.y - 3, 4, 4);
+  }
+  ctx.fillStyle = '#22c55e';
+  ctx.beginPath(); ctx.moveTo(px, 444); ctx.lineTo(px - 18, 472); ctx.lineTo(px + 18, 472); ctx.fill();
+  document.getElementById('sc').textContent = score; document.getElementById('wv').textContent = wave;
+  requestAnimationFrame(loop);
+}
+spawnWave(); loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

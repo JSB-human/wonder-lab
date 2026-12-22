@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>그리면 연주되는 물리 악기 — 이상한 실험실</title>
-  <meta name="description" content="화면에 발판을 그으면 떨어지는 빛 구슬이 튕길 때마다 화음이 맞는 멜로디를 자동 연주합니다.">
+  <meta name="description" content="비 오는 옥상에 발판을 그으면, 홈통에서 떨어진 구슬이 튕기며 박자에 맞춰 연주합니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -25,277 +25,48 @@
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#060711; --panel:rgba(13,16,30,0.86); --border:rgba(167,139,250,0.28); --ink:#f4f6ff; --muted:#9aa7cc; --cyan:#38bdf8; --violet:#a78bfa; --amber:#fbbf24; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; user-select:none; -webkit-user-select:none; }
-    canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; }
-    .hud { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
-    .hud__card { pointer-events:auto; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:7px 10px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-    .title { font-weight:900; font-size:0.9rem; }
-    .hint { font-size:0.72rem; color:var(--muted); }
-    .btn { min-height:34px; padding:0 10px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); font-weight:700; font-size:0.74rem; cursor:pointer; white-space:nowrap; }
-    .btn.is-on { background:var(--violet); border-color:var(--violet); color:#090514; }
-    select.btn { background:#141930; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Song+Myung&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <canvas id="c" aria-label="발판을 그려 멜로디를 연주하는 물리 악기 캔버스"></canvas>
-  <header class="hud">
-    <div class="hud__card">
-      <span class="title">바운스 신스</span>
-      <span class="hint">선 긋기=발판 · 탭=구슬 생성 · 파란 원=발사기 드래그</span>
-    </div>
-    <div class="hud__card">
-      <select class="btn" id="scale" aria-label="음계">
-        <option value="penta">펜타토닉</option>
-        <option value="dream">몽환 코드</option>
-        <option value="zen">동양 음계</option>
-      </select>
-      <select class="btn" id="timbre" aria-label="음색">
-        <option value="marimba">마림바</option>
-        <option value="bell">글래스 벨</option>
-        <option value="synth">아날로그 신스</option>
-      </select>
-      <button class="btn is-on" type="button" id="btn-emit">자동 발사</button>
-      <button class="btn" type="button" id="btn-preset">프리셋 전환</button>
-      <button class="btn" type="button" id="btn-undo">되돌리기</button>
-      <button class="btn" type="button" id="btn-clear">비우기</button>
+<body class="k-stage">
+  <canvas id="stage" class="k-fill" tabindex="0" role="application"
+    aria-label="구슬 악기. Tab으로 발판을 고르고 화살표로 옮깁니다. Shift와 화살표로 돌리고, 대괄호로 길이를, Delete로 지웁니다. N은 새 발판, 스페이스는 멈춤입니다."></canvas>
+
+  <header class="top">
+    <div class="top__name"><h1>빗물받이</h1><p id="now" aria-live="polite">처마 끝</p></div>
+    <div class="top__btns">
+      <button class="k-btn" id="b-play" type="button">멈추기</button>
+      <button class="k-btn" id="b-mute" type="button">소리 켜짐</button>
+      <button class="k-btn" id="b-sheet" type="button" aria-expanded="false" aria-controls="sheet">악보</button>
     </div>
   </header>
 
-  <script>
-    (() => {
-      const SCALES = {
-        penta: [[261.63,'C4'],[293.66,'D4'],[329.63,'E4'],[392.00,'G4'],[440.00,'A4'],[523.25,'C5'],[587.33,'D5'],[659.25,'E5'],[783.99,'G5'],[880.00,'A5']],
-        dream: [[220.00,'A3'],[261.63,'C4'],[329.63,'E4'],[392.00,'G4'],[493.88,'B4'],[523.25,'C5'],[659.25,'E5'],[783.99,'G5'],[987.77,'B5']],
-        zen:   [[261.63,'C4'],[277.18,'C#4'],[349.23,'F4'],[392.00,'G4'],[415.30,'G#4'],[523.25,'C5'],[554.37,'C#5'],[698.46,'F5'],[783.99,'G5']]
-      };
-      const COLORS = ['#38bdf8', '#a78bfa', '#f472b6', '#fbbf24', '#34d399'];
+  <p class="hint" id="hint">빈 곳을 그으면 발판이 됩니다. 길게 그을수록 낮은 음이 나요.</p>
 
-      const canvas = document.getElementById('c');
-      const ctx = canvas.getContext('2d');
-      let w = 0, h = 0, audioCtx = null;
+  <div class="pop" id="pop" hidden></div>
 
-      let emitter = { x: 0, y: 84, dragging: false };
-      let lines = [], balls = [], ripples = [], notePops = [];
-      let drawingLine = null, autoEmit = true, scaleKey = 'penta', timbre = 'marimba', presetIdx = 0, emitTimer = 0;
+  <nav class="tools" aria-label="재료">
+    <div class="k-strip" role="radiogroup" aria-label="발판 재료" id="tools"></div>
+    <button class="k-btn tools__undo" id="b-undo" type="button" disabled>되돌리기</button>
+  </nav>
 
-      function ensureAudio() {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-      }
+  <section class="sheet" id="sheet" aria-label="악보와 설정" hidden>
+    <div class="sheet__head"><h2>악보</h2><button class="k-btn" id="b-close" type="button">닫기</button></div>
+    <div class="sheet__songs" id="songs"></div>
+    <label class="field"><span>빠르기 <b class="k-num" id="bpm-v"></b></span><input id="bpm" type="range" min="60" max="144" step="1"></label>
+    <div class="field"><span id="scale-l">음계</span><div class="chips" id="scales" role="radiogroup" aria-labelledby="scale-l"></div></div>
+    <label class="check"><input type="checkbox" id="magnet" checked><span><b>박자 자석</b> 발판을 놓으면 구슬이 박자에 맞게 닿도록 조금 옮깁니다.</span></label>
+    <label class="check"><input type="checkbox" id="rain" checked><span><b>빗소리</b> 뒤에 빗소리를 깝니다.</span></label>
+    <div class="k-row">
+      <button class="k-btn k-btn--go" id="b-share" type="button">이 악보 링크로 보내기</button>
+      <button class="k-btn" id="b-pipe" type="button">홈통 하나 더</button>
+      <button class="k-btn" id="b-clear" type="button">발판 모두 치우기</button>
+    </div>
+    <p class="fine">구슬끼리는 부딪히지 않고 공기 저항도 없습니다. 그래서 같은 홈통의 구슬은 늘 같은 길을 갑니다. 악보는 이 브라우저에 자동으로 저장됩니다.</p>
+  </section>
 
-      function playNote(lineLen, speed, px, py, color) {
-        const notes = SCALES[scaleKey];
-        const norm = Math.max(0, Math.min(0.99, 1 - Math.min(lineLen, 340) / 360));
-        const [freq, label] = notes[Math.floor(norm * notes.length)];
-        notePops.push({ x: px, y: py - 12, text: label, color, a: 1 });
-        if (!audioCtx) return;
-
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const osc2 = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        const vol = Math.min(0.14, 0.03 + speed * 0.00014);
-
-        if (timbre === 'marimba') {
-          osc.type = 'triangle'; osc2.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-          osc2.frequency.setValueAtTime(freq * 4, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(vol, now + 0.008);
-          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.52);
-        } else if (timbre === 'bell') {
-          osc.type = 'sine'; osc2.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-          osc2.frequency.setValueAtTime(freq * 2.756, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(vol * 0.9, now + 0.006);
-          gain.gain.exponentialRampToValueAtTime(0.0005, now + 1.25);
-        } else {
-          osc.type = 'sawtooth'; osc2.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now);
-          osc2.frequency.setValueAtTime(freq * 0.5, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(vol * 0.65, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.72);
-        }
-        osc.connect(gain); osc2.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc2.start(now);
-        osc.stop(now + 1.3); osc2.stop(now + 1.3);
-      }
-
-      // 위쪽 버튼 상자에 가려지지 않는 발사기 높이
-    const emitTop = () => Math.max(84, document.querySelector('.hud').getBoundingClientRect().bottom + 26);
-    function loadPreset(i) {
-      emitter.x = w * 0.36; emitter.y = emitTop();
-        if (i === 0) {
-          lines = [
-            { x1: w * 0.24, y1: h * 0.34, x2: w * 0.48, y2: h * 0.42, glow: 0, color: COLORS[0] },
-            { x1: w * 0.58, y1: h * 0.52, x2: w * 0.36, y2: h * 0.62, glow: 0, color: COLORS[1] },
-            { x1: w * 0.28, y1: h * 0.73, x2: w * 0.64, y2: h * 0.80, glow: 0, color: COLORS[3] }
-          ];
-        } else if (i === 1) {
-          lines = [
-            { x1: w * 0.28, y1: h * 0.42, x2: w * 0.45, y2: h * 0.46, glow: 0, color: COLORS[0] },
-            { x1: w * 0.55, y1: h * 0.46, x2: w * 0.72, y2: h * 0.42, glow: 0, color: COLORS[2] },
-            { x1: w * 0.34, y1: h * 0.68, x2: w * 0.50, y2: h * 0.72, glow: 0, color: COLORS[3] },
-            { x1: w * 0.50, y1: h * 0.72, x2: w * 0.66, y2: h * 0.68, glow: 0, color: COLORS[4] }
-          ];
-        } else {
-          lines = [];
-          for (let k = 0; k < 5; k++) {
-            const x = w * (0.2 + k * 0.13);
-            const y = h * (0.3 + k * 0.11);
-            lines.push({ x1: x, y1: y, x2: x + w * 0.12, y2: y + 18, glow: 0, color: COLORS[k % COLORS.length] });
-          }
-        }
-      }
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth; h = window.innerHeight;
-        canvas.width = w * dpr; canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (lines.length === 0) loadPreset(0);
-      emitter.x = Math.min(emitter.x, w - 20); emitter.y = Math.max(emitter.y, emitTop());
-      }
-      window.addEventListener('resize', resize);
-      resize();
-
-      function spawnBall() {
-        if (balls.length > 28) balls.shift();
-        balls.push({
-          x: emitter.x + (Math.random() - 0.5) * 24, y: emitter.y,
-          vx: (Math.random() - 0.5) * 35, vy: 20, r: 7,
-          color: COLORS[Math.floor(Math.random() * COLORS.length)]
-        });
-      }
-
-      canvas.addEventListener('pointerdown', (e) => {
-        ensureAudio();
-        canvas.setPointerCapture?.(e.pointerId);
-        if (Math.hypot(e.clientX - emitter.x, e.clientY - emitter.y) < 30) {
-          emitter.dragging = true;
-          return;
-        }
-        drawingLine = { x1: e.clientX, y1: e.clientY, x2: e.clientX, y2: e.clientY, glow: 0, color: COLORS[lines.length % COLORS.length] };
-      });
-      canvas.addEventListener('pointermove', (e) => {
-        if (emitter.dragging) { emitter.x = e.clientX; emitter.y = Math.max(emitTop(), e.clientY); return; }
-        if (drawingLine) { drawingLine.x2 = e.clientX; drawingLine.y2 = e.clientY; }
-      });
-      window.addEventListener('pointercancel', () => { emitter.dragging = false; drawingLine = null; });
-    window.addEventListener('pointerup', () => {
-        if (emitter.dragging) { emitter.dragging = false; return; }
-        if (!drawingLine) return;
-        if (Math.hypot(drawingLine.x2 - drawingLine.x1, drawingLine.y2 - drawingLine.y1) > 18) lines.push(drawingLine);
-        else balls.push({ x: drawingLine.x1, y: drawingLine.y1, vx: 0, vy: 10, r: 7, color: '#38bdf8' });
-        drawingLine = null;
-      });
-
-      document.getElementById('scale').addEventListener('change', (e) => { ensureAudio(); scaleKey = e.target.value; });
-      document.getElementById('timbre').addEventListener('change', (e) => { ensureAudio(); timbre = e.target.value; });
-      const emitBtn = document.getElementById('btn-emit');
-      emitBtn.addEventListener('click', () => { ensureAudio(); autoEmit = !autoEmit; emitBtn.classList.toggle('is-on', autoEmit); });
-      document.getElementById('btn-preset').addEventListener('click', () => { ensureAudio(); presetIdx = (presetIdx + 1) % 3; loadPreset(presetIdx); });
-      document.getElementById('btn-undo').addEventListener('click', () => { lines.pop(); });
-      document.getElementById('btn-clear').addEventListener('click', () => { lines = []; });
-
-      let lastTs = 0;
-      function tick(ts) {
-        if (!lastTs) lastTs = ts;
-        const dt = Math.min((ts - lastTs) / 1000, 0.033);
-        lastTs = ts;
-
-        if (autoEmit) {
-          emitTimer += dt;
-          if (emitTimer >= 0.85) { emitTimer = 0; spawnBall(); }
-        }
-
-        ctx.fillStyle = 'rgba(6, 7, 17, 0.3)';
-        ctx.fillRect(0, 0, w, h);
-
-        // Draggable emitter halo
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 13, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = 'rgba(56,189,248,0.22)';
-        ctx.fill();
-
-        for (let bi = balls.length - 1; bi >= 0; bi--) {
-          const b = balls[bi];
-          b.vy += 680 * dt;
-          b.x += b.vx * dt; b.y += b.vy * dt;
-
-          for (const l of lines) {
-            const dx = l.x2 - l.x1, dy = l.y2 - l.y1, len2 = dx * dx + dy * dy;
-            if (len2 < 10) continue;
-            const t = Math.max(0, Math.min(1, ((b.x - l.x1) * dx + (b.y - l.y1) * dy) / len2));
-            const px = l.x1 + t * dx, py = l.y1 + t * dy;
-            const dist = Math.hypot(b.x - px, b.y - py);
-            if (dist < b.r + 4) {
-              const nx = (b.x - px) / Math.max(0.001, dist), ny = (b.y - py) / Math.max(0.001, dist);
-              const dot = b.vx * nx + b.vy * ny;
-              if (dot < 0) {
-              const hitAt = performance.now();
-              // 발판 위를 구를 때 소리가 드르륵 이어지지 않게, 세게 부딪힌 순간만 연주한다
-              const audible = dot < -45 && hitAt - (b.hitAt || 0) > 70;
-                b.vx = (b.vx - 2 * dot * nx) * 0.88;
-                b.vy = (b.vy - 2 * dot * ny) * 0.88;
-                b.x = px + nx * (b.r + 5); b.y = py + ny * (b.r + 5);
-                if (audible) {
-                b.hitAt = hitAt;
-                l.glow = 1;
-                playNote(Math.sqrt(len2), Math.hypot(b.vx, b.vy), px, py, l.color);
-                ripples.push({ x: px, y: py, r: 8, color: l.color, a: 0.9 });
-              }
-              }
-            }
-          }
-
-          if (b.y > h + 40 || b.x < -40 || b.x > w + 40) { balls.splice(bi, 1); continue; }
-          ctx.fillStyle = b.color;
-          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-        }
-
-        const drawSeg = (l, dashed = false) => {
-          ctx.save();
-          if (dashed) ctx.setLineDash([6, 6]);
-          ctx.strokeStyle = l.glow > 0.05 ? '#ffffff' : l.color;
-          ctx.lineWidth = 4 + l.glow * 4;
-          ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke();
-          ctx.restore();
-          l.glow = Math.max(0, l.glow - dt * 3.5);
-        };
-        lines.forEach((l) => drawSeg(l, false));
-        if (drawingLine) drawSeg(drawingLine, true);
-
-        for (let i = ripples.length - 1; i >= 0; i--) {
-          const rp = ripples[i];
-          rp.r += dt * 115; rp.a -= dt * 2.1;
-          if (rp.a <= 0) { ripples.splice(i, 1); continue; }
-          ctx.save(); ctx.globalAlpha = rp.a; ctx.strokeStyle = rp.color; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-        }
-
-        for (let i = notePops.length - 1; i >= 0; i--) {
-          const np = notePops[i];
-          np.y -= dt * 36; np.a -= dt * 1.4;
-          if (np.a <= 0) { notePops.splice(i, 1); continue; }
-          ctx.save(); ctx.globalAlpha = np.a; ctx.fillStyle = np.color;
-          ctx.font = '700 12px "IBM Plex Mono",monospace'; ctx.textAlign = 'center';
-          ctx.fillText(np.text, np.x, np.y); ctx.restore();
-        }
-
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>번개 프랙탈 생성기 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#040610;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
+  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .card{pointer-events:auto;background:rgba(8,12,24,.84);backdrop-filter:blur(10px);border:1px solid rgba(125,211,252,.25);border-radius:14px;padding:10px 14px}
+  h1{font-size:17px;font-weight:900;color:#7dd3fc}
+  .sub{font-size:11px;color:#94a3b8}
+  button{pointer-events:auto;background:#38bdf8;color:#061222;border:none;border-radius:10px;padding:8px 13px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="card"><h1>번개 프랙탈 (리히텐베르크)</h1><p class="sub">화면을 탭하는 지점으로 1억 볼트 프랙탈 번개가 내리꽂힙니다!</p></div>
+  <button id="b-storm">⚡ 뇌우 자동 발사</button>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, bolts = [], flash = 0, storm = false, ac = null;
+
+function thunder() {
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = ac.createBuffer(1, ac.sampleRate * 0.45, ac.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 2);
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    f.type = 'lowpass'; f.frequency.value = 260; g.gain.value = 0.25;
+    src.buffer = buf; src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+  } catch {}
+}
+
+function makeBolt(x1, y1, x2, y2, disp, depth) {
+  if (depth === 0) return [[x1, y1, x2, y2]];
+  const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * disp;
+  const my = (y1 + y2) / 2 + (Math.random() - 0.5) * disp * 0.4;
+  let segs = [...makeBolt(x1, y1, mx, my, disp * 0.55, depth - 1), ...makeBolt(mx, my, x2, y2, disp * 0.55, depth - 1)];
+  if (Math.random() < 0.32 && depth > 2) {
+    segs = segs.concat(makeBolt(mx, my, mx + (Math.random() - 0.5) * 180, my + 80 + Math.random() * 120, disp * 0.4, depth - 2));
+  }
+  return segs;
+}
+
+function strike(tx, ty) {
+  const sx = tx + (Math.random() - 0.5) * 200;
+  bolts.push({ segs: makeBolt(sx, 0, tx, ty, 130, 5), life: 1, hue: 195 + Math.random() * 45 });
+  flash = 0.35; thunder();
+}
+
+cv.addEventListener('pointerdown', (e) => strike(e.clientX, e.clientY));
+function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+
+function loop() {
+  if (storm && Math.random() < 0.04) strike(Math.random() * W, H * (0.65 + Math.random() * 0.3));
+  ctx.fillStyle = `rgba(4,6,16,${0.25})`; ctx.fillRect(0, 0, W, H);
+  if (flash > 0.01) { ctx.fillStyle = `rgba(186,230,253,${flash})`; ctx.fillRect(0, 0, W, H); flash *= 0.78; }
+  for (let i = bolts.length - 1; i >= 0; i--) {
+    const b = bolts[i]; b.life -= 0.045;
+    ctx.strokeStyle = `hsla(${b.hue},95%,85%,${b.life})`;
+    ctx.shadowColor = `hsl(${b.hue},95%,65%)`; ctx.shadowBlur = 16; ctx.lineWidth = 2.2 * b.life + 0.6;
+    ctx.beginPath();
+    for (const [x1, y1, x2, y2] of b.segs) { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
+    ctx.stroke(); ctx.shadowBlur = 0;
+    if (b.life <= 0) bolts.splice(i, 1);
+  }
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('b-storm').onclick = (e) => { storm = !storm; e.currentTarget.textContent = storm ? '⏹ 뇌우 정지' : '⚡ 뇌우 자동 발사'; };
+window.addEventListener('resize', resize);
+resize(); strike(W / 2, H * 0.78); loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

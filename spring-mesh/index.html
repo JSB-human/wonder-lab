@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>젤리 스프링 물리 장난감 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#060914;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
+  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .card{pointer-events:auto;background:rgba(10,15,28,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
+  h1{font-size:17px;font-weight:900}
+  .sub{font-size:11px;color:#94a3b8}
+  button{pointer-events:auto;background:#ec4899;color:#fff;border:none;border-radius:10px;padding:8px 13px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="card"><h1>젤리 스프링 물리 장난감</h1><p class="sub">탱글탱글한 네온 젤리 블록을 잡고 던지거나 튕겨보세요!</p></div>
+  <button id="b-jump">⬆️ 젤리 점프!</button>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, pts = [], springs = [], grab = null, px = 0, py = 0;
+
+function buildJelly() {
+  pts = []; springs = [];
+  const cols = 6, rows = 6, sp = 34, sx = W / 2 - (cols - 1) * sp / 2, sy = H * 0.35;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    pts.push({ x: sx + x * sp, y: sy + y * sp, vx: 0, vy: 0 });
+  }
+  const add = (a, b) => springs.push({ a, b, len: Math.hypot(pts[a].x - pts[b].x, pts[a].y - pts[b].y) });
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const i = y * cols + x;
+    if (x < cols - 1) add(i, i + 1);
+    if (y < rows - 1) add(i, i + cols);
+    if (x < cols - 1 && y < rows - 1) { add(i, i + cols + 1); add(i + 1, i + cols); }
+  }
+}
+function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; buildJelly(); }
+
+cv.addEventListener('pointerdown', (e) => {
+  cv.setPointerCapture(e.pointerId); px = e.clientX; py = e.clientY;
+  let best = null, bd = 60;
+  for (const p of pts) { const d = Math.hypot(p.x - px, p.y - py); if (d < bd) { bd = d; best = p; } }
+  grab = best;
+});
+cv.addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; });
+cv.addEventListener('pointerup', () => { grab = null; });
+
+function loop() {
+  ctx.fillStyle = '#060914'; ctx.fillRect(0, 0, W, H);
+  for (let sub = 0; sub < 4; sub++) {
+    for (const s of springs) {
+      const a = pts[s.a], b = pts[s.b], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+      const f = (d - s.len) * 0.085, fx = (dx / d) * f, fy = (dy / d) * f;
+      a.vx += fx; a.vy += fy; b.vx -= fx; b.vy -= fy;
+    }
+    if (grab) { grab.vx += (px - grab.x) * 0.25; grab.vy += (py - grab.y) * 0.25; }
+    for (const p of pts) {
+      p.vy += 0.22; p.vx *= 0.96; p.vy *= 0.96;
+      p.x += p.vx; p.y += p.vy;
+      if (p.y > H - 26) { p.y = H - 26; p.vy *= -0.5; p.vx *= 0.85; }
+      if (p.x < 14) { p.x = 14; p.vx *= -0.6; } if (p.x > W - 14) { p.x = W - 14; p.vx *= -0.6; }
+    }
+  }
+  ctx.strokeStyle = 'rgba(244,114,182,0.55)'; ctx.lineWidth = 2;
+  for (const s of springs) { const a = pts[s.a], b = pts[s.b]; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+  for (const p of pts) { ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill(); }
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('b-jump').onclick = () => { for (const p of pts) { p.vy -= 14; p.vx += (Math.random() - 0.5) * 6; } };
+window.addEventListener('resize', resize);
+resize(); loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

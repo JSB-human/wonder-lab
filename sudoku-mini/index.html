@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>미니 스도쿠 4×4 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
+  h1{font-size:22px;font-weight:900}
+  .sub{font-size:12px;color:#94a3b8;margin:4px 0 14px;text-align:center}
+  .board{width:min(320px,88vw);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#0e1526;padding:10px;border-radius:16px;border:1px solid rgba(255,255,255,.14)}
+  .cell{border:none;border-radius:10px;background:#192338;color:#38bdf8;font:700 26px "IBM Plex Mono",monospace;cursor:pointer}
+  .cell.fix{background:#111827;color:#f8fafc;cursor:default}
+  .cell.err{background:#7f1d1d;color:#fecaca}
+  .msg{margin-top:14px;font-size:14px;font-weight:700;color:#fde047;min-height:22px}
+  button.new{margin-top:12px;background:#6366f1;color:#fff;border:none;border-radius:10px;padding:10px 20px;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>미니 스도쿠 4×4</h1>
+<p class="sub">빈 칸을 탭해 1~4 숫자를 순환시켜 가로·세로·2×2 박스 중복 없이 채우세요</p>
+<div class="board" id="board"></div>
+<p class="msg" id="msg"></p>
+<button class="new" id="b-new">🎲 새 퍼즐</button>
+<script>
+const SOLS = [
+  [1,2,3,4, 3,4,1,2, 2,1,4,3, 4,3,2,1],
+  [2,4,1,3, 3,1,4,2, 1,3,2,4, 4,2,3,1],
+  [4,1,2,3, 2,3,4,1, 1,4,3,2, 3,2,1,4]
+];
+let sol = [], cur = [], fixed = [];
+
+function init() {
+  sol = SOLS[Math.floor(Math.random() * SOLS.length)].slice();
+  // Randomly permute digits 1..4
+  const perm = [1,2,3,4].sort(() => Math.random() - 0.5);
+  sol = sol.map((v) => perm[v - 1]);
+  cur = sol.slice();
+  fixed = new Array(16).fill(true);
+  const blanks = [...Array(16).keys()].sort(() => Math.random() - 0.5).slice(0, 9);
+  blanks.forEach((i) => { cur[i] = 0; fixed[i] = false; });
+  draw();
+}
+
+function hasConflict(idx) {
+  const v = cur[idx]; if (!v) return false;
+  const r = Math.floor(idx / 4), c = idx % 4, br = Math.floor(r / 2) * 2, bc = Math.floor(c / 2) * 2;
+  for (let i = 0; i < 4; i++) {
+    if (i !== c && cur[r * 4 + i] === v) return true;
+    if (i !== r && cur[i * 4 + c] === v) return true;
+  }
+  for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 2; dc++) {
+    const k = (br + dr) * 4 + (bc + dc);
+    if (k !== idx && cur[k] === v) return true;
+  }
+  return false;
+}
+
+function draw() {
+  const b = document.getElementById('board'); b.innerHTML = '';
+  let ok = true;
+  for (let i = 0; i < 16; i++) {
+    const err = hasConflict(i);
+    if (err || !cur[i]) ok = false;
+    const d = document.createElement('button');
+    d.className = 'cell' + (fixed[i] ? ' fix' : '') + (err ? ' err' : '');
+    d.textContent = cur[i] || '';
+    if (!fixed[i]) d.onclick = () => { cur[i] = (cur[i] + 1) % 5; draw(); };
+    b.appendChild(d);
+  }
+  document.getElementById('msg').textContent = ok ? '🎉 스도쿠 완성! 새 퍼즐에 도전해보세요!' : '빈 칸을 탭해 1~4를 입력하세요';
+}
+document.getElementById('b-new').onclick = init;
+init();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

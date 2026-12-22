@@ -13,7 +13,17 @@
     'pixel-art', 'cloth-sim', 'solar-system', 'memory-matrix', 'brick-breaker',
     'voronoi-art', 'wave-lab', 'weather-globe', 'color-blind', 'snake-neon',
     'l-system', 'magnet-field', 'constellations', 'cipher-lab', '2048-neon',
-    'kaleidoscope', 'domino-chain', 'moon-phase', 'pitch-trainer', 'rhythm-tap'
+    'kaleidoscope', 'domino-chain', 'moon-phase', 'pitch-trainer', 'rhythm-tap',
+    'newton-cradle', 'bubble-lab', 'laser-mirrors', 'pendulum-wave', 'pool-physics',
+    'tornado-sim', 'volcano-sim', 'wind-tunnel', 'spring-mesh', 'ragdoll-play',
+    'black-hole', 'galaxy-collide', 'quake-waves', 'aurora-wind', 'lightning-lab',
+    'mars-terraform', 'coral-reef', 'sundial-3d', 'cloud-maker', 'pangaea-drift',
+    'hanoi-tower', 'minesweeper', 'sudoku-mini', 'n-back', 'logic-gates',
+    'monte-carlo', 'one-line', 'peripheral-test', 'dynamic-vision', 'stroop-rush',
+    'tetris-neon', 'flappy-cyber', 'space-invaders', 'pong-ai', 'whack-mole',
+    'tictactoe-ai', 'maze-runner', 'dino-jump', 'hangman-dev', 'spin-wheel',
+    'theremin-lab', 'lofi-mixer', 'piano-roll', 'chladni-art', 'wireframe-3d',
+    'neon-sign', 'zen-garden', 'ascii-art', 'raycast-3d', 'pixel-flip'
   ];
   const slug = SLUGS.find((s) => window.location.pathname.includes(`/${s}`)) || null;
   const KEY = 'wonderlab:v1';

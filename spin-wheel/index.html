@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>커스텀 네온 룰렛 돌리기 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
+  h1{font-size:21px;font-weight:900;margin-bottom:8px}
+  .ptr{font-size:24px;color:#fde047;margin-bottom:-8px;z-index:2}
+  canvas{width:min(330px,88vw);aspect-ratio:1/1}
+  .res{font-size:20px;font-weight:900;color:#38bdf8;margin:10px 0;min-height:28px}
+  textarea{width:min(360px,92vw);height:66px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px;font:500 13px "Noto Sans KR",sans-serif}
+  button{margin-top:10px;background:linear-gradient(135deg,#f43f5e,#f97316);color:#fff;border:none;border-radius:999px;padding:12px 32px;font:900 15px "Noto Sans KR",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>커스텀 네온 룰렛 돌리기</h1>
+<div class="ptr">▼</div>
+<canvas id="cv" width="340" height="340"></canvas>
+<div class="res" id="res">돌리기 버튼을 눌러 결정하세요!</div>
+<textarea id="inp">치킨, 피자, 초밥, 떡볶이, 삼겹살, 라멘</textarea>
+<button id="b-spin">🎡 룰렛 돌리기!</button>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), inp = document.getElementById('inp');
+const COLS = ['#f43f5e','#f97316','#eab308','#22c55e','#0ea5e9','#8b5cf6','#ec4899','#14b8a6'];
+let ang = 0, vel = 0;
+
+function getItems() { return inp.value.split(/[,|\n]/).map((s) => s.trim()).filter(Boolean).slice(0, 12); }
+
+function draw() {
+  const items = getItems(); if (!items.length) return;
+  const n = items.length, arc = (Math.PI * 2) / n;
+  ctx.clearRect(0, 0, 340, 340);
+  items.forEach((txt, i) => {
+    const a0 = ang + i * arc, a1 = a0 + arc;
+    ctx.fillStyle = COLS[i % COLS.length];
+    ctx.beginPath(); ctx.moveTo(170, 170); ctx.arc(170, 170, 160, a0, a1); ctx.fill();
+    ctx.save(); ctx.translate(170, 170); ctx.rotate(a0 + arc / 2);
+    ctx.fillStyle = '#fff'; ctx.font = '900 14px "Noto Sans KR",sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(txt.slice(0, 8), 144, 5); ctx.restore();
+  });
+  ctx.fillStyle = '#070a14'; ctx.beginPath(); ctx.arc(170, 170, 22, 0, Math.PI * 2); ctx.fill();
+}
+
+function loop() {
+  if (vel > 0.002) {
+    ang = (ang + vel) % (Math.PI * 2); vel *= 0.985;
+    if (vel <= 0.002) {
+      const items = getItems(), n = items.length, arc = (Math.PI * 2) / n;
+      const ptr = ((Math.PI * 1.5 - ang) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      document.getElementById('res').textContent = `🎉 당첨: ${items[Math.floor(ptr / arc) % n]}!`;
+    }
+  }
+  draw(); requestAnimationFrame(loop);
+}
+
+document.getElementById('b-spin').onclick = () => { vel = 0.28 + Math.random() * 0.24; document.getElementById('res').textContent = '두구두구...'; };
+inp.oninput = draw;
+loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

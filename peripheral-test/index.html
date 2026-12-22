@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>주변시(시야각) 민첩성 테스트 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#050812;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .cross{font-size:36px;color:#f43f5e;font-weight:900;pointer-events:none;user-select:none}
+  .dot{position:fixed;width:36px;height:36px;border-radius:50%;background:#38bdf8;box-shadow:0 0 24px #38bdf8;cursor:pointer;border:2px solid #fff}
+  .hud{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:13px;background:rgba(10,16,30,.82);padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14)}
+</style>
+</head>
+<body>
+<div class="hud">
+  <span>중앙 <strong>+</strong> 를 응시하며 주변 불빛을 탭!</span>
+  <span id="st">평균: - ms (0/10)</span>
+</div>
+<div class="cross">+</div>
+<script>
+let times = [], curDot = null, t0 = 0;
+
+function spawn() {
+  if (curDot) curDot.remove();
+  if (times.length >= 10) {
+    const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+    document.getElementById('st').textContent = `완료! 평균 ${avg} ms (탭하면 재시작)`;
+    times = [];
+    setTimeout(spawn, 1800);
+    return;
+  }
+  const d = document.createElement('button');
+  d.className = 'dot';
+  const side = Math.random() < 0.5 ? 0.08 + Math.random() * 0.2 : 0.72 + Math.random() * 0.2;
+  d.style.left = `${side * window.innerWidth}px`;
+  d.style.top = `${(0.18 + Math.random() * 0.64) * window.innerHeight}px`;
+  t0 = performance.now();
+  d.onclick = () => {
+    times.push(performance.now() - t0);
+    const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+    document.getElementById('st').textContent = `평균: ${avg} ms (${times.length}/10)`;
+    spawn();
+  };
+  document.body.appendChild(d); curDot = d;
+}
+setTimeout(spawn, 600);
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

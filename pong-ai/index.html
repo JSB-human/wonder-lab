@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>네온 핑퐁 vs AI — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#050814;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 10px 76px;overflow:hidden}
+  .hud{width:min(540px,95vw);display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:16px;margin-bottom:8px}
+  canvas{width:min(540px,95vw);aspect-ratio:16/10;background:#0a1022;border:1px solid rgba(56,189,248,.35);border-radius:16px;touch-action:none}
+</style>
+</head>
+<body>
+<div class="hud"><span>YOU <strong id="p1" style="color:#38bdf8">0</strong></span><span>네온 핑퐁</span><span>AI <strong id="p2" style="color:#f43f5e">0</strong></span></div>
+<canvas id="cv" width="560" height="350"></canvas>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let py = 175, ay = 175, bx = 280, by = 175, vx = 5.2, vy = 3.2, s1 = 0, s2 = 0;
+
+function move(clientY) { const r = cv.getBoundingClientRect(); py = Math.max(40, Math.min(310, ((clientY - r.top) / r.height) * 350)); }
+cv.addEventListener('pointermove', (e) => move(e.clientY));
+cv.addEventListener('pointerdown', (e) => move(e.clientY));
+
+function resetBall(dir) { bx = 280; by = 175; vx = 5.2 * dir; vy = (Math.random() - 0.5) * 6; }
+
+function loop() {
+  ctx.fillStyle = 'rgba(10,16,34,0.38)'; ctx.fillRect(0, 0, 560, 350);
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.setLineDash([8, 8]);
+  ctx.beginPath(); ctx.moveTo(280, 0); ctx.lineTo(280, 350); ctx.stroke(); ctx.setLineDash([]);
+
+  ay += Math.max(-4.3, Math.min(4.3, (by - ay) * 0.14));
+  bx += vx; by += vy;
+  if (by < 8 || by > 342) vy *= -1;
+  if (bx < 30 && Math.abs(by - py) < 44 && vx < 0) { vx = Math.min(11, -vx * 1.06); vy = (by - py) * 0.16; }
+  if (bx > 530 && Math.abs(by - ay) < 44 && vx > 0) { vx = Math.max(-11, -vx * 1.06); vy = (by - ay) * 0.16; }
+  if (bx < 0) { s2++; document.getElementById('p2').textContent = s2; resetBall(1); }
+  if (bx > 560) { s1++; document.getElementById('p1').textContent = s1; resetBall(-1); }
+
+  ctx.fillStyle = '#38bdf8'; ctx.fillRect(16, py - 38, 10, 76);
+  ctx.fillStyle = '#f43f5e'; ctx.fillRect(534, ay - 38, 10, 76);
+  ctx.fillStyle = '#fff'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

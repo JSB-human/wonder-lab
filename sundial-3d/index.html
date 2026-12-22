@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>태양 그림자 해시계 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#090d16;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
+  h1{font-size:21px;font-weight:900}
+  .sub{font-size:12px;color:#94a3b8;margin-top:4px;margin-bottom:14px}
+  canvas{width:min(420px,94vw);aspect-ratio:4/3;border-radius:18px;border:1px solid rgba(255,255,255,.14)}
+  .ctrl{width:min(420px,94vw);background:#0f172a;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;margin-top:12px}
+  .time{font:700 24px "IBM Plex Mono",monospace;color:#fde047;text-align:center}
+  input[type=range]{width:100%;accent-color:#fbbf24;margin:10px 0}
+  button{background:#1e293b;color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
+</style>
+</head>
+<body>
+<h1>태양 그림자 해시계 (앙부일구)</h1>
+<p class="sub">시간을 움직여 일출→정오→일몰 하늘색과 그림자 길이 변화를 관찰하세요</p>
+<canvas id="cv" width="440" height="330"></canvas>
+<div class="ctrl">
+  <div class="time" id="tm">12:00</div>
+  <input id="hr" type="range" min="5" max="20" step="0.05" value="12">
+  <div style="display:flex;gap:8px;justify-content:center">
+    <button id="b-now">🕒 현재 시각</button>
+    <button id="b-play">▶ 하루 재생</button>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), hrEl = document.getElementById('hr');
+let playing = false;
+
+function draw() {
+  if (playing) { let v = parseFloat(hrEl.value) + 0.04; if (v > 20) v = 5; hrEl.value = v.toFixed(2); }
+  const h = parseFloat(hrEl.value);
+  const hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
+  document.getElementById('tm').textContent = `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+
+  const W = cv.width, H = cv.height;
+  const p = (h - 6) / 12; // 0=sunrise, 0.5=noon, 1=sunset
+  const alt = Math.sin(Math.max(0, Math.min(1, p)) * Math.PI);
+
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  if (alt < 0.05) { g.addColorStop(0, '#040712'); g.addColorStop(1, '#1e1b4b'); }
+  else if (alt < 0.35) { g.addColorStop(0, '#3b1d5a'); g.addColorStop(0.6, '#ec4899'); g.addColorStop(1, '#fb923c'); }
+  else { g.addColorStop(0, '#0284c7'); g.addColorStop(1, '#7dd3fc'); }
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // Sun arc
+  const sx = W * (0.1 + p * 0.8), sy = H * 0.65 - alt * 185;
+  if (alt > 0) {
+    ctx.fillStyle = '#fef08a'; ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 24;
+    ctx.beginPath(); ctx.arc(sx, sy, 20, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+  }
+
+  // Ground & Sundial disc
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, H * 0.65, W, H * 0.35);
+  ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(W / 2, H * 0.78, 145, 42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Shadow of gnomon
+  if (alt > 0.02) {
+    const shLen = Math.min(130, 32 / (alt + 0.18));
+    const shX = W / 2 - (p - 0.5) * 2.2 * shLen;
+    const shY = H * 0.78 - 18 + (1 - alt) * 10;
+    ctx.strokeStyle = 'rgba(0,0,0,0.72)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(W / 2, H * 0.78); ctx.lineTo(shX, shY); ctx.stroke();
+  }
+
+  // Gnomon needle
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(W / 2, H * 0.78); ctx.lineTo(W / 2, H * 0.78 - 54); ctx.stroke();
+  requestAnimationFrame(draw);
+}
+
+document.getElementById('b-now').onclick = () => { playing = false; const d = new Date(); hrEl.value = Math.max(5, Math.min(20, d.getHours() + d.getMinutes() / 60)).toFixed(2); };
+document.getElementById('b-play').onclick = (e) => { playing = !playing; e.currentTarget.textContent = playing ? '⏸ 정지' : '▶ 하루 재생'; };
+draw();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

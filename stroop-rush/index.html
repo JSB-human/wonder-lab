@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>스트룹 색채 충돌 러시 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
+  h1{font-size:21px;font-weight:900}
+  .sub{font-size:12px;color:#94a3b8;margin:4px 0 12px;text-align:center}
+  .meta{font-family:"IBM Plex Mono",monospace;font-size:14px;color:#fde047;margin-bottom:14px}
+  .word{font-size:56px;font-weight:900;padding:24px 42px;background:#0f172a;border:1px solid rgba(255,255,255,.14);border-radius:20px;margin-bottom:18px}
+  .btns{display:grid;grid-template-columns:repeat(2,130px);gap:10px}
+  button{background:#152038;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:14px;font:900 16px "Noto Sans KR",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>스트룹 색채 충돌 러시</h1>
+<p class="sub">글자 뜻에 속지 말고 <strong>글자의 실제 색깔</strong>을 30초 안에 최대한 많이 맞추세요!</p>
+<div class="meta" id="meta">SCORE 0 · TIME 30s</div>
+<div class="word" id="word">빨강</div>
+<div class="btns" id="btns"></div>
+<script>
+const ITEMS = [{ n:'빨강', c:'#ef4444' }, { n:'파랑', c:'#3b82f6' }, { n:'초록', c:'#22c55e' }, { n:'노랑', c:'#facc15' }];
+let score = 0, time = 30, timer = null, ansIdx = 0;
+
+const btns = document.getElementById('btns');
+ITEMS.forEach((it, i) => {
+  const b = document.createElement('button'); b.textContent = it.n;
+  b.onclick = () => {
+    if (time <= 0) { score = 0; time = 30; }
+    if (!timer) timer = setInterval(() => {
+      time--; document.getElementById('meta').textContent = `SCORE ${score} · TIME ${time}s`;
+      if (time <= 0) { clearInterval(timer); timer = null; document.getElementById('meta').textContent = `종료! 최종 ${score}점 (버튼 누르면 재시작)`; }
+    }, 1000);
+    if (i === ansIdx) score++; else score = Math.max(0, score - 1);
+    document.getElementById('meta').textContent = `SCORE ${score} · TIME ${time}s`;
+    next();
+  };
+  btns.appendChild(b);
+});
+
+function next() {
+  const txtIdx = Math.floor(Math.random() * 4);
+  ansIdx = Math.floor(Math.random() * 4);
+  const w = document.getElementById('word');
+  w.textContent = ITEMS[txtIdx].n; w.style.color = ITEMS[ansIdx].c;
+}
+next();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

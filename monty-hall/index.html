@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>몬티 홀 확률 역설 실험실 — 이상한 실험실</title>
-  <meta name="description" content="직접 문을 골라보고 1,000번 자동 시뮬레이션으로 왜 바꾸는 쪽이 66.7%인지 눈으로 확인하세요.">
+  <title>몬티 홀 확률 역설 — 이상한 실험실</title>
+  <meta name="description" content="1970년대 TV 쇼 무대에서 문 세 개 중 하나를 고르고, 염소 문이 열린 뒤 바꿀지 지킬지 정합니다. 문 100개 버전과 1,000판 빨리 돌리기로 확률을 눈으로 확인합니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -25,176 +25,63 @@
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#0b0e16; --card:#141a29; --border:#27334f; --ink:#f4f7ff; --muted:#93a4c4; --gold:#fbbf24; --green:#22c55e; --coral:#ff5a36; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; overflow-x:clip; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.5; }
-    .wrap { max-width:860px; margin:0 auto; padding:24px 16px 92px; display:grid; gap:20px; }
-    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
-    h1 { margin:0; font-size:clamp(1.65rem,5vw,2.4rem); font-weight:900; letter-spacing:-0.03em; }
-    .lead { margin:6px 0 0; color:var(--muted); font-size:0.9rem; }
-    .stage { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; display:grid; gap:18px; }
-    .prompt { margin:0; text-align:center; font-size:1rem; font-weight:800; color:var(--gold); min-height:1.5em; }
-    .doors { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
-    .door { min-height:175px; border-radius:14px; border:2px solid var(--border); background:linear-gradient(180deg,#1d263d,#111726); color:var(--ink); display:grid; place-items:center; align-content:center; gap:8px; cursor:pointer; transition:transform 120ms ease, border-color 140ms ease; padding:12px; }
-    .door:hover:not(:disabled) { transform:translateY(-3px); border-color:var(--gold); }
-    .door.is-picked { border-color:var(--gold); box-shadow:0 0 0 2px rgba(251,191,36,0.3); }
-    .door.is-open { background:#0c101b; border-style:dashed; cursor:default; }
-    .door.is-win { border-color:var(--green); background:rgba(34,197,94,0.16); }
-    .door__no { font-size:0.78rem; color:var(--muted); }
-    .door__icon { font-size:2.2rem; font-weight:900; }
-    .door__tag { font-size:0.74rem; font-weight:700; color:var(--gold); min-height:1.2em; }
-    .actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
-    .btn { min-height:44px; padding:0 18px; border-radius:10px; border:1px solid var(--border); background:#1a2236; color:#fff; font-weight:800; font-size:0.86rem; cursor:pointer; }
-    .btn--gold { background:var(--gold); border-color:var(--gold); color:#141004; }
-    .btn--green { background:var(--green); border-color:var(--green); color:#041a0d; }
-    .stats { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; display:grid; gap:14px; }
-    .bar-row { display:grid; gap:6px; }
-    .bar-top { display:flex; justify-content:space-between; font-size:0.86rem; font-weight:700; }
-    .bar { height:14px; border-radius:999px; background:#0b0f1a; overflow:hidden; border:1px solid var(--border); }
-    .bar__fill { height:100%; width:0%; transition:width 240ms ease; }
-    .bar__fill--switch { background:var(--green); }
-    .bar__fill--stay { background:var(--coral); }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gothic+A1:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-  <main class="wrap">
-    <header>
-      <h1>몬티 홀 확률 역설 실험실</h1>
-      <p class="lead">세 개의 문 중 하나 뒤에 스포츠카가 있습니다. 문 하나를 고르면 진행자가 염소가 있는 다른 문 하나를 열어줍니다. <strong>선택을 바꾸는 게 유리할까요?</strong></p>
-    </header>
+<body class="k-stage">
+  <canvas class="k-fill" id="cv" aria-hidden="true"></canvas>
+  <div class="tube" aria-hidden="true"></div>
+  <div class="tag" id="tag-me" hidden>내가 고른 문</div>
+  <div class="tag tag--other" id="tag-other" hidden>남은 문</div>
 
-    <section class="stage">
-      <p class="prompt" id="prompt">1단계: 스포츠카가 있을 것 같은 문 하나를 고르세요!</p>
-      <div class="doors" id="doors">
-        <button class="door" type="button" data-d="0"><span class="mono door__no">DOOR 1</span><span class="door__icon">?</span><span class="door__tag"></span></button>
-        <button class="door" type="button" data-d="1"><span class="mono door__no">DOOR 2</span><span class="door__icon">?</span><span class="door__tag"></span></button>
-        <button class="door" type="button" data-d="2"><span class="mono door__no">DOOR 3</span><span class="door__icon">?</span><span class="door__tag"></span></button>
-      </div>
-      <div class="actions">
-        <button class="btn btn--gold" type="button" id="btn-again" hidden>한 판 더 하기</button>
-        <button class="btn btn--green" type="button" id="btn-sim">1,000번 자동 시뮬레이션</button>
-        <button class="btn" type="button" id="btn-mode100">100개의 문 체감 (99%!)</button>
-        <button class="btn" type="button" id="btn-reset">기록 초기화</button>
-      </div>
-      <p id="mode100-msg" style="margin:0;text-align:center;font-size:0.84rem;color:#38bdf8;min-height:1.3em"></p>
+  <header class="top">
+    <h1>몬티 홀 확률 역설</h1>
+    <button class="k-btn snd" type="button" id="mute"></button>
+    <section class="board" aria-label="내 전적">
+      <div class="row"><b>바꾸기</b><span class="lamps" id="l-sw" aria-hidden="true"></span><output id="o-sw">0판</output></div>
+      <div class="row"><b>지키기</b><span class="lamps" id="l-st" aria-hidden="true"></span><output id="o-st">0판</output></div>
     </section>
+  </header>
 
-    <section class="stats" aria-label="실시간 승률 통계">
-      <div class="bar-row">
-        <div class="bar-top"><span>선택을 바꿨을 때 승률 (이론 66.7%)</span><strong class="mono" id="st-switch">0.0% (0/0)</strong></div>
-        <div class="bar"><div class="bar__fill bar__fill--switch" id="b-switch"></div></div>
+  <section class="desk">
+    <p class="cap" id="cap" aria-live="polite"></p>
+    <div class="acts" id="acts"></div>
+    <div class="tools" id="tools">
+      <button class="k-btn" type="button" id="b-mode">문 100개로 하기</button>
+      <button class="k-btn" type="button" id="b-sim">1,000판 돌려 보기</button>
+      <button class="k-btn" type="button" id="b-why">왜 그럴까요</button>
+    </div>
+  </section>
+
+  <section class="sim" id="sim" hidden role="dialog" aria-modal="true" aria-labelledby="sim-t">
+    <div class="sim__in">
+      <h2 id="sim-t">문 3개, 1,000판</h2>
+      <canvas id="sc" role="img" aria-label="바꾸기와 지키기의 결과가 점으로 쌓이는 전광판"></canvas>
+      <p id="sim-m" aria-live="polite"></p>
+      <div class="acts">
+        <button class="k-btn k-btn--go" type="button" id="b-more">1,000판 더</button>
+        <button class="k-btn" type="button" id="b-swap">문 100개로 돌리기</button>
+        <button class="k-btn" type="button" id="b-back">무대로 돌아가기</button>
       </div>
-      <div class="bar-row">
-        <div class="bar-top"><span>처음 선택을 유지했을 때 승률 (이론 33.3%)</span><strong class="mono" id="st-stay">0.0% (0/0)</strong></div>
-        <div class="bar"><div class="bar__fill bar__fill--stay" id="b-stay"></div></div>
-      </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <script>
-    (() => {
-      const doors = [...document.querySelectorAll('.door')];
-      const promptEl = document.getElementById('prompt');
-      const againBtn = document.getElementById('btn-again');
+  <section class="sim" id="why" hidden role="dialog" aria-modal="true" aria-labelledby="why-t">
+    <div class="sim__in why">
+      <h2 id="why-t">바꾸면 왜 두 배 유리할까요</h2>
+      <ol>
+        <li>처음 고른 문에 자동차가 있을 확률은 <b>1/3</b>입니다. 나머지 두 문을 합치면 <b>2/3</b>입니다.</li>
+        <li>사회자는 자동차가 어디 있는지 압니다. 언제나 내가 고르지 않은 문 가운데 <b>염소 문만</b> 엽니다.</li>
+        <li>그래서 염소 문이 열려도 내 문의 1/3은 그대로이고, 두 문의 몫이던 2/3가 남은 문 하나로 모입니다.</li>
+        <li>문이 100개라면 내 문은 1/100, 남은 문은 99/100입니다. 98개가 열리는 모습을 보면 더 분명해집니다.</li>
+      </ol>
+      <p class="note">사회자가 답을 모르고 아무 문이나 열었는데 우연히 염소가 나온 경우라면, 바꾸나 지키나 확률은 1/2로 같습니다.</p>
+      <div class="acts"><button class="k-btn k-btn--go" type="button" id="b-why-x">무대로 돌아가기</button></div>
+    </div>
+  </section>
 
-      let car = 0, picked = -1, opened = -1, phase = 'pick';
-      let swWin = 0, swTot = 0, stWin = 0, stTot = 0;
-
-      function updateStats() {
-        const swP = swTot ? (swWin / swTot) * 100 : 0;
-        const stP = stTot ? (stWin / stTot) * 100 : 0;
-        document.getElementById('st-switch').textContent = `${swP.toFixed(1)}% (${swWin.toLocaleString('ko-KR')}/${swTot.toLocaleString('ko-KR')})`;
-        document.getElementById('st-stay').textContent = `${stP.toFixed(1)}% (${stWin.toLocaleString('ko-KR')}/${stTot.toLocaleString('ko-KR')})`;
-        document.getElementById('b-switch').style.width = `${swP}%`;
-        document.getElementById('b-stay').style.width = `${stP}%`;
-      }
-
-      function newRound() {
-        car = Math.floor(Math.random() * 3);
-        picked = -1; opened = -1; phase = 'pick';
-        againBtn.hidden = true;
-        promptEl.textContent = '1단계: 스포츠카가 있을 것 같은 문 하나를 고르세요!';
-        doors.forEach((d) => {
-          d.className = 'door';
-          d.disabled = false;
-          d.querySelector('.door__icon').textContent = '?';
-          d.querySelector('.door__tag').textContent = '';
-        });
-      }
-
-      doors.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const i = Number(btn.dataset.d);
-          if (phase === 'pick') {
-            picked = i;
-            const cands = [0, 1, 2].filter((x) => x !== picked && x !== car);
-            opened = cands[Math.floor(Math.random() * cands.length)];
-            phase = 'decide';
-
-            doors[picked].classList.add('is-picked');
-            doors[picked].querySelector('.door__tag').textContent = '내 선택 (유지)';
-            doors[opened].classList.add('is-open');
-            doors[opened].disabled = true;
-            doors[opened].querySelector('.door__icon').textContent = '염소';
-            doors[opened].querySelector('.door__tag').textContent = '진행자가 연 문';
-
-            const other = [0, 1, 2].find((x) => x !== picked && x !== opened);
-            doors[other].querySelector('.door__tag').textContent = '여기로 바꾸기';
-            promptEl.textContent = `2단계: DOOR ${opened + 1}은 염소였습니다! 그대로 유지할까요, DOOR ${other + 1}로 바꿀까요?`;
-          } else if (phase === 'decide' && i !== opened) {
-            const switched = i !== picked;
-            const win = i === car;
-            if (switched) { swTot++; if (win) swWin++; }
-            else { stTot++; if (win) stWin++; }
-            phase = 'done';
-            againBtn.hidden = false;
-
-            doors.forEach((d, idx) => {
-              d.disabled = true;
-              d.classList.add('is-open');
-              d.querySelector('.door__icon').textContent = idx === car ? 'CAR!' : '염소';
-              if (idx === car) d.classList.add('is-win');
-            });
-            promptEl.textContent = win
-              ? `당첨!! (${switched ? '바꿔서' : '유지해서'} 스포츠카 획득!)`
-              : `꽝! 염소입니다. (${switched ? '바꿨지만' : '유지해서'} 실패)`;
-            updateStats();
-          }
-        });
-      });
-
-      againBtn.addEventListener('click', newRound);
-      document.getElementById('btn-sim').addEventListener('click', () => {
-        for (let k = 0; k < 1000; k++) {
-          const c = Math.floor(Math.random() * 3);
-          const p = Math.floor(Math.random() * 3);
-          swTot++; if (p !== c) swWin++;
-          stTot++; if (p === c) stWin++;
-        }
-        updateStats();
-        promptEl.textContent = '1,000번을 더 돌렸습니다. 횟수가 쌓일수록 바꾸기는 2/3, 유지는 1/3에 가까워집니다.';
-      });
-      document.getElementById('btn-mode100').addEventListener('click', () => {
-        let winSwitch = 0;
-        for (let k = 0; k < 1000; k++) {
-          const c = Math.floor(Math.random() * 100);
-          const p = Math.floor(Math.random() * 100);
-          if (p !== c) winSwitch++;
-        }
-        document.getElementById('mode100-msg').textContent = `100개의 문 중 1개를 고르고 진행자가 염소 98개를 열면? 바꾸기 승률 ${(winSwitch / 10).toFixed(1)}% (1,000회 중 ${winSwitch}승). 처음에 틀릴 확률 99%가 남은 문 하나로 모이기 때문입니다.`;
-      });
-      document.getElementById('btn-reset').addEventListener('click', () => {
-        swWin = swTot = stWin = stTot = 0;
-        updateStats();
-        newRound();
-      });
-
-      newRound();
-      updateStats();
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

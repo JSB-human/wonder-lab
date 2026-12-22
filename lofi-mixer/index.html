@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>로파이(Lo-Fi) 백색소음 믹서 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#090b16;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 14px 86px}
+  .wrap{width:min(480px,94vw)}
+  h1{font-size:22px;font-weight:900}
+  .sub{font-size:12px;color:#94a3b8;margin:4px 0 16px}
+  .card{background:#12182b;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;margin-bottom:10px}
+  .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:14px;font-weight:700}
+  input[type=range]{width:100%;accent-color:#a855f7}
+  button{width:100%;background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;border:none;border-radius:14px;padding:13px;font:900 15px "Noto Sans KR",sans-serif;cursor:pointer;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>로파이(Lo-Fi) 백색소음 믹서</h1>
+  <p class="sub">집중·수면·코딩을 위한 빗소리·바람·모닥불·우주 드론 실시간 합성 믹서</p>
+  <div id="channels"></div>
+  <button id="b-toggle">🎧 사운드 믹서 켜기</button>
+</div>
+<script>
+const CH = [
+  { id:'rain', name:'🌧️ 창밖 빗소리', freq:1400, type:'bandpass', val:0.45 },
+  { id:'wind', name:'🍃 밤바람 소리', freq:360, type:'lowpass', val:0.25 },
+  { id:'cafe', name:'🔥 따뜻한 모닥불', freq:720, type:'bandpass', val:0.2 },
+  { id:'drone', name:'🌌 깊은 우주 드론 (110Hz)', drone:true, val:0.15 }
+];
+const box = document.getElementById('channels');
+let ac = null, nodes = [], playing = false;
+
+CH.forEach((c, idx) => {
+  const d = document.createElement('div'); d.className = 'card';
+  d.innerHTML = `<div class="row"><span>${c.name}</span><span id="v${idx}">${Math.round(c.val * 100)}%</span></div>
+    <input type="range" min="0" max="1" step="0.01" value="${c.val}">`;
+  const inp = d.querySelector('input');
+  inp.oninput = () => {
+    c.val = parseFloat(inp.value);
+    document.getElementById('v' + idx).textContent = Math.round(c.val * 100) + '%';
+    if (nodes[idx] && playing) nodes[idx].gain.setTargetAtTime(c.val * (c.drone ? 0.14 : 0.22), ac.currentTime, 0.08);
+  };
+  box.appendChild(d);
+});
+
+document.getElementById('b-toggle').onclick = (e) => {
+  playing = !playing;
+  e.currentTarget.textContent = playing ? '🔇 사운드 믹서 끄기' : '🎧 사운드 믹서 켜기';
+  if (playing && !ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate);
+    const data = buf.getChannelData(0); for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    CH.forEach((c) => {
+      const g = ac.createGain(); g.gain.value = 0; g.connect(ac.destination);
+      if (c.drone) {
+        const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = 110; o.connect(g); o.start();
+      } else {
+        const s = ac.createBufferSource(); s.buffer = buf; s.loop = true;
+        const f = ac.createBiquadFilter(); f.type = c.type; f.frequency.value = c.freq;
+        s.connect(f); f.connect(g); s.start();
+      }
+      nodes.push(g);
+    });
+  }
+  if (ac && ac.state === 'suspended') ac.resume();
+  CH.forEach((c, idx) => {
+    if (nodes[idx]) nodes[idx].gain.setTargetAtTime(playing ? c.val * (c.drone ? 0.14 : 0.22) : 0, ac.currentTime, 0.12);
+  });
+};
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

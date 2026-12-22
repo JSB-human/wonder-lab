@@ -25,221 +25,60 @@
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root { --bg:#06080f; --panel:rgba(13,17,28,0.85); --border:rgba(148,163,184,0.22); --ink:#f4f6fb; --muted:#94a3b8; --coral:#ff5a36; --cyan:#38bdf8; --amber:#fbbf24; }
-    *, *::before, *::after { box-sizing:border-box; }
-    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; }
-    canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
-    .mono { font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; }
-    .hud { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
-    .box { pointer-events:auto; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(12px); border-radius:12px; padding:8px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .title { font-weight:900; font-size:0.92rem; }
-    .div-read { font-size:0.8rem; color:var(--amber); font-weight:700; }
-    .btn { min-height:34px; padding:0 11px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,0.06); color:var(--ink); font-weight:700; font-size:0.76rem; cursor:pointer; white-space:nowrap; }
-    .btn.is-on { background:var(--coral); border-color:var(--coral); color:#fff; }
-    @media (max-width:720px) { .foot { bottom:calc(66px + env(safe-area-inset-bottom,0px)) !important; max-width:calc(100% - 24px) !important; width:max-content; white-space:normal !important; border-radius:14px !important; text-align:center; } }
-    .foot { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:10; background:var(--panel); border:1px solid var(--border); backdrop-filter:blur(10px); border-radius:999px; padding:6px 14px; font-size:0.76rem; color:var(--muted); white-space:nowrap; max-width:calc(100% - 140px); overflow:hidden; text-overflow:ellipsis; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hahmlet:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-  <canvas id="c" aria-label="이중 진자 나비효과 카오스 궤적 캔버스"></canvas>
-  <header class="hud">
-    <div class="box">
-      <span class="title">이중 진자 나비효과</span>
-      <span class="mono div-read" id="div-read">초기 각도 차 0.001°</span>
+<body class="k-stage">
+<canvas id="c" class="k-fill" tabindex="0" role="application" aria-label="이중 진자와 인화지. 진자 끝을 잡아 원하는 자세에서 놓습니다. 화살표로 자세를 잡고 엔터로 놓을 수 있습니다."></canvas>
+  <section class="read">
+    <h1>같은 진자 <span id="t-n">300</span>개</h1>
+    <p id="t-line">처음 각도 차이는 다 합쳐 <b id="t-diff">0.01°</b> </p>
+    <output class="clock k-num" id="clock" aria-hidden="true">0.0</output>
+    <p class="verdict" id="verdict" role="status"></p>
+  </section>
+  <div class="line" id="line" aria-label="말리는 사진"></div>
+  <section class="desk">
+    <div class="row main">
+      <button class="k-btn k-btn--go" type="button" id="b-print">인화하기</button>
+      <button class="k-btn" type="button" id="b-again">다시 놓기</button>
+      <button class="k-btn" type="button" id="b-set" aria-expanded="false" aria-controls="set">조건</button>
     </div>
-    <div class="box">
-      <button class="btn is-on" type="button" data-mode="2">2개 비교</button>
-      <button class="btn" type="button" data-mode="5">카오스 5개</button>
-      <button class="btn" type="button" id="btn-slow">속도: 1×</button>
-      <button class="btn" type="button" id="btn-grav">중력: 지구</button>
-      <button class="btn" type="button" id="btn-reset">초기화</button>
+    <div class="row sub">
+      <button class="k-btn" type="button" id="b-map">뒤집힘 지도</button>
+      <button class="k-btn" type="button" id="b-diff">차이 실험</button>
     </div>
-  </header>
-  <div class="foot" id="foot">단 0.001° 차이로 출발한 진자들이 언제 갈라지는지 지켜보세요.</div>
+  </section>
+  <section class="set" id="set" hidden aria-label="조건">
+    <div><h2>진자 수</h2><div class="k-row" data-key="n"><button class="k-btn" type="button" data-v="2">2개</button><button class="k-btn" type="button" data-v="30">30개</button><button class="k-btn" type="button" data-v="300">300개</button></div></div>
+    <div><h2>처음 차이</h2><div class="k-row" data-key="diff"><button class="k-btn" type="button" data-v="1">1°</button><button class="k-btn" type="button" data-v="0.01">0.01°</button><button class="k-btn" type="button" data-v="0.0001">0.0001°</button><button class="k-btn" type="button" data-v="0.000001">0.000001°</button></div></div>
+    <div><h2>중력</h2><div class="k-row" data-key="g"><button class="k-btn" type="button" data-v="9.81">지구</button><button class="k-btn" type="button" data-v="1.62">달</button><button class="k-btn" type="button" data-v="24.8">목성</button></div></div>
+    <div><h2>시간</h2><div class="k-row" data-key="speed"><button class="k-btn" type="button" data-v="1">그대로</button><button class="k-btn" type="button" data-v="0.25">4배 느리게</button></div></div>
+    <div><h2>빛 자국</h2><div class="k-row" data-key="keep"><button class="k-btn" type="button" data-v="0">서서히 사라짐</button><button class="k-btn" type="button" data-v="1">계속 쌓임</button></div></div>
+    <div class="k-row"><button class="k-btn" type="button" id="b-mute">소리</button><button class="k-btn" type="button" id="set-x">닫기</button></div>
+    <p class="note">길이 1 m, 무게가 같은 추 두 개. 마찰은 없습니다.</p>
+  </section>
 
-  <script>
-    (() => {
-      const canvas = document.getElementById('c');
-      const ctx = canvas.getContext('2d');
-      const divRead = document.getElementById('div-read');
-      const foot = document.getElementById('foot');
-      const gravBtn = document.getElementById('btn-grav');
+  <dialog id="print" aria-label="인화한 사진"><canvas id="photo" width="1200" height="1500"></canvas><div class="k-row"><button class="k-btn k-btn--go" type="button" id="p-save">사진 저장</button><button class="k-btn" type="button" id="p-share">결과 공유</button><button class="k-btn" type="button" id="p-x">암실로 돌아가기</button></div></dialog>
 
-      const COLORS = ['#ff5a36', '#38bdf8', '#fbbf24', '#34d399', '#c084fc'];
-      const GRAVS = [
-        { name: '지구', g: 9.81 },
-        { name: '달', g: 1.62 },
-        { name: '목성', g: 24.8 }
-      ];
-      let gIdx = 0;
-      let count = 2;
-      let slowMo = false;
-      let pendulums = [];
-    let simT = 0, splitAt = 0;
-    const FOOT = foot.textContent;
-    function restart(msg) { simT = 0; splitAt = 0; foot.textContent = msg; }
-    let w = 0, h = 0, L = 140;
+  <dialog id="map" aria-labelledby="map-h">
+    <div class="map__pic"><canvas id="mapc" tabindex="0" role="img" aria-label="처음 각도에 따른 뒤집힘 시간 지도"></canvas><svg id="pose" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path id="pose-p" fill="none"/><circle id="pose-a" r=".07"/><circle id="pose-b" r=".1"/></svg><i id="cross"></i></div>
+    <div class="map__txt">
+      <h2 id="map-h">뒤집힘 지도</h2>
+      <p>점 하나가 처음 자세 하나입니다. 가로는 윗막대, 세로는 아랫막대의 각도이고, 밝을수록 빨리 한 바퀴 넘어갑니다. 가운데 검은 눈은 높이가 모자라 영영 넘어가지 못하는 자세입니다.</p>
+      <p class="pick k-num" id="map-read" role="status">지도에서 한 점을 눌러 보세요.</p>
+      <div class="k-row"><button class="k-btn k-btn--go" type="button" id="m-go">이 자세로 놓기</button><button class="k-btn" type="button" id="m-in">여기를 확대</button><button class="k-btn" type="button" id="m-out">전체 보기</button><button class="k-btn" type="button" id="m-x">닫기</button></div>
+    </div>
+  </dialog>
 
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth; h = window.innerHeight;
-        canvas.width = w * dpr; canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        L = Math.min(w, h) * 0.21;
-      }
-      window.addEventListener('resize', resize);
-      resize();
-
-      function reset() {
-      restart(FOOT);
-      pendulums = [];
-        const baseA1 = Math.PI * 0.72;
-        const baseA2 = Math.PI * 0.86;
-        for (let i = 0; i < count; i++) {
-          pendulums.push({
-            a1: baseA1 + i * 0.00001745, // 0.001 degree difference!
-            a2: baseA2,
-            w1: 0,
-            w2: 0,
-            color: COLORS[i % COLORS.length],
-            trail: []
-          });
-        }
-        ctx.fillStyle = '#06080f';
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      // RK4 derivatives for equal-mass, equal-length double pendulum
-      function deriv(a1, a2, w1, w2, g) {
-        const d = a1 - a2;
-        const den = 3 - Math.cos(2 * d); // 2m1 + m2 - m2·cos(2δ), m1 = m2
-        const dw1 = (-g * 3 * Math.sin(a1) - g * Math.sin(a1 - 2 * a2) - 2 * Math.sin(d) * (w2 * w2 + w1 * w1 * Math.cos(d))) / den;
-        const dw2 = (2 * Math.sin(d) * (2 * w1 * w1 + 2 * g * Math.cos(a1) + w2 * w2 * Math.cos(d))) / den;
-        return [w1, w2, dw1, dw2];
-      }
-
-      function stepRK4(p, dt) {
-        const g = GRAVS[gIdx].g;
-        const k1 = deriv(p.a1, p.a2, p.w1, p.w2, g);
-        const k2 = deriv(p.a1 + k1[0] * dt / 2, p.a2 + k1[1] * dt / 2, p.w1 + k1[2] * dt / 2, p.w2 + k1[3] * dt / 2, g);
-        const k3 = deriv(p.a1 + k2[0] * dt / 2, p.a2 + k2[1] * dt / 2, p.w1 + k2[2] * dt / 2, p.w2 + k2[3] * dt / 2, g);
-        const k4 = deriv(p.a1 + k3[0] * dt, p.a2 + k3[1] * dt, p.w1 + k3[2] * dt, p.w2 + k3[3] * dt, g);
-        p.a1 += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
-        p.a2 += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
-        p.w1 += (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
-        p.w2 += (dt / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
-        
-      }
-
-      document.querySelectorAll('[data-mode]').forEach((b) => {
-        b.addEventListener('click', () => {
-          count = Number(b.dataset.mode);
-          document.querySelectorAll('[data-mode]').forEach((x) => x.classList.toggle('is-on', x === b));
-          reset();
-        });
-      });
-
-      const slowBtn = document.getElementById('btn-slow');
-      slowBtn.addEventListener('click', () => {
-        slowMo = !slowMo;
-        slowBtn.classList.toggle('is-on', slowMo);
-        slowBtn.textContent = slowMo ? '속도: 0.3×' : '속도: 1×';
-      });
-
-      canvas.addEventListener('pointerdown', (e) => {
-        const cx = w / 2, cy = h * 0.43;
-        const baseA = Math.atan2(e.clientX - cx, e.clientY - cy);
-        pendulums = [];
-        for (let i = 0; i < count; i++) {
-          pendulums.push({ a1: baseA + i * 0.00001745, a2: baseA * 1.15, w1: 0, w2: 0, color: COLORS[i % COLORS.length], trail: [] });
-        }
-        restart('누른 각도에서 0.001° 차이로 다시 출발했습니다.');
-      });
-
-      gravBtn.addEventListener('click', () => {
-        gIdx = (gIdx + 1) % GRAVS.length;
-        gravBtn.textContent = `중력: ${GRAVS[gIdx].name}`;
-      reset();
-      });
-      document.getElementById('btn-reset').addEventListener('click', reset);
-
-      reset();
-
-      let lastTs = 0;
-    function loop(ts) {
-      const elapsed = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0;
-      lastTs = ts;
-      const cx = w / 2;
-        const cy = h * 0.43;
-
-        ctx.fillStyle = '#06080f';
-        ctx.fillRect(0, 0, w, h);
-
-        // Sub-steps for precision
-        const simDt = elapsed * (slowMo ? 0.3 : 1); // 실제 시간과 같은 속도 (막대 길이 1 m 기준)
-      const sub = Math.max(1, Math.ceil(simDt / 0.002));
-      const dtStep = simDt / sub;
-      simT += simDt;
-      for (let s = 0; s < sub; s++) {
-          for (const p of pendulums) stepRK4(p, dtStep);
-        }
-
-        // Draw glowing trails first
-        for (const p of pendulums) {
-          const x1 = cx + L * Math.sin(p.a1);
-          const y1 = cy + L * Math.cos(p.a1);
-          const x2 = x1 + L * Math.sin(p.a2);
-          const y2 = y1 + L * Math.cos(p.a2);
-
-          p.trail.push([x2, y2]);
-          if (p.trail.length > 220) p.trail.shift();
-
-          if (p.trail.length > 2) {
-            for (let i = 1; i < p.trail.length; i++) {
-              const a = i / p.trail.length;
-              ctx.strokeStyle = p.color;
-              ctx.globalAlpha = a * 0.72;
-              ctx.lineWidth = 1.5 + a * 2.5;
-              ctx.beginPath();
-              ctx.moveTo(p.trail[i - 1][0], p.trail[i - 1][1]);
-              ctx.lineTo(p.trail[i][0], p.trail[i][1]);
-              ctx.stroke();
-            }
-            ctx.globalAlpha = 1;
-          }
-
-          // Rods & bobs
-          ctx.strokeStyle = 'rgba(244,246,251,0.45)';
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-
-          ctx.fillStyle = '#f4f6fb';
-          ctx.beginPath(); ctx.arc(x1, y1, 5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = p.color;
-          ctx.beginPath(); ctx.arc(x2, y2, 7.5, 0, Math.PI * 2); ctx.fill();
-        }
-
-        // Pivot pin
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
-
-        if (pendulums.length >= 2) {
-          const diffDeg = Math.abs((pendulums[0].a2 - pendulums[1].a2) * (180 / Math.PI)) % 360;
-          const d = diffDeg > 180 ? 360 - diffDeg : diffDeg;
-          divRead.textContent = `${simT.toFixed(1)}초 · 각도 차 ${d < 1 ? d.toFixed(3) : d.toFixed(1)}°`;
-          if (d > 25 && !splitAt) {
-          splitAt = simT;
-          foot.textContent = `0.001° 차이가 ${splitAt.toFixed(1)}초 만에 25° 넘게 벌어졌습니다. 이제 둘은 서로 다른 미래를 삽니다.`;
-        }
-        }
-
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
-    })();
-  </script>
-  <script src="../hub-back.js" defer></script>
+  <dialog id="diff" aria-labelledby="diff-h">
+    <h2 id="diff-h">차이를 줄이면 얼마나 더 버틸까</h2>
+    <p>지금 자세에서 진자 두 개를 놓고, 25° 넘게 벌어질 때까지의 시간을 계산했습니다.</p>
+    <ol id="diff-list"></ol>
+    <p id="diff-sum"></p>
+    <button class="k-btn" type="button" id="d-x">닫기</button>
+  </dialog>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

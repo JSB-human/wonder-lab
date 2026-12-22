@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>레이저 거울 반사 퍼즐 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#050812;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
+  canvas{width:100%;height:100%;display:block;touch-action:none}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .card{pointer-events:auto;background:rgba(9,14,28,.86);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
+  h1{font-size:17px;font-weight:900}
+  .sub{font-size:11px;color:#94a3b8}
+  .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
+  button{background:rgba(18,26,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
+  button.on{background:#22c55e;color:#052e16;border-color:#86efac}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="card"><h1>레이저 거울 반사 퍼즐</h1><p class="sub" id="msg">거울의 양 끝점을 드래그해 회전시켜 초록색 타깃에 레이저를 맞추세요!</p></div>
+  <div class="btns">
+    <button id="b-add">+ 거울 추가</button>
+    <button id="b-next" class="on">다음 스테이지</button>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, mirrors = [], target = { x: 0, y: 0, r: 22 }, src = { x: 60, y: 200, ang: 0 }, drag = null, stage = 1;
+
+function loadStage(s) {
+  stage = s;
+  src = { x: Math.max(50, W * 0.12), y: H * 0.5, ang: -0.25 + (s % 3) * 0.25 };
+  target = { x: W * 0.84, y: H * (0.28 + ((s * 0.27) % 0.48)), r: 24 };
+  mirrors = [
+    { x: W * 0.45, y: H * 0.38, ang: 0.6, len: 95 },
+    { x: W * 0.55, y: H * 0.68, ang: -0.5, len: 95 }
+  ];
+}
+function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; loadStage(stage); }
+
+function raySeg(ox, oy, dx, dy, x1, y1, x2, y2) {
+  const vx = x2 - x1, vy = y2 - y1, den = dx * vy - dy * vx;
+  if (Math.abs(den) < 1e-6) return null;
+  const t = ((x1 - ox) * vy - (y1 - oy) * vx) / den;
+  const u = ((x1 - ox) * dy - (y1 - oy) * dx) / den;
+  if (t > 1 && u >= 0 && u <= 1) return { t, x: ox + dx * t, y: oy + dy * t };
+  return null;
+}
+
+cv.addEventListener('pointerdown', (e) => {
+  cv.setPointerCapture(e.pointerId);
+  for (const m of mirrors) {
+    const cx = Math.cos(m.ang) * m.len / 2, cy = Math.sin(m.ang) * m.len / 2;
+    if (Math.hypot(e.clientX - (m.x + cx), e.clientY - (m.y + cy)) < 26 || Math.hypot(e.clientX - (m.x - cx), e.clientY - (m.y - cy)) < 26) {
+      drag = { m, rot: true }; return;
+    }
+    if (Math.hypot(e.clientX - m.x, e.clientY - m.y) < 34) { drag = { m, rot: false }; return; }
+  }
+});
+cv.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  if (drag.rot) drag.m.ang = Math.atan2(e.clientY - drag.m.y, e.clientX - drag.m.x);
+  else { drag.m.x = e.clientX; drag.m.y = e.clientY; }
+});
+cv.addEventListener('pointerup', () => { drag = null; });
+
+function loop() {
+  ctx.fillStyle = '#050812'; ctx.fillRect(0, 0, W, H);
+  // Trace laser up to 10 bounces
+  let ox = src.x, oy = src.y, dx = Math.cos(src.ang), dy = Math.sin(src.ang), hitTarget = false;
+  const pts = [[ox, oy]];
+  for (let b = 0; b < 10; b++) {
+    let bestT = 2000, bestHit = null, bestM = null;
+    for (const m of mirrors) {
+      const cx = Math.cos(m.ang) * m.len / 2, cy = Math.sin(m.ang) * m.len / 2;
+      const h = raySeg(ox, oy, dx, dy, m.x - cx, m.y - cy, m.x + cx, m.y + cy);
+      if (h && h.t < bestT) { bestT = h.t; bestHit = h; bestM = m; }
+    }
+    // Check target circle intersection
+    const fx = ox - target.x, fy = oy - target.y;
+    const B = 2 * (fx * dx + fy * dy), C = fx * fx + fy * fy - target.r * target.r;
+    const disc = B * B - 4 * C;
+    if (disc >= 0) {
+      const tt = (-B - Math.sqrt(disc)) / 2;
+      if (tt > 1 && tt < bestT) { pts.push([ox + dx * tt, oy + dy * tt]); hitTarget = true; break; }
+    }
+    if (bestHit) {
+      pts.push([bestHit.x, bestHit.y]);
+      const nx = -Math.sin(bestM.ang), ny = Math.cos(bestM.ang);
+      const dot = dx * nx + dy * ny;
+      dx -= 2 * dot * nx; dy -= 2 * dot * ny;
+      ox = bestHit.x; oy = bestHit.y;
+    } else { pts.push([ox + dx * 1600, oy + dy * 1600]); break; }
+  }
+
+  // Draw laser
+  ctx.strokeStyle = hitTarget ? '#4ade80' : '#f43f5e';
+  ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 16; ctx.lineWidth = 3.2;
+  ctx.beginPath(); pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)); ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Source & Target
+  ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(src.x, src.y, 12, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = hitTarget ? '#22c55e' : 'rgba(34,197,94,0.22)';
+  ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Mirrors
+  for (const m of mirrors) {
+    const cx = Math.cos(m.ang) * m.len / 2, cy = Math.sin(m.ang) * m.len / 2;
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(m.x - cx, m.y - cy); ctx.lineTo(m.x + cx, m.y + cy); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(m.x - cx, m.y - cy, 5, 0, Math.PI * 2); ctx.arc(m.x + cx, m.y + cy, 5, 0, Math.PI * 2); ctx.fill();
+  }
+  document.getElementById('msg').textContent = hitTarget ? `🎉 스테이지 ${stage} 클리어! 다음 스테이지를 눌러보세요!` : `스테이지 ${stage} · 거울을 드래그/회전해 초록 타깃에 레이저를 맞추세요`;
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('b-add').onclick = () => mirrors.push({ x: W * 0.5, y: H * 0.5, ang: 0.4, len: 95 });
+document.getElementById('b-next').onclick = () => loadStage(stage + 1);
+window.addEventListener('resize', resize);
+resize(); loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>하노이의 탑 네온 퍼즐 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
+  h1{font-size:22px;font-weight:900}
+  .sub{font-size:12px;color:#94a3b8;margin-top:4px;text-align:center}
+  .meta{font-family:"IBM Plex Mono",monospace;font-size:13px;margin:12px 0;color:#93c5fd}
+  .pegs{width:min(520px,96vw);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;height:260px;align-items:end;background:#0e1526;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px 10px}
+  .peg{height:100%;display:flex;flex-direction:column-reverse;align-items:center;gap:4px;position:relative;cursor:pointer;border-radius:12px;padding-bottom:6px;transition:.15s}
+  .peg.sel{background:rgba(56,189,248,.12);box-shadow:inset 0 0 0 2px #38bdf8}
+  .peg::before{content:'';position:absolute;bottom:0;width:6px;height:84%;background:#334155;border-radius:4px;z-index:0}
+  .disk{height:24px;border-radius:8px;z-index:1;transition:.15s;border:1px solid rgba(255,255,255,.25)}
+  .bar{display:flex;gap:8px;margin-top:14px}
+  button{background:#152038;color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 14px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
+  button.on{background:#6366f1;color:#fff}
+</style>
+</head>
+<body>
+<h1>하노이의 탑 네온 퍼즐</h1>
+<p class="sub">기둥을 탭해 모든 원판을 오른쪽 기둥으로 옮기세요 (큰 원판은 작은 원판 위에 못 올립니다)</p>
+<p class="meta" id="meta">이동: 0회 · 최소 해법: 15회</p>
+<div class="pegs" id="pegs"></div>
+<div class="bar">
+  <button id="b-n">원판: 4개</button>
+  <button id="b-reset" class="on">↺ 다시 시작</button>
+</div>
+<script>
+const COLS = ['#f43f5e','#f97316','#fbbf24','#22c55e','#38bdf8','#a855f7'];
+let n = 4, towers = [[],[],[]], sel = -1, moves = 0;
+
+function reset() {
+  towers = [Array.from({ length: n }, (_, i) => n - i), [], []];
+  sel = -1; moves = 0; draw();
+}
+function draw() {
+  const el = document.getElementById('pegs'); el.innerHTML = '';
+  towers.forEach((t, idx) => {
+    const p = document.createElement('div');
+    p.className = 'peg' + (sel === idx ? ' sel' : '');
+    p.onclick = () => clickPeg(idx);
+    t.forEach((sz) => {
+      const d = document.createElement('div');
+      d.className = 'disk';
+      d.style.width = `${30 + (sz / n) * 66}%`;
+      d.style.background = COLS[(sz - 1) % COLS.length];
+      p.appendChild(d);
+    });
+    el.appendChild(p);
+  });
+  const opt = Math.pow(2, n) - 1;
+  document.getElementById('meta').textContent = towers[2].length === n
+    ? `🎉 클리어! ${moves}회 이동 (최소 해법 ${opt}회)`
+    : `이동: ${moves}회 · 최소 해법: ${opt}회`;
+}
+function clickPeg(i) {
+  if (sel < 0) { if (towers[i].length) { sel = i; draw(); } }
+  else if (sel === i) { sel = -1; draw(); }
+  else {
+    const topFrom = towers[sel][towers[sel].length - 1];
+    const topTo = towers[i][towers[i].length - 1] || 99;
+    if (topFrom < topTo) { towers[i].push(towers[sel].pop()); moves++; }
+    sel = -1; draw();
+  }
+}
+document.getElementById('b-n').onclick = (e) => { n = n === 4 ? 5 : n === 5 ? 6 : 3; e.currentTarget.textContent = `원판: ${n}개`; reset(); };
+document.getElementById('b-reset').onclick = reset;
+reset();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

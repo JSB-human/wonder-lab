@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>네온 테레민 전자 악기 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#050814;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
+  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .card{pointer-events:auto;background:rgba(9,14,28,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
+  h1{font-size:17px;font-weight:900}
+  .sub{font-family:"IBM Plex Mono",monospace;font-size:12px;color:#38bdf8}
+  button{pointer-events:auto;background:#a855f7;color:#fff;border:none;border-radius:10px;padding:7px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="card"><h1>네온 테레민 전자 악기</h1><p class="sub" id="st">화면을 누르고 움직이세요 · 가로=음높이 · 세로=음량</p></div>
+  <button id="b-wave">파형: 사인파</button>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, ac = null, osc = null, gain = null, active = false, mx = 0, my = 0, wIdx = 0, rings = [];
+const WAVES = ['sine', 'triangle', 'sawtooth'], W_LBL = ['사인파', '삼각파', '톱니파'];
+
+function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+function updateSound(x, y) {
+  mx = x; my = y;
+  const freq = 140 + (x / W) * 960;
+  const vol = Math.max(0.02, 1 - y / H) * 0.25;
+  if (osc && gain) {
+    osc.frequency.setTargetAtTime(freq, ac.currentTime, 0.02);
+    gain.gain.setTargetAtTime(vol, ac.currentTime, 0.02);
+  }
+  document.getElementById('st').textContent = `${Math.round(freq)} Hz · 음량 ${Math.round(vol * 400)}%`;
+  rings.push({ x, y, r: 8, a: 1, h: (x / W) * 300 });
+}
+
+cv.addEventListener('pointerdown', (e) => {
+  cv.setPointerCapture(e.pointerId); active = true;
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    osc = ac.createOscillator(); gain = ac.createGain();
+    osc.type = WAVES[wIdx]; gain.gain.value = 0;
+    osc.connect(gain); gain.connect(ac.destination); osc.start();
+  }
+  if (ac.state === 'suspended') ac.resume();
+  updateSound(e.clientX, e.clientY);
+});
+cv.addEventListener('pointermove', (e) => { if (active) updateSound(e.clientX, e.clientY); });
+cv.addEventListener('pointerup', () => { active = false; if (gain) gain.gain.setTargetAtTime(0, ac.currentTime, 0.04); });
+
+function loop() {
+  ctx.fillStyle = 'rgba(5,8,20,0.22)'; ctx.fillRect(0, 0, W, H);
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i]; r.r += 3.5; r.a -= 0.03;
+    ctx.strokeStyle = `hsla(${r.h},95%,65%,${Math.max(0, r.a)})`; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.stroke();
+    if (r.a <= 0) rings.splice(i, 1);
+  }
+  requestAnimationFrame(loop);
+}
+document.getElementById('b-wave').onclick = (e) => { wIdx = (wIdx + 1) % WAVES.length; if (osc) osc.type = WAVES[wIdx]; e.currentTarget.textContent = '파형: ' + W_LBL[wIdx]; };
+window.addEventListener('resize', resize);
+resize(); loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

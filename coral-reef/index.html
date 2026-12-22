@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>네온 산호초 생태계 수족관 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#03101c;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
+  canvas{width:100%;height:100%;display:block;touch-action:none}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .card{pointer-events:auto;background:rgba(4,20,34,.82);backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,.25);border-radius:14px;padding:10px 14px}
+  h1{font-size:17px;font-weight:900;color:#67e8f9}
+  .sub{font-size:11px;color:#bae6fd}
+  button{pointer-events:auto;background:#0ea5e9;color:#fff;border:none;border-radius:10px;padding:8px 13px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="card"><h1>네온 산호초 생태계 수족관</h1><p class="sub">수면을 탭해 먹이를 떨어뜨리면 열대어 떼가 몰려듭니다</p></div>
+  <button id="b-fish">+ 열대어 추가</button>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, fish = [], foods = [], corals = [], t = 0;
+
+function resize() {
+  W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
+  corals = Array.from({ length: 18 }, (_, i) => ({ x: (i + 0.5) * (W / 18), h: 50 + Math.random() * 90, hue: [330, 18, 175, 285][i % 4] }));
+  if (!fish.length) for (let i = 0; i < 18; i++) addFish();
+}
+function addFish() {
+  fish.push({ x: Math.random() * W, y: Math.random() * H * 0.7 + 40, vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 1.2, hue: Math.random() * 360, sz: 9 + Math.random() * 8 });
+}
+cv.addEventListener('pointerdown', (e) => {
+  for (let i = 0; i < 5; i++) foods.push({ x: e.clientX + (Math.random() - 0.5) * 30, y: e.clientY + (Math.random() - 0.5) * 16 });
+});
+
+function loop() {
+  t += 0.03;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#04223a'); g.addColorStop(1, '#020b16');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // Swaying corals
+  for (const c of corals) {
+    ctx.strokeStyle = `hsl(${c.hue},85%,60%)`; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(c.x, H);
+    ctx.quadraticCurveTo(c.x + Math.sin(t + c.x) * 16, H - c.h * 0.5, c.x + Math.sin(t * 1.3 + c.x) * 22, H - c.h);
+    ctx.stroke();
+  }
+
+  // Foods
+  ctx.fillStyle = '#fde047';
+  for (let i = foods.length - 1; i >= 0; i--) {
+    foods[i].y += 0.8;
+    ctx.beginPath(); ctx.arc(foods[i].x, foods[i].y, 3.5, 0, Math.PI * 2); ctx.fill();
+    if (foods[i].y > H - 10) foods.splice(i, 1);
+  }
+
+  // Fish
+  for (const f of fish) {
+    if (foods.length) {
+      let nearest = foods[0], bd = 1e9, ni = 0;
+      foods.forEach((fd, idx) => { const d = Math.hypot(fd.x - f.x, fd.y - f.y); if (d < bd) { bd = d; nearest = fd; ni = idx; } });
+      f.vx += ((nearest.x - f.x) / (bd + 1)) * 0.25; f.vy += ((nearest.y - f.y) / (bd + 1)) * 0.25;
+      if (bd < 14) foods.splice(ni, 1);
+    } else {
+      f.vx += (Math.random() - 0.5) * 0.12; f.vy += (Math.random() - 0.5) * 0.08;
+    }
+    const sp = Math.hypot(f.vx, f.vy); if (sp > 3.5) { f.vx = (f.vx / sp) * 3.5; f.vy = (f.vy / sp) * 3.5; }
+    f.x += f.vx; f.y += f.vy;
+    if (f.x < 20) f.vx += 0.3; if (f.x > W - 20) f.vx -= 0.3;
+    if (f.y < 60) f.vy += 0.25; if (f.y > H - 70) f.vy -= 0.25;
+
+    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(Math.atan2(f.vy, f.vx));
+    ctx.fillStyle = `hsl(${f.hue},92%,62%)`;
+    ctx.beginPath(); ctx.ellipse(0, 0, f.sz, f.sz * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-f.sz + 2, 0); ctx.lineTo(-f.sz - 7, -f.sz * 0.45); ctx.lineTo(-f.sz - 7, f.sz * 0.45); ctx.fill();
+    ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.arc(f.sz * 0.45, -1.5, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('b-fish').onclick = () => { for (let i = 0; i < 5; i++) addFish(); };
+window.addEventListener('resize', resize);
+resize(); loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

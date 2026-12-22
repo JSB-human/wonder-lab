@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>비밀 암호 해독기 Pro — 이상한 실험실</title>
-  <meta name="description" content="모스 부호(실제 소리+램프 발광!), 카이사르, 2진수, 거울 암호로 바꾸고 다시 푸는 스파이 도구. 한글 모스 부호도 됩니다.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>비밀 암호 해독기 — 이상한 실험실</title>
+  <meta name="description" content="냉전 시대 감청실 책상에서 원판을 돌리고 전건을 두드려 다섯 개의 암호를 풉니다. 한글 모스, 카이사르, 거울 암호, 2진수 변환 도구도 들어 있습니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -23,151 +23,75 @@
   <meta name="twitter:description" content="모스 부호(실제 소리+램프 발광!), 카이사르, 2진수, 거울 암호로 바꾸고 다시 푸는 스파이 도구. 한글 모스 부호도 됩니다.">
   <meta name="twitter:image" content="https://wonder-lab-mauve.vercel.app/og/cipher-lab.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#070b14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:20px 14px 86px}
-  .wrap{width:100%;max-width:620px}
-  h1{font-size:22px;font-weight:900}
-  .sub{font-size:12px;color:#94a3b8;margin-top:4px;margin-bottom:14px}
-  .card{background:#0f172a;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;margin-bottom:12px}
-  label{display:block;font-size:12px;color:#94a3b8;margin-bottom:6px;font-weight:700}
-  textarea{width:100%;min-height:80px;background:#080d1a;color:#f8fafc;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px;font:500 14px "IBM Plex Mono",monospace;resize:vertical}
-  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-  button{background:#152038;color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-  button.on{background:#10b981;border-color:#34d399;color:#052e16}
-  button.dec{background:#f59e0b;border-color:#fbbf24;color:#1c1917}
-  .out{background:#060a14;border:1px solid rgba(52,211,153,.35);border-radius:12px;padding:12px;font:600 14px/1.6 "IBM Plex Mono",monospace;color:#6ee7b7;word-break:break-all;min-height:74px;white-space:pre-wrap}
-  .row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
-  [hidden]{display:none!important}
-  .lamp{width:16px;height:16px;border-radius:50%;background:#1e293b;transition:.06s}
-  .lamp.lit{background:#fde047;box-shadow:0 0 18px #fde047}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&family=Song+Myung&family=Gothic+A1:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<div class="wrap">
-  <h1>비밀 암호 해독기 Pro</h1>
-  <p class="sub">양방향 암호화·복호화 + 카이사르 25키 자동 크래커 + 모스 부호 소리·램프 재생</p>
-  <div class="tabs">
-    <button data-m="morse" class="on">📡 모스 부호</button>
-    <button data-m="caesar">🏛️ 카이사르</button>
-    <button data-m="binary">💻 2진수</button>
-    <button data-m="atbash">🪞 거울 암호</button>
-    <button id="b-dir">방향: 암호화 →</button>
-  </div>
-  <div class="card">
-    <label for="inp" id="in-lbl">평문 입력</label>
-    <textarea id="inp">HELLO WONDER LAB</textarea>
-    <div class="row" id="caesar-row" hidden>
-      <span style="font-size:12px">시프트 키: <strong id="sh-v">3</strong></span>
-      <input id="shift" aria-label="시프트 키" type="range" min="1" max="25" value="3" style="flex:1;accent-color:#10b981">
-      <button id="b-brute">🔓 25키 전체 해독</button>
-    </div>
-  </div>
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
-      <label style="margin:0" id="out-lbl">암호문 출력</label>
-      <div style="display:flex;align-items:center;gap:8px">
-        <span class="lamp" id="lamp"></span>
-        <button id="b-play">🔊 모스 재생</button>
-        <button id="b-swap">⇅ 입출력 맞바꾸기</button>
-        <button id="b-copy">📋 복사</button>
+  <div class="lamp-light" aria-hidden="true"></div>
+  <svg class="prop" viewBox="0 0 330 300" aria-hidden="true"><ellipse cx="190" cy="170" rx="128" ry="126" fill="#cfc6b2"/><ellipse cx="190" cy="168" rx="120" ry="118" fill="#f1ead8"/><ellipse cx="190" cy="168" rx="78" ry="76" fill="#d9cfb9"/><path d="M118 120c-52-22-86 4-74 34s52 30 76 10" fill="none" stroke="#e9e0cb" stroke-width="17"/><circle cx="190" cy="164" r="70" fill="#efe7d3"/><circle cx="190" cy="164" r="59" fill="#2a1409"/><path d="M146 140a50 50 0 0 1 60-24" fill="none" stroke="#7b4a2a" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg>
+  <header class="top">
+    <h1>비밀 암호 해독기</h1>
+    <button class="k-btn" type="button" id="mute"></button>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="사건과 도구"></nav>
+
+  <main class="desk">
+    <section class="folder" id="folder">
+      <p class="file" id="file"></p>
+      <h2 id="title"></h2>
+      <p class="story" id="story"></p>
+      <div class="strip" id="strip"></div>
+      <form class="answer" id="answer" hidden>
+        <label for="ans">해독한 말</label>
+        <div><input id="ans" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><button class="k-btn k-btn--go" type="submit">확인</button></div>
+      </form>
+      <p class="note" id="note" aria-live="polite"></p>
+      <div class="k-row" id="acts"></div>
+      <div class="stamp" id="stamp" hidden aria-hidden="true">해독</div>
+    </section>
+
+    <section class="folder tool" id="tool" hidden>
+      <p class="file">비품 대장</p>
+      <h2>변환 도구</h2>
+      <div class="seg" id="modes" role="group" aria-label="암호 종류">
+        <button type="button" data-m="morse">모스</button><button type="button" data-m="caesar">카이사르</button><button type="button" data-m="binary">2진수</button><button type="button" data-m="atbash">거울</button>
       </div>
-    </div>
-    <div class="out" id="out"></div>
-  </div>
-</div>
-<script>
-const MORSE = {A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',' ':'/'};
-// 한글 모스 부호 (자모 단위)
-const KMORSE = {ㄱ:'.-..',ㄴ:'..-.',ㄷ:'-...',ㄹ:'...-',ㅁ:'--',ㅂ:'.--',ㅅ:'--.',ㅇ:'-.-',ㅈ:'.--.',ㅊ:'-.-.',ㅋ:'-..-',ㅌ:'--..',ㅍ:'---',ㅎ:'.---',ㅏ:'.',ㅑ:'..',ㅓ:'-',ㅕ:'...',ㅗ:'.-',ㅛ:'-.',ㅜ:'....',ㅠ:'.-.',ㅡ:'-..',ㅣ:'..-',ㅐ:'--.-',ㅔ:'-.--'};
-const CHO = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
-const JUNG = [...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'];
-const JONG = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
-const SPLIT = {ㄲ:'ㄱㄱ',ㄸ:'ㄷㄷ',ㅃ:'ㅂㅂ',ㅆ:'ㅅㅅ',ㅉ:'ㅈㅈ',ㄳ:'ㄱㅅ',ㄵ:'ㄴㅈ',ㄶ:'ㄴㅎ',ㄺ:'ㄹㄱ',ㄻ:'ㄹㅁ',ㄼ:'ㄹㅂ',ㄽ:'ㄹㅅ',ㄾ:'ㄹㅌ',ㄿ:'ㄹㅍ',ㅀ:'ㄹㅎ',ㅄ:'ㅂㅅ',ㅒ:'ㅑㅣ',ㅖ:'ㅕㅣ',ㅘ:'ㅗㅏ',ㅙ:'ㅗㅐ',ㅚ:'ㅗㅣ',ㅝ:'ㅜㅓ',ㅞ:'ㅜㅔ',ㅟ:'ㅜㅣ',ㅢ:'ㅡㅣ'};
-function jamo(ch) {
-  const n = ch.charCodeAt(0) - 0xac00;
-  const parts = n >= 0 && n < 11172 ? [CHO[Math.floor(n / 588)], JUNG[Math.floor((n % 588) / 28)], JONG[n % 28]] : [ch];
-  return parts.filter(Boolean).flatMap((p) => [...(SPLIT[p] || p)]);
-}
-const REV_MORSE = Object.fromEntries(Object.entries(MORSE).map(([k, v]) => [v, k]));
-let mode = 'morse', decode = false, ac = null;
-const inp = document.getElementById('inp'), out = document.getElementById('out'), shiftEl = document.getElementById('shift');
+      <div class="seg" role="group" aria-label="방향"><button type="button" id="d-enc">암호로 바꾸기</button><button type="button" id="d-dec">원래 글로 풀기</button></div>
+      <div class="seg" id="lang" role="group" aria-label="모스 언어" hidden><button type="button" data-l="ko">한글로 풀기</button><button type="button" data-l="en">영문으로 풀기</button></div>
+      <label class="lbl" for="inp" id="in-l">원래 글</label>
+      <textarea id="inp" rows="3" spellcheck="false">눈이 온다</textarea>
+      <label class="shift" id="shift-row" hidden><span>민 칸 수 <b id="sh-v">3</b></span><input id="shift" type="range" min="0" max="25" value="3"></label>
+      <p class="lbl" id="out-l">암호</p>
+      <output class="out" id="out" for="inp"></output>
+      <div class="k-row">
+        <button class="k-btn k-btn--go" type="button" id="b-play">소리로 듣기</button>
+        <button class="k-btn" type="button" id="b-brute" hidden>25가지 모두 보기</button>
+        <button class="k-btn" type="button" id="b-swap">결과를 입력으로</button>
+        <button class="k-btn" type="button" id="b-copy">복사</button>
+      </div>
+    </section>
 
-function caesarShift(txt, k) {
-  return txt.replace(/[a-zA-Z]/g, (ch) => {
-    const base = ch <= 'Z' ? 65 : 97;
-    return String.fromCharCode((((ch.charCodeAt(0) - base + k) % 26) + 26) % 26 + base);
-  });
-}
+    <section class="bench" id="bench" aria-label="해독 기구">
+      <div class="disc" id="disc" hidden>
+        <svg id="wheel" viewBox="-210 -210 420 420" role="slider" tabindex="0" aria-label="암호 원판 안쪽 고리" aria-valuemin="0" aria-valuemax="25"></svg>
+        <div class="k-row"><button class="k-btn" type="button" id="w-l">왼쪽으로 한 칸</button><button class="k-btn" type="button" id="w-r">오른쪽으로 한 칸</button><button class="k-btn" type="button" id="w-f" hidden>안쪽 원판 뒤집기</button></div>
+      </div>
+      <div class="punch" id="punch" hidden></div>
+      <div class="radio" id="radio" hidden>
+        <canvas id="tape" aria-hidden="true"></canvas>
+        <p class="heard" id="heard" aria-live="polite"></p>
+        <button class="keybtn" type="button" id="key" aria-label="모스 전건. 짧게 누르면 점, 길게 누르면 선">
+          <svg viewBox="0 0 460 210" aria-hidden="true" id="key-svg"></svg>
+        </button>
+        <details id="chart"><summary>모스 부호표</summary><div class="chart" id="chart-in"></div></details>
+      </div>
+    </section>
+  </main>
 
-let timers = [], tones = [];
-function stopMorse() {
-  timers.forEach(clearTimeout); timers = [];
-  tones.forEach((o) => { try { o.stop(); } catch {} }); tones = [];
-  document.getElementById('lamp').classList.remove('lit');
-  document.getElementById('b-play').textContent = '🔊 모스 재생';
-}
-function update() {
-  stopMorse();
-  const txt = inp.value || '';
-  let res = '';
-  if (mode === 'morse') {
-    res = decode
-      ? txt.trim().split(/\s+/).map((tok) => (tok ? REV_MORSE[tok] || '?' : '')).join('')
-      : [...txt.toUpperCase()].flatMap(jamo).map((c) => MORSE[c] || KMORSE[c] || (c === '\n' ? '/' : c)).join(' ');
-  } else if (mode === 'caesar') {
-    const k = Number(shiftEl.value);
-    document.getElementById('sh-v').textContent = k;
-    res = caesarShift(txt, decode ? -k : k);
-  } else if (mode === 'binary') {
-    res = decode
-      ? new TextDecoder().decode(new Uint8Array((txt.replace(/[^01]/g, '').match(/.{8}/g) || []).map((b) => parseInt(b, 2)))) // UTF-8이라 한글도 되돌아온다
-      : [...new TextEncoder().encode(txt)].map((b) => b.toString(2).padStart(8, '0')).join(' ');
-  } else {
-    res = txt.replace(/[a-zA-Z]/g, (ch) => {
-      const base = ch <= 'Z' ? 65 : 97;
-      return String.fromCharCode(base + (25 - (ch.charCodeAt(0) - base)));
-    });
-  }
-  out.textContent = res;
-  document.getElementById('caesar-row').hidden = mode !== 'caesar';
-  document.getElementById('b-play').hidden = !(mode === 'morse' && !decode);
-  document.getElementById('in-lbl').textContent = decode ? (mode === 'morse' ? '암호문 입력 (글자는 한 칸, 단어는 / 로 구분 · 영문으로 풀어요)' : '암호문 입력 (복호화할 내용)') : '평문 입력';
-  document.getElementById('out-lbl').textContent = decode ? '해독된 원문' : '암호문 출력';
-}
-
-document.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { mode = b.dataset.m; document.querySelectorAll('[data-m]').forEach((x) => x.classList.toggle('on', x === b)); update(); }; });
-document.getElementById('b-dir').onclick = (e) => { decode = !decode; e.currentTarget.textContent = decode ? '방향: ← 복호화' : '방향: 암호화 →'; e.currentTarget.classList.toggle('dec', decode); update(); };
-document.getElementById('b-swap').onclick = () => { inp.value = out.textContent; decode = !decode; document.getElementById('b-dir').textContent = decode ? '방향: ← 복호화' : '방향: 암호화 →'; document.getElementById('b-dir').classList.toggle('dec', decode); update(); };
-document.getElementById('b-brute').onclick = () => {
-  const txt = inp.value || '';
-  out.textContent = Array.from({ length: 25 }, (_, i) => `-${String(i + 1).padStart(2, '0')}: ${caesarShift(txt, -(i + 1))}`).join('\n');
-};
-inp.oninput = update; shiftEl.oninput = update;
-document.getElementById('b-copy').onclick = async () => { const ok = await window.WonderLab.copyText(out.textContent); document.getElementById('b-copy').textContent = ok ? '✓ 복사됨' : '복사 실패'; setTimeout(() => { document.getElementById('b-copy').textContent = '📋 복사'; }, 1200); };
-document.getElementById('b-play').onclick = () => {
-  if (timers.length) { stopMorse(); return; }
-  document.getElementById('b-play').textContent = '⏹ 정지';
-  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-  const lamp = document.getElementById('lamp'); let t = 0;
-  for (const ch of out.textContent) {
-    if (ch === '.' || ch === '-') {
-      const dur = ch === '.' ? 80 : 240; // 표준 비율: 선은 점의 3배, 글자 사이 3배, 단어 사이 7배
-      timers.push(setTimeout(() => {
-        lamp.classList.add('lit');
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.frequency.value = 680; g.gain.setValueAtTime(0.14, ac.currentTime);
-        o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur / 1000); tones.push(o);
-        timers.push(setTimeout(() => lamp.classList.remove('lit'), dur));
-      }, t));
-      t += dur + 80;
-    } else if (ch === ' ' || ch === '/') t += 160;
-  }
-  timers.push(setTimeout(stopMorse, t));
-};
-update();
-</script>
-<script src="../hub-back.js"></script>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

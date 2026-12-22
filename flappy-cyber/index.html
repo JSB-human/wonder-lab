@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>플래피 사이버 드론 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#050814;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 10px 76px;overflow:hidden}
+  canvas{width:min(400px,94vw);aspect-ratio:3/4;background:#090f22;border:1px solid rgba(56,189,248,.35);border-radius:16px;touch-action:none}
+  .hud{width:min(400px,94vw);display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:14px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="hud"><span>SCORE <strong id="sc">0</strong></span><span>BEST <strong id="bs">0</strong></span><span>탭 / 스페이스</span></div>
+<canvas id="cv" width="360" height="480"></canvas>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let y = 220, vy = 0, pipes = [], score = 0, best = Number(localStorage.getItem('wl_flap_best') || 0), alive = true, tick = 0;
+document.getElementById('bs').textContent = best;
+
+function reset() { y = 220; vy = 0; pipes = []; score = 0; alive = true; tick = 0; document.getElementById('sc').textContent = 0; }
+function flap() { if (!alive) { reset(); return; } vy = -6.6; }
+cv.addEventListener('pointerdown', flap);
+window.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); flap(); } });
+
+function loop() {
+  ctx.fillStyle = '#090f22'; ctx.fillRect(0, 0, 360, 480);
+  if (alive) {
+    tick++; vy += 0.34; y += vy;
+    if (tick % 88 === 0) pipes.push({ x: 370, gapY: 110 + Math.random() * 220, passed: false });
+    for (let i = pipes.length - 1; i >= 0; i--) {
+      const p = pipes[i]; p.x -= 2.8;
+      if (!p.passed && p.x < 90) {
+        p.passed = true; score++; document.getElementById('sc').textContent = score;
+        if (score > best) { best = score; localStorage.setItem('wl_flap_best', best); document.getElementById('bs').textContent = best; }
+      }
+      if (Math.abs(p.x - 90) < 28 && (y < p.gapY - 58 || y > p.gapY + 58)) alive = false;
+      if (p.x < -50) pipes.splice(i, 1);
+    }
+    if (y < 10 || y > 470) alive = false;
+  }
+  for (const p of pipes) {
+    ctx.fillStyle = '#0ea5e9';
+    ctx.fillRect(p.x - 22, 0, 44, p.gapY - 62);
+    ctx.fillRect(p.x - 22, p.gapY + 62, 44, 480);
+  }
+  ctx.fillStyle = '#fbbf24'; ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 14;
+  ctx.beginPath(); ctx.arc(90, y, 13, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+  if (!alive) {
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, 360, 480);
+    ctx.fillStyle = '#fff'; ctx.font = '900 22px "Noto Sans KR",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`GAME OVER (${score}점)`, 180, 225);
+    ctx.font = '700 13px "Noto Sans KR",sans-serif'; ctx.fillText('화면을 탭해 다시 시작', 180, 255);
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

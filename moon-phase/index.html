@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>달의 위상 & 만조 시뮬레이터 Pro — 이상한 실험실</title>
-  <meta name="description" content="약 29.5일 주기로 변하는 달의 그림자와 지구 바닷물 사리·조금 조석을 한눈에 관찰하세요.">
+<title>달과 바다: 달의 위상 관측기 — 이상한 실험실</title>
+<meta name="description" content="날짜를 밀면 달이 차고 기울고, 아래 바다의 물때가 따라 바뀝니다. 오늘 달과 다음 보름, 내 생일의 달을 찾아보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -23,151 +23,41 @@
   <meta name="twitter:description" content="약 29.5일 주기로 변하는 달의 그림자와 지구 바닷물 사리·조금 조석을 한눈에 관찰하세요.">
   <meta name="twitter:image" content="https://wonder-lab-mauve.vercel.app/og/moon-phase.png">
   <!-- /wl:meta -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#050814;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:18px 14px 86px}
-  .wrap{width:100%;max-width:560px}
-  h1{font-size:21px;font-weight:900;text-align:center}
-  .sub{font-size:12px;color:#94a3b8;text-align:center;margin-top:4px;margin-bottom:14px}
-  canvas{width:100%;aspect-ratio:4/3;background:#070d1e;border:1px solid rgba(255,255,255,.14);border-radius:18px;display:block}
-  .card{background:#0e162a;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;margin-top:12px}
-  .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px}
-  .name{font-size:17px;font-weight:900;color:#fde68a}
-  .mono{font-family:"IBM Plex Mono",monospace;font-size:12px;color:#93c5fd}
-  input[type=range]{width:100%;accent-color:#fbbf24;margin:8px 0}
-  .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-  button{background:#16223c;color:#e2e8f0;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:7px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:36px}
-  button.on{background:#eab308;color:#1c1917;border-color:#fde047}
-  button.red{background:#dc2626;color:#fff;border-color:#f87171}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600&family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/kit.css">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div class="wrap">
-  <h1>달의 위상 & 만조 시뮬레이터 Pro</h1>
-  <p class="sub">오늘 달의 위상(평균 주기로 계산해 반나절쯤 다를 수 있어요) · 개기월식(블러드문) 시뮬레이션 · 사리/조금 조석</p>
-  <canvas id="cv" width="560" height="420"></canvas>
-  <div class="card">
-    <div class="head">
-      <span class="name" id="p-name">보름달</span>
-      <span class="mono" id="p-day">월령 14.8일 · 조도 100%</span>
-    </div>
-    <input id="day" type="range" min="0" max="29.53" step="0.01" aria-label="월령(삭에서 지난 날수)" value="14.76">
-    <p style="font-size:12px;color:#cbd5e1" id="p-tide"></p>
-    <div class="btns">
-      <button id="b-today" class="on">📅 오늘 밤 달</button>
-      <button id="b-play">▶ 자동 공전</button>
-      <button id="b-eclipse">🩸 개기월식</button>
-      <button data-d="0">🌑 삭</button>
-      <button data-d="7.4">🌓 상현</button>
-      <button data-d="14.76">🌕 보름</button>
-      <button data-d="22.1">🌗 하현</button>
-    </div>
-  </div>
-</div>
-<script>
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), dayEl = document.getElementById('day');
-let playing = false, eclipse = false;
-
-function todayLunarDay() {
-  // Known New Moon reference: 2000-01-06 18:14 UTC
-  const synodic = 29.53058867;
-  const diffDays = (Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
-  return ((diffDays % synodic) + synodic) % synodic;
-}
-
-function phaseName(d) {
-  if (eclipse) return '🩸 개기월식 (블러드문)';
-  if (d < 1.5 || d > 28) return '삭 (New Moon)';
-  if (d < 6.4) return '초승달 (Waxing Crescent)';
-  if (d < 8.4) return '상현달 (First Quarter)';
-  if (d < 13.8) return '상현망간달 (Waxing Gibbous)';
-  if (d < 15.8) return '보름달 (Full Moon)';
-  if (d < 21.1) return '하현망간달 (Waning Gibbous)';
-  if (d < 23.1) return '하현달 (Last Quarter)';
-  return '그믐달 (Waning Crescent)';
-}
-
-// 주사율이 높은 화면에서도 60fps 기준 속도를 지킨다
-let nextTs = 0;
-const due = (ts) => {
-  if (ts < nextTs - 2) return false;
-  nextTs = Math.max(nextTs + 1000 / 60, ts);
-  return true;
-};
-function draw(ts) {
-  if (!due(ts)) { requestAnimationFrame(draw); return; }
-  const pb = document.getElementById('b-play'), pl = playing ? '⏸ 정지' : '▶ 자동 공전';
-  if (pb.textContent !== pl) { pb.textContent = pl; pb.classList.toggle('on', playing); }
-  if (playing) dayEl.value = ((parseFloat(dayEl.value) + 0.06) % 29.53).toFixed(2);
-  const d = parseFloat(dayEl.value), phase = d / 29.53, ang = phase * Math.PI * 2;
-  const illum = Math.round((1 - Math.cos(ang)) * 50), spring = Math.abs(Math.cos(ang));
-
-  document.getElementById('p-name').textContent = phaseName(d);
-  document.getElementById('p-day').textContent = `월령 ${d.toFixed(1)}일 · 조도 ${illum}%`;
-  document.getElementById('p-tide').textContent = eclipse
-    ? '🩸 개기월식: 지구의 본그림자 속으로 달이 들어가 붉은 빛만 굴절되어 비칩니다.'
-    : spring > 0.72 ? '🌊 대조기(사리): 태양·지구·달 일직선 — 조수 간만의 차가 커집니다. (실제로는 하루 이틀 늦게 가장 커요)'
-    : spring < 0.35 ? '💧 소조기(조금): 태양과 달이 직각 — 조수 간만의 차가 작아집니다.'
-    : '〰️ 중조기: 달의 인력 방향으로 바닷물이 부드럽게 부풀어 오릅니다.';
-
-  ctx.fillStyle = '#070d1e'; ctx.fillRect(0, 0, cv.width, cv.height);
-  const ex = 190, ey = 210, orbitR = 128;
-  ctx.fillStyle = '#fbbf24'; ctx.font = '700 12px "Noto Sans KR",sans-serif'; ctx.fillText('☀️ 태양빛 →', 16, 26);
-
-  ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.arc(ex, ey, orbitR, 0, Math.PI * 2); ctx.stroke();
-
-  if (eclipse) {
-    ctx.fillStyle = 'rgba(220,38,38,0.16)';
-    ctx.beginPath(); ctx.moveTo(ex, ey - 28); ctx.lineTo(ex + 160, ey - 16); ctx.lineTo(ex + 160, ey + 16); ctx.lineTo(ex, ey + 28); ctx.fill();
-  }
-
-  const bulge = 14 + spring * 14;
-  ctx.save(); ctx.translate(ex, ey); ctx.rotate(-ang); // 달이 있는 쪽과 그 반대쪽이 부풀어 오른다
-  ctx.fillStyle = 'rgba(56,189,248,0.35)';
-  ctx.beginPath(); ctx.ellipse(0, 0, 36 + bulge, 34 - bulge * 0.2, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-
-  ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(ex, ey, 28, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(ex - 7, ey - 6, 9, 0, Math.PI * 2); ctx.arc(ex + 9, ey + 6, 7, 0, Math.PI * 2); ctx.fill();
-
-  const mx = ex + Math.cos(Math.PI - ang) * orbitR, my = ey + Math.sin(Math.PI - ang) * orbitR;
-  ctx.fillStyle = eclipse ? '#ef4444' : '#e2e8f0';
-  ctx.beginPath(); ctx.arc(mx, my, 12, 0, Math.PI * 2); ctx.fill();
-
-  // Large Moon
-  const rx = 445, ry = 210, mr = 76;
-  ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(rx, ry, mr, 0, Math.PI * 2); ctx.fill();
-  ctx.save(); ctx.beginPath(); ctx.arc(rx, ry, mr, 0, Math.PI * 2); ctx.clip();
-  if (eclipse) {
-    const bg = ctx.createRadialGradient(rx, ry, 10, rx, ry, mr);
-    bg.addColorStop(0, '#991b1b'); bg.addColorStop(0.7, '#dc2626'); bg.addColorStop(1, '#450a0a');
-    ctx.fillStyle = bg; ctx.fillRect(rx - mr, ry - mr, mr * 2, mr * 2);
-  } else {
-    const c = Math.cos(ang);
-    ctx.fillStyle = '#fef3c7'; ctx.beginPath();
-    if (phase < 0.5) ctx.arc(rx, ry, mr, -Math.PI / 2, Math.PI / 2); else ctx.arc(rx, ry, mr, Math.PI / 2, -Math.PI / 2);
-    ctx.fill();
-    ctx.fillStyle = (phase < 0.25 || phase > 0.75) ? '#111827' : '#fef3c7';
-    ctx.beginPath(); ctx.ellipse(rx, ry, Math.abs(c) * mr, mr, 0, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.restore();
-  ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(rx, ry, mr, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = '#cbd5e1'; ctx.textAlign = 'center'; ctx.font = '700 12px "Noto Sans KR",sans-serif';
-  ctx.fillText(eclipse ? '지구 그림자 속 블러드문' : '지구에서 본 달', rx, ry + mr + 24);
-  ctx.textAlign = 'left';
-  requestAnimationFrame(draw);
-}
-
-document.getElementById('b-today').onclick = () => { playing = false; eclipse = false; dayEl.value = todayLunarDay().toFixed(2); document.getElementById('b-eclipse').classList.remove('red'); };
-document.getElementById('b-play').onclick = (e) => { playing = !playing; eclipse = false; document.getElementById('b-eclipse').classList.remove('red'); e.currentTarget.textContent = playing ? '⏸ 정지' : '▶ 자동 공전'; e.currentTarget.classList.toggle('on', playing); };
-document.getElementById('b-eclipse').onclick = (e) => { eclipse = !eclipse; playing = false; if (eclipse) dayEl.value = '14.76'; e.currentTarget.classList.toggle('red', eclipse); };
-document.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { playing = false; eclipse = false; document.getElementById('b-eclipse').classList.remove('red'); dayEl.value = b.dataset.d; }; });
-dayEl.oninput = () => { playing = false; eclipse = false; document.getElementById('b-eclipse').classList.remove('red'); };
-dayEl.value = todayLunarDay().toFixed(2);
-requestAnimationFrame(draw);
-</script>
+<body class="k-stage">
+<canvas id="scene" class="k-fill" aria-hidden="true"></canvas>
+<canvas id="over" class="k-fill" tabindex="0" aria-label="밤바다 위의 달. 좌우로 끌거나 화살표 키로 날짜를 옮깁니다."></canvas>
+<header>
+  <h1>달과 바다</h1>
+</header>
+<section class="say">
+  <p class="date" id="date-t"></p>
+  <h2 id="name"></h2>
+  <p class="facts" id="facts"></p>
+</section>
+<section class="sheet" id="birth" hidden aria-label="그날의 달 찾기">
+  <label for="b-date">궁금한 날의 달을 불러옵니다. 생일도 좋아요.</label>
+  <div class="k-row"><input id="b-date" type="date" min="1900-01-01" max="2050-12-31" value="2000-01-01"><button class="k-btn k-btn--go" id="b-go">그날로 가기</button></div>
+</section>
+<footer>
+  <nav class="k-strip" aria-label="날짜 이동과 보기">
+    <button class="k-btn" id="b-today">오늘</button>
+    <button class="k-btn" id="b-full">다음 보름</button>
+    <button class="k-btn" id="b-birth" aria-expanded="false">그날의 달</button>
+    <button class="k-btn" id="b-ecl">다음 개기월식</button>
+    <button class="k-btn" id="b-map">달 무늬</button>
+    <button class="k-btn" id="b-save">사진 저장</button>
+    <button class="k-btn" id="b-mute"></button>
+  </nav>
+  <canvas id="band" tabindex="0" role="slider" aria-label="날짜" aria-valuemin="0" aria-valuemax="30"></canvas>
+</footer>
+<p class="k-sr" id="live" aria-live="polite"></p>
 <script src="../hub-back.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

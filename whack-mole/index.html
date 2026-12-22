@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>네온 두더지 잡기 러시 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#070a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
+  h1{font-size:22px;font-weight:900}
+  .meta{font-family:"IBM Plex Mono",monospace;font-size:14px;color:#fde047;margin:10px 0 14px}
+  .grid{width:min(340px,90vw);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .hole{border-radius:18px;background:#121b2e;border:2px solid rgba(255,255,255,.12);font-size:40px;cursor:pointer;display:grid;place-items:center;transition:.08s}
+  .hole.up{background:#312e81;border-color:#818cf8;box-shadow:0 0 22px rgba(129,140,248,.55)}
+  .hole.gold{background:#713f12;border-color:#fde047}
+  button.go{margin-top:16px;background:#f43f5e;color:#fff;border:none;border-radius:12px;padding:10px 24px;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>네온 두더지 잡기 러시</h1>
+<p class="meta" id="meta">SCORE 0 · TIME 30s</p>
+<div class="grid" id="grid"></div>
+<button class="go" id="b-go">▶ 30초 시작</button>
+<script>
+const grid = document.getElementById('grid'), holes = [];
+let score = 0, time = 30, t1 = null, t2 = null, active = -1, isGold = false;
+
+for (let i = 0; i < 9; i++) {
+  const b = document.createElement('button'); b.className = 'hole';
+  b.onclick = () => {
+    if (i !== active) return;
+    score += isGold ? 3 : 1; active = -1;
+    b.className = 'hole'; b.textContent = '💥';
+    setTimeout(() => { if (active !== i) b.textContent = ''; }, 180);
+    document.getElementById('meta').textContent = `SCORE ${score} · TIME ${time}s`;
+  };
+  grid.appendChild(b); holes.push(b);
+}
+function pop() {
+  holes.forEach((h) => { h.className = 'hole'; h.textContent = ''; });
+  active = Math.floor(Math.random() * 9); isGold = Math.random() < 0.2;
+  holes[active].className = 'hole ' + (isGold ? 'gold' : 'up');
+  holes[active].textContent = isGold ? '👑' : '👾';
+}
+document.getElementById('b-go').onclick = () => {
+  clearInterval(t1); clearInterval(t2); score = 0; time = 30;
+  document.getElementById('meta').textContent = 'SCORE 0 · TIME 30s';
+  pop(); t1 = setInterval(pop, 620);
+  t2 = setInterval(() => {
+    time--; document.getElementById('meta').textContent = `SCORE ${score} · TIME ${time}s`;
+    if (time <= 0) { clearInterval(t1); clearInterval(t2); active = -1; holes.forEach((h) => { h.className = 'hole'; h.textContent = ''; }); document.getElementById('meta').textContent = `종료! 최종 ${score}점`; }
+  }, 1000);
+};
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>
