@@ -39,18 +39,32 @@
   .bar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center}
   .btn{background:#16223c;color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:9px 15px;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer;min-height:40px}
   .btn.on{background:#f43f5e;color:#fff;border-color:#fb7185}
+  .btn.share{background:#fbbf24;color:#1c1300;border-color:#fcd34d}
+  .goal{margin-top:12px;padding:9px 14px;border-radius:12px;background:#2a1a05;border:1px solid #fbbf24;color:#fde68a;font-size:13px;font-weight:700;text-align:center;word-break:keep-all}
+  .done{margin-top:6px;text-align:center}
+  .done p{font-size:13px;color:#cbd5e1;word-break:keep-all}
+  .done .bar{margin-top:10px}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <h1>절대 색감 테스트 Pro</h1>
 <p class="sub">미세하게 다른 단 하나의 색 타일을 찾으세요 · 힌트 1회 · 화면 밝기에 따라 난이도가 달라지며, 색각 검사는 아니에요</p>
+<p class="goal" id="goal" hidden></p>
 <div class="stats">
   <span class="pill">SCORE <strong id="sc">0</strong></span>
   <span class="pill">TIME <strong id="tm">60</strong>s</span>
   <span class="pill">BEST <strong id="bs">0</strong></span>
 </div>
 <div class="board" id="board"></div>
-<p class="result" id="res">첫 번째 다른 색 타일을 누르면 시작됩니다!</p>
+<p class="result" id="res" aria-live="polite">첫 번째 다른 색 타일을 누르면 시작됩니다!</p>
+<div class="done" id="done" hidden>
+  <p id="detail"></p>
+  <div class="bar">
+    <button class="btn share" id="b-share">점수 공유하기</button>
+    <button class="btn" id="b-image">점수 이미지 저장</button>
+  </div>
+</div>
 <div class="bar">
   <button class="btn" id="b-mode">모드: 60초 타임어택</button>
   <button class="btn" id="b-hint">💡 힌트 (1)</button>
@@ -80,11 +94,86 @@ function grade(s) {
   return '😴 눈이 조금 피곤하신가요?';
 }
 
+// score번째 문제의 명도 차이(%p). 뒤로 갈수록 작아진다.
+const diffAt = (n) => Math.max(2.6, 26 - n * 0.65);
+
+/* ---------- 도전 링크: ?goal=점수, 서든데스면 &mode=sudden ---------- */
+const query = new URLSearchParams(location.search);
+const goal = /^[1-9]\d{0,2}$/.test(query.get('goal') || '') ? Number(query.get('goal')) : 0;
+const goalSudden = goal > 0 && query.get('mode') === 'sudden';
+const modeName = (s) => (s ? '서든데스' : '60초 타임어택');
+if (goalSudden) sudden = true;
+if (goal) {
+  const el = document.getElementById('goal');
+  el.textContent = `도전장이 왔어요! ${modeName(goalSudden)} ${goal}점을 넘어 보세요`;
+  el.hidden = false;
+}
+
+/* ---------- 결과 ---------- */
+function finish(label) {
+  clearInterval(timer); timer = null; playing = false;
+  res.textContent = `${label} ${score}점 — ${grade(score)}`;
+  const parts = [];
+  if (goal && sudden === goalSudden) {
+    parts.push(score > goal ? `도전 성공! ${goal}점을 넘었어요.` : score === goal ? `${goal}점 동점이에요!` : `도전 점수까지 ${goal - score}점 모자라요.`);
+  }
+  if (score > 0) parts.push(`찾아낸 가장 작은 명도 차이는 ${diffAt(score - 1).toFixed(1)}%p예요.`);
+  document.getElementById('detail').textContent = parts.join(' ');
+  // 0점은 자랑할 점수가 아니라서 공유 버튼을 숨긴다
+  document.querySelector('#done .bar').hidden = score === 0;
+  const done = document.getElementById('done');
+  done.hidden = false;
+  done.scrollIntoView({ block: 'nearest' });
+}
+
+function challengeUrl() {
+  const url = new URL(location.pathname, location.origin);
+  url.searchParams.set('goal', score);
+  if (sudden) url.searchParams.set('mode', 'sudden');
+  return url.href;
+}
+
+// 이미지를 함께 보내면 링크가 빠지는 메신저가 있어서 글과 링크만 보낸다
+document.getElementById('b-share').onclick = () => window.WonderLab?.share({
+  title: '절대 색감 테스트',
+  text: `절대 색감 테스트 ${modeName(sudden)} ${score}점! 명도 차이 ${diffAt(score - 1).toFixed(1)}%p까지 찾았어요. 이 점수 넘을 수 있어요?`,
+  url: challengeUrl(),
+});
+
+document.getElementById('b-image').onclick = () => {
+  const c = document.createElement('canvas'), S = 1080, x = c.getContext('2d');
+  c.width = c.height = S;
+  const font = (w, px) => { x.font = `${w} ${px}px "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif`; };
+  x.fillStyle = '#090d16'; x.fillRect(0, 0, S, S);
+  // 마지막으로 맞힌 문제와 같은 명도 차이의 타일. 하나만 다르다
+  const n = 5, gap = 12, size = 84, left = (S - n * size - (n - 1) * gap) / 2, top = 110, odd = score % (n * n);
+  for (let i = 0; i < n * n; i++) {
+    x.fillStyle = `hsl(${(score * 47) % 360}, 70%, ${i === odd ? 50 + diffAt(score - 1) : 50}%)`;
+    x.beginPath();
+    x.roundRect(left + (i % n) * (size + gap), top + Math.floor(i / n) * (size + gap), size, size, 14);
+    x.fill();
+  }
+  x.textAlign = 'center';
+  x.fillStyle = '#94a3b8'; font(700, 38); x.fillText(`절대 색감 테스트 · ${modeName(sudden)}`, S / 2, 672);
+  x.fillStyle = '#fbbf24'; font(900, 170); x.fillText(`${score}점`, S / 2, 838);
+  x.fillStyle = '#eef2ff'; font(700, 38); x.fillText(`명도 차이 ${diffAt(score - 1).toFixed(1)}%p까지 찾았어요`, S / 2, 912);
+  x.fillStyle = '#94a3b8'; font(700, 32); x.fillText('lab.jsbean.art/color-blind', S / 2, 994);
+  c.toBlob((blob) => {
+    if (!blob) { window.WonderLab?.toast('이미지를 만들지 못했어요.'); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `색감테스트_${score}점.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    window.WonderLab?.toast('점수 이미지를 저장했어요.');
+  }, 'image/png');
+};
+
 function nextRound() {
   const n = Math.min(7, 2 + Math.floor(score / 4)), total = n * n;
   curOdd = Math.floor(Math.random() * total);
   const h = Math.floor(Math.random() * 360), s = 55 + Math.floor(Math.random() * 30), l = 38 + Math.floor(Math.random() * 24);
-  const diff = Math.max(2.6, 26 - score * 0.65);
+  const diff = diffAt(score);
   const sign = Math.random() < 0.5 ? 1 : -1;
   const baseCol = `hsl(${h}, ${s}%, ${l}%)`;
   const oddCol = `hsl(${h}, ${s}%, ${Math.max(12, Math.min(88, l + sign * diff))}%)`;
@@ -101,7 +190,7 @@ function nextRound() {
         timer = setInterval(() => {
           timeLeft = Math.max(0, timeLeft - 1); document.getElementById('tm').textContent = timeLeft;
           if (timeLeft <= 0) {
-            window.WonderLab?.record({ score }, (b, c) => c.score > b.score); clearInterval(timer); timer = null; playing = false; res.textContent = `종료! ${score}점 — ${grade(score)}`; }
+            window.WonderLab?.record({ score }, (b, c) => c.score > b.score); finish('종료!'); }
         }, 1000);
       }
       if (i === curOdd) {
@@ -112,12 +201,12 @@ function nextRound() {
           document.getElementById('bs').textContent = best;
           window.WonderLab?.record({ score: best }, (p, n) => n.score > (p.score || 0));
         }
-        res.textContent = `정답! 현재 명도 차이: ${diff.toFixed(1)}%`;
+        res.textContent = `정답! 현재 명도 차이: ${diff.toFixed(1)}%p`;
         nextRound();
       } else if (sudden) {
-        playing = false; chime(180);
+        chime(180);
         board.children[curOdd].classList.add('hint');
-        res.textContent = `서든데스 종료! ${score}점 — ${grade(score)}`;
+        finish('서든데스 종료!');
       } else {
         timeLeft = Math.max(0, timeLeft - 3); chime(200);
         document.getElementById('tm').textContent = timeLeft;
@@ -129,14 +218,16 @@ function nextRound() {
 }
 
 function reset() {
+  document.getElementById('done').hidden = true;
   clearInterval(timer); timer = null; score = 0; timeLeft = 60; playing = true; hints = 1;
   document.getElementById('sc').textContent = 0;
   document.getElementById('tm').textContent = sudden ? '∞' : 60;
   document.getElementById('b-hint').textContent = '💡 힌트 (1)';
+  document.getElementById('b-mode').textContent = sudden ? '모드: 🔥 서든데스' : '모드: 60초 타임어택';
   res.textContent = sudden ? '서든데스: 한 번 틀리면 즉시 종료!' : '첫 번째 다른 색 타일을 누르면 시작됩니다!';
   nextRound();
 }
-document.getElementById('b-mode').onclick = (e) => { sudden = !sudden; e.currentTarget.textContent = sudden ? '모드: 🔥 서든데스' : '모드: 60초 타임어택'; reset(); };
+document.getElementById('b-mode').onclick = () => { sudden = !sudden; reset(); };
 document.getElementById('b-hint').onclick = (e) => {
   if (!playing || hints <= 0) return;
   hints--; e.currentTarget.textContent = '💡 힌트 (0)';

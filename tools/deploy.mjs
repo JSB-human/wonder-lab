@@ -4,17 +4,17 @@
 //   node tools/deploy.mjs --dry    올리지 않고 무엇을 올릴지만 보여 준다
 //
 // 작업 폴더가 아니라 push된 main만 올리므로, 저장하지 않은 작업이나 다른 브랜치는 섞이지 않는다.
-// .vercelignore에 적힌 파일은 올리지 않는다.
+// .vercelignore에 적힌 파일은 올리지 않는다. sitemap.xml은 올릴 때마다 새로 만든다.
 // 로그인이 풀렸으면: npx wrangler@4 login --scopes account:read user:read pages:write
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LIVE_URL, buildSitemap } from './sitemap.mjs';
 
 const PROJECT = 'jsbean-lab';
 const CHECK_URL = 'https://jsbean-lab.pages.dev';
-const LIVE_URL = 'https://lab.jsbean.art';
 const REF = 'origin/main';
 const dry = process.argv.includes('--dry');
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -46,7 +46,8 @@ async function main() {
   for (const need of ['index.html', '404.html']) {
     if (!files.includes(need)) fail(`${need}이 main에 없어요.`);
   }
-  console.log(`${commit.slice(0, 7)} ${subject}\n올릴 파일 ${files.length}개 (제외 ${all.length - files.length}개)`);
+  const sitemap = buildSitemap(commit, files);
+  console.log(`${commit.slice(0, 7)} ${subject}\n올릴 파일 ${files.length}개 (제외 ${all.length - files.length}개), 사이트맵 주소 ${sitemap.count}개`);
   if (dry) return;
 
   const site = join(work, 'site');
@@ -55,6 +56,8 @@ async function main() {
     mkdirSync(dirname(to), { recursive: true });
     writeFileSync(to, git('cat-file', 'blob', `${commit}:${f}`));
   }
+
+  writeFileSync(join(site, 'sitemap.xml'), sitemap.xml);
 
   // 홈 폴더에서 실행하면 wrangler가 ~/.wrangler를 만들어 로그인 정보를 못 찾게 되므로 임시 폴더에서 실행한다.
   // 커밋 제목은 셸을 거치므로 넣지 않고 해시만 넘긴다.
