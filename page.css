@@ -1,0 +1,17 @@
+/* 소개·개인정보 안내처럼 읽는 페이지용 */
+:root { --bg: #0b0e14; --surface: #131824; --border: #242d40; --ink: #f4f6fb; --muted: #a9b5cc; --accent: #ff7a5c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif; line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; }
+.page { max-width: 720px; margin: 0 auto; padding: 24px 18px 64px; }
+.page__top { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.page__top a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; font-weight: 700; }
+.page__top a[aria-current] { color: var(--accent); }
+h1 { font-size: 1.7rem; line-height: 1.35; margin: 32px 0 8px; }
+h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+p, ul { margin: 0 0 14px; }
+ul { padding-left: 1.2em; }
+li { margin-bottom: 6px; }
+a { color: var(--accent); }
+.note { color: var(--muted); font-size: 0.9rem; }
+.box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+.box > :last-child { margin-bottom: 0; }
