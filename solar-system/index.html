@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>태양계 실시간 오러리 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#040711;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
+  canvas{width:100%;height:100%;display:block;touch-action:none}
+  .top{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;flex-wrap:wrap}
+  .box{pointer-events:auto;background:rgba(9,14,26,.84);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
+  h1{font-size:17px;font-weight:900}
+  .mono{font-family:"IBM Plex Mono",monospace;font-size:12px;color:#93c5fd;margin-top:2px}
+  .btns{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
+  button{background:rgba(17,24,42,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
+  button.on{background:#3b82f6;border-color:#60a5fa;color:#fff}
+  .info{position:fixed;right:12px;bottom:76px;width:min(310px,calc(100vw - 24px));background:rgba(9,14,26,.9);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px}
+  .info h2{font-size:16px;font-weight:900;display:flex;align-items:center;gap:8px}
+  .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:12px}
+  .cell{background:rgba(255,255,255,.05);padding:7px 9px;border-radius:9px}
+  .cell span{display:block;font-size:10px;color:#94a3b8}
+  .cell strong{font-family:"IBM Plex Mono",monospace;font-size:12px;color:#f8fafc}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="top">
+  <div class="box">
+    <h1>태양계 실시간 오러리</h1>
+    <p class="mono" id="clock">지구 경과: 0.0년</p>
+  </div>
+  <div class="btns">
+    <button id="b-pause">⏸ 일시정지</button>
+    <button id="b-spd" class="on">속도: 1× (30일/초)</button>
+    <button id="b-lbl" class="on">이름 표시</button>
+  </div>
+</div>
+<div class="info" id="info">
+  <h2><span class="dot" id="p-dot" style="background:#38bdf8"></span><span id="p-name">지구 (Earth)</span></h2>
+  <p style="font-size:12px;color:#cbd5e1;margin-top:4px" id="p-desc">행성을 탭하면 궤도와 상세 정보를 확인할 수 있습니다.</p>
+  <div class="grid">
+    <div class="cell"><span>공전 주기</span><strong id="p-yr">365.2일</strong></div>
+    <div class="cell"><span>표면 온도</span><strong id="p-tmp">15°C</strong></div>
+    <div class="cell"><span>표면 중력</span><strong id="p-g">1.00 G</strong></div>
+    <div class="cell"><span>지구 25세 기준 나이</span><strong id="p-age">25.0세</strong></div>
+  </div>
+</div>
+<script>
+const PLANETS = [
+  { name:'수성 (Mercury)', r:4, orbit:0.12, period:88, color:'#94a3b8', temp:'167°C', g:'0.38 G', desc:'태양에 가장 가까운 작은 암석 행성. 낮과 밤의 일교차가 600°C에 달합니다.' },
+  { name:'금성 (Venus)', r:6, orbit:0.19, period:225, color:'#fbbf24', temp:'464°C', g:'0.90 G', desc:'두꺼운 이산화탄소 온실효과로 태양계에서 가장 뜨거운 행성입니다.' },
+  { name:'지구 (Earth)', r:6.5, orbit:0.27, period:365.25, color:'#38bdf8', temp:'15°C', g:'1.00 G', desc:'액체 상태의 물과 생명이 숨 쉬는 우리의 푸른 창백한 점.' },
+  { name:'화성 (Mars)', r:5, orbit:0.35, period:687, color:'#f97316', temp:'-65°C', g:'0.38 G', desc:'산화철 먼지로 붉게 빛나는 행성. 태양계 최고봉 올림푸스 화산이 있습니다.' },
+  { name:'목성 (Jupiter)', r:14, orbit:0.50, period:4333, color:'#eab308', temp:'-110°C', g:'2.53 G', desc:'태양계 최대 거대 가스 행성. 지구보다 큰 대적점이 수백 년째 회전 중입니다.' },
+  { name:'토성 (Saturn)', r:11.5, orbit:0.65, period:10759, color:'#fde68a', temp:'-140°C', g:'1.07 G', ring:true, desc:'얼음과 암석 조각으로 이루어진 눈부신 고리를 가진 가스 행성.' },
+  { name:'천왕성 (Uranus)', r:8.5, orbit:0.79, period:30687, color:'#67e8f9', temp:'-195°C', g:'0.89 G', desc:'자전축이 98도 기울어져 옆으로 누워 굴러가는 얼음 거인.' },
+  { name:'해왕성 (Neptune)', r:8.5, orbit:0.92, period:60190, color:'#3b82f6', temp:'-200°C', g:'1.14 G', desc:'시속 2,100km의 초음속 폭풍이 몰아치는 태양계 최외곽 행성.' }
+];
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, stars = [], belt = [];
+let days = 0, speedIdx = 1, paused = false, showLabel = true, selected = 2;
+const SPEEDS = [5, 30, 180, 720];
+const SP_LBL = ['0.2× (5일/초)', '1× (30일/초)', '6× (180일/초)', '24× (2년/초)'];
+
+function initStars() {
+  stars = Array.from({ length: 180 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + 0.3, a: Math.random() * 0.7 + 0.2 }));
+  belt = Array.from({ length: 160 }, () => ({ a: Math.random() * Math.PI * 2, o: 0.415 + Math.random() * 0.035, s: 0.0004 + Math.random() * 0.0005 }));
+}
+function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+
+function selectPlanet(i) {
+  selected = i;
+  const p = PLANETS[i];
+  document.getElementById('p-dot').style.background = p.color;
+  document.getElementById('p-name').textContent = p.name;
+  document.getElementById('p-desc').textContent = p.desc;
+  document.getElementById('p-yr').textContent = p.period >= 1000 ? `${(p.period / 365.25).toFixed(1)}년` : `${p.period}일`;
+  document.getElementById('p-tmp').textContent = p.temp;
+  document.getElementById('p-g').textContent = p.g;
+  document.getElementById('p-age').textContent = `${(25 * 365.25 / p.period).toFixed(2)}세`;
+}
+
+cv.addEventListener('pointerdown', (e) => {
+  const cx = W / 2, cy = H / 2;
+  const maxR = Math.min(W, H) * 0.44;
+  let hit = -1, bd = 34;
+  PLANETS.forEach((p, i) => {
+    const ang = (days / p.period) * Math.PI * 2;
+    const px = cx + Math.cos(ang) * p.orbit * maxR;
+    const py = cy + Math.sin(ang) * p.orbit * maxR;
+    const d = Math.hypot(e.clientX - px, e.clientY - py);
+    if (d < bd) { bd = d; hit = i; }
+  });
+  if (hit >= 0) selectPlanet(hit);
+});
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (!paused) days += dt * SPEEDS[speedIdx];
+  document.getElementById('clock').textContent = `지구 경과: ${(days / 365.25).toFixed(2)}년 (${Math.floor(days).toLocaleString()}일)`;
+
+  ctx.fillStyle = '#040711';
+  ctx.fillRect(0, 0, W, H);
+  for (const s of stars) {
+    ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+    ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); ctx.fill();
+  }
+  const cx = W / 2, cy = H / 2;
+  const maxR = Math.min(W, H) * 0.44;
+
+  // Asteroid belt
+  ctx.fillStyle = 'rgba(148,163,184,0.35)';
+  for (const b of belt) {
+    const a = b.a + days * b.s;
+    ctx.fillRect(cx + Math.cos(a) * b.o * maxR, cy + Math.sin(a) * b.o * maxR, 1.4, 1.4);
+  }
+
+  // Sun glow
+  const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 38);
+  g.addColorStop(0, '#fff7ed');
+  g.addColorStop(0.35, '#fbbf24');
+  g.addColorStop(1, 'rgba(249,115,22,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2); ctx.fill();
+
+  PLANETS.forEach((p, i) => {
+    const R = p.orbit * maxR;
+    ctx.strokeStyle = i === selected ? 'rgba(96,165,250,0.55)' : 'rgba(255,255,255,0.09)';
+    ctx.lineWidth = i === selected ? 1.6 : 1;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+    const ang = (days / p.period) * Math.PI * 2;
+    const px = cx + Math.cos(ang) * R;
+    const py = cy + Math.sin(ang) * R;
+
+    if (p.ring) {
+      ctx.strokeStyle = 'rgba(253,230,138,0.6)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(px, py, p.r * 1.9, p.r * 0.7, 0.35, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2); ctx.fill();
+
+    if (i === selected) {
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(px, py, p.r + 5, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (showLabel) {
+      ctx.fillStyle = i === selected ? '#fff' : 'rgba(226,232,240,0.75)';
+      ctx.font = '700 11px "Noto Sans KR",sans-serif';
+      ctx.fillText(p.name.split(' ')[0], px + p.r + 5, py + 4);
+    }
+  });
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('b-pause').onclick = (e) => {
+  paused = !paused;
+  e.currentTarget.textContent = paused ? '▶ 재생' : '⏸ 일시정지';
+};
+document.getElementById('b-spd').onclick = (e) => {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  e.currentTarget.textContent = '속도: ' + SP_LBL[speedIdx];
+};
+document.getElementById('b-lbl').onclick = (e) => {
+  showLabel = !showLabel;
+  e.currentTarget.classList.toggle('on', showLabel);
+};
+
+initStars();
+resize();
+selectPlanet(2);
+window.addEventListener('resize', resize);
+requestAnimationFrame(loop);
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

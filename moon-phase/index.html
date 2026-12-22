@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>달의 위상 & 만조 시뮬레이터 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#050814;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:18px 14px 86px}
+  .wrap{width:100%;max-width:560px}
+  h1{font-size:21px;font-weight:900;text-align:center}
+  .sub{font-size:12px;color:#94a3b8;text-align:center;margin-top:4px;margin-bottom:14px}
+  canvas{width:100%;aspect-ratio:4/3;background:#070d1e;border:1px solid rgba(255,255,255,.14);border-radius:18px;display:block}
+  .card{background:#0e162a;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;margin-top:12px}
+  .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .name{font-size:18px;font-weight:900;color:#fde68a}
+  .mono{font-family:"IBM Plex Mono",monospace;font-size:13px;color:#93c5fd}
+  input[type=range]{width:100%;accent-color:#fbbf24;margin:8px 0}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  button{background:#16223c;color:#e2e8f0;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:8px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
+  button.on{background:#eab308;color:#1c1917;border-color:#fde047}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>달의 위상 & 만조 시뮬레이터</h1>
+  <p class="sub">29.5일 음력 주기에 따른 달의 모양과 지구 바닷물 조석(사리·조금)을 관찰하세요</p>
+  <canvas id="cv" width="560" height="420"></canvas>
+  <div class="card">
+    <div class="head">
+      <span class="name" id="p-name">보름달 (망)</span>
+      <span class="mono" id="p-day">음력 14.8일 · 조도 100%</span>
+    </div>
+    <input id="day" type="range" min="0" max="29.53" step="0.1" value="14.76">
+    <p style="font-size:12px;color:#cbd5e1" id="p-tide">🌊 대조기(사리): 태양·지구·달이 일직선 — 밀물과 썰물의 차가 가장 큽니다.</p>
+    <div class="btns">
+      <button id="b-play" class="on">▶ 자동 공전</button>
+      <button data-d="0">🌑 삭</button>
+      <button data-d="7.4">🌓 상현</button>
+      <button data-d="14.76">🌕 보름</button>
+      <button data-d="22.1">🌗 하현</button>
+    </div>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const dayEl = document.getElementById('day');
+let playing = true;
+
+function phaseName(d) {
+  if (d < 1.5 || d > 28) return '삭 (New Moon)';
+  if (d < 6.4) return '초승달 (Waxing Crescent)';
+  if (d < 8.4) return '상현달 (First Quarter)';
+  if (d < 13.8) return '상현망간달 (Waxing Gibbous)';
+  if (d < 15.8) return '보름달 (Full Moon)';
+  if (d < 21.1) return '하현망간달 (Waning Gibbous)';
+  if (d < 23.1) return '하현달 (Last Quarter)';
+  return '그믐달 (Waning Crescent)';
+}
+
+function draw() {
+  if (playing) {
+    let v = (parseFloat(dayEl.value) + 0.06) % 29.53;
+    dayEl.value = v.toFixed(2);
+  }
+  const d = parseFloat(dayEl.value);
+  const phase = d / 29.53; // 0..1
+  const ang = phase * Math.PI * 2;
+  const illum = Math.round((1 - Math.cos(ang)) * 50);
+
+  document.getElementById('p-name').textContent = phaseName(d);
+  document.getElementById('p-day').textContent = `음력 ${d.toFixed(1)}일 · 조도 ${illum}%`;
+  const spring = Math.abs(Math.cos(ang));
+  document.getElementById('p-tide').textContent = spring > 0.72
+    ? '🌊 대조기(사리): 태양·지구·달이 일직선 — 밀물과 썰물의 차가 가장 큽니다.'
+    : spring < 0.35
+    ? '💧 소조기(조금): 태양과 달이 직각 — 조수 간만의 차가 가장 완만합니다.'
+    : '〰️ 중조기: 달의 인력 방향으로 바닷물이 부드럽게 부풀어 오릅니다.';
+
+  ctx.fillStyle = '#070d1e';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+
+  // Left: Orbit & Tide diagram
+  const ex = 190, ey = 210, orbitR = 128;
+  ctx.fillStyle = '#fbbf24'; ctx.font = '700 12px "Noto Sans KR",sans-serif';
+  ctx.fillText('← ☀️ 태양빛', 16, 26);
+  ctx.strokeStyle = 'rgba(251,191,36,0.16)'; ctx.lineWidth = 1.5;
+  for (let y = 80; y <= 340; y += 52) {
+    ctx.beginPath(); ctx.moveTo(14, y); ctx.lineTo(54, y); ctx.stroke();
+  }
+
+  // Orbit circle
+  ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(ex, ey, orbitR, 0, Math.PI * 2); ctx.stroke();
+
+  // Ocean tidal bulge around Earth
+  const bulge = 14 + spring * 14;
+  ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang);
+  ctx.fillStyle = 'rgba(56,189,248,0.34)';
+  ctx.beginPath(); ctx.ellipse(0, 0, 36 + bulge, 34 - bulge * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Earth
+  ctx.fillStyle = '#2563eb';
+  ctx.beginPath(); ctx.arc(ex, ey, 28, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#22c55e';
+  ctx.beginPath(); ctx.arc(ex - 7, ey - 6, 9, 0, Math.PI * 2); ctx.arc(ex + 9, ey + 6, 7, 0, Math.PI * 2); ctx.fill();
+
+  // Orbiting moon (0 = New Moon toward Sun on left => angle PI)
+  const mx = ex + Math.cos(Math.PI - ang) * orbitR;
+  const my = ey + Math.sin(Math.PI - ang) * orbitR;
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.arc(mx, my, 12, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.arc(mx, my, 12, -Math.PI / 2, Math.PI / 2); ctx.fill();
+
+  // Right: Large Earth-view Moon disc
+  const rx = 445, ry = 210, mr = 76;
+  ctx.fillStyle = '#111827';
+  ctx.beginPath(); ctx.arc(rx, ry, mr, 0, Math.PI * 2); ctx.fill();
+
+  ctx.save();
+  ctx.beginPath(); ctx.arc(rx, ry, mr, 0, Math.PI * 2); ctx.clip();
+  const c = Math.cos(ang);
+  // Lit half
+  ctx.fillStyle = '#fef3c7';
+  ctx.beginPath();
+  if (phase < 0.5) ctx.arc(rx, ry, mr, -Math.PI / 2, Math.PI / 2);
+  else ctx.arc(rx, ry, mr, Math.PI / 2, -Math.PI / 2);
+  ctx.fill();
+  // Terminator ellipse
+  ctx.fillStyle = (phase < 0.25 || phase > 0.75) ? '#111827' : '#fef3c7';
+  ctx.beginPath();
+  ctx.ellipse(rx, ry, Math.abs(c) * mr, mr, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(rx, ry, mr, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#cbd5e1'; ctx.textAlign = 'center'; ctx.font = '700 12px "Noto Sans KR",sans-serif';
+  ctx.fillText('지구에서 본 달', rx, ry + mr + 24);
+  ctx.textAlign = 'left';
+
+  requestAnimationFrame(draw);
+}
+
+document.getElementById('b-play').onclick = (e) => { playing = !playing; e.currentTarget.textContent = playing ? '⏸ 정지' : '▶ 자동 공전'; e.currentTarget.classList.toggle('on', playing); };
+document.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { playing = false; dayEl.value = b.dataset.d; document.getElementById('b-play').textContent = '▶ 자동 공전'; document.getElementById('b-play').classList.remove('on'); }; });
+dayEl.oninput = () => { playing = false; document.getElementById('b-play').textContent = '▶ 자동 공전'; document.getElementById('b-play').classList.remove('on'); };
+draw();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

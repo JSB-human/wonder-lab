@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>프랙탈 나무 정원 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#060914;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+  canvas{flex:1;width:100%;display:block}
+  .panel{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .box{pointer-events:auto;background:rgba(10,15,28,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;max-width:340px}
+  h1{font-size:17px;font-weight:900}
+  .row{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;color:#cbd5e1}
+  .row input{flex:1;accent-color:#f472b6}
+  .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
+  button{background:rgba(18,26,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
+  button.on{background:#ec4899;border-color:#f472b6;color:#fff}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="panel">
+  <div class="box">
+    <h1>프랙탈 나무 정원</h1>
+    <div class="row"><span>각도</span><input id="ang" type="range" min="10" max="55" value="24"><span id="ang-v">24°</span></div>
+    <div class="row"><span>깊이</span><input id="dep" type="range" min="5" max="11" value="9"><span id="dep-v">9</span></div>
+    <div class="row"><span>비율</span><input id="rat" type="range" min="0.58" max="0.82" step="0.01" value="0.72"><span id="rat-v">0.72</span></div>
+  </div>
+  <div class="btns">
+    <button data-s="spring" class="on">🌸 벚꽃</button>
+    <button data-s="summer">🌿 초여름</button>
+    <button data-s="autumn">🍁 단풍</button>
+    <button data-s="winter">❄️ 설경</button>
+    <button id="b-save">PNG</button>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, season = 'spring', t = 0;
+const SEASONS = {
+  spring: { bg: ['#0e0b22','#24153d'], leaf: '#f9a8d4', trunk: '#7c5347' },
+  summer: { bg: ['#051520','#0b2b33'], leaf: '#34d399', trunk: '#6b4f3b' },
+  autumn: { bg: ['#1a0c0a','#331610'], leaf: '#fb923c', trunk: '#5c3c2e' },
+  winter: { bg: ['#060d1f','#102442'], leaf: '#bae6fd', trunk: '#475569' }
+};
+const angEl = document.getElementById('ang');
+const depEl = document.getElementById('dep');
+const ratEl = document.getElementById('rat');
+
+function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+
+function branch(x, y, len, angle, depth, maxDepth, ratio, spread, sway) {
+  if (depth === 0 || len < 2) return;
+  const nx = x + Math.sin(angle) * len;
+  const ny = y - Math.cos(angle) * len;
+  const pal = SEASONS[season];
+  ctx.strokeStyle = depth <= 2 ? pal.leaf : pal.trunk;
+  ctx.lineWidth = Math.max(1, depth * 1.15);
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(nx, ny); ctx.stroke();
+
+  if (depth <= 2) {
+    ctx.fillStyle = pal.leaf;
+    ctx.globalAlpha = 0.72;
+    ctx.beginPath(); ctx.arc(nx, ny, depth === 1 ? 4.2 : 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  const w = sway * (maxDepth - depth + 1) * 0.008;
+  branch(nx, ny, len * ratio, angle - spread + w, depth - 1, maxDepth, ratio, spread, sway);
+  branch(nx, ny, len * ratio, angle + spread + w, depth - 1, maxDepth, ratio, spread, sway);
+}
+
+function loop() {
+  t += 0.025;
+  const pal = SEASONS[season];
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, pal.bg[0]); g.addColorStop(1, pal.bg[1]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  const spread = (Number(angEl.value) * Math.PI) / 180;
+  const depth = Number(depEl.value);
+  const ratio = Number(ratEl.value);
+  document.getElementById('ang-v').textContent = angEl.value + '°';
+  document.getElementById('dep-v').textContent = depth;
+  document.getElementById('rat-v').textContent = ratio.toFixed(2);
+
+  ctx.lineCap = 'round';
+  const baseLen = Math.min(H * 0.23, 145);
+  branch(W / 2, H - 56, baseLen, 0, depth, depth, ratio, spread, Math.sin(t));
+  requestAnimationFrame(loop);
+}
+
+document.querySelectorAll('[data-s]').forEach((b) => {
+  b.onclick = () => {
+    season = b.dataset.s;
+    document.querySelectorAll('[data-s]').forEach((x) => x.classList.toggle('on', x === b));
+  };
+});
+document.getElementById('b-save').onclick = () => {
+  const a = document.createElement('a'); a.download = `fractal-tree-${season}.png`; a.href = cv.toDataURL(); a.click();
+};
+window.addEventListener('resize', resize);
+resize();
+loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

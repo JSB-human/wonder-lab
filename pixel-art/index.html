@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>도트 픽셀 아틀리에 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#090d16;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:16px 14px 86px;overflow-x:hidden}
+  header{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+  h1{font-size:20px;font-weight:900;letter-spacing:-0.02em}
+  .sub{font-size:12px;color:#8fa0c2}
+  .bar{width:100%;max-width:560px;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  button{background:#141c2e;color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px;transition:.15s}
+  button.on{background:#6366f1;border-color:#818cf8;color:#fff;box-shadow:0 0 14px rgba(99,102,241,.45)}
+  button:active{transform:scale(.96)}
+  .stage{width:100%;max-width:520px;aspect-ratio:1/1;background:#0f172a;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:8px;box-shadow:0 16px 40px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
+  canvas{width:100%;height:100%;image-rendering:pixelated;border-radius:10px;touch-action:none;cursor:crosshair;background:#0b1020}
+  .palette{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin-top:12px}
+  .swatch{aspect-ratio:1/1;border-radius:10px;border:2px solid rgba(255,255,255,.15);cursor:pointer;transition:.15s;min-height:36px}
+  .swatch.on{border-color:#fff;transform:scale(1.1);box-shadow:0 0 14px rgba(255,255,255,.45)}
+  .meta{font-family:"IBM Plex Mono",monospace;font-size:12px;color:#94a3b8;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>도트 픽셀 아틀리에</h1>
+    <p class="sub">대칭 그리기 · 채우기 · 스포이드 · PNG 저장</p>
+  </div>
+  <button id="btn-save" class="on">PNG 저장</button>
+</header>
+
+<div class="bar">
+  <button id="t-pen" class="on">✏️ 펜</button>
+  <button id="t-fill">🪣 채우기</button>
+  <button id="t-pick">💉 스포이드</button>
+  <button id="t-erase">🧽 지우개</button>
+  <button id="t-mirror">🪞 좌우대칭</button>
+  <button id="t-grid" class="on"># 격자</button>
+  <button id="t-size">16×16</button>
+  <button id="t-undo">↩ 취소</button>
+  <button id="t-clear">🗑 비우기</button>
+</div>
+
+<div class="stage">
+  <canvas id="cv" width="512" height="512"></canvas>
+</div>
+
+<div class="palette" id="pal"></div>
+<p class="meta" id="info">16×16 · 펜 · 대칭 꺼짐</p>
+
+<script>
+const COLORS = [
+  '#ffffff','#cbd5e1','#475569','#0f172a',
+  '#ef4444','#f97316','#fbbf24','#84cc16',
+  '#22c55e','#14b8a6','#38bdf8','#3b82f6',
+  '#6366f1','#a855f7','#ec4899','#f43f5e'
+];
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let size = 16;
+let pixels = new Array(size * size).fill(null);
+let history = [];
+let color = '#38bdf8';
+let tool = 'pen';
+let mirror = false;
+let showGrid = true;
+let drawing = false;
+
+const pal = document.getElementById('pal');
+COLORS.forEach((c) => {
+  const b = document.createElement('button');
+  b.className = 'swatch' + (c === color ? ' on' : '');
+  b.style.background = c;
+  b.setAttribute('aria-label', c);
+  b.onclick = () => {
+    color = c;
+    if (tool === 'erase' || tool === 'pick') setTool('pen');
+    pal.querySelectorAll('.swatch').forEach((s) => s.classList.toggle('on', s === b));
+  };
+  pal.appendChild(b);
+});
+
+function pushHistory() {
+  history.push(pixels.slice());
+  if (history.length > 30) history.shift();
+}
+
+function render() {
+  const cell = cv.width / size;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const c = pixels[y * size + x];
+      ctx.fillStyle = c || ((x + y) % 2 === 0 ? '#0d1424' : '#111a2e');
+      ctx.fillRect(x * cell, y * cell, cell, cell);
+    }
+  }
+  if (showGrid) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < size; i++) {
+      ctx.beginPath(); ctx.moveTo(i * cell, 0); ctx.lineTo(i * cell, cv.height); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * cell); ctx.lineTo(cv.width, i * cell); ctx.stroke();
+    }
+  }
+  if (mirror) {
+    ctx.strokeStyle = 'rgba(244,63,94,0.55)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.moveTo(cv.width / 2, 0); ctx.lineTo(cv.width / 2, cv.height); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  const labels = { pen: '펜', fill: '채우기', pick: '스포이드', erase: '지우개' };
+  document.getElementById('info').textContent = `${size}×${size} · ${labels[tool]} · 대칭 ${mirror ? '켜짐' : '꺼짐'}`;
+}
+
+function floodFill(sx, sy, target, repl) {
+  if (target === repl) return;
+  const stack = [[sx, sy]];
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    if (x < 0 || y < 0 || x >= size || y >= size) continue;
+    const i = y * size + x;
+    if (pixels[i] !== target) continue;
+    pixels[i] = repl;
+    stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+}
+
+function getXY(e) {
+  const r = cv.getBoundingClientRect();
+  const x = Math.floor(((e.clientX - r.left) / r.width) * size);
+  const y = Math.floor(((e.clientY - r.top) / r.height) * size);
+  return [Math.max(0, Math.min(size - 1, x)), Math.max(0, Math.min(size - 1, y))];
+}
+
+function paint(e, first) {
+  const [x, y] = getXY(e);
+  if (tool === 'pick') {
+    const c = pixels[y * size + x];
+    if (c) {
+      color = c;
+      pal.querySelectorAll('.swatch').forEach((s, idx) => s.classList.toggle('on', COLORS[idx] === c));
+      setTool('pen');
+    }
+    return;
+  }
+  if (first) pushHistory();
+  if (tool === 'fill') {
+    floodFill(x, y, pixels[y * size + x], color);
+    if (mirror) floodFill(size - 1 - x, y, pixels[y * size + (size - 1 - x)], color);
+  } else {
+    const val = tool === 'erase' ? null : color;
+    pixels[y * size + x] = val;
+    if (mirror) pixels[y * size + (size - 1 - x)] = val;
+  }
+  render();
+}
+
+cv.addEventListener('pointerdown', (e) => { drawing = true; cv.setPointerCapture(e.pointerId); paint(e, true); });
+cv.addEventListener('pointermove', (e) => { if (drawing && tool !== 'fill') paint(e, false); });
+cv.addEventListener('pointerup', () => { drawing = false; });
+
+function setTool(t) {
+  tool = t;
+  ['pen','fill','pick','erase'].forEach((k) => document.getElementById('t-' + k).classList.toggle('on', k === t));
+  render();
+}
+['pen','fill','pick','erase'].forEach((k) => { document.getElementById('t-' + k).onclick = () => setTool(k); });
+document.getElementById('t-mirror').onclick = (e) => { mirror = !mirror; e.currentTarget.classList.toggle('on', mirror); render(); };
+document.getElementById('t-grid').onclick = (e) => { showGrid = !showGrid; e.currentTarget.classList.toggle('on', showGrid); render(); };
+document.getElementById('t-size').onclick = (e) => {
+  size = size === 16 ? 24 : size === 24 ? 32 : 16;
+  pixels = new Array(size * size).fill(null);
+  history = [];
+  e.currentTarget.textContent = `${size}×${size}`;
+  render();
+};
+document.getElementById('t-undo').onclick = () => { if (history.length) { pixels = history.pop(); render(); } };
+document.getElementById('t-clear').onclick = () => { pushHistory(); pixels.fill(null); render(); };
+document.getElementById('btn-save').onclick = () => {
+  const out = document.createElement('canvas');
+  out.width = 512; out.height = 512;
+  const octx = out.getContext('2d');
+  const cell = 512 / size;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    if (pixels[y * size + x]) { octx.fillStyle = pixels[y * size + x]; octx.fillRect(x * cell, y * cell, cell, cell); }
+  }
+  const a = document.createElement('a');
+  a.download = `pixel-art-${size}x${size}.png`;
+  a.href = out.toDataURL('image/png');
+  a.click();
+};
+
+// Starter cute neon heart
+const heart = [[5,4],[6,4],[9,4],[10,4],[4,5],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],[4,6],[5,6],[6,6],[7,6],[8,6],[9,6],[10,6],[11,6],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[6,8],[7,8],[8,8],[9,8],[7,9],[8,9]];
+heart.forEach(([x,y]) => { pixels[y * 16 + x] = '#f43f5e'; });
+pixels[5 * 16 + 5] = '#ffffff';
+render();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

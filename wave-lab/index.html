@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>푸리에 파동 합성기 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#070b14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:18px 14px 86px}
+  .wrap{width:100%;max-width:640px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  h1{font-size:20px;font-weight:900}
+  .sub{font-size:12px;color:#94a3b8}
+  canvas{width:100%;height:230px;background:#0d1426;border:1px solid rgba(56,189,248,.25);border-radius:16px;display:block;margin-bottom:12px}
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  button{background:#141d34;color:#e2e8f0;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
+  button.on{background:#10b981;border-color:#34d399;color:#042f2e}
+  .sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+  .sl{background:#0f172a;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px}
+  .sl label{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:12px;color:#cbd5e1;margin-bottom:6px}
+  input[type=range]{width:100%;accent-color:#38bdf8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>푸리에 파동 합성기</h1>
+      <p class="sub">배음(Harmonics)을 더해 사각파·톱니파·삼각파를 만들고 소리를 들어보세요</p>
+    </div>
+    <button id="b-sound">🔊 소리 켜기</button>
+  </header>
+  <canvas id="cv" width="640" height="230"></canvas>
+  <div class="presets">
+    <button data-p="sine">사인파</button>
+    <button data-p="square">사각파</button>
+    <button data-p="saw">톱니파</button>
+    <button data-p="tri">삼각파</button>
+    <button data-p="organ">파이프 오르간</button>
+  </div>
+  <div class="sliders" id="sliders"></div>
+</div>
+<script>
+const HARM = 8;
+const amps = [1, 0, 0.33, 0, 0.2, 0, 0.14, 0];
+const slidersEl = document.getElementById('sliders');
+const inputs = [];
+let ac = null, oscs = [], gains = [], master = null, soundOn = false;
+
+for (let i = 0; i < HARM; i++) {
+  const div = document.createElement('div');
+  div.className = 'sl';
+  div.innerHTML = `<label><span>${i + 1}배음 (${(i + 1) * 220}Hz)</span><strong id="v${i}">${amps[i].toFixed(2)}</strong></label>
+    <input type="range" min="0" max="1" step="0.01" value="${amps[i]}">`;
+  const inp = div.querySelector('input');
+  inp.oninput = () => {
+    amps[i] = parseFloat(inp.value);
+    document.getElementById('v' + i).textContent = amps[i].toFixed(2);
+    updateAudio();
+  };
+  inputs.push(inp);
+  slidersEl.appendChild(div);
+}
+
+function setPreset(type) {
+  for (let i = 0; i < HARM; i++) {
+    const n = i + 1;
+    let v = 0;
+    if (type === 'sine') v = n === 1 ? 1 : 0;
+    else if (type === 'square') v = n % 2 === 1 ? 1 / n : 0;
+    else if (type === 'saw') v = 1 / n;
+    else if (type === 'tri') v = n % 2 === 1 ? 1 / (n * n) : 0;
+    else if (type === 'organ') v = [1, 0.8, 0.6, 0.4, 0, 0.35, 0, 0.5][i];
+    amps[i] = v;
+    inputs[i].value = v.toFixed(2);
+    document.getElementById('v' + i).textContent = v.toFixed(2);
+  }
+  updateAudio();
+}
+document.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => setPreset(b.dataset.p); });
+
+function updateAudio() {
+  if (!soundOn || !ac) return;
+  for (let i = 0; i < HARM; i++) {
+    gains[i].gain.setTargetAtTime(amps[i] * 0.12, ac.currentTime, 0.03);
+  }
+}
+
+document.getElementById('b-sound').onclick = (e) => {
+  soundOn = !soundOn;
+  e.currentTarget.classList.toggle('on', soundOn);
+  e.currentTarget.textContent = soundOn ? '🔇 소리 끄기' : '🔊 소리 켜기';
+  if (soundOn) {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = 0.6; master.connect(ac.destination);
+      for (let i = 0; i < HARM; i++) {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.frequency.value = 220 * (i + 1);
+        g.gain.value = 0;
+        o.connect(g); g.connect(master); o.start();
+        oscs.push(o); gains.push(g);
+      }
+    }
+    if (ac.state === 'suspended') ac.resume();
+    updateAudio();
+  } else if (ac) {
+    for (let i = 0; i < HARM; i++) gains[i].gain.setTargetAtTime(0, ac.currentTime, 0.03);
+  }
+};
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let phase = 0;
+function draw() {
+  phase += 0.035;
+  ctx.fillStyle = '#0d1426';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.beginPath(); ctx.moveTo(0, cv.height / 2); ctx.lineTo(cv.width, cv.height / 2); ctx.stroke();
+
+  // Individual faint harmonics
+  for (let h = 0; h < HARM; h++) {
+    if (amps[h] < 0.01) continue;
+    ctx.strokeStyle = `hsla(${190 + h * 22}, 90%, 60%, 0.25)`;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let x = 0; x < cv.width; x += 3) {
+      const t = (x / cv.width) * Math.PI * 4 + phase;
+      const y = cv.height / 2 - Math.sin(t * (h + 1)) * amps[h] * 62;
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // Summed wave
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 3;
+  ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 12;
+  ctx.beginPath();
+  for (let x = 0; x < cv.width; x += 2) {
+    const t = (x / cv.width) * Math.PI * 4 + phase;
+    let sum = 0;
+    for (let h = 0; h < HARM; h++) sum += Math.sin(t * (h + 1)) * amps[h];
+    const y = cv.height / 2 - sum * 58;
+    x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

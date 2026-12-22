@@ -9,7 +9,11 @@
     'perfect-circle', 'asteroid', 'life-weeks', 'alchemy', 'password-crack', 'gravity-tunnel',
     'sand-alchemy', 'bounce-synth', 'audio-illusions', 'chaos-pendulum', 'human-benchmark', 'boids-flock',
     'fluid-ink', 'monty-hall', 'gravity-sandbox', 'game-of-life', 'mandelbrot', 'pathfinder',
-    'drum-machine', 'spirograph', 'typing-rain', 'fireworks', 'kalimba', 'lights-out'
+    'drum-machine', 'spirograph', 'typing-rain', 'fireworks', 'kalimba', 'lights-out',
+    'pixel-art', 'cloth-sim', 'solar-system', 'memory-matrix', 'brick-breaker',
+    'voronoi-art', 'wave-lab', 'weather-globe', 'color-blind', 'snake-neon',
+    'l-system', 'magnet-field', 'constellations', 'cipher-lab', '2048-neon',
+    'kaleidoscope', 'domino-chain', 'moon-phase', 'pitch-trainer', 'rhythm-tap'
   ];
   const slug = SLUGS.find((s) => window.location.pathname.includes(`/${s}`)) || null;
   const KEY = 'wonderlab:v1';

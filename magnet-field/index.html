@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>자기장 나침반 실험실 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#060a14;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
+  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .card{pointer-events:auto;background:rgba(10,16,30,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
+  h1{font-size:17px;font-weight:900}
+  .sub{font-size:11px;color:#94a3b8}
+  .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
+  button{background:rgba(18,26,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
+  button.n{background:#ef4444;border-color:#f87171;color:#fff}
+  button.s{background:#3b82f6;border-color:#60a5fa;color:#fff}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="card">
+    <h1>자기장 나침반 실험실</h1>
+    <p class="sub">N/S 자석을 드래그해 옮기면 수백 개 나침반 바늘이 실시간 반응합니다</p>
+  </div>
+  <div class="btns">
+    <button id="add-n" class="n">+ N극 추가</button>
+    <button id="add-s" class="s">+ S극 추가</button>
+    <button id="b-reset">↺ 초기화</button>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, poles = [], drag = null;
+
+function resize() {
+  W = cv.width = window.innerWidth;
+  H = cv.height = window.innerHeight;
+  if (!poles.length) reset();
+}
+function reset() {
+  poles = [
+    { x: W * 0.36, y: H * 0.5, q: 1 },
+    { x: W * 0.64, y: H * 0.5, q: -1 }
+  ];
+}
+
+cv.addEventListener('pointerdown', (e) => {
+  cv.setPointerCapture(e.pointerId);
+  let hit = null, bd = 36;
+  for (const p of poles) {
+    const d = Math.hypot(p.x - e.clientX, p.y - e.clientY);
+    if (d < bd) { bd = d; hit = p; }
+  }
+  drag = hit;
+});
+cv.addEventListener('pointermove', (e) => { if (drag) { drag.x = e.clientX; drag.y = e.clientY; } });
+cv.addEventListener('pointerup', () => { drag = null; });
+
+function loop() {
+  ctx.fillStyle = '#060a14';
+  ctx.fillRect(0, 0, W, H);
+
+  const step = W < 560 ? 30 : 34;
+  for (let y = step / 2; y < H; y += step) {
+    for (let x = step / 2; x < W; x += step) {
+      let bx = 0, by = 0;
+      for (const p of poles) {
+        const dx = x - p.x, dy = y - p.y;
+        const r2 = dx * dx + dy * dy + 220;
+        const f = p.q / Math.pow(r2, 1.35);
+        bx += dx * f; by += dy * f;
+      }
+      const mag = Math.hypot(bx, by);
+      const ang = Math.atan2(by, bx);
+      const len = 10;
+      const alpha = Math.min(0.95, 0.25 + mag * 420);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(ang);
+      ctx.strokeStyle = `rgba(248,113,113,${alpha})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len, 0); ctx.stroke();
+      ctx.strokeStyle = `rgba(96,165,250,${alpha})`;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-len, 0); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  for (const p of poles) {
+    const g = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, 38);
+    g.addColorStop(0, p.q > 0 ? 'rgba(239,68,68,0.55)' : 'rgba(59,130,246,0.55)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 38, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = p.q > 0 ? '#ef4444' : '#3b82f6';
+    ctx.beginPath(); ctx.arc(p.x, p.y, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '900 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(p.q > 0 ? 'N' : 'S', p.x, p.y + 1);
+  }
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('add-n').onclick = () => poles.push({ x: W * (0.25 + Math.random() * 0.5), y: H * (0.3 + Math.random() * 0.4), q: 1 });
+document.getElementById('add-s').onclick = () => poles.push({ x: W * (0.25 + Math.random() * 0.5), y: H * (0.3 + Math.random() * 0.4), q: -1 });
+document.getElementById('b-reset').onclick = reset;
+window.addEventListener('resize', resize);
+resize();
+loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

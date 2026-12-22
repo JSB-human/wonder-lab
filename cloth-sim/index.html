@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>네온 천 찢기 물리 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#060912;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+  canvas{flex:1;width:100%;display:block;touch-action:none;cursor:grab}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px;flex-wrap:wrap;z-index:10}
+  .card{pointer-events:auto;background:rgba(12,17,30,.82);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
+  h1{font-size:17px;font-weight:900}
+  .sub{font-size:11px;color:#94a3b8;margin-top:2px}
+  .controls{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
+  button{background:rgba(20,28,46,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 12px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
+  button.on{background:#f43f5e;border-color:#fb7185;color:#fff;box-shadow:0 0 14px rgba(244,63,94,.45)}
+  button.wind{background:#0ea5e9;border-color:#38bdf8;color:#fff}
+</style>
+</head>
+<body>
+<div class="hud">
+  <div class="card">
+    <h1>네온 천 찢기 물리</h1>
+    <p class="sub">드래그로 당기거나 가위 모드로 천을 베어보세요</p>
+  </div>
+  <div class="controls">
+    <button id="m-drag" class="on">✋ 당기기</button>
+    <button id="m-cut">✂️ 찢기</button>
+    <button id="m-wind">💨 바람: 약</button>
+    <button id="m-drop">📌 핀 풀기</button>
+    <button id="m-reset">↺ 새 천</button>
+  </div>
+</div>
+<canvas id="cv"></canvas>
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0;
+let pts = [], links = [];
+let mode = 'drag';
+let windLevel = 1;
+let pointer = { down: false, x: 0, y: 0, px: 0, py: 0, grabbed: null };
+
+function resize() {
+  W = cv.width = window.innerWidth;
+  H = cv.height = window.innerHeight;
+  buildCloth();
+}
+
+function buildCloth() {
+  pts = []; links = [];
+  const cols = W < 560 ? 22 : 34;
+  const rows = W < 560 ? 18 : 22;
+  const spacing = Math.min((W - 40) / (cols - 1), (H * 0.56) / rows);
+  const startX = (W - spacing * (cols - 1)) / 2;
+  const startY = Math.max(92, H * 0.14);
+
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const px = startX + x * spacing;
+      const py = startY + y * spacing;
+      const pin = y === 0 && (x === 0 || x === cols - 1 || x % 4 === 0);
+      pts.push({ x: px, y: py, ox: px, oy: py, pin });
+      const idx = y * cols + x;
+      if (x > 0) links.push({ a: idx - 1, b: idx, len: spacing });
+      if (y > 0) links.push({ a: idx - cols, b: idx, len: spacing });
+    }
+  }
+}
+
+function distSeg(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy + 1e-6)));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+cv.addEventListener('pointerdown', (e) => {
+  pointer.down = true;
+  pointer.x = pointer.px = e.clientX;
+  pointer.y = pointer.py = e.clientY;
+  cv.setPointerCapture(e.pointerId);
+  if (mode === 'drag') {
+    let best = null, bd = 44;
+    for (const p of pts) {
+      const d = Math.hypot(p.x - pointer.x, p.y - pointer.y);
+      if (d < bd) { bd = d; best = p; }
+    }
+    pointer.grabbed = best;
+  }
+});
+cv.addEventListener('pointermove', (e) => {
+  pointer.px = pointer.x; pointer.py = pointer.y;
+  pointer.x = e.clientX; pointer.y = e.clientY;
+  if (pointer.down && mode === 'cut') {
+    links = links.filter((l) => {
+      const a = pts[l.a], b = pts[l.b];
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      return distSeg(mx, my, pointer.px, pointer.py, pointer.x, pointer.y) > 16;
+    });
+  }
+});
+cv.addEventListener('pointerup', () => { pointer.down = false; pointer.grabbed = null; });
+
+let t = 0;
+function loop() {
+  t += 0.03;
+  const wind = windLevel === 0 ? 0 : (windLevel === 1 ? 0.14 : 0.42) * (Math.sin(t) + 0.6 * Math.sin(t * 2.3));
+  for (const p of pts) {
+    if (p.pin) continue;
+    const vx = (p.x - p.ox) * 0.985;
+    const vy = (p.y - p.oy) * 0.985;
+    p.ox = p.x; p.oy = p.y;
+    p.x += vx + wind;
+    p.y += vy + 0.38;
+    if (p.y > H - 10) { p.y = H - 10; p.ox = p.x; }
+  }
+  if (pointer.down && mode === 'drag' && pointer.grabbed) {
+    pointer.grabbed.x = pointer.x;
+    pointer.grabbed.y = pointer.y;
+  }
+  for (let iter = 0; iter < 5; iter++) {
+    for (let i = links.length - 1; i >= 0; i--) {
+      const l = links[i];
+      const a = pts[l.a], b = pts[l.b];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx, dy) || 0.001;
+      if (d > l.len * 3.8) { links.splice(i, 1); continue; }
+      const diff = (l.len - d) / d * 0.5;
+      if (!a.pin) { a.x -= dx * diff; a.y -= dy * diff; }
+      if (!b.pin) { b.x += dx * diff; b.y += dy * diff; }
+    }
+  }
+
+  ctx.fillStyle = '#060912';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.lineWidth = 1.6;
+  for (const l of links) {
+    const a = pts[l.a], b = pts[l.b];
+    const stretch = Math.min(1, Math.max(0, (Math.hypot(b.x - a.x, b.y - a.y) - l.len) / (l.len * 1.4)));
+    const hue = 205 - stretch * 190;
+    ctx.strokeStyle = `hsla(${hue}, 92%, ${60 + stretch * 12}%, 0.88)`;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  for (const p of pts) {
+    if (p.pin) {
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  if (pointer.down && mode === 'cut') {
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(pointer.px, pointer.py); ctx.lineTo(pointer.x, pointer.y); ctx.stroke();
+  }
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('m-drag').onclick = () => {
+  mode = 'drag';
+  document.getElementById('m-drag').classList.add('on');
+  document.getElementById('m-cut').classList.remove('on');
+};
+document.getElementById('m-cut').onclick = () => {
+  mode = 'cut';
+  document.getElementById('m-cut').classList.add('on');
+  document.getElementById('m-drag').classList.remove('on');
+};
+document.getElementById('m-wind').onclick = (e) => {
+  windLevel = (windLevel + 1) % 3;
+  e.currentTarget.textContent = '💨 바람: ' + ['없음', '약', '강풍'][windLevel];
+  e.currentTarget.classList.toggle('wind', windLevel > 0);
+};
+document.getElementById('m-drop').onclick = () => { pts.forEach((p) => p.pin = false); };
+document.getElementById('m-reset').onclick = buildCloth;
+
+window.addEventListener('resize', resize);
+resize();
+loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

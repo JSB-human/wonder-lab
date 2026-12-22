@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>절대 색감 테스트 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#090d16;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 86px}
+  h1{font-size:22px;font-weight:900}
+  .sub{font-size:12px;color:#94a3b8;margin-top:4px;text-align:center}
+  .stats{display:flex;gap:10px;margin:14px 0;font-family:"IBM Plex Mono",monospace;font-size:13px}
+  .pill{background:#121b2e;border:1px solid rgba(255,255,255,.12);padding:7px 12px;border-radius:999px}
+  .board{width:min(380px,92vw);aspect-ratio:1/1;display:grid;gap:6px;background:#101728;padding:10px;border-radius:18px;border:1px solid rgba(255,255,255,.12)}
+  .tile{border:none;border-radius:10px;cursor:pointer;transition:transform .1s}
+  .tile:active{transform:scale(.94)}
+  .result{margin-top:14px;text-align:center;font-size:14px;font-weight:700;color:#fbbf24;min-height:22px}
+  .btn{margin-top:12px;background:#f43f5e;color:#fff;border:none;border-radius:12px;padding:10px 22px;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer;min-height:42px}
+</style>
+</head>
+<body>
+<h1>절대 색감 테스트</h1>
+<p class="sub">미세하게 다른 색깔의 타일 하나를 60초 안에 최대한 많이 찾으세요</p>
+<div class="stats">
+  <span class="pill">SCORE <strong id="sc">0</strong></span>
+  <span class="pill">TIME <strong id="tm">60</strong>s</span>
+  <span class="pill">BEST <strong id="bs">0</strong></span>
+</div>
+<div class="board" id="board"></div>
+<p class="result" id="res">첫 번째 다른 색 타일을 누르면 타이머가 시작됩니다!</p>
+<button class="btn" id="restart">다시 시작</button>
+<script>
+const board = document.getElementById('board');
+const res = document.getElementById('res');
+let score = 0, timeLeft = 60, timer = null, playing = true;
+let best = Number(localStorage.getItem('wl_color_best') || 0);
+document.getElementById('bs').textContent = best;
+
+function grade(s) {
+  if (s >= 38) return '🦅 신의 눈 (상위 0.1% 초인 색감)';
+  if (s >= 28) return '🎨 프로 디자이너급 절대 색감';
+  if (s >= 18) return '✨ 예리한 눈썰미 (상위 20%)';
+  if (s >= 10) return '👀 건강한 일반 색감';
+  return '😴 눈이 조금 피곤하신가요?';
+}
+
+function nextRound() {
+  const n = Math.min(7, 2 + Math.floor(score / 4));
+  const total = n * n;
+  const odd = Math.floor(Math.random() * total);
+  const h = Math.floor(Math.random() * 360);
+  const s = 55 + Math.floor(Math.random() * 30);
+  const l = 38 + Math.floor(Math.random() * 24);
+  const diff = Math.max(3, 26 - score * 0.65);
+  const sign = Math.random() < 0.5 ? 1 : -1;
+  const baseCol = `hsl(${h}, ${s}%, ${l}%)`;
+  const oddCol = `hsl(${h}, ${s}%, ${Math.max(12, Math.min(88, l + sign * diff))}%)`;
+
+  board.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+  board.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const b = document.createElement('button');
+    b.className = 'tile';
+    b.style.background = i === odd ? oddCol : baseCol;
+    b.onclick = () => {
+      if (!playing) return;
+      if (!timer) {
+        timer = setInterval(() => {
+          timeLeft--;
+          document.getElementById('tm').textContent = timeLeft;
+          if (timeLeft <= 0) {
+            clearInterval(timer); timer = null; playing = false;
+            res.textContent = `종료! ${score}점 — ${grade(score)}`;
+          }
+        }, 1000);
+      }
+      if (i === odd) {
+        score++;
+        document.getElementById('sc').textContent = score;
+        if (score > best) { best = score; localStorage.setItem('wl_color_best', best); document.getElementById('bs').textContent = best; }
+        res.textContent = `정답! 현재 명도 차이: ${diff.toFixed(1)}%`;
+        nextRound();
+      } else {
+        timeLeft = Math.max(0, timeLeft - 3);
+        document.getElementById('tm').textContent = timeLeft;
+        res.textContent = '오답! (-3초 페널티)';
+      }
+    };
+    board.appendChild(b);
+  }
+}
+
+document.getElementById('restart').onclick = () => {
+  clearInterval(timer); timer = null;
+  score = 0; timeLeft = 60; playing = true;
+  document.getElementById('sc').textContent = 0;
+  document.getElementById('tm').textContent = 60;
+  res.textContent = '첫 번째 다른 색 타일을 누르면 타이머가 시작됩니다!';
+  nextRound();
+};
+nextRound();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

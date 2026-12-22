@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>네온 글로우 스네이크 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#050812;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:14px 12px 86px}
+  .hud{width:min(380px,92vw);display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-family:"IBM Plex Mono",monospace;font-size:13px}
+  .hud strong{color:#34d399}
+  canvas{width:min(380px,92vw);aspect-ratio:1/1;background:#0a1020;border:1px solid rgba(52,211,153,.35);border-radius:16px;touch-action:none;box-shadow:0 0 36px rgba(52,211,153,.12)}
+  .dpad{display:grid;grid-template-columns:repeat(3,58px);gap:8px;margin-top:14px}
+  .dpad button,.bar button{background:#131c30;color:#e2e8f0;border:1px solid rgba(255,255,255,.15);border-radius:12px;height:48px;font:700 18px sans-serif;cursor:pointer}
+  .dpad button:active{background:#10b981;color:#052e16}
+  .bar{display:flex;gap:8px;margin-top:12px}
+  .bar button{height:38px;padding:0 14px;font:700 12px "Noto Sans KR",sans-serif}
+  .bar button.on{background:#10b981;color:#042f2e;border-color:#34d399}
+</style>
+</head>
+<body>
+<div class="hud">
+  <span>SCORE <strong id="sc">0</strong></span>
+  <span>BEST <strong id="bs">0</strong></span>
+  <span id="st">PLAY</span>
+</div>
+<canvas id="cv" width="400" height="400"></canvas>
+<div class="bar">
+  <button id="b-wall" class="on">벽 통과: ON</button>
+  <button id="b-reset">↺ 새 게임</button>
+</div>
+<div class="dpad">
+  <div></div><button data-d="0,-1">▲</button><div></div>
+  <button data-d="-1,0">◀</button><button data-d="0,1">▼</button><button data-d="1,0">▶</button>
+</div>
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const N = 20, CELL = cv.width / N;
+let snake, dir, nextDir, food, score, wallPass = true, alive = true, best = Number(localStorage.getItem('wl_snake_best') || 0);
+document.getElementById('bs').textContent = best;
+
+function reset() {
+  snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+  dir = { x: 1, y: 0 }; nextDir = { x: 1, y: 0 };
+  score = 0; alive = true;
+  placeFood();
+  document.getElementById('sc').textContent = 0;
+  document.getElementById('st').textContent = 'PLAY';
+}
+function placeFood() {
+  do {
+    food = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N), gold: Math.random() < 0.2 };
+  } while (snake.some((s) => s.x === food.x && s.y === food.y));
+}
+function setDir(x, y) {
+  if (x === -dir.x && y === -dir.y) return;
+  nextDir = { x, y };
+}
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowUp' || e.key === 'w') setDir(0, -1);
+  else if (e.key === 'ArrowDown' || e.key === 's') setDir(0, 1);
+  else if (e.key === 'ArrowLeft' || e.key === 'a') setDir(-1, 0);
+  else if (e.key === 'ArrowRight' || e.key === 'd') setDir(1, 0);
+});
+document.querySelectorAll('[data-d]').forEach((b) => {
+  b.onclick = () => { const [x, y] = b.dataset.d.split(',').map(Number); setDir(x, y); };
+});
+let sx = 0, sy = 0;
+cv.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
+cv.addEventListener('pointerup', (e) => {
+  const dx = e.clientX - sx, dy = e.clientY - sy;
+  if (Math.hypot(dx, dy) < 18) return;
+  if (Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? 1 : -1, 0);
+  else setDir(0, dy > 0 ? 1 : -1);
+});
+
+function tick() {
+  if (!alive) return;
+  dir = nextDir;
+  let nx = snake[0].x + dir.x, ny = snake[0].y + dir.y;
+  if (wallPass) { nx = (nx + N) % N; ny = (ny + N) % N; }
+  else if (nx < 0 || ny < 0 || nx >= N || ny >= N) { alive = false; document.getElementById('st').textContent = 'OVER'; return; }
+  if (snake.some((s) => s.x === nx && s.y === ny)) { alive = false; document.getElementById('st').textContent = 'OVER'; return; }
+  snake.unshift({ x: nx, y: ny });
+  if (nx === food.x && ny === food.y) {
+    score += food.gold ? 30 : 10;
+    document.getElementById('sc').textContent = score;
+    if (score > best) { best = score; localStorage.setItem('wl_snake_best', best); document.getElementById('bs').textContent = best; }
+    placeFood();
+  } else snake.pop();
+}
+
+function draw() {
+  ctx.fillStyle = '#0a1020';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  for (let i = 1; i < N; i++) {
+    ctx.beginPath(); ctx.moveTo(i * CELL, 0); ctx.lineTo(i * CELL, cv.height); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i * CELL); ctx.lineTo(cv.width, i * CELL); ctx.stroke();
+  }
+  ctx.fillStyle = food.gold ? '#fbbf24' : '#f43f5e';
+  ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 14;
+  ctx.beginPath(); ctx.arc((food.x + 0.5) * CELL, (food.y + 0.5) * CELL, CELL * 0.38, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  snake.forEach((s, i) => {
+    const hue = 155 + i * 3;
+    ctx.fillStyle = i === 0 ? '#6ee7b7' : `hsl(${hue}, 82%, 52%)`;
+    ctx.beginPath(); ctx.roundRect(s.x * CELL + 1.5, s.y * CELL + 1.5, CELL - 3, CELL - 3, 5); ctx.fill();
+  });
+}
+
+document.getElementById('b-wall').onclick = (e) => { wallPass = !wallPass; e.currentTarget.textContent = '벽 통과: ' + (wallPass ? 'ON' : 'OFF'); e.currentTarget.classList.toggle('on', wallPass); };
+document.getElementById('b-reset').onclick = reset;
+
+reset();
+setInterval(() => { tick(); draw(); }, 105);
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>

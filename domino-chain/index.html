@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>네온 도미노 연쇄 반응 — 이상한 실험실</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#060914;color:#eef2ff;font-family:"Noto Sans KR",system-ui,sans-serif;height:100dvh;overflow:hidden}
+  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .card{pointer-events:auto;background:rgba(9,14,28,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
+  h1{font-size:17px;font-weight:900}
+  .sub{font-size:11px;color:#94a3b8}
+  .btns{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap}
+  button{background:rgba(18,26,44,.9);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 11px;font:700 12px "Noto Sans KR",sans-serif;cursor:pointer;min-height:38px}
+  button.go{background:#f97316;border-color:#fb923c;color:#fff}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="card">
+    <h1>네온 도미노 연쇄 반응</h1>
+    <p class="sub" id="stat">화면에 선을 그리면 도미노가 세워집니다 · 0개</p>
+  </div>
+  <div class="btns">
+    <button id="b-topple" class="go">👉 첫 도미노 밀기!</button>
+    <button id="b-spiral">🌀 소용돌이 프리셋</button>
+    <button id="b-stand">↺ 다시 세우기</button>
+    <button id="b-clear">🗑 비우기</button>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, doms = [], drawing = false, lastPt = null, ac = null;
+
+function clickSound(i) {
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle';
+    o.frequency.value = 320 + (i % 24) * 28;
+    g.gain.setValueAtTime(0.08, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.045);
+    o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime + 0.045);
+  } catch {}
+}
+
+function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+
+function addDomino(x, y, ang) {
+  doms.push({ x, y, ang, state: 0, prog: 0, hue: (doms.length * 7) % 360, idx: doms.length });
+  document.getElementById('stat').textContent = `세워진 도미노: ${doms.length}개 · 밀기 버튼을 눌러보세요`;
+}
+
+cv.addEventListener('pointerdown', (e) => { drawing = true; lastPt = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', (e) => {
+  if (!drawing || !lastPt) return;
+  const dx = e.clientX - lastPt.x, dy = e.clientY - lastPt.y;
+  const d = Math.hypot(dx, dy);
+  if (d >= 22) {
+    addDomino(e.clientX, e.clientY, Math.atan2(dy, dx));
+    lastPt = { x: e.clientX, y: e.clientY };
+  }
+});
+cv.addEventListener('pointerup', () => { drawing = false; lastPt = null; });
+
+function makeSpiral() {
+  doms = [];
+  const cx = W / 2, cy = H / 2;
+  let px = null, py = null;
+  for (let a = 0.6; a < 22; a += 0.14) {
+    const r = a * (Math.min(W, H) * 0.017);
+    const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+    if (px !== null && Math.hypot(x - px, y - py) >= 22) {
+      addDomino(x, y, Math.atan2(y - py, x - px));
+      px = x; py = y;
+    } else if (px === null) { px = x; py = y; }
+  }
+}
+
+function loop() {
+  ctx.fillStyle = '#060914';
+  ctx.fillRect(0, 0, W, H);
+
+  for (let i = 0; i < doms.length; i++) {
+    const d = doms[i];
+    if (d.state === 1) {
+      d.prog += 0.14;
+      if (d.prog >= 0.45 && d.prog < 0.6) {
+        const tx = d.x + Math.cos(d.ang) * 24;
+        const ty = d.y + Math.sin(d.ang) * 24;
+        for (const o of doms) {
+          if (o.state === 0 && Math.hypot(o.x - tx, o.y - ty) < 26) {
+            o.state = 1; clickSound(o.idx);
+          }
+        }
+      }
+      if (d.prog >= 1) { d.prog = 1; d.state = 2; }
+    }
+
+    ctx.save();
+    ctx.translate(d.x, d.y);
+    ctx.rotate(d.ang);
+    const len = 6 + d.prog * 18;
+    ctx.fillStyle = d.state === 0 ? `hsl(${d.hue}, 88%, 62%)` : `hsl(${d.hue}, 95%, 72%)`;
+    if (d.state > 0) { ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 14; }
+    ctx.beginPath();
+    ctx.roundRect(-3, -11, len, 22, 3);
+    ctx.fill();
+    ctx.restore();
+  }
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('b-topple').onclick = () => {
+  if (doms.length && doms[0].state === 0) { doms[0].state = 1; clickSound(0); }
+};
+document.getElementById('b-spiral').onclick = makeSpiral;
+document.getElementById('b-stand').onclick = () => { doms.forEach((d) => { d.state = 0; d.prog = 0; }); };
+document.getElementById('b-clear').onclick = () => { doms = []; document.getElementById('stat').textContent = '화면에 선을 그리면 도미노가 세워집니다 · 0개'; };
+
+window.addEventListener('resize', resize);
+resize();
+makeSpiral();
+loop();
+</script>
+<script src="../hub-back.js"></script>
+</body>
+</html>
