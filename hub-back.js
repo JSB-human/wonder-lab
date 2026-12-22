@@ -4,8 +4,12 @@
  * - WonderLab.toast(), WonderLab.record(): 방문·최고 기록을 이 브라우저에만 저장
  */
 (() => {
-  const SLUGS = ['illusions', 'spend-100t', 'deep-sea', 'cosmic-zoom', 'while-here', 'worst-ui',
-    'perfect-circle', 'asteroid', 'life-weeks', 'alchemy', 'password-crack', 'gravity-tunnel'];
+  const SLUGS = [
+    'illusions', 'spend-100t', 'deep-sea', 'cosmic-zoom', 'while-here', 'worst-ui',
+    'perfect-circle', 'asteroid', 'life-weeks', 'alchemy', 'password-crack', 'gravity-tunnel',
+    'sand-alchemy', 'bounce-synth', 'audio-illusions', 'chaos-pendulum', 'human-benchmark', 'boids-flock',
+    'fluid-ink', 'monty-hall', 'gravity-sandbox', 'game-of-life', 'mandelbrot', 'pathfinder'
+  ];
   const slug = SLUGS.find((s) => window.location.pathname.includes(`/${s}`)) || null;
   const KEY = 'wonderlab:v1';
 
@@ -28,15 +32,17 @@
 
   /* ---------- styles ---------- */
   const css = `
-  .wl-back{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9999;
-    display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;
+  .wl-dock{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9999;
+    display:inline-flex;align-items:center;gap:6px;transition:transform .25s ease,opacity .25s ease}
+  .wl-dock.is-hidden{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
+  .wl-dock.is-top.is-hidden{transform:translateY(calc(-100% - 24px))}
+  .wl-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:999px;
     background:rgba(12,16,26,.88);color:#f4f6fb;border:1px solid rgba(255,255,255,.22);
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
     font:700 13px/1 "Noto Sans KR",system-ui,sans-serif;text-decoration:none;
-    box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .25s ease,opacity .25s ease}
+    box-shadow:0 6px 20px rgba(0,0,0,.35)}
   .wl-back:focus-visible{outline:2px solid #ff5a36;outline-offset:2px}
-  .wl-back.is-hidden{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
-  .wl-back.is-top.is-hidden{transform:translateY(calc(-100% - 24px))}
+  .wl-back--next{background:rgba(255,90,54,.92);border-color:rgba(255,140,110,.5);color:#fff}
   .wl-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:10000;
     transform:translate(-50%,16px);opacity:0;max-width:min(92vw,420px);padding:12px 16px;border-radius:12px;
     background:#11141c;color:#f4f6fb;border:1px solid rgba(255,255,255,.18);
@@ -49,23 +55,37 @@
   style.textContent = css;
   document.head.appendChild(style);
 
-  /* ---------- back link ---------- */
+  /* ---------- back & next dock ---------- */
   function mountBack() {
+    const dock = document.createElement('div');
+    dock.className = 'wl-dock';
+
     const link = document.createElement('a');
     link.className = 'wl-back';
     link.href = '../';
     link.innerHTML = '<span aria-hidden="true">←</span><span>실험실</span>';
     link.setAttribute('aria-label', '이상한 실험실 전체 목록으로 돌아가기');
+    dock.appendChild(link);
+
+    if (slug) {
+      const nextSlug = SLUGS[(SLUGS.indexOf(slug) + 1) % SLUGS.length];
+      const next = document.createElement('a');
+      next.className = 'wl-back wl-back--next';
+      next.href = `../${nextSlug}/`;
+      next.innerHTML = '<span>다음</span><span aria-hidden="true">→</span>';
+      next.setAttribute('aria-label', '다음 실험으로 이동');
+      dock.appendChild(next);
+    }
 
     // Keep clear of fixed bars on specific pages
     if (slug === 'spend-100t') {
-      link.style.bottom = 'calc(74px + env(safe-area-inset-bottom, 0px))';
+      dock.style.bottom = 'calc(74px + env(safe-area-inset-bottom, 0px))';
     } else if (slug === 'cosmic-zoom') {
-      link.style.bottom = 'auto';
-      link.style.top = '102px';
-      link.classList.add('is-top');
+      dock.style.bottom = 'auto';
+      dock.style.top = '102px';
+      dock.classList.add('is-top');
     }
-    document.body.appendChild(link);
+    document.body.appendChild(dock);
 
     // Hide while scrolling down (reading), reveal when scrolling up or near the top/bottom
     let lastY = window.scrollY;
@@ -76,13 +96,13 @@
       requestAnimationFrame(() => {
         const y = window.scrollY;
         const nearEdge = y < 80 || y + window.innerHeight > document.documentElement.scrollHeight - 40;
-        if (nearEdge || y < lastY - 4) link.classList.remove('is-hidden');
-        else if (y > lastY + 4) link.classList.add('is-hidden');
+        if (nearEdge || y < lastY - 4) dock.classList.remove('is-hidden');
+        else if (y > lastY + 4) dock.classList.add('is-hidden');
         lastY = y;
         ticking = false;
       });
     }, { passive: true });
-    link.addEventListener('focus', () => link.classList.remove('is-hidden'));
+    dock.addEventListener('focusin', () => dock.classList.remove('is-hidden'));
   }
 
   /* ---------- toast ---------- */

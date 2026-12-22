@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>이상한 실험실 — 24가지 인터랙티브 웹 놀이터</title>
-  <meta name="description" content="17가지 시각 착시, 100조 원 탕진기, 마리아나 해구 잠수, 우주 스케일 무한 줌, 완벽한 원 그리기, 소행성 충돌, 연금술까지 12가지 인터랙티브 웹 실험실입니다.">
+  <meta name="description" content="17가지 시각 착시, 100조 원 탕진기, 마리아나 해구 잠수, 우주 스케일 무한 줌, 픽셀 물리 샌드박스, 바운스 신스까지 24가지 인터랙티브 웹 실험실입니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -47,6 +47,18 @@
         <p class="progress__text mono" id="progress-text"></p>
       </div>
     </section>
+
+    <div class="hub-controls" aria-label="작품 필터 및 검색">
+      <div class="hub-cats" role="tablist">
+        <button class="hub-cat is-active" type="button" data-cat="all">전체 24</button>
+        <button class="hub-cat" type="button" data-cat="physics">물리·시뮬</button>
+        <button class="hub-cat" type="button" data-cat="cosmos">우주·자연</button>
+        <button class="hub-cat" type="button" data-cat="brain">착시·뇌</button>
+        <button class="hub-cat" type="button" data-cat="game">게임·도전</button>
+        <button class="hub-cat" type="button" data-cat="art">소리·아트</button>
+      </div>
+      <input class="hub-search" id="hub-search" type="search" placeholder="작품 검색 (예: 착시, 우주, 물리...)" aria-label="작품 검색">
+    </div>
 
     <section class="grid" aria-label="실험실 작품 목록">
       <!-- 01. Optical Illusions -->
@@ -671,6 +683,34 @@
           ? `${total}개 실험을 모두 체험했어요.`
           : `${total}개 중 ${visited}개 체험 · ${total - visited}개 남음`;
       }
+
+      // Category map + Live Search
+      const CAT_MAP = {
+        illusions: 'brain', 'human-benchmark': 'brain', 'audio-illusions': 'art', 'monty-hall': 'brain',
+        'spend-100t': 'game', 'worst-ui': 'game', 'perfect-circle': 'game', alchemy: 'game', 'password-crack': 'game',
+        'deep-sea': 'cosmos', 'cosmic-zoom': 'cosmos', 'while-here': 'cosmos', asteroid: 'cosmos', 'life-weeks': 'cosmos', 'gravity-tunnel': 'cosmos',
+        'sand-alchemy': 'physics', 'chaos-pendulum': 'physics', 'boids-flock': 'physics', 'fluid-ink': 'physics', 'gravity-sandbox': 'physics', 'game-of-life': 'physics', pathfinder: 'physics',
+        'bounce-synth': 'art', mandelbrot: 'art'
+      };
+      let activeCat = 'all';
+      const searchIn = document.getElementById('hub-search');
+      function applyFilter() {
+        const q = (searchIn.value || '').trim().toLowerCase();
+        document.querySelectorAll('.tile[data-slug]').forEach((tile) => {
+          const slug = tile.dataset.slug;
+          const catOk = activeCat === 'all' || CAT_MAP[slug] === activeCat;
+          const textOk = !q || tile.textContent.toLowerCase().includes(q);
+          tile.hidden = !(catOk && textOk);
+        });
+      }
+      document.querySelectorAll('.hub-cat').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.cat;
+          document.querySelectorAll('.hub-cat').forEach((b) => b.classList.toggle('is-active', b === btn));
+          applyFilter();
+        });
+      });
+      searchIn.addEventListener('input', applyFilter);
 
       // Random: prefer experiments not tried yet
       document.getElementById('btn-random').addEventListener('click', () => {

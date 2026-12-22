@@ -46,6 +46,7 @@
       <span class="mono zoom" id="z-read">×1.0</span>
     </div>
     <div class="box">
+      <button class="btn" type="button" id="btn-julia">줄리아 집합</button>
       <button class="btn" type="button" data-spot="seahorse">해마 계곡</button>
       <button class="btn" type="button" data-spot="elephant">코끼리 계곡</button>
       <button class="btn" type="button" data-spot="spiral">나선 소용돌이</button>
@@ -64,6 +65,8 @@
 
       let cx = -0.5, cy = 0.0, scale = 3.2;
       let palIdx = 0;
+      let juliaMode = false;
+      const J_CR = -0.74543, J_CI = 0.11301;
 
       function colorMap(iter, maxIter) {
         if (iter >= maxIter) return [5, 7, 14];
@@ -107,10 +110,11 @@
           const y0 = cy + (py / h - 0.5) * scale * aspect;
           for (let px = 0; px < w; px++) {
             const x0 = cx + (px / w - 0.5) * scale;
-            let x = 0, y = 0, iter = 0;
+            let x = juliaMode ? x0 : 0, y = juliaMode ? y0 : 0, iter = 0;
+            const cr = juliaMode ? J_CR : x0, ci = juliaMode ? J_CI : y0;
             while (x * x + y * y <= 16 && iter < maxIter) {
-              const xt = x * x - y * y + x0;
-              y = 2 * x * y + y0;
+              const xt = x * x - y * y + cr;
+              y = 2 * x * y + ci;
               x = xt;
               iter++;
             }
@@ -150,7 +154,14 @@
       });
       document.getElementById('btn-out').addEventListener('click', () => { scale = Math.min(4.5, scale * 2.6); render(); });
       document.getElementById('btn-pal').addEventListener('click', () => { palIdx = (palIdx + 1) % 3; render(); });
-      document.getElementById('btn-reset').addEventListener('click', () => { cx = -0.5; cy = 0; scale = 3.2; render(); });
+      const jBtn = document.getElementById('btn-julia');
+      jBtn.addEventListener('click', () => {
+        juliaMode = !juliaMode;
+        jBtn.textContent = juliaMode ? '만델브로트 복귀' : '줄리아 집합';
+        cx = juliaMode ? 0 : -0.5; cy = 0; scale = 3.2;
+        render();
+      });
+      document.getElementById('btn-reset').addEventListener('click', () => { cx = juliaMode ? 0 : -0.5; cy = 0; scale = 3.2; render(); });
       window.addEventListener('resize', render);
 
       render();
