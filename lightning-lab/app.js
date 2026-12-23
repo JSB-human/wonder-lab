@@ -48,7 +48,7 @@ const mPer = () => (tall() ? 98 : 165) / W, nx = (x) => W / 2 + x / mPer(), ny =
 /* ---------- 번개 ---------- */
 let bolts = [], flash = 0, fx = 0, fy = 0.4, shake = 0, tm = 3, rings = [];
 function strikeFar(d, x) {
-  const x0 = x + nrm() * 180, b = tree(x0, BASE, x, 0), T = b.main.map(([u, h]) => Math.hypot(d, u, h - 40) / CS), t0 = Math.min(...T); const s = { d, x, ...b, k: 'far', t: -0.22, arr: t0, dist: Math.hypot(d, x), segs: T, life: 0, done: false }; bolts.push(s); return s;
+  const x0 = x + nrm() * 180, b = tree(x0, BASE, x, 0), T = b.main.map(([u, h]) => Math.hypot(d, u, h - 40) / CS), t0 = Math.min(...T); const s = { d, x, ...b, k: 'far', t: -0.22, arr: t0, dist: t0 * CS /* 줄기에서 가장 가까운 곳까지. 첫 천둥이 여기서 온다 */, segs: T, life: 0, done: false }; bolts.push(s); return s;
 }
 function flashAt(px, py, v) { fx = (px - W / 2) / H; fy = (hy() - py) / H; flash = Math.max(flash, reduced() ? v * 0.35 : v); }
 /** 번갯길 조각마다 거리가 달라 도착 시각이 다르다. 그 차례대로 소음을 쌓으면 천둥이 된다. */
