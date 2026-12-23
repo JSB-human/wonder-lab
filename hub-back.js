@@ -151,6 +151,10 @@
 
   /* ---------- styles ---------- */
   const css = `
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{word-break:keep-all;overflow-wrap:break-word}
+  canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  @media (pointer:coarse){select,textarea,input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]){font-size:max(16px,1em)!important}}
   .wl-dock{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9999;
     display:inline-flex;align-items:center;gap:6px;transition:transform .25s ease,opacity .25s ease}
   .wl-dock.is-hidden{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
@@ -191,7 +195,7 @@
   .wl-drawer__no{font:600 12px "IBM Plex Mono",monospace;opacity:.7;flex:none}
   .wl-drawer__none{grid-column:1/-1;padding:24px 8px;text-align:center;font-size:14px;color:#4b4a46}
   @media (max-width:340px){.wl-drawer__list{grid-template-columns:1fr}}
-  .wl-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:10000;
+  .wl-toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:10000;width:max-content;box-sizing:border-box;
     transform:translate(-50%,16px);opacity:0;max-width:min(92vw,420px);padding:12px 16px;border-radius:12px;
     background:#11141c;color:#f4f6fb;border:1px solid rgba(255,255,255,.18);
     font:600 14px/1.45 "Noto Sans KR",system-ui,sans-serif;text-align:center;

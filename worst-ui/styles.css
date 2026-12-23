@@ -82,7 +82,7 @@ button, input {
   background: var(--yellow);
   border: var(--border);
   border-radius: 6px;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 900;
   white-space: nowrap;
 }
@@ -98,7 +98,7 @@ button, input {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   white-space: nowrap;
 }
 
@@ -138,7 +138,7 @@ button, input {
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -186,7 +186,7 @@ button, input {
   background: var(--ink);
   color: var(--yellow);
   border-radius: 6px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -383,7 +383,7 @@ button, input {
 .pw-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -421,7 +421,7 @@ button, input {
   place-items: center;
   background: var(--red);
   color: #ffffff;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 900;
 }
 
@@ -590,7 +590,7 @@ button, input {
   border-radius: 8px;
   background: #2b303d;
   color: #e5e7eb;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
   z-index: 2;
@@ -614,7 +614,7 @@ button, input {
 }
 
 .cert-k {
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--muted);
   font-weight: 700;
 }
@@ -626,7 +626,7 @@ button, input {
 }
 
 .cert-sub {
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -640,7 +640,7 @@ button, input {
 .footer {
   padding-bottom: 32px;
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -651,7 +651,7 @@ button, input {
 
   .hud__stats {
     gap: 8px;
-    font-size: 0.74rem;
+    font-size: 0.8125rem;
   }
 
   .card {
@@ -773,7 +773,7 @@ button, input {
 .hint-line {
   color: var(--muted);
   font-weight: 500;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 
 .hint-line {
@@ -864,7 +864,7 @@ button, input {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -993,7 +993,7 @@ button, input {
 
 .drum__row--far {
   opacity: 0.45;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
 }
 
 .drum__row--now {
@@ -1014,7 +1014,7 @@ button, input {
   left: 0;
   right: 0;
   bottom: 6px;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   color: #8b909c;
 }
 
@@ -1063,7 +1063,7 @@ button, input {
 }
 
 .splits__table th {
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -1093,7 +1093,7 @@ button, input {
   }
 
   .stat__k {
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
   }
 }
 

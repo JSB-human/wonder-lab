@@ -49,7 +49,7 @@ const fbo = (ts, w, h) => { const f = gl.createFramebuffer(); gl.bindFramebuffer
 function draw(k, un, out) { const { p, u } = P[k]; gl.useProgram(p); gl.bindVertexArray(vao); let n = 0; for (const name in un) { const l = u[name]; if (!l) continue; const v = un[name]; if (l[1] === gl.SAMPLER_2D) { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(l[0], n++); } else if (l[1] === gl.FLOAT) gl.uniform1f(l[0], v); else if (l[1] === gl.FLOAT_VEC2) gl.uniform2fv(l[0], v); else if (l[1] === gl.FLOAT_VEC4) gl.uniform4fv(l[0], v); else if (l[1] === gl.INT_VEC2) gl.uniform2iv(l[0], v); } gl.bindFramebuffer(gl.FRAMEBUFFER, out ? out.f : null); gl.viewport(0, 0, out ? out.w : cv.width, out ? out.h : cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3); }
 function build(w, h) {
   if (!gl) return; if (Q) { for (const x of Q.all) { x.ts.forEach((t) => gl.deleteTexture(t)); gl.deleteFramebuffer(x.f); } gl.deleteTexture(maskTex); }
-  const small = w < 700; G.cell = small ? Math.max(1.25, w / 300) : Math.max(2, w / 660); G.nx = Math.round(w / G.cell); G.ny = Math.max(90, Math.round(h / G.cell)); G.D = Math.round(clamp(G.ny * 0.125, 22, 34)); G.cx = Math.round(G.nx * (small ? 0.27 : 0.24)); G.cy = Math.round(G.ny / 2) + 0.5;
+  const small = w < 700; G.cell = Math.min(small ? Math.max(1.25, w / 300) : Math.max(2, w / 660), Math.max(0.6, h / 236)); /* 세로 칸이 모자라면 물체가 작아져 계산이 터진다 */ G.nx = Math.round(w / G.cell); G.ny = Math.max(90, Math.round(h / G.cell)); G.D = Math.round(clamp(G.ny * 0.125, 22, 34)); G.cx = Math.round(G.nx * (small ? 0.27 : 0.24)); G.cy = Math.round(G.ny / 2) + 0.5;
   const set = () => fbo([tex(G.nx, G.ny, false, true), tex(G.nx, G.ny, false, true), tex(G.nx, G.ny, true, true)], G.nx, G.ny), a = set(), b = set(), dw = Math.min(1400, G.nx * 2), dh = Math.round(dw * G.ny / G.nx), d = [0, 1].map(() => fbo([tex(dw, dh, true)], dw, dh)), red = []; let rw = G.nx, rh = G.ny; red.push(fbo([tex(rw, rh, false, true)], rw, rh)); while (rw > 1 || rh > 1) { rw = Math.ceil(rw / 4); rh = Math.ceil(rh / 4); red.push(fbo([tex(rw, rh, false, true)], rw, rh)); }
   Q = { a, b, d, red, all: [a, b, ...d, ...red] }; mask.width = G.nx; mask.height = G.ny; maskTex = gl.createTexture(); S.step = 0; S.warm = 11000; burst = 150; hist = []; place();
 }
@@ -67,9 +67,11 @@ let hist = [], burst = 150;
 function advance(n) { const tau = 3 * U * G.D / S.re + 0.5; for (let i = 0; i < n; i++) { const kick = S.step < 1400 ? 0.22 * Math.sin(S.step / 1400 * Math.PI * 2) : 0; draw('step', { A: Q.a.ts[0], B: Q.a.ts[1], K: Q.a.ts[2], M: maskTex, uTau: tau, uU: U * clamp(S.step / 300, 0.05, 1), uKick: kick, N: [G.nx, G.ny] }, Q.b); [Q.a, Q.b] = [Q.b, Q.a]; S.step++; } }
 const smoke = (n) => { draw('dye', { A: Q.d[0].ts[0], K: Q.a.ts[2], M: maskTex, R: [Q.d[0].w, Q.d[0].h], uH: n, uGap: Math.max(9, G.D * 0.42), uT: 0 }, Q.d[1]); Q.d.reverse(); };
 const px = new Float32Array(4);
+/* 계산이 터지면 잔잔한 공기에서 다시 시작 */
+function calm() { for (const q of [Q.a, Q.b, ...Q.d]) { gl.bindFramebuffer(gl.FRAMEBUFFER, q.f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } S.step = 0; S.warm = 11000; burst = 150; hist = []; S.now = null; S.st = 0; S.settle = 1500; }
 function measure() {
   draw('force', { A: Q.a.ts[0], B: Q.a.ts[1], K: Q.a.ts[2], M: maskTex, N: [G.nx, G.ny] }, Q.red[0]); for (let i = 1; i < Q.red.length; i++) draw('sum', { A: Q.red[i - 1].ts[0], N: [Q.red[i - 1].w, Q.red[i - 1].h] }, Q.red[i]);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, Q.red.at(-1).f); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, px); if (!S.ext) return null; const k = 2 / (U * U * S.ext); return [px[0] * k, px[1] * k];
+  gl.bindFramebuffer(gl.FRAMEBUFFER, Q.red.at(-1).f); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, px); if (!S.ext) return null; const k = 2 / (U * U * S.ext); if (!Number.isFinite(px[0] + px[1])) { calm(); return null; } return [px[0] * k, px[1] * k];
 }
 function track(c) {
   hist.push([S.step, c[0], c[1]]); while (hist.length && S.step - hist[0][0] > 9000) hist.shift(); const w = hist.filter((h) => S.step - h[0] < 6000), n = w.length; if (n < 8) return; const m = w.reduce((s, h) => s + h[2], 0) / n, md = w.reduce((s, h) => s + h[1], 0) / n; S.cd = md; S.cl = m; S.amp = Math.sqrt(w.reduce((s, h) => s + (h[2] - m) ** 2, 0) / n) * 1.414;

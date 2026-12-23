@@ -18,7 +18,7 @@ h1 { font: 400 34px/1.15 "Song Myung", serif; } #hint { margin-top: 10px; font-s
   header { left: 18px; top: 12px; width: auto; right: 18px; } h1 { font-size: 24px; } #hint { font-size: 13px; margin-top: 2px; }
   .designs { left: 0; right: 0; top: 62px; padding: 0 18px; display: flex; gap: 18px; } .designs button { padding: 0; font-size: 16px; white-space: nowrap; }
   .tools { left: 14px; right: 14px; width: auto; top: auto; bottom: calc(var(--k-dock) + 90px); } .seg { display: flex; justify-content: space-between; } .seg button { padding: 0 6px; font-size: 16px; min-height: 40px; }
-  .glass { display: flex; margin-top: 0; justify-content: space-between; } .glass button { width: 100%; min-width: 0; height: 36px; padding: 2px; } .glass i { max-width: 30px; margin: auto; }
+  .glass { display: flex; margin-top: 0; justify-content: space-between; } .glass button { width: 100%; min-width: 0; height: 44px; padding: 2px; } .glass i { max-width: 30px; margin: auto; }
   .foot { left: 14px; right: 14px; bottom: var(--k-dock); gap: 0; } .day { grid-template-columns: 108px 1fr; font-size: 14px; width: 100%; padding: 0; background: none; }
 }
 @media (max-height: 700px) and (max-width: 860px) { #hint { display: none; } .designs { top: 38px; } }

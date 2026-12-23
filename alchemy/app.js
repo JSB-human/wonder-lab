@@ -563,7 +563,7 @@
   $('btn-starters').addEventListener('click', () => {
     const w = boardW();
     const h = boardH();
-    START.forEach((n, i) => addBoardItem(n, w * (0.2 + 0.2 * i), h * 0.35 + (i % 2) * 40, true));
+    START.forEach((n, i) => addBoardItem(n, w * (0.2 + 0.2 * i), (h - 64) * 0.3 + (i % 2) * Math.min(40, h * 0.2), true));
   });
   $('btn-clear').addEventListener('click', () => {
     for (const it of [...boardItems]) removeBoardItem(it);
@@ -674,7 +674,7 @@
   } else {
     const w = boardW();
     const h = boardH();
-    START.forEach((n, i) => addBoardItem(n, w * (0.2 + 0.2 * i), h * 0.4 + (i % 2) * 44));
+    START.forEach((n, i) => addBoardItem(n, w * (0.2 + 0.2 * i), (h - 64) * 0.32 + (i % 2) * Math.min(44, h * 0.2)));
   }
   if (state.found.length > START.length) setMsg(`다시 오셨네요. 지금까지 ${foundSet.size}개를 찾았어요.`, '');
 })();

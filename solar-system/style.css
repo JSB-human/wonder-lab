@@ -7,7 +7,7 @@ h1,h2{font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
 .scale{position:fixed;right:28px;top:24px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-width:300px}
 .scale p{font-size:14px;color:var(--k-ink);text-align:right;text-shadow:0 0 8px #000}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-#labels button{position:absolute;left:0;top:0;min-width:44px;height:36px;padding:0 8px;border:0;background:none;color:var(--k-ink);font-family:var(--serif);font-size:15px;cursor:pointer;pointer-events:auto;text-shadow:0 0 6px #000,0 0 2px #000;white-space:nowrap}
+#labels button{position:absolute;left:0;top:0;min-width:44px;height:44px;padding:0 8px;border:0;background:none;color:var(--k-ink);font-family:var(--serif);font-size:15px;cursor:pointer;pointer-events:auto;text-shadow:0 0 6px #000,0 0 2px #000;white-space:nowrap}
 #labels button.sel{color:var(--k-accent)}
 #labels span{position:absolute;left:0;top:0;color:#a9c4d2;font-size:13px;font-family:var(--serif);text-shadow:0 0 6px #000;white-space:nowrap}
 .info{position:fixed;right:28px;top:50%;transform:translateY(-50%);width:300px;text-shadow:0 0 10px #000}
@@ -41,3 +41,4 @@ dialog input{width:100%;min-height:48px;margin:6px 0 16px;padding:0 12px;backgro
 }
 @media (max-width:760px) and (max-height:700px){.info .desc{display:none}}
 #cv{opacity:0;transition:opacity 1.2s}.ready #cv{opacity:1}
+@media (max-width:350px){.date{font-size:20px}}

@@ -47,7 +47,7 @@ button, input, select { font: inherit; color: inherit; }
   padding: 18px 16px 10px;
 }
 .top__row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.eyebrow { font-size: 0.72rem; letter-spacing: 0.08em; color: var(--gold); }
+.eyebrow { font-size: 0.8125rem; letter-spacing: 0.08em; color: var(--gold); }
 h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900; letter-spacing: -0.03em; }
 .top__actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
@@ -125,7 +125,7 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
   border-radius: 99px;
   border: 1px solid var(--line-2);
   background: rgba(20, 25, 37, 0.9);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -220,7 +220,7 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
 .goal__icon { font-size: 1.2rem; filter: grayscale(1) brightness(0.7); }
 .goal.is-done { border-style: solid; border-color: rgba(62, 211, 164, 0.55); color: var(--ink); background: rgba(62, 211, 164, 0.08); }
 .goal.is-done .goal__icon { filter: none; }
-.goal__state { margin-left: auto; font-size: 0.72rem; font-family: var(--font-mono); }
+.goal__state { margin-left: auto; font-size: 0.8125rem; font-family: var(--font-mono); }
 
 /* ---------- shelf / inventory ---------- */
 .shelf {
@@ -254,7 +254,7 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
   border-radius: 99px;
   border: 1px solid var(--line-2);
   background: transparent;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -277,9 +277,9 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
 @media (min-width: 900px) { .inv { max-height: none; flex: 1; } }
 .inv .el { touch-action: pan-y; }
 .inv .el.is-done { opacity: 0.45; }
-.inv .el.is-fresh::after { content: "NEW"; margin-left: 2px; font: 700 0.58rem/1 var(--font-mono); color: var(--jade); }
+.inv .el.is-fresh::after { content: "NEW"; margin-left: 2px; font: 700 0.75rem/1 var(--font-mono); color: var(--jade); }
 .inv__empty { color: var(--muted); font-size: 0.86rem; padding: 8px; }
-.shelf__foot { margin: 0; color: var(--muted); font-size: 0.74rem; }
+.shelf__foot { margin: 0; color: var(--muted); font-size: 0.8125rem; }
 
 /* ---------- discovery card ---------- */
 .found {
@@ -306,12 +306,12 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
 }
 .found.is-known .found__card { border-color: rgba(242, 184, 75, 0.5); background: #141a26; }
 @keyframes pop { from { transform: scale(0.8); opacity: 0; } }
-.found__tag { display: inline-block; padding: 3px 10px; border-radius: 99px; background: rgba(62, 211, 164, 0.16); color: var(--jade); font-size: 0.74rem; font-weight: 700; }
+.found__tag { display: inline-block; padding: 3px 10px; border-radius: 99px; background: rgba(62, 211, 164, 0.16); color: var(--jade); font-size: 0.8125rem; font-weight: 700; }
 .found.is-known .found__tag { background: rgba(242, 184, 75, 0.16); color: var(--gold); }
 .found__icon { margin: 10px 0 2px; font-size: 4rem; line-height: 1.1; animation: float 2.4s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-5px); } }
 .found__name { margin: 0; font-size: 1.5rem; font-weight: 900; letter-spacing: -0.02em; }
-.found__recipe { margin: 4px 0 8px; color: var(--muted); font-size: 0.8rem; }
+.found__recipe { margin: 4px 0 8px; color: var(--muted); font-size: 0.8125rem; }
 .found__desc { margin: 0 0 16px; font-size: 0.92rem; color: #dfe3ec; }
 
 /* ---------- confirm dialog ---------- */
@@ -358,7 +358,7 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
   .selbar__text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .search input, .sort select { min-height: 44px; }
   .inv { min-height: 150px; max-height: max(150px, calc(100svh - 33svh - 440px)); }
-  .shelf__foot { font-size: 0.7rem; }
+  .shelf__foot { font-size: 0.8125rem; }
 
   /* 공용 이동 버튼(← 실험실 · 다음 →)이 원소 목록 위에 겹치지 않게 오른쪽 위에 화살표만 둔다 */
   .top__title { padding-right: 96px; }
@@ -377,8 +377,8 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
 }
 
 @media (max-width: 520px) {
-  .top__actions .btn { min-height: 44px; padding: 0 11px; font-size: 0.8rem; }
-  .board__tools .chip { font-size: 0.72rem; padding: 0 10px; }
+  .top__actions .btn { min-height: 44px; padding: 0 11px; font-size: 0.8125rem; }
+  .board__tools .chip { font-size: 0.8125rem; padding: 0 10px; }
   .el { min-height: 44px; font-size: 0.84rem; }
 }
 
@@ -388,3 +388,4 @@ h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); font-weight: 900;
 }
 
 [hidden] { display: none !important; }
+small { font-size: 0.75rem; }

@@ -43,7 +43,7 @@ const above = (v) => { const a = altOf(v); return a > 0 && a > skylineAlt(azOf(v
 const mid = (i) => norm(CONS[i].vecs.reduce((s, v) => { const q = apply(M, v); return [s[0] + q[0], s[1] + q[1], s[2] + q[2]]; }, [0, 0, 0]));
 const isUp = (i) => altOf(mid(i)) > 15;
 function lookAt(alt, az, now) {
-  const to = { az, alt: clamp(alt - (W < 860 ? 13 : 0), 4, 86) };
+  const to = { az, alt: clamp(alt - (W < 860 ? (H < 740 ? 21 : 13) : 0), W < 860 && H < 740 ? -8 : 4, 86) };
   if (now || reduced()) { Object.assign(view, to); view.to = null; } else view.to = to;
 }
 function lookCons(i, now) { const v = mid(i); lookAt(altOf(v), azOf(v), now); return altOf(v); }

@@ -1,5 +1,5 @@
 export async function play({ page, check, mobile, shot }) {
-  const S = () => page.evaluate(() => __lab.state), w = mobile ? 390 : 1280, h = mobile ? 844 : 800;
+  const S = () => page.evaluate(() => __lab.state), w = mobile ? 390 : 1280, h = page.viewportSize().height;
   // 빛 휨 계산을 알려진 해와 견준다: 약한 휨 2/b(1+15π/32b), 강한 휨 근사(다윈), 붙잡히는 경계 3√3/2
   const n = await page.evaluate(() => { const L = __lab, k = 216 * (7 - 4 * Math.sqrt(3)); return { far: L.deflect(60), farT: 2 / 60 * (1 + 15 * Math.PI / 32 / 60), near: L.deflect(L.BC * 1.002), nearT: Math.log(k / 0.002) - Math.PI, cap: L.deflect(L.BC - 0.004), esc: L.deflect(L.BC + 0.004), sgr: L.info(1), sun: L.info(0) }; });
   check(Math.abs(n.far / n.farT - 1) < 0.02, `약한 휨 ${n.far} ${n.farT}`); check(Math.abs(n.near - n.nearT) < 0.03, `강한 휨 ${n.near} ${n.nearT}`); check(n.cap === null && n.esc > 5, `경계 ${n.cap} ${n.esc}`); check(Math.abs(n.sgr.rs / 1.27e7 - 1) < 0.01 && Math.abs(n.sgr.isco / 60 - 32.6) < 0.5, '크기 값');

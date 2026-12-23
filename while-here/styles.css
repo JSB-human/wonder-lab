@@ -126,7 +126,7 @@ a {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -164,7 +164,7 @@ a {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -237,7 +237,7 @@ body.is-preview .hero {
 
 .time-jumps__label {
   width: 100%;
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -248,7 +248,7 @@ body.is-preview .hero {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -349,7 +349,7 @@ body.is-preview .j-btn.is-active {
 .m-card__cmp,
 .m-card__next {
   margin: 0;
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   color: var(--c-accent);
 }
 
@@ -364,7 +364,7 @@ body.is-preview .j-btn.is-active {
 
 .m-card__note {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--muted);
   line-height: 1.5;
   word-break: keep-all;
@@ -389,7 +389,7 @@ body.is-preview .j-btn.is-active {
 .m-card__src {
   align-self: flex-start;
   margin-top: auto;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   color: var(--muted);
   text-underline-offset: 2px;
   text-decoration-color: rgba(159, 173, 200, 0.5);
@@ -476,7 +476,7 @@ body.is-preview .j-btn.is-active {
 
 .log__time {
   color: var(--amber);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -536,7 +536,7 @@ body.is-preview .j-btn.is-active {
 }
 
 .sources__asof {
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--muted);
 }
@@ -572,7 +572,7 @@ body.is-preview .j-btn.is-active {
 
 .sources__list span {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   word-break: keep-all;
 }
 
@@ -588,7 +588,7 @@ body.is-preview .j-btn.is-active {
 .footer {
   padding-bottom: 80px;
   text-align: center;
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 

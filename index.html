@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=8">
+  <link rel="stylesheet" href="./styles.css?v=9">
 </head>
 <body>
   <div class="nav-wrap">
@@ -206,7 +206,7 @@
             <option value="unvisited">미체험 우선</option>
             <option value="shuffle">랜덤 셔플</option>
           </select>
-          <input class="hub-search" id="hub-search" type="search" placeholder="검색 (/ 단축키)" aria-label="작품 검색">
+          <input class="hub-search" id="hub-search" type="search" placeholder="작품 검색" aria-label="작품 검색">
         </div>
       </div>
 
@@ -1754,7 +1754,7 @@
 
   <footer class="wrap footer">
     <span>이상한 실험실 — 100가지 인터랙티브 웹 실험 아카이브</span>
-    <span class="mono">기록은 이 브라우저에만 저장 · / 검색 · R 랜덤</span>
+    <span class="mono">기록은 이 브라우저에만 저장<span class="keys"> · / 검색 · R 랜덤</span></span>
     <p class="footer__links"><a href="./about/">소개</a><a href="./privacy/">개인정보 안내</a><a href="https://github.com/JSB-human/wonder-lab/issues">문의</a></p>
   </footer>
 
@@ -1971,6 +1971,10 @@
   <script>
     (() => {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // 화면에 보일 때만 그린다 (휴대폰 배터리)
+      const seen = new Map(), io = new IntersectionObserver((es) => es.forEach((e) => { const o = seen.get(e.target), was = o.on; o.on = e.isIntersecting; if (o.on && !was) o.draw(); }));
+      const watch = (cv, draw) => { seen.set(cv, { on: false, draw }); io.observe(cv); };
+      const next = (cv, draw) => { if (seen.get(cv)?.on) requestAnimationFrame(draw); };
       const heroRand = document.getElementById('btn-hero-rand');
       if (heroRand) heroRand.onclick = () => document.getElementById('btn-random')?.click();
 
@@ -2021,14 +2025,16 @@
             }
             ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
           }
-          if (!reduced) requestAnimationFrame(drawHero);
+          if (!reduced) next(hc, drawHero);
         }
-        drawHero();
+        drawHero(); if (!reduced) watch(hc, drawHero);
       }
 
       // 2. Chapter 2 Live Playable 3-Engine Showcase (Warm Paper Canvas)
       const sc = document.getElementById('live-showcase');
       if (sc) {
+        // 좁은 화면에서 그림이 찌그러지지 않게 캔버스 비율을 자리에 맞춘다
+        sc.width = Math.round(sc.height * Math.max(0.8, sc.clientWidth / (sc.clientHeight || 480)));
         const sctx = sc.getContext('2d');
         let mode = 'gravity', bodies = [], ripples = [], drawing = false, lx = 0, ly = 0, hue = 0;
         const W = sc.width, H = sc.height, cx = W / 2, cy = H / 2;
@@ -2114,10 +2120,10 @@
               if (r.a <= 0) ripples.splice(i, 1);
             }
           }
-          requestAnimationFrame(loopSC);
+          next(sc, loopSC);
         }
         initMode('gravity');
-        loopSC();
+        watch(sc, loopSC);
       }
 
       // 3. 5-World Portal Jump buttons

@@ -109,7 +109,7 @@ button, input {
 
 .vault__sub {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--vault-muted);
 }
 
@@ -154,7 +154,7 @@ button, input {
 }
 
 .vault__pct {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   color: var(--vault-muted);
   white-space: nowrap;
 }
@@ -172,7 +172,7 @@ button, input {
   border-radius: 999px;
   background: var(--vault-bg-2);
   color: var(--vault-ink);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -230,7 +230,7 @@ button, input {
   border-radius: 999px;
   background: transparent;
   color: var(--vault-muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -253,7 +253,7 @@ button, input {
 }
 
 .mult-label {
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   color: var(--vault-muted);
   margin-right: 4px;
   white-space: nowrap;
@@ -267,7 +267,7 @@ button, input {
   background: var(--vault-bg);
   color: var(--vault-muted);
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -335,7 +335,7 @@ button, input {
   background: var(--emerald);
   color: #ffffff;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -347,7 +347,7 @@ button, input {
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.85);
   color: var(--ink-2);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -373,7 +373,7 @@ button, input {
 
 .item-card__desc {
   margin: 2px 0 0;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -381,7 +381,7 @@ button, input {
   background: var(--vault-bg);
   border-color: var(--vault-bg);
   color: var(--gold);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
 }
 
 .c-btn--max:hover:not(:disabled) {
@@ -496,7 +496,7 @@ button, input {
 
 .receipt__store {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   color: var(--muted);
@@ -516,7 +516,7 @@ button, input {
   background: var(--gold-soft);
   border: 1px solid #ebd397;
   color: #785510;
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   justify-self: center;
 }
@@ -541,7 +541,7 @@ button, input {
   grid-template-columns: minmax(0, 1fr) auto auto 28px;
   gap: 8px;
   align-items: baseline;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 
 .r-line__name {
@@ -553,7 +553,7 @@ button, input {
 
 .r-line__qty {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .r-line__sub {
@@ -584,7 +584,7 @@ button, input {
 
 .sum-row--muted {
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
 }
 
 .receipt__actions {
@@ -635,7 +635,7 @@ button, input {
   margin: 0;
   min-height: 1.2em;
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--emerald);
 }
@@ -688,7 +688,7 @@ button, input {
 
 .intro__eyebrow {
   margin: 0 0 6px;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--gold-2);
   letter-spacing: 0.02em;
@@ -731,7 +731,7 @@ button, input {
 }
 
 .scale__label {
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   color: var(--vault-muted);
   font-weight: 600;
 }
@@ -744,7 +744,7 @@ button, input {
 }
 
 .scale__sub {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   color: var(--vault-muted);
   line-height: 1.4;
   word-break: keep-all;
@@ -752,7 +752,7 @@ button, input {
 
 .catalogue__count {
   margin: 0 0 10px;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -764,7 +764,7 @@ button, input {
 .item-card__src {
   justify-self: start;
   margin-top: 2px;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   color: var(--muted);
   text-decoration: underline;
   text-decoration-color: #cfc6b4;
@@ -815,7 +815,7 @@ button, input {
 
 .receipt__compare p {
   margin: 0;
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   color: #785510;
   line-height: 1.5;
   word-break: keep-all;
@@ -846,7 +846,7 @@ button, input {
 }
 
 .sources__asof {
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--muted);
 }
@@ -882,7 +882,7 @@ button, input {
 
 .sources__list span {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -961,7 +961,7 @@ button, input {
   }
 
   .mobile-bar__k {
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     color: var(--vault-muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1058,7 +1058,7 @@ button, input {
   .pill-btn {
     min-height: 44px;
     padding: 0 10px;
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
   }
 }
 

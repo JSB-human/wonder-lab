@@ -421,7 +421,7 @@ th.num {
   border-radius: var(--radius-inner);
   background: var(--color-paper-3);
   color: var(--color-ink-2);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -434,7 +434,7 @@ th.num {
 }
 
 .card__readout {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--color-gold);
   white-space: nowrap;
 }
@@ -780,7 +780,7 @@ th.num {
   .site-nav__actions .btn--sm {
     min-height: 44px;
     padding: 0 10px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
 
   .filter-bar {
@@ -911,7 +911,7 @@ th.num {
   height: 18px;
   border: 1px solid var(--color-rule-2);
   border-radius: 50%;
-  font-size: 12px;
+  font-size: 0.8125rem;
   line-height: 1;
   color: var(--color-accent);
 }
@@ -1064,7 +1064,7 @@ th.num {
 .profile__sub {
   grid-area: sub;
   color: var(--color-muted);
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
 }
 
 .bench-share {

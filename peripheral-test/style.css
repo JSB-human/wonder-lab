@@ -26,3 +26,5 @@ header::before { content: ""; position: absolute; z-index: -1; inset: -90px -110
 @media (max-width: 860px) and (max-height: 700px) { header p { font-size: 14px; line-height: 1.45; } h1 { font-size: 27px; } #res h2 { font-size: 24px; } #res p { font-size: 14px; } #blind p, #blind label { font-size: 14px; line-height: 1.5; margin: 6px 0; } #cardbox { height: 40px; } }
 @media (max-width: 350px) { #res .k-btn, #blind .k-btn { padding: 0 11px; font-size: 13px; } #res .k-row, #blind .k-row { gap: 5px; } }
 #card { height: 44px; }
+/* 짧은 휴대폰: 못 봤어요 버튼이 아래쪽 배를 덮지 않게 오른쪽 아래로 */
+@media (max-width: 860px) and (max-height: 760px) { #mid { transform: none; left: 0; right: 0; } #b-none { position: fixed; right: 12px; bottom: calc(var(--k-dock) + 2px); } }

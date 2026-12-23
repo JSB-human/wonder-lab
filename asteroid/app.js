@@ -535,7 +535,9 @@
     for (let k = 0; k <= top; k += 20) {
       html += `<div class="alt__grid" style="bottom:${y(k)}"></div><span class="alt__tick" style="bottom:${y(k)}">${k}</span>`;
     }
-    html += `<span class="alt__ref" style="bottom:${y(11)}">여객기 순항 약 10–12 km</span>`;
+    // 좁은 화면에서는 폭발 설명과 겹치면 여객기 높이 글자를 뺀다
+    const marks = en.breakup ? [en.zStar / 1000, en.airburst ? en.zb / 1000 : 0] : [0];
+    if (el.alt.clientWidth > 520 || !marks.some((km) => Math.abs(km - 11) < top * 0.12)) html += `<span class="alt__ref" style="bottom:${y(11)}">여객기 순항 약 10–12 km</span>`;
     html += '<div class="alt__ground"></div>';
     const mark = (km, color, label) =>
       `<div class="alt__mark" style="bottom:${y(km)};--c:${color}"><span><b>${sig(km, 3)} km</b>${label}</span></div>`;

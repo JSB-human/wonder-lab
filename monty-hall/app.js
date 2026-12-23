@@ -260,7 +260,7 @@ function makeStage() {
     const d = Math.max(halfW / (t * as), halfH / t);
     const midY = big ? (port ? 2.7 : 2.75) : port ? 1.75 : 1.75;
     base0.at.set(0, midY, 0); base0.pos.set(0, midY + (port ? 1.6 : 1.1), d);
-    sign.position.set(0, port ? 5.15 : 4.85, 0.3); sign.scale.setScalar(port ? 0.92 : 0.66); sign.visible = !big && as > 0;
+    sign.position.set(0, port ? 5.15 : 4.85, 0.3); sign.scale.setScalar(port ? 0.92 : 0.66); sign.visible = !big && !(port && as > 0.53); /* 짧은 폰에서는 점수판에 반쯤 가린다 */
     cL.position.x = -(port ? 5.4 : 8.2); cR.position.x = -cL.position.x; key.position.x = 4;
     scene.fog.near = d + 6; scene.fog.far = d + 26;
   }
