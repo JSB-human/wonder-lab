@@ -690,7 +690,7 @@ button, input {
   margin: 0 0 6px;
   font-size: 0.8125rem;
   font-weight: 700;
-  color: var(--gold-2);
+  color: #7d5a12;
   letter-spacing: 0.02em;
   overflow-wrap: anywhere;
 }
@@ -753,7 +753,7 @@ button, input {
 .catalogue__count {
   margin: 0 0 10px;
   font-size: 0.8125rem;
-  color: var(--muted);
+  color: #56625e;
 }
 
 .item-card.is-out .item-card__price {

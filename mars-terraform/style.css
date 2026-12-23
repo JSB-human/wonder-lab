@@ -18,7 +18,7 @@ h2 { font-size: 15px; font-weight: 700; margin-top: 4px; } h2 span { font-weight
 .real .k-btn[aria-pressed="true"] { background: #a5482a; color: #fff5ea; }
 .rng { display: grid; grid-template-columns: 124px 1fr 66px; gap: 10px; align-items: center; font-size: 14px; min-height: 40px; } .rng output { text-align: right; font-variant-numeric: tabular-nums; }
 .finds { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 1px; font-size: 14px; line-height: 1.5; }
-.finds li { color: var(--k-dim); padding-left: 22px; position: relative; } .finds li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 10px; height: 10px; border: 1.5px solid var(--k-dim); border-radius: 50%; }
+.finds li { color: #5e3d2b; padding-left: 22px; position: relative; } .finds li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 10px; height: 10px; border: 1.5px solid var(--k-dim); border-radius: 50%; }
 .finds li.is-on { color: var(--k-accent); font-weight: 700; } .finds li.is-on::before { background: var(--k-accent); border-color: var(--k-accent); }
 .foot .short { display: none; } .foot { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; } .foot p { font-size: 13px; line-height: 1.4; color: var(--k-dim); } .foot .k-btn { padding: 0 10px; font-size: 13px; }
 @media (max-width: 860px) {

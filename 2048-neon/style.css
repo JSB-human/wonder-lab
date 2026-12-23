@@ -38,7 +38,7 @@ h1 { font: 400 44px/1.15 "Song Myung", serif; }
 .shelf { grid-area: shelf; margin-top: 30px; }
 .shelf ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px 8px; }
 .shelf li button { display: block; width: 100%; aspect-ratio: 1; min-height: 44px; border: 0; padding: 0; background: #cbb497 center/100% 100%; border-radius: 16%; box-shadow: 0 3px 5px rgba(50, 25, 5, .35); cursor: pointer; }
-.shelf li button.no { background: #d2bda1; box-shadow: inset 0 2px 5px rgba(80, 50, 20, .3); color: #6b5640; font-size: 13px; }
+.shelf li button.no { background: #d2bda1; box-shadow: inset 0 2px 5px rgba(80, 50, 20, .3); color: #54422f; font-size: 13px; }
 .shelf p { margin-top: 12px; font-size: 15px; color: var(--k-dim); min-height: 3em; }
 @media (max-width: 960px), (max-aspect-ratio: 11/10) {
   .room { grid-template: "head" auto "tray" auto "tools" auto "shelf" auto / var(--t); row-gap: 14px; align-content: start; padding: 12px 0 0; }

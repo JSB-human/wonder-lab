@@ -4,7 +4,7 @@
 }
 body { -webkit-user-select: none; user-select: none; }
 #paper, #iron { pointer-events: none; } #c { cursor: default; outline-offset: -4px; }
-.head { position: fixed; left: 26px; top: 14px; display: flex; align-items: baseline; gap: 18px; pointer-events: none; color: #2a1a0c; } h1 { font: 400 28px/1.2 "Song Myung", serif; } #note { font-size: 15px; font-weight: 700; }
+.head { position: fixed; left: 26px; top: 14px; display: flex; align-items: baseline; gap: 18px; pointer-events: none; color: #1c1006; } h1 { font: 400 28px/1.2 "Song Myung", serif; } #note { font-size: 15px; font-weight: 700; }
 .acts { position: fixed; right: 24px; top: 11px; display: flex; gap: 6px; }
 .acts button, dialog button, #b-free, .tag button { min-height: 44px; padding: 0 15px; border: 1px solid #8a6a43; border-radius: 4px; background: var(--k-panel); font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 0 #7d5a31; touch-action: manipulation; } .acts button:hover, #b-free:hover { background: #fff; } .acts button:active { transform: translateY(1px); box-shadow: 0 1px 0 #7d5a31; } .acts b { color: var(--k-accent); } .acts button[aria-pressed="true"]:not(#b-mute) { background: #2a2320; color: #fbf7ec; }
 /* 자석이 담긴 나무 상자 */

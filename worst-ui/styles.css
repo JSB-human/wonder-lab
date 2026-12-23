@@ -108,7 +108,7 @@ button, input {
 }
 
 .stat__rage {
-  color: var(--red);
+  color: #c42e12;
 }
 
 /* Stage Quick Nav */
@@ -258,12 +258,12 @@ button, input {
 }
 
 .btn--primary {
-  background: var(--red);
+  background: #d2330f;
   color: #ffffff;
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: var(--red-2);
+  background: #b52a0b;
 }
 
 .btn--yellow {

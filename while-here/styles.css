@@ -256,7 +256,7 @@ body.is-preview .hero {
 .j-btn.is-active {
   background: var(--coral);
   border-color: var(--coral);
-  color: #ffffff;
+  color: #1c0a04;
 }
 
 body.is-preview .j-btn.is-active {
@@ -510,7 +510,7 @@ body.is-preview .j-btn.is-active {
   border-radius: 10px;
   border: 0;
   background: var(--coral);
-  color: #ffffff;
+  color: #1c0a04;
   font-weight: 800;
   font-size: 0.9rem;
   white-space: nowrap;
@@ -635,3 +635,4 @@ body.is-preview .j-btn.is-active {
     transition: none;
   }
 }
+h1.brand__name { margin: 0; line-height: inherit; }

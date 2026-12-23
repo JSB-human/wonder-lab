@@ -193,6 +193,7 @@
   .wl-drawer__item.is-cur{background:#141413;color:#fffdf9}
   .wl-drawer__item:focus-visible,.wl-drawer__close:focus-visible,.wl-drawer__search:focus-visible{outline:2px solid #1b4dff;outline-offset:1px}
   .wl-drawer__no{font:600 12px "IBM Plex Mono",monospace;opacity:.7;flex:none}
+  .wl-drawer__mark{margin-left:auto;flex:none;font-size:13px;opacity:.75}
   .wl-drawer__none{grid-column:1/-1;padding:24px 8px;text-align:center;font-size:14px;color:#4b4a46}
   @media (max-width:340px){.wl-drawer__list{grid-template-columns:1fr}}
   .wl-toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:10000;width:max-content;box-sizing:border-box;
@@ -218,6 +219,8 @@
     link.innerHTML = '<span aria-hidden="true">←</span><span>실험실</span>';
     link.setAttribute('aria-label', '이상한 실험실 전체 목록으로 돌아가기');
     dock.appendChild(link);
+    // 홈이 방금 본 카드 자리로 돌아가게 알려 준다
+    if (slug) link.addEventListener('click', () => { try { sessionStorage.setItem('wl-from', slug); } catch { /* 저장이 막힌 브라우저 */ } });
 
     if (slug) {
       const nextSlug = SLUGS[(SLUGS.indexOf(slug) + 1) % SLUGS.length];
@@ -247,11 +250,13 @@
       fav.className = 'wl-back wl-back--icon wl-back--fav' + (isFav ? ' is-on' : '');
       fav.textContent = isFav ? '★' : '☆';
       fav.title = '즐겨찾기';
-      fav.setAttribute('aria-label', '즐겨찾기 토글');
+      fav.setAttribute('aria-label', '즐겨찾기');
+      fav.setAttribute('aria-pressed', String(isFav));
       fav.onclick = () => {
         isFav = !isFav;
         record({ fav: isFav });
         fav.classList.toggle('is-on', isFav);
+        fav.setAttribute('aria-pressed', String(isFav));
         fav.textContent = isFav ? '★' : '☆';
         toast(isFav ? '★ 즐겨찾기에 추가했어요.' : '즐겨찾기에서 해제했어요.', 1600);
       };
@@ -282,7 +287,7 @@
           <span class="wl-drawer__title">다른 실험 찾기</span>
           <button type="button" class="wl-drawer__close" aria-label="닫기">✕</button>
         </div>
-        <input class="wl-drawer__search" type="search" placeholder="이름이나 번호" aria-label="실험 이름이나 번호로 찾기">
+        <input class="wl-drawer__search" type="search" placeholder="이름, 초성, 번호" aria-label="실험 이름이나 초성, 번호로 찾기" enterkeyhint="search">
         <div class="wl-drawer__list"></div>
       </div>`;
       document.body.appendChild(bg);
@@ -290,12 +295,15 @@
       const searchEl = bg.querySelector('.wl-drawer__search');
       const closeEl = bg.querySelector('.wl-drawer__close');
       const plain = (t) => t.normalize('NFC').toLowerCase().replace(/\s+/g, '');
+      // 초성만 쳐도 찾는다 (ㅂㄹㅎ → 블랙홀)
+      const cho = (t) => [...t].map((c) => { const n = c.charCodeAt(0) - 44032; return n >= 0 && n < 11172 ? 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(n / 588)] : c; }).join('');
       const renderList = (q = '') => {
+        const seen = load();
         const qq = plain(q);
         listEl.replaceChildren();
         SLUGS.forEach((s, idx) => {
           const no = String(idx + 1).padStart(2, '0');
-          if (qq && !plain(NAMES[s]).includes(qq) && !s.includes(qq) && !no.startsWith(qq) && String(idx + 1) !== qq) return;
+          if (qq && !plain(NAMES[s]).includes(qq) && !(/^[ㄱ-ㅎ]+$/.test(qq) && cho(plain(NAMES[s])).includes(qq)) && !s.includes(qq) && !no.startsWith(qq) && String(idx + 1) !== qq) return;
           const a = document.createElement('a');
           a.className = 'wl-drawer__item' + (s === slug ? ' is-cur' : '');
           a.href = `../${s}/`;
@@ -303,6 +311,10 @@
           const n = document.createElement('span'), name = document.createElement('span');
           n.className = 'wl-drawer__no'; n.textContent = no; name.textContent = NAMES[s];
           a.append(n, name);
+          if (seen[s]?.fav || seen[s]?.visits) {
+            const m = document.createElement('span'); m.className = 'wl-drawer__mark';
+            m.textContent = seen[s].fav ? '★' : '✓'; m.setAttribute('aria-label', seen[s].fav ? '즐겨찾기' : '해 본 실험'); m.setAttribute('role', 'img'); a.append(m);
+          }
           listEl.appendChild(a);
         });
         if (!listEl.children.length) {

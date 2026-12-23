@@ -22,12 +22,16 @@
   <meta name="twitter:title" content="이상한 실험실 — 100가지 인터랙티브 웹 놀이터">
   <meta name="twitter:description" content="시각 착시, 100조 원 탕진기, 마리아나 해구, 우주 무한 줌, 천 찢기 물리, 태양계 오러리, 도미노, 리듬 게임까지 100가지 인터랙티브 웹 실험실입니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/hub.png">
-  <!-- /wl:meta -->
+  <!-- /wl:meta -->
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="이상한 실험실">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"이상한 실험실","alternateName":"lab.jsbean.art","url":"https://lab.jsbean.art/","inLanguage":"ko"}</script>
   <meta name="google-adsense-account" content="ca-pub-2428762540238019">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=9">
+  <link rel="stylesheet" href="./styles.css?v=10">
 </head>
 <body>
   <div class="nav-wrap">
@@ -81,6 +85,15 @@
       </div>
     </div>
 
+    <!-- 오늘의 실험: 날짜로 정해지고 100일 동안 겹치지 않는다 -->
+    <div class="today" id="today" hidden>
+      <a class="today__card" id="today-card">
+        <span class="today__art" aria-hidden="true"></span>
+        <span class="today__txt"><span class="today__k" id="today-k"></span><strong id="today-t"></strong><span class="today__d" id="today-d"></span></span>
+      </a>
+      <div class="today__recent" id="recent" hidden><span class="today__k">최근에 한 실험</span><div id="recent-list"></div></div>
+    </div>
+
     <div class="marquee" aria-label="대표 실험 미리보기">
       <div class="marquee__track">
         <a class="mq-pill" href="./black-hole/"><span>61</span>블랙홀 곁의 빛</a>
@@ -96,18 +109,18 @@
         <a class="mq-pill" href="./illusions/"><span>01</span>착시 연감 17종</a>
         <a class="mq-pill" href="./rhythm-tap/"><span>50</span>네 줄 리듬</a>
         <!-- duplicate for seamless infinite loop -->
-        <a class="mq-pill" href="./black-hole/"><span>61</span>블랙홀 곁의 빛</a>
-        <a class="mq-pill" href="./spend-100t/"><span>02</span>100조 원 탕진기</a>
-        <a class="mq-pill" href="./deep-sea/"><span>03</span>마리아나 해구 잠수</a>
-        <a class="mq-pill" href="./cosmic-zoom/"><span>04</span>우주 스케일 무한 줌</a>
-        <a class="mq-pill" href="./tetris-neon/"><span>81</span>모시 조각보</a>
-        <a class="mq-pill" href="./raycast-3d/"><span>99</span>밤의 고택</a>
-        <a class="mq-pill" href="./cloth-sim/"><span>32</span>옥상 빨래</a>
-        <a class="mq-pill" href="./fireworks/"><span>28</span>한강 불꽃 연출</a>
-        <a class="mq-pill" href="./kalimba/"><span>29</span>나무 칼림바</a>
-        <a class="mq-pill" href="./sand-alchemy/"><span>13</span>어항 속 연금술</a>
-        <a class="mq-pill" href="./illusions/"><span>01</span>착시 연감 17종</a>
-        <a class="mq-pill" href="./rhythm-tap/"><span>50</span>네 줄 리듬</a>
+        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./black-hole/"><span>61</span>블랙홀 곁의 빛</a>
+        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./spend-100t/"><span>02</span>100조 원 탕진기</a>
+        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./deep-sea/"><span>03</span>마리아나 해구 잠수</a>
+        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./cosmic-zoom/"><span>04</span>우주 스케일 무한 줌</a>
+        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./tetris-neon/"><span>81</span>모시 조각보</a>
+        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./raycast-3d/"><span>99</span>밤의 고택</a>
+        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./cloth-sim/"><span>32</span>옥상 빨래</a>
+        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./fireworks/"><span>28</span>한강 불꽃 연출</a>
+        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./kalimba/"><span>29</span>나무 칼림바</a>
+        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./sand-alchemy/"><span>13</span>어항 속 연금술</a>
+        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./illusions/"><span>01</span>착시 연감 17종</a>
+        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./rhythm-tap/"><span>50</span>네 줄 리듬</a>
       </div>
     </div>
   </section>
@@ -130,7 +143,7 @@
           <a class="sc-open" id="sc-open" href="./black-hole/">전체 화면으로 열기</a>
         </div>
         <div class="showcase-stage">
-          <canvas id="live-showcase" width="1120" height="480"></canvas>
+          <canvas id="live-showcase" role="img" aria-label="만져 보는 미리보기 그림" width="1120" height="480"></canvas>
           <div class="showcase-caption" id="sc-cap">캔버스를 탭해 새로운 행성을 블랙홀 궤도에 던져보세요</div>
         </div>
       </div>
@@ -189,7 +202,7 @@
         <h2 class="sec-title" id="archive-title">100가지 전체 도감.</h2>
       </div>
       <div class="archive-bar" aria-label="작품 필터 및 검색">
-        <div class="hub-cats" role="tablist">
+        <div class="hub-cats" role="group" aria-label="분야">
           <button class="hub-cat is-active" type="button" data-cat="all">전체 100</button>
           <button class="hub-cat" type="button" data-cat="fav">즐겨찾기</button>
           <button class="hub-cat" type="button" data-cat="unvisited">미체험</button>
@@ -206,7 +219,7 @@
             <option value="unvisited">미체험 우선</option>
             <option value="shuffle">랜덤 셔플</option>
           </select>
-          <input class="hub-search" id="hub-search" type="search" placeholder="작품 검색" aria-label="작품 검색">
+          <input class="hub-search" id="hub-search" type="search" placeholder="이름·초성" aria-label="작품 이름이나 초성, 번호로 검색" enterkeyhint="search">
         </div>
       </div>
 
@@ -1859,7 +1872,9 @@
         favBtn.type = 'button';
         favBtn.className = 'tile__fav' + (entry.fav ? ' is-on' : '');
         favBtn.textContent = entry.fav ? '★' : '☆';
-        favBtn.setAttribute('aria-label', '즐겨찾기 토글');
+        const title = tile.querySelector('.tile__title').textContent;
+        favBtn.setAttribute('aria-label', `${title} 즐겨찾기`);
+        favBtn.setAttribute('aria-pressed', String(!!entry.fav));
         favBtn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -1868,6 +1883,8 @@
           saveData();
           favBtn.classList.toggle('is-on', data[slug].fav);
           favBtn.textContent = data[slug].fav ? '★' : '☆';
+          favBtn.setAttribute('aria-pressed', String(data[slug].fav));
+          document.getElementById('stat-fav').textContent = SLUGS.filter((x) => data[x]?.fav).length;
           if (activeCat === 'fav') applyFilter();
         });
         tile.appendChild(favBtn);
@@ -1910,6 +1927,14 @@
         'newton-cradle':'physics', 'bubble-lab':'physics', 'laser-mirrors':'physics', 'pendulum-wave':'physics', 'pool-physics':'physics', 'tornado-sim':'physics', 'volcano-sim':'physics', 'wind-tunnel':'physics', 'spring-mesh':'physics', 'ragdoll-play':'physics', 'black-hole':'cosmos', 'galaxy-collide':'cosmos', 'quake-waves':'cosmos', 'aurora-wind':'cosmos', 'lightning-lab':'cosmos', 'mars-terraform':'cosmos', 'coral-reef':'cosmos', 'sundial-3d':'cosmos', 'cloud-maker':'cosmos', 'pangaea-drift':'cosmos', 'hanoi-tower':'brain', 'minesweeper':'brain', 'sudoku-mini':'brain', 'n-back':'brain', 'logic-gates':'brain', 'monte-carlo':'brain', 'one-line':'brain', 'peripheral-test':'brain', 'dynamic-vision':'brain', 'stroop-rush':'brain', 'tetris-neon':'game', 'flappy-cyber':'game', 'space-invaders':'game', 'pong-ai':'game', 'whack-mole':'game', 'tictactoe-ai':'game', 'maze-runner':'game', 'dino-jump':'game', 'hangman-dev':'game', 'spin-wheel':'game', 'theremin-lab':'art', 'lofi-mixer':'art', 'piano-roll':'art', 'chladni-art':'art', 'wireframe-3d':'art', 'neon-sign':'art', 'zen-garden':'art', 'ascii-art':'art', 'raycast-3d':'art', 'pixel-flip':'art'
       };
       let activeCat = 'all';
+      // 찾기: 띄어쓰기는 무시하고, 초성만 쳐도 이름에서 찾는다 (ㅂㄹㅎ → 블랙홀)
+      const plain = (t) => t.normalize('NFC').toLowerCase().replace(/\s+/g, '');
+      const cho = (t) => [...t].map((ch) => { const n = ch.charCodeAt(0) - 44032; return n >= 0 && n < 11172 ? 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(n / 588)] : ch; }).join('');
+      const FIND = new Map([...document.querySelectorAll('.tile[data-slug]')].map((t) => {
+        const name = plain(t.querySelector('.tile__title').textContent), pick = (c) => plain(t.querySelector(c)?.textContent || '');
+        return [t, { cho: cho(name), no: String(+pick('.tile__no')), text: [name, pick('.tile__desc'), pick('.tile__tag'), t.dataset.slug].join(' ') }];
+      }));
+      const hit = (t, q) => { const f = FIND.get(t); return /^\d+$/.test(q) ? f.no === String(+q) || f.text.includes(q) : /^[ㄱ-ㅎ]+$/.test(q) ? f.cho.includes(q) : f.text.includes(q); };
       const searchIn = document.getElementById('hub-search');
       const gridEl = document.querySelector('.grid');
       const emptyEl = document.createElement('p');
@@ -1918,7 +1943,7 @@
       gridEl.appendChild(emptyEl);
 
       function applyFilter() {
-        const q = (searchIn.value || '').trim().toLowerCase();
+        const q = plain(searchIn.value || '');
         let shown = 0;
         document.querySelectorAll('.tile[data-slug]').forEach((tile) => {
           const slug = tile.dataset.slug;
@@ -1927,7 +1952,7 @@
           if (activeCat === 'fav') catOk = !!entry.fav;
           else if (activeCat === 'unvisited') catOk = !entry.visits;
           else if (activeCat !== 'all') catOk = CAT_MAP[slug] === activeCat;
-          const textOk = !q || tile.textContent.toLowerCase().includes(q);
+          const textOk = !q || hit(tile, q);
           const vis = catOk && textOk;
           tile.hidden = !vis;
           if (vis) shown++;
@@ -1935,20 +1960,52 @@
         emptyEl.hidden = shown > 0;
         if (shown === 0) {
           emptyEl.textContent = activeCat === 'fav'
-            ? '아직 즐겨찾기한 작품이 없습니다. 각 카드의 ☆ 버튼을 눌러 모아보세요!'
+            ? (q ? '즐겨찾기 안에는 맞는 작품이 없어요.' : '아직 즐겨찾기한 작품이 없어요. 카드의 ☆를 누르면 여기에 모여요.')
             : activeCat === 'unvisited'
-            ? '🎉 100개 실험을 모두 체험하셨습니다!'
-            : '검색 조건에 맞는 작품이 없습니다.';
+            ? (q ? '아직 안 해 본 작품 중에는 맞는 것이 없어요.' : '100개 실험을 모두 해 봤어요.')
+            : '맞는 작품이 없어요. 다른 낱말이나 초성으로 찾아보세요.';
         }
       }
       document.querySelectorAll('.hub-cat').forEach((btn) => {
         btn.addEventListener('click', () => {
           activeCat = btn.dataset.cat;
-          document.querySelectorAll('.hub-cat').forEach((b) => b.classList.toggle('is-active', b === btn));
-          applyFilter();
+          document.querySelectorAll('.hub-cat').forEach((b) => { b.classList.toggle('is-active', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
+          btn.parentElement.scrollTo({ left: btn.offsetLeft - btn.parentElement.offsetLeft - 40 });
+          applyFilter(); keep();
         });
       });
-      searchIn.addEventListener('input', applyFilter);
+      searchIn.addEventListener('input', () => { applyFilter(); keep(); });
+      document.querySelectorAll('.hub-cat').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === activeCat)));
+
+      // 실험에서 돌아오면 고르던 분야와 검색어를 되살리고, 방금 본 카드 자리로 간다
+      const put = (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* 저장이 막힌 브라우저 */ } };
+      const take = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
+      function keep() { put('wl-hub', JSON.stringify([activeCat, searchIn.value])); }
+      const from = take('wl-from');
+      try { sessionStorage.removeItem('wl-from'); } catch { /* 위와 같음 */ }
+
+      // 오늘의 실험(한국 날짜 기준)과 최근에 한 실험
+      const day = Math.floor((Date.now() + 9 * 36e5) / 864e5), today = document.querySelector(`.tile[data-slug="${SLUGS[(day * 37 + 11) % SLUGS.length]}"]`);
+      const date = new Date(day * 864e5), $id = (id) => document.getElementById(id);
+      $id('today-card').href = today.getAttribute('href');
+      $id('today-card').querySelector('.today__art').append(...[...today.querySelector('.tile__art').children].map((n) => { const c = n.cloneNode(true); c.removeAttribute('loading'); return c; }));
+      $id('today-k').textContent = `오늘의 실험 · ${date.getUTCMonth() + 1}월 ${date.getUTCDate()}일`;
+      $id('today-t').textContent = today.querySelector('.tile__title').textContent;
+      $id('today-d').textContent = today.querySelector('.tile__desc').textContent;
+      const recent = SLUGS.filter((x) => data[x]?.lastAt).sort((a, b) => data[b].lastAt - data[a].lastAt).slice(0, 4);
+      $id('recent').hidden = !recent.length;
+      $id('recent-list').append(...recent.map((x) => { const a = document.createElement('a'); a.href = `./${x}/`; a.textContent = document.querySelector(`.tile[data-slug="${x}"] .tile__title`).textContent; return a; }));
+      $id('today').hidden = false;
+      if (SLUGS.includes(from)) {
+        let was = null; try { was = JSON.parse(take('wl-hub')); } catch { /* 없거나 깨짐 */ }
+        if (was) { searchIn.value = was[1] || ''; document.querySelector(`.hub-cat[data-cat="${was[0]}"]`)?.click(); }
+        const tile = document.querySelector(`.tile[data-slug="${from}"]`);
+        if (tile.hidden) document.getElementById('archive').scrollIntoView({ behavior: 'instant' });
+        else { tile.scrollIntoView({ block: 'center', behavior: 'instant' }); tile.classList.add('is-back'); tile.focus({ preventScroll: true }); setTimeout(() => tile.classList.remove('is-back'), 1800); }
+      }
+      // 뒤로 가기로 돌아와 화면이 그대로 살아났으면 기록만 새로 읽는다
+      const stamp = localStorage.getItem('wonderlab:v1');
+      window.addEventListener('pageshow', (e) => { if (e.persisted && localStorage.getItem('wonderlab:v1') !== stamp) window.location.reload(); });
 
       // Keyboard shortcuts: '/' focuses search, 'r' launches random experiment
       window.addEventListener('keydown', (e) => {
@@ -2161,7 +2218,9 @@
         viewBtn.onclick = () => {
           const isList = grid.classList.toggle('is-list');
           viewBtn.textContent = isList ? '갤러리 보기' : '목록 보기';
+          try { localStorage.setItem('wonderlab:view', isList ? 'list' : ''); } catch { /* 저장이 막힌 브라우저 */ }
         };
+        try { if (localStorage.getItem('wonderlab:view') === 'list') viewBtn.click(); } catch { /* 위와 같음 */ }
       }
       const sortEl = document.getElementById('hub-sort');
       if (sortEl && grid) {
