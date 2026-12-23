@@ -106,7 +106,7 @@ const strips = [0, 1, 2].map((i) => {
 });
 const PAD = 8, timeAt = (s, x) => clamp((x - PAD) / (s.w - PAD * 2)) * Q.dur, xAt = (s, t) => PAD + t / Q.dur * (s.w - PAD * 2);
 function put(i, t) { const st = Q.st[i]; st[st.act] = clamp(t, 0, Q.dur); help(); paint(); }
-function paint() { Q.st.forEach((s, i) => { const d = gapKm(s), c = strips[i].c; c.setAttribute('aria-label', `${s.name} 관측소 기록. P 키로 P파 줄, S 키로 S파 줄을 고르고 화살표로 옮깁니다.`); c.setAttribute('aria-valuemin', 0); c.setAttribute('aria-valuemax', Math.round(Q.dur)); c.setAttribute('aria-valuenow', (s[s.act] ?? 0).toFixed(1)); c.setAttribute('aria-valuetext', d === null ? '아직 다 짚지 않음' : `S-P ${(s.S - s.P).toFixed(1)}초, ${Math.round(d)}km`); }); }
+function paint() { Q.st.forEach((s, i) => { const d = gapKm(s), c = strips[i].c; c.setAttribute('aria-label', `${s.name} 관측소 기록. P 키로 P파 줄, S 키로 S파 줄을 고르고 화살표로 옮겨요.`); c.setAttribute('aria-valuemin', 0); c.setAttribute('aria-valuemax', Math.round(Q.dur)); c.setAttribute('aria-valuenow', (s[s.act] ?? 0).toFixed(1)); c.setAttribute('aria-valuetext', d === null ? '아직 다 짚지 않음' : `S-P ${(s.S - s.P).toFixed(1)}초, ${Math.round(d)}km`); }); }
 const sizeStrips = () => strips.forEach((_, i) => sizeStrip(i));
 /** 종이와 잉크 선을 미리 그려 둔다. 기록 중에는 왼쪽부터 드러낸다. */
 function sizeStrip(i) {

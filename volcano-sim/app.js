@@ -10,10 +10,10 @@ export function styleOf(si, g, sea) { const s = (si - 48) / 26; if (sea) return 
 export const plumeKm = (V) => 2 * V ** 0.241;
 const rateOf = (k, g) => (k === 'plin' ? 10 ** lerp(4.2, 5.3, clamp((g - 3.8) / 2.2)) : k === 'vulc' ? 10 ** lerp(2.6, 3.5, clamp((g - 1.8) / 2.2)) : 0);
 const ST = {
-  hawa: ['하와이식', '묽고 가스가 적어 용암이 분수처럼 솟고 멀리 흘러요. 완만한 순상화산이 됩니다.'],
-  stro: ['스트롬볼리식', '큰 가스 방울이 차례로 터지며 뜨거운 조각을 던져요. 화구 둘레에 가파르게 쌓입니다.'],
-  vulc: ['불카노식', '굳은 마개 아래 압력이 모였다가 대포처럼 터져요. 짙은 재와 돌덩이가 나옵니다.'],
-  plin: ['플리니식', '끈적한 마그마가 거품째 부서져 성층권까지 치솟아요. 기둥이 무너지면 화쇄류가 됩니다.'],
+  hawa: ['하와이식', '묽고 가스가 적어 용암이 분수처럼 솟고 멀리 흘러요. 완만한 순상화산이 돼요.'],
+  stro: ['스트롬볼리식', '큰 가스 방울이 차례로 터지며 뜨거운 조각을 던져요. 화구 둘레에 가파르게 쌓여요.'],
+  vulc: ['불카노식', '굳은 마개 아래 압력이 모였다가 대포처럼 터져요. 짙은 재와 돌덩이가 나와요.'],
+  plin: ['플리니식', '끈적한 마그마가 거품째 부서져 성층권까지 치솟아요. 기둥이 무너지면 화쇄류가 돼요.'],
   dome: ['용암돔', '가스가 빠진 끈적한 용암은 흐르지 못하고 화구 위에 둥글게 부풀어요.'],
   surt: ['수성 분화', '마그마가 바닷물을 만나 폭발해요. 제주 성산일출봉도 이렇게 생겼어요.']
 };
@@ -64,7 +64,7 @@ const plates = () => { for (const k in pc) pc[k].classList.toggle('is-on', best.
 /* ---------- 그림: 옛 도감의 석판화처럼 ---------- */
 const cv = $('#cv'), g = cv.getContext('2d'); let W = 1, H = 1, sx = 0.1, sy = 0.2, cx = 0, gy = 0, paper = null, pat = null, spr = null;
 const ink = '#2c211a', X = (x) => cx + x * sx, Y = (y) => gy - y * sy; let ch = { y: 0, r: 0 };
-fitCanvas(cv, { ctx: g, onResize: (w, hh, d) => { W = w; H = hh; const land = w >= 600 && w <= 1000 && hh <= 500, m = w < 721 && !land; sx = land ? (w - 300) / 4700 : m ? w / 4300 : w / 8300; sy = sx * (land ? 1.5 : m ? 2.0 : 1.75); cx = land ? (w - 300) / 2 + 8 : m ? w / 2 : w * 0.47; gy = land ? hh * 0.63 : m ? hh - 68 - 196 - 218 + (hh < 720 ? 74 : 0) : hh * 0.60; ch = { y: gy + (land ? 52 : m ? (hh < 720 ? 62 : 100) : (hh - gy) * 0.52), r: land ? 24 : m ? (hh < 720 ? 26 : 34) : 58 }; art(d); } });
+fitCanvas(cv, { ctx: g, onResize: (w, hh, d) => { W = w; H = hh; const land = w >= 600 && w <= 1000 && hh <= 500, m = w < 721 && !land; const port = !m && !land && hh > w; sx = port ? w / 6000 : land ? (w - 300) / 4700 : m ? w / 4300 : w / 8300; sy = sx * (land ? 1.5 : m ? 2.0 : 1.75); cx = port ? w * 0.5 : land ? (w - 300) / 2 + 8 : m ? w / 2 : w * 0.47; gy = port ? hh * 0.47 : land ? hh * 0.63 : m ? hh - 68 - 196 - 218 + (hh < 720 ? 74 : 0) : hh * 0.60; ch = { y: gy + (land ? 52 : m ? (hh < 720 ? 62 : 100) : port ? (hh - 404 - gy) * 0.62 : (hh - gy) * 0.52), r: land ? 24 : m ? (hh < 720 ? 26 : 34) : 58 }; art(d); } });
 function tile(w, c, f) { const t = document.createElement('canvas'); t.width = t.height = w; const x = t.getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, w, w); f(x, rng(w * 7 + c.length)); return g.createPattern(t, 'repeat'); }
 function art(d) {
   const dot = (n, cs, a = 0.7, b = 1.4) => (x, r) => { for (let i = 0; i < n; i++) { x.fillStyle = cs[(r() * cs.length) | 0]; x.beginPath(); x.arc(r() * 96, r() * 96, a + r() * b, 0, 7); x.fill(); } }, dash = (n, c, l, w = 1) => (x, r) => { x.strokeStyle = c; x.lineWidth = w; for (let i = 0; i < n; i++) { const a = r() * 96, b = r() * 96; x.beginPath(); x.moveTo(a, b); x.lineTo(a + (r() - 0.5) * 2, b + l * (0.5 + r())); x.stroke(); } };
@@ -109,7 +109,7 @@ function labels() {
   const m = W < 721; lead(cx + ch.r * 1.5, ch.y, cx + ch.r * (m ? 2.3 : 2.6), ch.y - (m ? 8 : 4), `마그마 방 ${tempOf(mag.si)}℃`, 'left'); const vy = Y(vent()); if (!m) lead(cx + 2, (vy + ch.y - ch.r) / 2, cx + 150, (vy + ch.y - ch.r) / 2 + 24, '화도', 'left');
   if (er?.km) { let y = 1e9; for (const p of puffs) if (p.k === 'ash') y = Math.min(y, Y(p.y)); if (y > H) return; y += 34; lead(cx + (m ? 40 : 80), y + 20, cx + (m ? 62 : 190), y + (m ? 44 : 40), `연기 기둥 ${Math.round(er.km)}km`, 'left'); } else if (!er && !m) { let j = C; for (let i = 0; i <= C; i++) if (h[i] > h[j]) j = i; const x = X(xOf(j)), y = Y(h[j]); lead(x, y, x - 60, y - 26, `높이 ${Math.round(peak)}m`, 'right'); }
   // 축척
-  const bx = m ? 14 : 32, by = m ? gy + 24 : 0; const land = (W >= 600 && W <= 1000 && H <= 500); if (!m || land) { const x0 = land ? 16 : W * 0.30, y0 = land ? H - 72 : H - 34; g.strokeStyle = '#f7efd9'; g.fillStyle = '#f7efd9'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x0, y0 - 5); g.lineTo(x0, y0); g.lineTo(x0 + 1000 * sx, y0); g.lineTo(x0 + 1000 * sx, y0 - 5); g.stroke(); g.font = '700 14px "Nanum Gothic",sans-serif'; g.textAlign = 'left'; if (land) { g.font = '700 13px "Nanum Gothic",sans-serif'; g.fillText('1km · 세로는 늘려 그림', x0, y0 - 12); } else g.fillText('1km · 위아래는 늘리고 연기는 줄여 그렸어요', x0 + 1000 * sx + 10, y0 + 1); } void bx; void by;
+  const bx = m ? 14 : 32, by = m ? gy + 24 : 0; const land = (W >= 600 && W <= 1000 && H <= 500); if (!m || land) { const port = H > W, x0 = land ? 16 : port ? 32 : W * 0.30, y0 = land ? H - 72 : port ? H - 96 : H - 34; g.strokeStyle = '#f7efd9'; g.fillStyle = '#f7efd9'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x0, y0 - 5); g.lineTo(x0, y0); g.lineTo(x0 + 1000 * sx, y0); g.lineTo(x0 + 1000 * sx, y0 - 5); g.stroke(); g.font = '700 14px "Nanum Gothic",sans-serif'; g.textAlign = 'left'; if (land || port) { g.font = '700 13px "Nanum Gothic",sans-serif'; g.fillText('1km · 세로는 늘려 그림', x0, y0 - 12); } else g.fillText('1km · 위아래는 늘리고 연기는 줄여 그렸어요', x0 + 1000 * sx + 10, y0 + 1); } void bx; void by;
 }
 
 /* ---------- 흐름 ---------- */
@@ -128,6 +128,6 @@ const tip = () => { if (!er) msg(mag.sea ? '바닷물이 화도로 스며들면 
 $('#s').oninput = (e) => { mag.si = +e.target.value; paint(); tip(); }; $('#g').oninput = (e) => { mag.gas = +e.target.value / 10; paint(); tip(); }; $('#b-sea').onclick = (e) => { audio.ensure(); mag.sea = !mag.sea; e.currentTarget.setAttribute('aria-pressed', mag.sea); paint(); tip(); };
 $('#b-new').onclick = () => { audio.ensure(); er = pend = null; puffs = []; bombs = []; flows = []; press = 0.3; burnt.clear(); island(false); paint(); msg('바다 위로 막 나온 낮은 섬이에요. 어떤 산으로 키울까요?'); };
 audio.bindMute($('#b-mute')); function msg(t) { $('#msg').textContent = t; }
-island(true); plates(); press = 0.8; erupt(); er.T = 9; paint(); msg('마그마의 성질을 고르고 밀어 올려 보세요. 분화할 때마다 새 층이 쌓여요. 산은 위아래로 늘려 그렸고, 자라는 속도도 크게 당겼어요.');
+island(true); plates(); press = 0.8; erupt(); er.T = 9; paint(); msg('마그마의 성질을 고르고 밀어 올려 보세요. 분화할 때마다 새 층이 쌓여요.' + (innerWidth < 600 ? '' : ' 산은 위아래로 늘려 그렸고, 자라는 속도도 크게 당겼어요.'));
 for (let i = 0; i < 100; i++) step(1 / 60); audio.ctx || 0; loop({ hz: 60, step, render }).start();
 window.__lab = { mag, styleOf, plumeKm, viscLog, h, set(o) { Object.assign(mag, o); $('#b-sea').setAttribute('aria-pressed', mag.sea); paint(); }, skip(t) { for (let i = 0; i < t * 60; i++) step(1 / 60); }, get state() { return { er: er?.k || null, press, peak: Math.max(...h), kinds: [...best.kinds], top: best.top, layers: layers.length, ms, km: er?.km || 0, pend: !!pend, bombs: bombs.length, puffs: puffs.length }; }, slope() { const y = (x) => h[C + x / DX]; return Math.atan((y(300) - y(1000)) / 700) * 57.3; }, width() { const l = layers.at(-1).top, p = layers.at(-2).top; let a = 0; for (let i = 0; i < N; i++) if (l[i] - p[i] > 1.5) a++; return a * DX; } };

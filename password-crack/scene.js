@@ -59,9 +59,9 @@ export function makeScene(canvas, frame) {
   for (const y of [-0.92, 0.42]) mesh(new THREE.BoxGeometry(3.7, 0.07, 0.8), M({ color: 0x7c5a2a, metalness: 0.3, roughness: 0.5 }), [0, y, -2.05], room);
   const drawCard = (g, w, h) => {
     g.fillStyle = '#f7ecd0'; g.fillRect(0, 0, w, h); g.strokeStyle = '#a5762c'; g.lineWidth = 8; g.strokeRect(18, 18, w - 36, h - 36); g.fillStyle = '#33291b'; g.textAlign = 'center';
-    g.font = '400 92px "Song Myung", "Noto Sans KR", serif'; g.fillText('비어 있습니다', w / 2, 168); g.font = '700 46px "Noto Sans KR", sans-serif'; g.fillText('입력한 값은 어디에도', w / 2, 262); g.fillText('저장하지 않았어요', w / 2, 326);
+    g.font = '400 92px "Song Myung", "Noto Sans KR", serif'; g.fillText('비어 있어요', w / 2, 168); g.font = '700 46px "Noto Sans KR", sans-serif'; g.fillText('입력한 값은 어디에도', w / 2, 262); g.fillText('저장하지 않았어요', w / 2, 326);
   }, cardTex = tex(760, 408, drawCard), card = mesh(new THREE.PlaneGeometry(2.5, 1.34), new THREE.MeshBasicMaterial({ map: cardTex, toneMapped: false, color: 0xe9ddc4 }), [0, -0.2, -1.55], room, false);
-  document.fonts?.load('92px "Song Myung"', '비어있습니다').then(() => { drawCard(cardTex.image.getContext('2d'), 760, 408); cardTex.needsUpdate = true; }).catch(() => {});
+  document.fonts?.load('92px "Song Myung"', '비어 있어요').then(() => { drawCard(cardTex.image.getContext('2d'), 760, 408); cardTex.needsUpdate = true; }).catch(() => {});
   card.rotation.x = -0.06;
   const roomLight = new THREE.PointLight(0xffc777, 0, 9, 1.6); roomLight.position.set(0, 1.1, -0.9); S.add(roomLight); room.visible = false;
 

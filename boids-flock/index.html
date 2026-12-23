@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>가창오리 군무: 새 떼 시뮬레이션 — 이상한 실험실</title>
-  <meta name="description" content="노을 진 물 위의 가창오리 떼에 매를 불러 무리가 갈라지고 다시 모이는 모습을 봅니다.">
+  <meta name="description" content="노을 진 물 위의 가창오리 떼에 매를 불러 무리가 갈라지고 다시 모이는 모습을 봐요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="가창오리 군무: 새 떼 시뮬레이션 — 이상한 실험실">
-  <meta property="og:description" content="노을 진 물 위의 가창오리 떼에 매를 불러 무리가 갈라지고 다시 모이는 모습을 봅니다.">
+  <meta property="og:description" content="노을 진 물 위의 가창오리 떼에 매를 불러 무리가 갈라지고 다시 모이는 모습을 봐요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/boids-flock.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -20,7 +20,7 @@
   <link rel="canonical" href="https://lab.jsbean.art/boids-flock/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="가창오리 군무: 새 떼 시뮬레이션 — 이상한 실험실">
-  <meta name="twitter:description" content="노을 진 물 위의 가창오리 떼에 매를 불러 무리가 갈라지고 다시 모이는 모습을 봅니다.">
+  <meta name="twitter:description" content="노을 진 물 위의 가창오리 떼에 매를 불러 무리가 갈라지고 다시 모이는 모습을 봐요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/boids-flock.png">
   <!-- /wl:meta -->
 
@@ -30,38 +30,38 @@
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
   <!-- wl:ld (tools/story.mjs가 생성) -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/boids-flock/#app","name":"가창오리 군무","alternateName":["새 떼 시뮬레이션"],"description":"노을 진 물 위의 가창오리 떼에 매를 불러 무리가 갈라지고 다시 모이는 모습을 봅니다.","url":"https://lab.jsbean.art/boids-flock/","image":"https://lab.jsbean.art/og/boids-flock.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"가창오리 군무","item":"https://lab.jsbean.art/boids-flock/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/boids-flock/#app","name":"가창오리 군무","alternateName":["새 떼 시뮬레이션"],"description":"노을 진 물 위의 가창오리 떼에 매를 불러 무리가 갈라지고 다시 모이는 모습을 봐요.","url":"https://lab.jsbean.art/boids-flock/","image":"https://lab.jsbean.art/og/boids-flock.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"가창오리 군무","item":"https://lab.jsbean.art/boids-flock/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
 <body class="k-stage">
-<canvas id="c" class="k-fill" tabindex="0" role="application" aria-label="해질녘 물 위를 나는 새 떼. 하늘을 누르면 매가 덮칩니다. 화살표로 자리를 옮기고 스페이스를 누르고 있어도 됩니다."></canvas>
+<canvas id="c" class="k-fill" tabindex="0" role="application" aria-label="해질녘 물 위를 나는 새 떼. 하늘을 누르면 매가 덮쳐요. 화살표로 자리를 옮기고 스페이스를 누르고 있어도 돼요."></canvas>
   <header class="head">
     <h1>가창오리 군무</h1>
-    <p id="state" role="status">한 무리로 날고 있습니다.</p>
+    <p id="state" role="status">한 무리로 날고 있어요.</p>
   </header>
-  <p class="hint" id="hint">하늘을 눌러 보세요. 매가 그리로 덮칩니다.</p>
+  <p class="hint" id="hint">하늘을 눌러 보세요. 매가 그리로 덮쳐요.</p>
   <div class="bar">
     <div class="seg" role="group" aria-label="손짓"><button type="button" data-tool="hawk" aria-pressed="true">매 부르기</button><button type="button" data-tool="lead" aria-pressed="false">이끌기</button></div>
     <button class="k-btn" type="button" id="b-land">물에 앉히기</button>
     <button class="k-btn" type="button" id="b-rule" aria-expanded="false" aria-controls="rule">세 규칙</button>
   </div>
   <section class="rule" id="rule" hidden aria-label="무리의 규칙">
-    <p>대장은 없습니다. 새마다 가까운 이웃 몇 마리만 보고 세 가지를 지킵니다.</p>
+    <p>대장은 없어요. 새마다 가까운 이웃 몇 마리만 보고 세 가지를 지켜요.</p>
     <label><b>거리 두기</b><span>너무 가까우면 비켜난다</span><input id="s-sep" type="range" min="0" max="2.5" step="0.05" value="1"></label>
     <label><b>방향 맞추기</b><span>이웃과 같은 쪽으로 난다</span><input id="s-ali" type="range" min="0" max="2.5" step="0.05" value="1"></label>
     <label><b>모이기</b><span>이웃의 가운데로 다가간다</span><input id="s-coh" type="range" min="0" max="2.5" step="0.05" value="1"></label>
     <label><b>해</b><span>노을에서 밤으로</span><input id="s-sun" type="range" min="0" max="1" step="0.01" value="0"></label>
     <div class="k-row"><button class="k-btn" type="button" id="b-def">처음 값으로</button><button class="k-btn" type="button" id="b-mute">소리</button><button class="k-btn" type="button" id="rule-x">닫기</button></div>
-    <small>흩어지지 않도록 무리 전체를 물 위로 붙드는 약한 힘을 더했습니다.</small>
+    <small>흩어지지 않도록 무리 전체를 물 위로 붙드는 약한 힘을 더했어요.</small>
   </section>
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">새 떼 시뮬레이션</p>
-    <p>해 질 녘 물 위를 나는 가창오리 떼에 매를 불러 봅니다. 무리는 길을 터 주듯 갈라졌다가 다시 뭉칩니다. 몇 갈래로 나뉘었는지, 몇 초 만에 하나가 되었는지 화면에 나오고, 떼를 물에 앉혔다 날릴 수도 있습니다.</p>
+    <p>해 질 녘 물 위를 나는 가창오리 떼에 매를 불러 봐요. 무리는 길을 터 주듯 갈라졌다가 다시 뭉쳐요. 몇 갈래로 나뉘었는지, 몇 초 만에 하나가 되었는지 화면에 나오고, 떼를 물에 앉혔다 날릴 수도 있어요.</p>
     <h2>원리와 규칙</h2>
-    <p>무리를 지휘하는 새는 없습니다. 저마다 가까운 이웃만 보고 너무 붙으면 비켜나고, 같은 쪽으로 날고, 이웃의 가운데로 다가갑니다. 이 세 규칙만으로 떼 전체가 한 덩어리처럼 출렁입니다. ‘모이기’를 0으로 내리거나 ‘거리 두기’를 키워 보면 각 규칙이 하는 일이 드러납니다. 떼가 화면을 벗어나지 않도록 붙드는 약한 힘은 따로 더했습니다.</p>
+    <p>무리를 지휘하는 새는 없어요. 저마다 가까운 이웃만 보고 너무 붙으면 비켜나고, 같은 쪽으로 날고, 이웃의 가운데로 다가가요. 이 세 규칙만으로 떼 전체가 한 덩어리처럼 출렁여요. ‘모이기’를 0으로 내리거나 ‘거리 두기’를 키워 보면 각 규칙이 하는 일이 드러나요. 떼가 화면을 벗어나지 않도록 붙드는 약한 힘은 따로 더했어요.</p>
     <h2>조작</h2>
-    <p>하늘을 누르면 매가 덮치고, ‘이끌기’로 바꾸면 누르고 끄는 대로 떼가 따라옵니다. 키보드는 화살표로 자리를 옮기고 스페이스를 누릅니다. 세 규칙의 세기와 해의 높이는 ‘세 규칙’에서 조절합니다.</p>
+    <p>하늘을 누르면 매가 덮치고, ‘이끌기’로 바꾸면 누르고 끄는 대로 떼가 따라와요. 키보드는 화살표로 자리를 옮기고 스페이스를 눌러요. 세 규칙의 세기와 해의 높이는 ‘세 규칙’에서 조절해요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../coral-reef/">살아 있는 산호초</a></li><li><a href="../game-of-life/">생명 게임 관찰실</a></li><li><a href="../fluid-ink/">물결통</a></li></ul>
   </div>

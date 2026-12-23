@@ -57,7 +57,7 @@ const st = $('#stage'), cx2 = st.getContext('2d'), rule = $('#rule'), rc = rule.
 const V = fitCanvas(st, { ctx: cx2, onResize: (w, h) => { W = w; H = h; place(); } }), G = gl ? fitCanvas(cv, { adapt: true }) : null, U = fitCanvas(rule, { ctx: rc });
 function place() { const tall = W <= 720, low = H <= 520; if (tall) { const b = cap.getBoundingClientRect().top || H * 0.6, a = 66; fadeAt = b - 4; cx = W / 2; cy = (a + b) / 2; span = Math.min(W * 0.8, (b - a) * 0.84); } else { const l = low ? 300 : W < 1000 ? 320 : 400, b = low ? 80 : 118, a = low ? 58 : 84; fadeAt = cap.getBoundingClientRect().right || l; cx = (l + W) / 2; cy = (a + H - b) / 2; span = Math.min((W - l) * 0.78, (H - a - b) * 0.9); } }
 place();
-if (!gl) document.body.insertAdjacentHTML('beforeend', '<p class="flat">이 브라우저에서는 그림을 간단히 보여 드립니다.</p>');
+if (!gl) document.body.insertAdjacentHTML('beforeend', '<p class="flat">이 브라우저에서는 그림을 간단히 보여 드려요.</p>');
 
 /* ---------- 상태 ---------- */
 let exp = 0.23, vel = 0, goal = null, held = false, auto = false, T = 0, focus = -1, dwell = 0, idle = 9, lastTick = Math.round(0.23);
@@ -98,7 +98,7 @@ addEventListener('pagehide', saveRange); document.addEventListener('visibilitych
 const list = $('#list'); $('#items').innerHTML = OBJECTS.map((o, i) => `<li><button type="button" data-i="${i}"><canvas width="236" height="182"></canvas>${o.name}<small>10${toSup(o.log.toFixed(0))} m</small></button></li>`).join('');
 let drawn = false;
 function openList() {
-  $('#list-n').textContent = `${N}장 가운데 ${seen.size}장을 보았습니다`; const bs = [...document.querySelectorAll('#items button')]; bs.forEach((b, i) => b.classList.toggle('is-seen', seen.has(OBJECTS[i].kind))); list.showModal(); list.scrollTop = 0;
+  $('#list-n').textContent = `${N}장 가운데 ${seen.size}장을 보았어요`; const bs = [...document.querySelectorAll('#items button')]; bs.forEach((b, i) => b.classList.toggle('is-seen', seen.has(OBJECTS[i].kind))); list.showModal(); list.scrollTop = 0;
   if (drawn || !gl) return; drawn = true; const left = OBJECTS.map((_, i) => i); bs.forEach((b, i) => { b.firstElementChild.style.background = `rgb(${paper(AT[i]).map((v) => v * 255)})`; }); const next = () => { if (!list.open) { drawn = false; return; } const at = left.findIndex((n) => program(OBJECTS[n].kind) || progs.get(OBJECTS[n].kind).ok === false); if (at < 0) { requestAnimationFrame(next); return; } const i = left.splice(at, 1)[0], o = OBJECTS[i], c = bs[i].firstElementChild, x = c.getContext('2d'), P = PLATES[o.kind], w = 236, h = 182; const a = paper(AT[i]), dk = night(AT[i]); gl.viewport(0, cv.height - h, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, cv.height - h, w, h); gl.clearColor(a[0], a[1], a[2], 1); gl.clear(gl.COLOR_BUFFER_BIT); const big = { orbit_earth: 1.2, blackhole: 3.2, sun: 1.45, korea: 1.3, atom: 1.7 }[o.kind] || 1.12, r = Math.min(h / 2 / Math.min(P.ey, big), w / 2 / Math.min(P.ex, big)); plate(o.kind, w / 2, h / 2, r, 1, 3, dk, w, h, 1); x.drawImage(cv, 0, 0, w, h, 0, 0, w, h); gl.disable(gl.SCISSOR_TEST); if (left.length) requestAnimationFrame(next); }; requestAnimationFrame(next);
 }
 $('#b-list').onclick = openList; $('#b-shut').onclick = () => list.close(); list.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { list.close(); audio.ensure(); go(AT[+b.dataset.i]); } else if (e.target === list) list.close(); });

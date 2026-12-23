@@ -49,3 +49,4 @@ dialog input{width:100%;min-height:48px;margin:6px 0 16px;padding:0 12px;backgro
   .time { left: auto; right: 12px; bottom: 4px; transform: none; width: min(480px, calc(100vw - 216px)); min-width: 0; } .time .row { gap: 6px; } .time .k-btn { padding: 0 10px; font-size: 13px; } .speeds button { min-width: 0; padding: 0 9px; font-size: 13px; } .per { display: none; }
   .info { left: auto; right: 12px; top: 60px; bottom: auto; width: 272px; max-height: calc(100dvh - 160px); overflow: auto; transform: none; } .info h2 { font-size: 26px; } .info .desc { display: block; font-size: 13px; margin-top: 0; } .info .sky { margin-top: 5px; padding-top: 5px; font-size: 13px; } .info dl { grid-template-columns: repeat(3, 1fr); gap: 4px 10px; margin-top: 5px; } .info dt { font-size: 12px; } .info dd { font-size: 14px; }
 }
+.warming #labels{visibility:hidden}

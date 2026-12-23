@@ -4,16 +4,16 @@ import { $, clamp, lerp, damp, rng, reduced, fitCanvas, pointIn, audio, loop, ha
 const EYE = 70, MAX = 44, RING = 2.3;
 const MIX = [
   { name: '세제만', tau: 6, big: 7.2, note: '묽어서 금방 흘러내려요.' },
-  { name: '설탕 섞기', tau: 11, big: 9.6, note: '끈끈해서 조금 더 버팁니다.' },
-  { name: '글리세린 섞기', tau: 20, big: 12.5, note: '물이 천천히 말라 오래, 크게 갑니다.' }
+  { name: '설탕 섞기', tau: 11, big: 9.6, note: '끈끈해서 조금 더 버텨요.' },
+  { name: '글리세린 섞기', tau: 20, big: 12.5, note: '물이 천천히 말라 오래, 크게 가요.' }
 ];
 const FIND = [
   ['twenty', '지름 20cm 넘는 방울', '바람을 줄이고 고리를 가만히 둔 채 오래 불어 보세요.'],
   ['crowd', '한꺼번에 스무 개', '누른 채로 옆으로 죽 쓸어 보세요.'],
-  ['twin', '둘이 붙은 쌍둥이 방울', '비슷한 높이에서 두 방울이 부딪히면 가끔 붙어요. 사이 벽은 작은 쪽이 밀어 큰 쪽으로 휩니다.'],
-  ['black', '검은 막', '막이 아주 얇아지면 반사된 빛이 서로 지워져 꼭대기가 비어 보입니다.'],
+  ['twin', '둘이 붙은 쌍둥이 방울', '비슷한 높이에서 두 방울이 부딪히면 가끔 붙어요. 사이 벽은 작은 쪽이 밀어 큰 쪽으로 휘어요.'],
+  ['black', '검은 막', '막이 아주 얇아지면 반사된 빛이 서로 지워져 꼭대기가 비어 보여요.'],
   ['far', '담장 너머로', '바람을 올리고 멀리 날려 보세요.'],
-  ['chain', '1초 안에 다섯 개 터뜨리기', '모여 있을 때 빠르게 훑어 누르면 됩니다.']
+  ['chain', '1초 안에 다섯 개 터뜨리기', '모여 있을 때 빠르게 훑어 누르면 돼요.']
 ];
 const cv = $('#gl'), tv = $('#top'), g2 = tv.getContext('2d'), R = Math.random;
 const S = shader(cv);
@@ -236,7 +236,7 @@ $('#b-note').onclick = () => note($('#note').hidden); $('#b-shut').onclick = () 
 audio.bindMute($('#b-mute')); paintMix(); paintFinds();
 
 let view = { dpr: 1 };
-if (!S) { $('#say').textContent = '이 브라우저에서는 WebGL2를 쓸 수 없어 방울을 그리지 못합니다.'; }
+if (!S) { $('#say').textContent = '이 브라우저에서는 WebGL2를 쓸 수 없어 방울을 그리지 못해요.'; }
 else {
   initGL(); let tm = 0;
   view = fitCanvas(cv, { onResize(w, h, dpr) { W = w; H = h; VH = w < 700 ? 58 : 56; px = h / VH; freeT(FBO); FBO = S.target(Math.round(w * dpr), Math.round(h * dpr)); if (!bgT) paint(); else { clearTimeout(tm); tm = setTimeout(paint, 200); } } });

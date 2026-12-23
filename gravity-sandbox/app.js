@@ -79,7 +79,7 @@ function tickTask(dt) {
   if (!task || taskDone) return; if (task.ok()) taskT += dt; else taskT = 0; paintTask();
   if (taskT >= task.need) { taskDone = true; won.add(task.id); window.WonderLab?.record({ voyages: [...won] }); paintTask(); [392, 494, 587, 784, 988].forEach((f, i) => bell(f, .12, i * .13)); buzz(40); }
 }
-function paintTask() { const el = $('#task'), h = !task ? (years < 3 ? '빈 곳을 누르면 둥근 궤도, 끌었다 놓으면 새총' : '') : taskDone ? `해냈습니다<b>${task.name}</b>` : `${taskT.toFixed(1)} / ${task.need}${task.unit}<b>${task.text}</b>`; if (el.innerHTML !== h) el.innerHTML = h; }
+function paintTask() { const el = $('#task'), h = !task ? (years < 3 ? '빈 곳을 누르면 둥근 궤도, 끌었다 놓으면 새총' : '') : taskDone ? `해냈어요<b>${task.name}</b>` : `${taskT.toFixed(1)} / ${task.need}${task.unit}<b>${task.text}</b>`; if (el.innerHTML !== h) el.innerHTML = h; }
 function paintTasks() { $('#task-list').innerHTML = TASKS.map((t, i) => `<li class="${won.has(t.id) ? 'done' : ''}"><b>${t.name}</b><span>${t.text}</span><button type="button" data-i="${i}">시작</button></li>`).join(''); }
 
 /* ================= 손그림 ================= */
@@ -166,7 +166,7 @@ const bodyAt = (p) => { let best = null, q = 30; for (const b of B) { const d = 
 cv.addEventListener('pointerdown', (e) => {
   audio.ensure(); $('#maps').hidden = true; $('#b-map').setAttribute('aria-expanded', 'false'); cv.setPointerCapture(e.pointerId); const p = pointIn(cv, e); ptr.set(e.pointerId, p);
   if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: want.s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, cx: want.x, cy: want.y }; aim = path = null; return; }
-  const hit = bodyAt(p); if (hit) { pickBody(sel === hit ? null : hit); return; } pickBody(null); if (B.length >= 24) { window.WonderLab?.toast('천체는 24개까지 놓을 수 있습니다.'); return; }
+  const hit = bodyAt(p); if (hit) { pickBody(sel === hit ? null : hit); return; } pickBody(null); if (B.length >= 24) { window.WonderLab?.toast('천체는 24개까지 놓을 수 있어요.'); return; }
   const h = host(wx(p.x), wy(p.y)); aim = { x: wx(p.x), y: wy(p.y), sx: p.x, sy: p.y, px: p.x, py: p.y, pull: false, hu: 0, hv: 0, h }; predict(); audio.noise({ dur: .06, gain: .05, freq: 3000 });
 });
 cv.addEventListener('pointermove', (e) => {

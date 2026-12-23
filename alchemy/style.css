@@ -89,3 +89,4 @@ h1 { font: 400 33px/1.05 var(--wood); letter-spacing: .02em; }
 /* 작은 폰을 가로로 들었을 때: 위 760px 규칙의 자리값을 푼다 */
 @media (max-width: 760px) and (max-height: 500px) and (min-width: 600px) { .top { width: calc(100% - var(--pw) - 20px); } .acts { top: auto; } .soban { left: auto; width: calc(var(--pw) - 14px); } .note { top: auto; left: calc((100% - var(--pw) - 6px) / 2); max-width: calc(100% - var(--pw) - 40px); } }
 @media (max-width: 730px) and (max-height: 500px) and (min-width: 600px) { .acts { bottom: 62px; } .note { bottom: 106px; } }
+@media (min-width: 341px) and (max-width: 385px) { .sign { padding: 5px 7px 4px; gap: 5px; } .sign h1 { font-size: 19px; } .sign p, .sign b { letter-spacing: -.04em; } .acts .k-btn { padding: 0 8px; } }

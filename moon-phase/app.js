@@ -34,7 +34,7 @@ function text(t) {
   if (S.ecl) {
     const s = v.shadow, r = s ? Math.hypot(s.x, s.y) : 99, stage = !s || r > s.pen + 1 ? '월식 전' : r > s.umbra + 1 ? '반그림자에 들어온 달' : r > s.umbra - 1 ? '가려지는 달' : '붉은 달';
     $('#date-t').textContent = `${k.getUTCFullYear()}년 ${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일 ${hm(S.ms)}`; $('#name').textContent = stage;
-    $('#facts').textContent = '달이 지구 그림자를 지나갑니다.\n대기에서 휘어 들어온 붉은빛만 닿아요.\n밝기와 색은 월식마다 조금씩 다릅니다.'; shownDay = null; return;
+    $('#facts').textContent = '달이 지구 그림자를 지나가요.\n대기에서 휘어 들어온 붉은빛만 닿아요.\n밝기와 색은 월식마다 조금씩 달라요.'; shownDay = null; return;
   }
   if (shownDay !== i.d) {
     shownDay = i.d; detailAt = t + .22;
@@ -64,7 +64,7 @@ $('#b-ecl').onclick = () => {
   WonderLab.toast(`서울에서 볼 수 있는 다음 개기월식은 ${kst(t).getUTCFullYear()}년 ${kst(t).getUTCMonth() + 1}월 ${kst(t).getUTCDate()}일 ${hm(t)} 무렵이에요.`, 4200);
 };
 const MAPS = ['달 무늬', '바다 이름', '방아 찧는 토끼'];
-$('#b-map').onclick = () => { S.map = (S.map + 1) % 3; S.mapA = 0; $('#b-map').textContent = MAPS[S.map]; $('#b-map').setAttribute('aria-pressed', String(S.map > 0)); audio.ensure(); pluck(5 + S.map * 2); if (S.map === 1) WonderLab.toast('바다와 이름난 구덩이는 실제 자리에 그렸고, 작은 구덩이는 꾸밈이에요.'); if (S.map === 2) WonderLab.toast('달이 떠오를 때의 기울기로 돌렸어요. 옛사람들은 이 무늬에서 방아 찧는 토끼를 보았습니다.', 3600); };
+$('#b-map').onclick = () => { S.map = (S.map + 1) % 3; S.mapA = 0; $('#b-map').textContent = MAPS[S.map]; $('#b-map').setAttribute('aria-pressed', String(S.map > 0)); audio.ensure(); pluck(5 + S.map * 2); if (S.map === 1) WonderLab.toast('바다와 이름난 구덩이는 실제 자리에 그렸고, 작은 구덩이는 꾸밈이에요.'); if (S.map === 2) WonderLab.toast('달이 떠오를 때의 기울기로 돌렸어요. 옛사람들은 이 무늬에서 방아 찧는 토끼를 보았어요.', 3600); };
 
 /* ---------- 끌기: 장면은 천천히, 아래 띠는 손가락 그대로 ---------- */
 const gap = () => (W < 860 ? 46 : 58);

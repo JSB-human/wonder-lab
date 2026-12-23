@@ -197,7 +197,7 @@ addEventListener('resize', () => { resize(); if (!userCam) overview(); }); resiz
 const CM = 2.4; // 1단위 = 2.4cm
 function paint() {
   const n = doms.length;
-  $('#stat').textContent = !R ? '도미노를 꺼내는 중입니다.' : !n ? '그리기를 켜고 책상 위를 끌어 보세요.' : phase === 'run' ? `${n}개 중 ${fallen}개 넘어짐` : phase === 'done' ? (fallen === n ? `${n}개 모두 ${(lastFall - runStart).toFixed(1)}초 만에 넘어졌습니다.` : `${n}개 중 ${fallen}개에서 멈췄습니다.`) + (lastSpeed ? ` 초속 ${Math.round(lastSpeed)}cm` : '') : `${n}개`;
+  $('#stat').textContent = !R ? '도미노를 꺼내는 중이에요.' : !n ? '그리기를 켜고 책상 위를 끌어 보세요.' : phase === 'run' ? `${n}개 중 ${fallen}개 넘어짐` : phase === 'done' ? (fallen === n ? `${n}개 모두 ${(lastFall - runStart).toFixed(1)}초 만에 넘어졌어요.` : `${n}개 중 ${fallen}개에서 멈췄어요.`) + (lastSpeed ? ` 초속 ${Math.round(lastSpeed)}cm` : '') : `${n}개`;
   $('#b-push').textContent = phase === 'done' ? '다시 세우기' : '밀기'; $('#b-push').disabled = !R || !n || phase === 'run' || phase === 'rise';
   $('#b-undo').disabled = !strokes.length; $('#b-clear').disabled = !n;
 }
@@ -257,7 +257,7 @@ seg('#times', () => scale, (v) => { scale = v; });
 const enc = (v) => Math.round((v + EDGE) * 20).toString(36).padStart(2, '0'), dec = (s) => parseInt(s, 36) / 20 - EDGE;
 $('#b-link').onclick = () => {
   const h = setKey === 'free' ? 'd=' + strokes.map((s) => s.filter((p, i) => i % 3 === 0 || i === s.length - 1).map((p) => enc(p.x) + enc(p.z)).join('')).join('.') : 'p=' + setKey;
-  history.replaceState(null, '', `#${h}&g=${gap}`); window.WonderLab?.share({ title: '도미노 책상', text: `도미노 ${doms.length}개를 세웠습니다. 한번 밀어 보세요.` });
+  history.replaceState(null, '', `#${h}&g=${gap}`); window.WonderLab?.share({ title: '도미노 책상', text: `도미노 ${doms.length}개를 세웠어요. 한번 밀어 보세요.` });
 };
 addEventListener('keydown', (e) => { if (e.target.closest?.('button')) return; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#b-push').click(); } });
 

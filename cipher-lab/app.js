@@ -1,4 +1,5 @@
 import { $, $$, clamp, damp, loop, fitCanvas, audio, reduced, rng, haptic } from '../lib/kit.js';
+const ye = (w) => { const s = String(w), c = s.charCodeAt(s.length - 1), k = c - 44032; return s + ((k >= 0 && k < 11172 ? k % 28 : '013678lmnr'.includes(s.at(-1).toLowerCase())) ? '이에요' : '예요'); }; // 받침에 맞춰 이에요/예요
 const lab = window.WonderLab;
 
 /* ═════ 암호 ═════ */
@@ -139,11 +140,11 @@ $('#w-f').onclick = () => { audio.ensure(); W.f = -1; audio.noise({ dur: 0.1, fr
 
 /* ═════ 사건 ═════ */
 const CASES = [
-  { type: 'disc', name: '다리 위의 전문', k: 7, plain: 'MEET AT THE BRIDGE', ko: '다리에서 만나자는', story: '새벽 두 시, 요원 제비의 전문이 잡혔습니다. 제비는 알파벳을 몇 칸씩 밀어 적습니다.\n안쪽 원판을 돌려 아래 줄이 말이 되는 자리를 찾으세요.', hint: '세 글자짜리 낱말은 THE일 때가 많습니다.' },
-  { type: 'listen', name: '눈 속의 발신음', answer: '기차', story: '다리에는 아무도 없었습니다. 대신 무전기가 한글 모스로 두 글자를 보냅니다.\n테이프의 점과 선을 부호표와 맞춰 보세요.', hint: '첫 신호는 점, 선, 점, 점. 부호표의 ㄱ입니다. 자음과 모음이 번갈아 나옵니다.', done: '기차. 제비는 기차를 타고 있습니다.' },
-  { type: 'key', name: '알아들었다는 답', send: 'OK', story: '제비가 응답을 기다립니다. 전건을 눌러 OK를 보내 주세요.\n짧게 누르면 점, 길게 누르면 선입니다. 글자 사이는 잠깐 쉽니다.', hint: 'O는 선 셋, K는 선 점 선입니다. 틀려도 이어서 다시 치면 됩니다.', done: '제비가 짧은 신호로 답했습니다. 교신이 이어집니다.' },
-  { type: 'disc', name: '거울 속의 승강장', rev: true, k: 25, plain: 'SECOND PLATFORM', ko: '두 번째 승강장이라는', story: '이번에는 몇 칸을 밀어도 말이 되지 않습니다. 전문 귀퉁이에 작은 거울이 그려져 있습니다.\n안쪽 원판을 뒤집어 보세요.', hint: '거울 암호에서는 A와 Z, B와 Y가 서로 바뀝니다. 뒤집은 뒤 바깥 A 아래에 Z가 오게 돌리세요.' },
-  { type: 'punch', name: '마지막 천공 테이프', answer: 'SNOW', story: '역무원이 천공 테이프를 건넵니다. 한 줄이 한 글자이고, 뚫린 자리의 수를 더하면 알파벳 순서가 됩니다. A는 1, Z는 26입니다.\n제비에게 건넬 암구호를 읽어 주세요.', hint: '첫 줄은 16과 2와 1이 뚫렸으니 19, 열아홉째 글자 S입니다.', done: '승강장에 눈이 내립니다. 암구호를 들은 제비가 모자를 벗고 웃습니다.\n다섯 사건을 모두 풀었습니다.' }
+  { type: 'disc', name: '다리 위의 전문', k: 7, plain: 'MEET AT THE BRIDGE', ko: '다리에서 만나자는', story: '새벽 두 시, 요원 제비의 전문이 잡혔어요. 제비는 알파벳을 몇 칸씩 밀어 적어요.\n안쪽 원판을 돌려 아래 줄이 말이 되는 자리를 찾으세요.', hint: '세 글자짜리 낱말은 THE일 때가 많아요.' },
+  { type: 'listen', name: '눈 속의 발신음', answer: '기차', story: '다리에는 아무도 없었어요. 대신 무전기가 한글 모스로 두 글자를 보내요.\n테이프의 점과 선을 부호표와 맞춰 보세요.', hint: '첫 신호는 점, 선, 점, 점. 부호표의 ㄱ이에요. 자음과 모음이 번갈아 나와요.', done: '기차. 제비는 기차를 타고 있어요.' },
+  { type: 'key', name: '알아들었다는 답', send: 'OK', story: '제비가 응답을 기다려요. 전건을 눌러 OK를 보내 주세요.\n짧게 누르면 점, 길게 누르면 선이에요. 글자 사이는 잠깐 쉬어요.', hint: 'O는 선 셋, K는 선 점 선이에요. 틀려도 이어서 다시 치면 돼요.', done: '제비가 짧은 신호로 답했어요. 교신이 이어져요.' },
+  { type: 'disc', name: '거울 속의 승강장', rev: true, k: 25, plain: 'SECOND PLATFORM', ko: '두 번째 승강장이라는', story: '이번에는 몇 칸을 밀어도 말이 되지 않아요. 전문 귀퉁이에 작은 거울이 그려져 있어요.\n안쪽 원판을 뒤집어 보세요.', hint: '거울 암호에서는 A와 Z, B와 Y가 서로 바뀌어요. 뒤집은 뒤 바깥 A 아래에 Z가 오게 돌리세요.' },
+  { type: 'punch', name: '마지막 천공 테이프', answer: 'SNOW', story: '역무원이 천공 테이프를 건네요. 한 줄이 한 글자이고, 뚫린 자리의 수를 더하면 알파벳 순서가 돼요. A는 1, Z는 26이에요.\n제비에게 건넬 암구호를 읽어 주세요.', hint: '첫 줄은 16과 2와 1이 뚫렸으니 19, 열아홉째 글자 S예요.', done: '승강장에 눈이 내려요. 암구호를 들은 제비가 모자를 벗고 웃어요.\n다섯 사건을 모두 풀었어요.' }
 ];
 const solved = new Set(lab?.load()['cipher-lab']?.solved || []);
 let view = 0, right = false;
@@ -180,17 +181,17 @@ function solve(msg) {
   if (right) return; right = true; solved.add(view); lab?.record({ solved: [...solved] }); paintTabs(); $('#strip').classList.add('is-right');
   $('#stamp').hidden = false; audio.noise({ dur: 0.11, freq: 230, gain: 0.8 }); audio.tone({ freq: 95, dur: 0.16, gain: 0.3 }); [523, 659, 784].forEach((f, i) => audio.tone({ freq: f, type: 'triangle', at: audio.now + 0.25 + i * 0.1, dur: 0.5, gain: 0.07, send: 0.5 })); haptic(30);
   $('#note').textContent = msg; const i = view; $('#acts').classList.remove('only');
-  $('#acts').replaceChildren(i < 4 ? btn(`${i + 2}호 사건 열기`, () => open(i + 1), true) : btn('사건 결과 공유하기', () => lab?.share({ title: '비밀 암호 해독기', text: `감청실의 암호 ${solved.size}개를 풀었습니다.` }), true), btn('다시 풀기', () => open(i)));
+  $('#acts').replaceChildren(i < 4 ? btn(`${i + 2}호 사건 열기`, () => open(i + 1), true) : btn('사건 결과 공유하기', () => lab?.share({ title: '비밀 암호 해독기', text: `감청실의 암호 ${solved.size}개를 풀었어요.` }), true), btn('다시 풀기', () => open(i)));
 }
 $('#answer').addEventListener('submit', (e) => {
   e.preventDefault(); audio.ensure(); const c = CASES[view], v = $('#ans').value.trim().toUpperCase().replace(/\s/g, ''); if (!v) return;
-  if (v === c.answer) { $('#ans').blur(); solve(c.done); } else { $('#note').textContent = '아직 맞지 않습니다. 부호를 하나씩 다시 짚어 보세요.'; const f = $('#answer'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); audio.tone({ freq: 160, type: 'triangle', dur: 0.2, gain: 0.12 }); }
+  if (v === c.answer) { $('#ans').blur(); solve(c.done); } else { $('#note').textContent = '아직 맞지 않아요. 부호를 하나씩 다시 짚어 보세요.'; const f = $('#answer'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); audio.tone({ freq: 160, type: 'triangle', dur: 0.2, gain: 0.12 }); }
 });
 function onKey() { $('#heard').textContent = view === 'tool' ? key.sym.replace(/\./g, '· ').replace(/-/g, '– ') : `${key.text}${key.sym ? ` ${key.sym.replace(/\./g, '· ').replace(/-/g, '– ')}` : ''}`; }
 function onLetter(sym) {
   key.text = key.text.slice(-12);
   if (view === 'tool') { if (!T.dec) setDir(true); if (inp.dataset.key !== '1') { inp.value = ''; inp.dataset.key = '1'; } inp.value += `${inp.value && !/\s$/.test(inp.value) ? ' ' : ''}${sym}`; update(true); $('#heard').textContent = REV[T.lang][sym] || '?'; return; }
-  onKey(); const c = CASES[view]; if (c.type === 'key' && !right && key.text.endsWith(c.send)) solve(c.done); else if (c.type === 'key' && !right) $('#note').textContent = key.text.endsWith('O') ? 'O를 보냈습니다. 이제 K, 선 점 선입니다.' : `방금 친 글자는 ${key.text.at(-1) === '?' ? '부호표에 없습니다' : `${key.text.at(-1)}입니다`}. O는 선 셋입니다.`;
+  onKey(); const c = CASES[view]; if (c.type === 'key' && !right && key.text.endsWith(c.send)) solve(c.done); else if (c.type === 'key' && !right) $('#note').textContent = key.text.endsWith('O') ? 'O를 보냈어요. 이제 K, 선 점 선이에요.' : `방금 친 글자는 ${key.text.at(-1) === '?' ? '부호표에 없어요' : `${ye(key.text.at(-1))}`}. O는 선 셋이에요.`;
 }
 function paintChart() {
   const ko = view === 'tool' ? T.lang === 'ko' || !T.dec : CASES[view].type === 'listen', list = view === 'tool' && !T.dec ? { ...KMORSE, ...MORSE } : ko ? KMORSE : MORSE;
@@ -202,7 +203,7 @@ function drawPunch(word) {
   const rows = [...word].map((ch, i) => { const n = ch.charCodeAt(0) - 64, y = top + i * H + H / 2; return `<g class="row" data-i="${i}"><rect class="hl" x="36" y="${y - H / 2 + 5}" width="412" height="${H - 10}" fill="rgba(158,42,29,.16)"/><rect x="36" y="${y - H / 2}" width="412" height="${H}" fill="transparent"/>${V.map((v, k) => (n & v ? `<circle cx="${X[k]}" cy="${y}" r="20" fill="#1d0f07"/><path d="M${X[k] - 17} ${y - 10}a20 20 0 0 1 34 0" fill="none" stroke="#a88a50" stroke-width="3"/>` : '')).join('')}</g>`; }).join('');
   let feed = ''; for (let y = 34; y < h - 14; y += 24) feed += `<circle cx="208" cy="${y}" r="5.5" fill="#1d0f07"/>`;
   $('#punch').innerHTML = `<svg viewBox="0 0 484 ${h}" role="img" aria-label="천공 테이프 ${word.length}줄"><path d="${e1}${e2}Z" fill="#e7cf8e"/><path d="${e1}${e2}Z" fill="none" stroke="#b79a55" stroke-width="2"/>${V.map((v, k) => `<text x="${X[k]}" y="48" text-anchor="middle" font-size="24" font-weight="700" font-family="Nanum Gothic Coding, monospace" fill="#5b4316">${v}</text>`).join('')}${feed}${rows}</svg>`;
-  $$('.row', $('#punch')).forEach((g) => g.addEventListener('click', () => { audio.ensure(); $$('.row', $('#punch')).forEach((o) => o.classList.toggle('is-on', o === g)); audio.noise({ dur: 0.03, freq: 1500, gain: 0.15 }); $('#note').textContent = `${+g.dataset.i + 1}번째 줄을 짚었습니다. 뚫린 자리의 수를 더해 보세요.`; }));
+  $$('.row', $('#punch')).forEach((g) => g.addEventListener('click', () => { audio.ensure(); $$('.row', $('#punch')).forEach((o) => o.classList.toggle('is-on', o === g)); audio.noise({ dur: 0.03, freq: 1500, gain: 0.15 }); $('#note').textContent = `${+g.dataset.i + 1}번째 줄을 짚었어요. 뚫린 자리의 수를 더해 보세요.`; }));
 }
 
 /* ═════ 변환 도구 ═════ */
@@ -215,7 +216,7 @@ function update(keepPlay) {
   else r = T.dec ? new TextDecoder().decode(new Uint8Array((t.replace(/[^01]/g, '').match(/.{8}/g) || []).map((b) => parseInt(b, 2)))) : [...new TextEncoder().encode(t)].map((b) => b.toString(2).padStart(8, '0')).join(' ');
   out.textContent = r; $('#sh-v').textContent = k; $('#shift-row').hidden = T.mode !== 'caesar'; $('#b-brute').hidden = T.mode !== 'caesar'; $('#b-play').hidden = T.mode !== 'morse'; $('#lang').hidden = T.mode !== 'morse' || !T.dec;
   $$('[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === T.mode))); $$('[data-l]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.l === T.lang))); $('#d-enc').setAttribute('aria-pressed', String(!T.dec)); $('#d-dec').setAttribute('aria-pressed', String(T.dec));
-  $('#in-l').textContent = T.dec ? (T.mode === 'morse' ? '모스 부호. 글자는 한 칸, 낱말은 / 로 나눕니다' : '암호') : '원래 글'; $('#out-l').textContent = T.dec ? (T.mode === 'morse' && T.lang === 'ko' ? '원래 글. 된소리는 다르게 풀릴 수 있습니다' : '원래 글') : T.mode === 'caesar' || T.mode === 'atbash' ? '암호. 영문자만 바뀝니다' : '암호';
+  $('#in-l').textContent = T.dec ? (T.mode === 'morse' ? '모스 부호. 글자는 한 칸, 낱말은 / 로 나눠요' : '암호') : '원래 글'; $('#out-l').textContent = T.dec ? (T.mode === 'morse' && T.lang === 'ko' ? '원래 글. 된소리는 다르게 풀릴 수 있어요' : '원래 글') : T.mode === 'caesar' || T.mode === 'atbash' ? '암호. 영문자만 바뀌어요' : '암호';
 }
 function setDir(d) { T.dec = d; paintChart(); update(true); }
 $$('[data-m]').forEach((b) => { b.onclick = () => { T.mode = b.dataset.m; if ((T.mode === 'caesar' || T.mode === 'atbash') && !/[a-z]/i.test(inp.value)) { inp.value = 'HELLO WONDER LAB'; T.dec = false; } open('tool'); }; });
@@ -225,14 +226,14 @@ inp.oninput = () => { inp.dataset.key = ''; update(); }; sh.oninput = () => { au
 $('#b-play').onclick = () => { if (sender.on) stopMorse(); else { $('#b-play').textContent = '멈추기'; playMorse(T.dec ? inp.value : out.textContent, 0.08, () => { $('#b-play').textContent = '소리로 듣기'; keyEl.classList.remove('is-lit'); }); } };
 $('#b-brute').onclick = () => { out.textContent = Array.from({ length: 25 }, (_, i) => `${String(i + 1).padStart(2, ' ')}칸  ${caesar(inp.value, -(i + 1))}`).join('\n'); };
 $('#b-swap').onclick = () => { inp.value = out.textContent; if (T.mode === 'morse' && !T.dec) T.lang = /[A-Z]/i.test(inp.dataset.src || '') ? 'en' : T.lang; setDir(!T.dec); };
-$('#b-copy').onclick = async () => { const ok = await lab?.copyText(out.textContent); lab?.toast(ok ? '결과를 복사했습니다.' : '복사하지 못했습니다.', 1500); };
+$('#b-copy').onclick = async () => { const ok = await lab?.copyText(out.textContent); lab?.toast(ok ? '결과를 복사했어요.' : '복사하지 못했어요.', 1500); };
 
 audio.bindMute($('#mute'));
 loop({
   render(_, dt) {
     const target = W.k * STEP; W.a = damp(W.a, target, 22, dt); W.f = damp(W.f, 1, 11, dt);
     if (!$('#disc').hidden) $('#inner').setAttribute('transform', `rotate(${W.a.toFixed(2)}) scale(${Math.max(0.02, Math.abs(W.f)).toFixed(3)} 1)`);
-    if (view !== 'tool' && !right && !grab && isRight()) { hold += dt; if (hold > 0.45) { const c = CASES[view]; solve(`${c.plain}. ${c.ko} 뜻입니다.`); } }
+    if (view !== 'tool' && !right && !grab && isRight()) { hold += dt; if (hold > 0.45) { const c = CASES[view]; solve(`${c.plain}. ${c.ko} 뜻이에요.`); } }
     if (sender.on) { const h = audio.now - sender.t0; keyEl.classList.toggle('is-lit', sender.marks.some(([a, d]) => h >= a && h < a + d)); if (audio.now > sender.end) stopMorse(); }
     keyTick(); if (!$('#radio').hidden) drawTape();
   }

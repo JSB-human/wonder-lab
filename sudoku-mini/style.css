@@ -8,7 +8,7 @@ body { background: linear-gradient(118deg, #fffdf5 0%, #f6efe1 42%, #e2d8c8 100%
   background: repeating-linear-gradient(90deg, #a3907a 0 9px, transparent 9px 150px), repeating-linear-gradient(0deg, #a3907a 0 9px, transparent 9px 118px);
   transform: skewY(-13deg) skewX(-20deg); filter: blur(5px); -webkit-mask: linear-gradient(105deg, #000, transparent 46%); mask: linear-gradient(105deg, #000, transparent 46%); mix-blend-mode: multiply; opacity: .2; }
 #cast { position: fixed; left: 0; top: 0; pointer-events: none; mix-blend-mode: multiply; filter: blur(9px) saturate(1.25); opacity: .5; transform-origin: 0 0; }
-.room { position: relative; height: 100dvh; display: grid; grid-template: "head hang side" 100% / minmax(218px, 1fr) minmax(0, auto) minmax(258px, 1fr); gap: 0 38px; max-width: 1240px; margin: 0 auto; padding: 0 26px; align-items: center; }
+.room { position: relative; height: 100dvh; display: grid; grid-template: "head hang side" 100% / minmax(218px, 1fr) minmax(0, auto) minmax(258px, 1fr); gap: 0 38px; max-width: 1420px; margin: 0 auto; padding: 0 26px; align-items: center; }
 .head { grid-area: head; align-self: start; padding-top: 74px; }
 h1 { font: 800 42px/1.24 var(--num); letter-spacing: -.03em; word-break: keep-all; }
 .lead { margin-top: 18px; font-size: 17px; line-height: 1.75; color: var(--k-dim); white-space: pre-line; }
@@ -69,3 +69,4 @@ h1 { font: 800 42px/1.24 var(--num); letter-spacing: -.03em; word-break: keep-al
 @media (max-width: 960px) and (orientation: portrait) { .hang { container-type: size; } .cloth { width: min(95.5cqw, 87cqh); height: min(95.5cqw, 87cqh); } }
 /* 스크립트가 채우기 전에도 자리를 지켜 화면이 밀리지 않게 */
 @media (max-width: 960px) { .pad:empty { min-height: 100px; } }
+@media (min-width: 1400px) { .head { padding-right: 44px; } }

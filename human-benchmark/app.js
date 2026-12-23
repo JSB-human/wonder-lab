@@ -66,25 +66,25 @@ function finish(v, line, { again = '다시 재기' } = {}) {
   const btns = [[again, () => go(cur)]];
   if (next >= 0) btns.push([`${next + 1}번 ${EV[next].name}로`.replace('반응로', '반응으로').replace('감각로', '감각으로').replace('기억로', '기억으로'), () => go(next), true]);
   else btns.push(['기록표 받기', openSheet, true]);
-  say(big.textContent, `${line}${isNew ? '\n새 최고 기록입니다.' : ''}`, btns);
+  say(big.textContent, `${line}${isNew ? '\n새 최고 기록이에요.' : ''}`, btns);
 }
 
 const START = {
   /* 1. 출발 반응 */
   rx() {
     Object.assign(S, { tries: [], flag: 0, run: null, x: 0, dust: [] });
-    say('준비되면\n누르세요', '깃발이 올라가고 하늘이 바뀌는 순간 화면을 누르세요. 세 번 뜁니다.');
+    say('준비되면\n누르세요', '깃발이 올라가고 하늘이 바뀌는 순간 화면을 누르세요. 세 번 뛰어요.');
   },
   /* 2. 색 찾기 */
   col() {
     S.lvl = 1; phase = 'play';
-    say('', '색이 다른 콩주머니 하나를 고르세요. 한 번 틀리면 끝납니다.');
+    say('', '색이 다른 콩주머니 하나를 고르세요. 한 번 틀리면 끝나요.');
     dealBags();
   },
   /* 3. 5초 감각 */
   clk() {
     Object.assign(S, { t0: 0, sec: 0, cap: 0, capTo: 0 });
-    say('', '화면을 누르면 초시계가 갑니다. 곧 모자가 시계를 덮습니다.\n5.00초라고 느낄 때 다시 누르세요.');
+    say('', '화면을 누르면 초시계가 가요. 곧 모자가 시계를 덮어요.\n5.00초라고 느낄 때 다시 누르세요.');
   },
   /* 4. 숫자 기억 */
   chp() {
@@ -93,7 +93,7 @@ const START = {
   /* 5. 박 터뜨리기 */
   cps() {
     Object.assign(S, { n: 0, bags: [], shake: 0, open: 0, conf: [], hits: 0, t0: 0, left: 5 });
-    say('', '5초 동안 화면을 빠르게 누르세요. 첫 번째 누름부터 시간을 잽니다.');
+    say('', '5초 동안 화면을 빠르게 누르세요. 첫 번째 누름부터 시간을 재요.');
   }
 };
 
@@ -106,15 +106,15 @@ function rxPress(at) {
     S.goAt = performance.now() + (window.__lab.fast ? 300 : 1400 + Math.random() * 2400);
   } else if (phase === 'wait') {
     phase = 'between';
-    say('부정 출발', '깃발보다 먼저 나갔습니다. 다시 누르면 제자리에 섭니다.');
+    say('부정 출발', '깃발보다 먼저 나갔어요. 다시 누르면 제자리에 서요.');
     audio.tone({ freq: 220, type: 'square', dur: 0.22, gain: 0.06, cutoff: 900 }); haptic(40);
   } else if (phase === 'go') {
     const ms = Math.round(at - S.shown);
     S.run = 0; S.runV = 0; haptic(12);
     audio.noise({ dur: 0.22, freq: 700, gain: 0.25 });
-    if (ms < 100) { phase = 'between'; say(`${ms} ms`, '100 ms보다 빠르면 보고 누른 것이 아니라 미리 누른 것으로 봅니다. 다시 뜁니다.'); return; }
+    if (ms < 100) { phase = 'between'; say(`${ms} ms`, '100 ms보다 빠르면 보고 누른 것이 아니라 미리 누른 것으로 봐요. 다시 뛰어요.'); return; }
     S.tries.push(ms);
-    if (S.tries.length < 3) { phase = 'between'; say(`${ms} ms`, `${3 - S.tries.length}번 남았습니다. 누르면 다시 섭니다.`); }
+    if (S.tries.length < 3) { phase = 'between'; say(`${ms} ms`, `${3 - S.tries.length}번 남았어요. 누르면 다시 서요.`); }
     else {
       const best = Math.min(...S.tries);
       say(`${ms} ms`); finish(best, `세 번 가운데 가장 빠른 기록 ${best} ms (${S.tries.join(', ')})`);
@@ -148,7 +148,7 @@ function dealBags() {
     b.addEventListener('click', () => pickBag(i));
     return b;
   }));
-  msg.textContent = S.lvl === 1 ? msg.textContent : `${S.lvl}단계. 차이가 조금씩 줄어듭니다.`;
+  msg.textContent = S.lvl === 1 ? msg.textContent : `${S.lvl}단계. 차이가 조금씩 줄어들어요.`;
 }
 function pickBag(i) {
   if (S.lock || phase !== 'play') return;
@@ -160,7 +160,7 @@ function pickBag(i) {
     S.lock = true; grid.children[S.odd].classList.add('is-odd');
     audio.tone({ freq: 180, type: 'triangle', dur: 0.3, gain: 0.14, slideTo: 110 }); haptic(30);
     const got = S.lvl - 1;
-    finish(got || null, got ? `${got}단계까지 찾았습니다. 표시한 콩주머니가 정답입니다.` : '표시한 콩주머니가 정답입니다. 한 번 더 해 보세요.');
+    finish(got || null, got ? `${got}단계까지 찾았어요. 표시한 콩주머니가 정답이에요.` : '표시한 콩주머니가 정답이에요. 한 번 더 해 보세요.');
   }
 }
 
@@ -175,7 +175,7 @@ function clkPress(at) {
     audio.noise({ dur: 0.03, freq: 2600, gain: 0.3, q: 3 }); haptic(16);
     const d = S.sec - 5;
     say(`${S.sec.toFixed(2)}초`);
-    finish(Math.abs(d), Math.abs(d) < 0.005 ? '정확히 5.00초입니다.' : `${Math.abs(d).toFixed(2)}초 ${d < 0 ? '빨랐습니다' : '늦었습니다'}.`);
+    finish(Math.abs(d), Math.abs(d) < 0.005 ? '정확히 5.00초예요.' : `${Math.abs(d).toFixed(2)}초 ${d < 0 ? '빨랐어요' : '늦었어요'}.`);
   }
 }
 
@@ -185,7 +185,7 @@ function dealStones() {
   for (let i = 19; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pos[i], pos[j]] = [pos[j], pos[i]]; }
   for (let n = 1; n <= S.count; n++) cells[pos[n]] = n;
   Object.assign(S, { next: 1, lock: false, cells });
-  say('', `숫자 ${S.count}개. 자리를 외운 뒤 1부터 차례로 누르세요. 1을 누르면 나머지는 돌로 덮입니다.`);
+  say('', `숫자 ${S.count}개. 자리를 외운 뒤 1부터 차례로 누르세요. 1을 누르면 나머지는 돌로 덮여요.`);
   grid.hidden = false; grid.className = 'grid chalk'; grid.style.gridTemplateColumns = '';
   grid.replaceChildren(...cells.map((n, i) => {
     const b = document.createElement('button');
@@ -206,15 +206,15 @@ function pickStone(n, b) {
     audio.noise({ dur: 0.05, freq: 1200, gain: 0.25, q: 4 }); audio.tone({ freq: 330 * 2 ** (n * 2 / 12), type: 'sine', dur: 0.14, gain: 0.08, send: 0.2 }); haptic(6);
     if (S.next > S.count) {
       S.lock = true; keep('chp', S.count);
-      if (S.count === 16) { finish(16, '준비한 숫자 16개를 모두 외웠습니다.'); return; }
-      msg.textContent = `${S.count}개를 모두 기억했습니다.`;
+      if (S.count === 16) { finish(16, '준비한 숫자 16개를 모두 외웠어요.'); return; }
+      msg.textContent = `${S.count}개를 모두 기억했어요.`;
       S.count++; later(dealStones, 650);
     }
   } else {
     S.lock = true; b.classList.add('is-miss'); all.forEach((el) => el.classList.remove('is-mask'));
     audio.tone({ freq: 180, type: 'triangle', dur: 0.3, gain: 0.14, slideTo: 110 }); haptic(30);
     const got = S.count - 1;
-    finish(got >= 4 ? got : null, got >= 4 ? `${S.next}번 차례였습니다. ${got}개까지 기억했습니다.` : `${S.next}번 차례였습니다. 4개부터 다시 해 보세요.`);
+    finish(got >= 4 ? got : null, got >= 4 ? `${S.next}번 차례였어요. ${got}개까지 기억했어요.` : `${S.next}번 차례였어요. 4개부터 다시 해 보세요.`);
   }
 }
 
@@ -235,7 +235,7 @@ function cpsEnd() {
   haptic(60);
   const r = Math.random;
   for (let i = 0; i < (reduced() ? 40 : 170); i++) S.conf.push({ x: r() * 0.3 - 0.15, y: 0, vx: (r() - 0.5) * 1.4, vy: -r() * 0.9, a: r() * 6, va: (r() - 0.5) * 12, c: ['#d23f2b', '#1f4f8f', '#e9b52c', '#fffdf5', '#3f8f5b'][i % 5], s: 0.6 + r() * 0.8 });
-  later(() => finish(v, `5초 동안 ${S.n}번, 초당 ${v.toFixed(1)}번 눌렀습니다.`), 900);
+  later(() => finish(v, `5초 동안 ${S.n}번, 초당 ${v.toFixed(1)}번 눌렀어요.`), 900);
 }
 
 /* ── 입력 ── */
@@ -284,7 +284,7 @@ $('#save').onclick = async () => {
   ring((i) => R * sc(today, EV[i])); x.fillStyle = 'rgba(31,79,143,.28)'; x.fill(); x.strokeStyle = '#1f4f8f'; x.lineWidth = 7; x.lineJoin = 'round'; x.stroke();
   x.fillStyle = '#2c2a26'; x.font = '700 32px "Gothic A1"'; EV.forEach((e, i) => { const [a, b] = P(i, R + 44); x.fillText(e.bib, a, b + 12); });
   EV.forEach((e, i) => { const y = 880 + i * 74; x.strokeStyle = '#2c2a26'; x.lineWidth = 2; x.strokeRect(150, y, 780, 74); x.textAlign = 'left'; x.fillStyle = '#2c2a26'; x.font = '700 32px "Gothic A1"'; x.fillText(e.name, 180, y + 48); x.textAlign = 'right'; x.fillStyle = '#1f4f8f'; x.font = '54px "Nanum Pen Script"'; x.fillText(has(today, e.k) ? e.fmt(today[e.k]) : '-', 900, y + 53); });
-  x.textAlign = 'center'; x.fillStyle = '#5b5346'; x.font = '500 22px "Gothic A1"'; x.fillText('오각형 눈금은 이 놀이에서 정한 것입니다 · 이상한 실험실', W / 2, 1290);
+  x.textAlign = 'center'; x.fillStyle = '#5b5346'; x.font = '500 22px "Gothic A1"'; x.fillText('오각형 눈금은 이 놀이에서 정한 것이에요 · 이상한 실험실', W / 2, 1290);
   savePNG(c, 'fitness-card');
 };
 

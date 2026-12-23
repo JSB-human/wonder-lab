@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>진자 파도: 진자 파동 시뮬레이션 — 이상한 실험실</title>
-  <meta name="description" content="길이가 조금씩 다른 나무 진자 열다섯 개가 물결을 이루다 흩어지고, 정해 둔 시간에 다시 한 줄이 됩니다.">
+  <meta name="description" content="길이가 조금씩 다른 나무 진자 열다섯 개가 물결을 이루다 흩어지고, 정해 둔 시간에 다시 한 줄이 돼요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="진자 파도: 진자 파동 시뮬레이션 — 이상한 실험실">
-  <meta property="og:description" content="길이가 조금씩 다른 나무 진자 열다섯 개가 물결을 이루다 흩어지고, 정해 둔 시간에 다시 한 줄이 됩니다.">
+  <meta property="og:description" content="길이가 조금씩 다른 나무 진자 열다섯 개가 물결을 이루다 흩어지고, 정해 둔 시간에 다시 한 줄이 돼요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/pendulum-wave.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -20,7 +20,7 @@
   <link rel="canonical" href="https://lab.jsbean.art/pendulum-wave/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="진자 파도: 진자 파동 시뮬레이션 — 이상한 실험실">
-  <meta name="twitter:description" content="길이가 조금씩 다른 나무 진자 열다섯 개가 물결을 이루다 흩어지고, 정해 둔 시간에 다시 한 줄이 됩니다.">
+  <meta name="twitter:description" content="길이가 조금씩 다른 나무 진자 열다섯 개가 물결을 이루다 흩어지고, 정해 둔 시간에 다시 한 줄이 돼요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/pendulum-wave.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
   <!-- wl:ld (tools/story.mjs가 생성) -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/pendulum-wave/#app","name":"진자 파도","alternateName":["진자 파동 시뮬레이션"],"description":"길이가 조금씩 다른 나무 진자 열다섯 개가 물결을 이루다 흩어지고, 정해 둔 시간에 다시 한 줄이 됩니다.","url":"https://lab.jsbean.art/pendulum-wave/","image":"https://lab.jsbean.art/og/pendulum-wave.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"진자 파도","item":"https://lab.jsbean.art/pendulum-wave/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/pendulum-wave/#app","name":"진자 파도","alternateName":["진자 파동 시뮬레이션"],"description":"길이가 조금씩 다른 나무 진자 열다섯 개가 물결을 이루다 흩어지고, 정해 둔 시간에 다시 한 줄이 돼요.","url":"https://lab.jsbean.art/pendulum-wave/","image":"https://lab.jsbean.art/og/pendulum-wave.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"진자 파도","item":"https://lab.jsbean.art/pendulum-wave/"}]}]}</script>
   <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
@@ -38,7 +38,7 @@
 <!-- /wl:preload -->
 </head>
 <body class="k-stage">
-<canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="나무 틀에 매단 진자 열다섯 개. 구슬을 끌었다 놓으면 처음부터 흔들립니다. 스페이스로 멈추고, 좌우 화살표로 시간을 옮깁니다."></canvas>
+<canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="나무 틀에 매단 진자 열다섯 개. 구슬을 끌었다 놓으면 처음부터 흔들려요. 스페이스로 멈추고, 좌우 화살표로 시간을 옮겨요."></canvas>
   <header class="top"><h1>진자 파도</h1><p id="say" aria-live="polite">구슬 줄을 잡아당겼다 놓아 보세요.</p></header>
   <button class="k-btn mute" id="b-mute" type="button">소리 켜짐</button>
   <div class="views" id="views" role="radiogroup" aria-label="보는 자리"></div>

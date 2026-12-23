@@ -20,8 +20,8 @@ addEventListener('pagehide', saveDepth); document.addEventListener('visibilitych
 
 /* ---------- 화면 ---------- */
 const sea = $('#sea'), glass = $('#glass'); let sc = null, flat = null;
-try { sc = createScene(sea); } catch (e) { console.warn('WebGL 없이 그립니다.', e?.message); }
-if (!sc) { document.body.classList.add('plain'); flat = sea.getContext('2d'); if (!flat) { const c = document.createElement('canvas'); c.id = 'sea'; sea.replaceWith(c); flat = c.getContext('2d'); } glass.insertAdjacentHTML('beforeend', '<p class="flat">이 브라우저에서는 창밖을 간단한 그림으로 보여 드립니다.</p>'); }
+try { sc = createScene(sea); } catch (e) { console.warn('WebGL 없이 그려요.', e?.message); }
+if (!sc) { document.body.classList.add('plain'); flat = sea.getContext('2d'); if (!flat) { const c = document.createElement('canvas'); c.id = 'sea'; sea.replaceWith(c); flat = c.getContext('2d'); } glass.insertAdjacentHTML('beforeend', '<p class="flat">이 브라우저에서는 창밖을 간단한 그림으로 보여 드려요.</p>'); }
 const seaEl = () => $('#sea');
 let W = 0, H = 0, win = [0, 0, 1, 1], quality = 1, reach = 5.5, fitW = 1;
 function layout() {
@@ -96,7 +96,7 @@ $('#b-share').onclick = () => share(depth); $('#b-share2').onclick = () => share
 /* 기록장 */
 const book = $('#book');
 $('#jump').innerHTML = [[0, '해수면'], [200, '햇빛 1% 200m'], [1000, '완전한 어둠 1,000m'], [3800, '타이타닉 3,800m'], [6000, '초심해 6,000m'], [MAX_D, '해구 바닥']].map(([d, n]) => `<button class="k-btn" type="button" data-d="${d}">${n}</button>`).join('');
-function paintBook() { $('#b-book').textContent = `기록 ${found.size}/${THINGS.length}`; $('#items').innerHTML = THINGS.map((t) => { const y = found.has(t.d); return `<li><button type="button" data-d="${t.d}" class="${y ? '' : 'is-no'}"><em>${ko(t.d)} m</em><b>${y ? t.name : '아직 비추지 못했습니다'}</b>${y ? `<span>${t.fact}</span>` : ''}</button></li>`; }).join(''); }
+function paintBook() { $('#b-book').textContent = `기록 ${found.size}/${THINGS.length}`; $('#items').innerHTML = THINGS.map((t) => { const y = found.has(t.d); return `<li><button type="button" data-d="${t.d}" class="${y ? '' : 'is-no'}"><em>${ko(t.d)} m</em><b>${y ? t.name : '아직 비추지 못했어요'}</b>${y ? `<span>${t.fact}</span>` : ''}</button></li>`; }).join(''); }
 book.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (b) { book.close(); go(+b.dataset.d); } else if (e.target === book) book.close(); });
 $('#b-book').onclick = () => { click(true); paintBook(); book.showModal(); book.scrollTop = 0; }; $('#b-shut').onclick = () => book.close(); paintBook();
 
@@ -136,7 +136,7 @@ function captions(best) {
   if (key !== capKey) {
     capKey = key; const cap = $('#cap'); cap.hidden = true; cap.classList.toggle('is-floor', floor); $('#c-go').hidden = !floor;
     if (key) {
-      const t = floor ? { depth: '10,935 m', kind: '챌린저 해연', name: '지구에서 가장 깊은 바닥에 닿았습니다', fact: '이곳의 수압은 약 1,070기압. 손톱(1cm²) 하나 위에 1톤이 넘게 얹힌 셈입니다. 1960년 트리에스테호 이후 이곳에 직접 내려온 사람은 아직 수십 명뿐입니다.', size: '' } : { depth: `${ko(best.d)} m`, kind: best.kind, name: best.name, fact: best.fact, size: best.size };
+      const t = floor ? { depth: '10,935 m', kind: '챌린저 해연', name: '지구에서 가장 깊은 바닥에 닿았어요', fact: '이곳의 수압은 약 1,070기압. 손톱(1cm²) 하나 위에 1톤이 넘게 얹힌 셈이에요. 1960년 트리에스테호 이후 이곳에 직접 내려온 사람은 아직 수십 명뿐이에요.', size: '' } : { depth: `${ko(best.d)} m`, kind: best.kind, name: best.name, fact: best.fact, size: best.size };
       $('#c-depth').textContent = t.depth; $('#c-kind').textContent = t.kind; $('#c-name').textContent = t.name; $('#c-fact').textContent = t.fact; $('#c-size').textContent = t.size; void cap.offsetWidth; cap.hidden = false;
     }
     const sb = $('#scale'), m = !floor && key && sc && MODELS[best.art]; sb.hidden = true;

@@ -78,7 +78,7 @@ function show(i, quiet) {
   $('#story').hidden = false; $('#shape').hidden = true; $('#q-row').hidden = !S.quiz;
   $('#s-name').textContent = c.name;
   $('#s-sub').textContent = `${c.season} 별자리${a > 5 ? ` · ${dirName(azOf(mid(i)))}쪽 하늘 ${Math.round(a)}°` : ''}`;
-  $('#s-desc').textContent = a < 3 ? `지금 고른 시각에는 지평선 아래에 있어요. 시간을 옮기거나 ${c.season} 밤으로 가면 볼 수 있습니다.` : c.desc;
+  $('#s-desc').textContent = a < 3 ? `지금 고른 시각에는 지평선 아래에 있어요. 시간을 옮기거나 ${c.season} 밤으로 가면 볼 수 있어요.` : c.desc;
 }
 function hideStory() { S.selected = -1; $('#story').hidden = true; }
 const dirName = (az) => ['북', '북동', '동', '남동', '남', '남서', '서', '북서'][Math.round(az / 45) % 8];
@@ -87,8 +87,8 @@ function showBody(name, v, sub, desc) {
   $('#s-name').textContent = name; $('#s-sub').textContent = `${sub} · ${dirName(azOf(v))}쪽 하늘 ${Math.round(altOf(v))}°`; $('#s-desc').textContent = desc;
 }
 const ABOUT = {
-  수성: '태양에서 멀리 떨어지지 않아 해 진 직후나 해 뜨기 직전 낮은 하늘에서만 잠깐 보입니다.', 금성: '달 다음으로 밝은 밤하늘의 천체. 저녁에 보이면 개밥바라기, 새벽에 보이면 샛별이라고 불렀습니다.',
-  화성: '붉은빛의 행성. 2년 2개월쯤마다 지구와 가까워지면 한동안 눈에 띄게 밝아집니다.', 목성: '반짝이지 않고 묵직하게 빛나면 목성일 때가 많아요. 쌍안경을 잘 받치면 큰 위성 넷이 점으로 보입니다.', 토성: '차분한 노란빛. 작은 천체 망원경으로도 고리가 보입니다.'
+  수성: '태양에서 멀리 떨어지지 않아 해 진 직후나 해 뜨기 직전 낮은 하늘에서만 잠깐 보여요.', 금성: '달 다음으로 밝은 밤하늘의 천체. 저녁에 보이면 개밥바라기, 새벽에 보이면 샛별이라고 불렀어요.',
+  화성: '붉은빛의 행성. 2년 2개월쯤마다 지구와 가까워지면 한동안 눈에 띄게 밝아져요.', 목성: '반짝이지 않고 묵직하게 빛나면 목성일 때가 많아요. 쌍안경을 잘 받치면 큰 위성 넷이 점으로 보여요.', 토성: '차분한 노란빛. 작은 천체 망원경으로도 고리가 보여요.'
 };
 
 /* ---------- 퀴즈 ---------- */
@@ -152,7 +152,7 @@ function setTime(ms, live = false) {
 function setFast(on) { if (S.fast === on) return; S.fast = on; if (S.live) { S.base = Date.now() + S.shift * HOUR; S.shift = 0; S.live = false; } $('#b-fast').setAttribute('aria-pressed', String(on)); $('#b-fast').textContent = on ? '멈추기' : '빨리 감기'; }
 function setTrail(on) { S.trail = on; $('#b-trail').setAttribute('aria-pressed', String(on)); sky?.clearTrail(); if (on) { hideStory(); if (S.darkTo < .5) setDark(.8); setFast(true); } else setFast(false); }
 $('#b-fast').onclick = () => setFast(!S.fast);
-$('#b-trail').onclick = () => { audio.ensure(); if (S.quiz) setQuiz(false); setTrail(!S.trail); if (S.trail) { lookAt(LAT + 4, 0); WonderLab.toast('셔터를 열어 두었어요. 별이 북극성을 돌며 자취를 남깁니다.'); } };
+$('#b-trail').onclick = () => { audio.ensure(); if (S.quiz) setQuiz(false); setTrail(!S.trail); if (S.trail) { lookAt(LAT + 4, 0); WonderLab.toast('셔터를 열어 두었어요. 별이 북극성을 돌며 자취를 남겨요.'); } };
 $('#hour').oninput = (e) => { setFast(false); S.shift = +e.target.value; sky?.clearTrail(); refresh(true); };
 $('#hour').onchange = () => { if (S.quiz && !S.quiz.done && !isUp(S.quiz.target)) ask(); };
 $('#date').onchange = (e) => { const m = e.target.value.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); if (m) { const y = +m[1]; if (y >= 1900 && y <= 2050) setTime(kstMs(y, +m[2], +m[3], +m[4], +m[5])); } };
@@ -227,7 +227,7 @@ function tap(x, y) {
   CONS.forEach((c, i) => c.vecs.forEach((v) => near(apply(M, v), () => (S.quiz ? answer(i) : show(i)))));
   if (!S.quiz) {
     planetNow.forEach((p) => { const v = apply(M, p.v); near(v, () => { showBody(p.name, v, '행성', ABOUT[p.name]); chime(4); }); });
-    if (moonNow) near(moonNow.v, () => { showBody('달', moonNow.v, `밝은 면 ${Math.round(moonNow.lit * 100)}%`, '하늘에서 실제 달은 손끝의 새끼손톱 절반만 합니다. 여기서는 알아보기 쉽게 세 배쯤 크게 그렸고, 달빛에 별이 묻히는 효과는 뺐어요.'); chime(2); });
+    if (moonNow) near(moonNow.v, () => { showBody('달', moonNow.v, `밝은 면 ${Math.round(moonNow.lit * 100)}%`, '하늘에서 실제 달은 손끝의 새끼손톱 절반만 해요. 여기서는 알아보기 쉽게 세 배쯤 크게 그렸고, 달빛에 별이 묻히는 효과는 뺐어요.'); chime(2); });
   }
   if (hit) hit(); else if (!S.quiz) hideStory();
 }

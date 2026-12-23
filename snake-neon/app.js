@@ -1,5 +1,6 @@
 import { loop, fitCanvas, audio, reduced, haptic, $, $$, clamp } from '../lib/kit.js';
 import { N, paintCity, carSprites, glowSprite, coneSprite, person, shade } from './city.js';
+const ye = (w) => { const s = String(w), c = s.charCodeAt(s.length - 1), k = c - 44032; return s + ((k >= 0 && k < 11172 ? k % 28 : '013678lmnr'.includes(s.at(-1).toLowerCase())) ? '이에요' : '예요'); }; // 받침에 맞춰 이에요/예요
 
 /* 노선마다 동네 하나. homes/water/park는 막힌 칸 [x,y,너비,높이], depot은 차고지. */
 const LINES = [
@@ -55,7 +56,7 @@ function startLine(i, keep = false) {
   if (!keep) { G.score = 0; G.longest = 4; G.newBest = false; }
   const [sx, sy] = L.start; dir = [1, 0]; queue = []; seq = Array.from({ length: 8 }, (_, k) => [sx - k, sy]); cars = [null, null, null, null];
   Object.assign(G, { mode: 'ready', p: 0, got: 0, need: L.need || Infinity, combo: 0, sinceEat: 99, moves: 0, gate: false, dead: 0, loopN: 0 }); gold = null; pops = []; bits = [];
-  document.documentElement.style.setProperty('--line', L.c); hideCard(); place(); repaint(); hud(); $('#live').textContent = `${L.name}. 방향을 정하면 출발합니다.`;
+  document.documentElement.style.setProperty('--line', L.c); hideCard(); place(); repaint(); hud(); $('#live').textContent = `${L.name}. 방향을 정하면 출발해요.`;
 }
 const blocked = (x, y) => (!opt.wrap && (x < 0 || y < 0 || x >= N || y >= N)) || solid.has(key(m(x), m(y))) || (LINES[G.line].depot && !G.gate && LINES[G.line].depot[0] === m(x) && LINES[G.line].depot[1] === m(y));
 function freeCell(minDist) {
@@ -67,7 +68,7 @@ function freeCell(minDist) {
 function place() {
   food = null; const c = freeCell(3); if (c) food = { x: c[0], y: c[1], coat: COATS[Math.floor(Math.random() * COATS.length)], stop: STOPS[Math.floor(Math.random() * STOPS.length)], t: 0 };
   if (!gold && G.mode === 'run' && Math.random() < .22) { const g = freeCell(5); if (g) { gold = { x: g[0], y: g[1], t: 0, left: 1, life: 34 }; sfx.gold(); } }
-  if (food) $('#next').textContent = G.gate ? '차고지에 불이 켜졌어요. 들어가서 쉬어 갑시다.' : `다음 정류장은 ${food.stop}입니다.`;
+  if (food) $('#next').textContent = G.gate ? '차고지에 불이 켜졌어요. 들어가서 쉬어 갑시다.' : `다음 정류장은 ${ye(food.stop)}.`;
 }
 const tickTime = () => SPEEDS[opt.speed][1] * (1 - G.line * .025) * (1 - Math.min(cars.length, 40) * .005);
 function add(n, x, y, s, big) { G.score += n; pops.push({ x, y, t: 0, s, big }); if (G.score > best) { best = G.score; G.newBest = true; localStorage.setItem('wl_snake_best', best); window.WonderLab?.record({ score: best }, (p, q) => q.score > (p.score || 0)); } }
@@ -93,11 +94,11 @@ function tick() {
 G.par = 20;
 function finishLine() {
   const bonus = 20 * (G.line + 1); G.mode = 'done'; add(bonus, 8.5, 8, `운행 완료 +${bonus}`, true); hud(); sfx.open(); const n = G.line + 2; if (n > opt.open) { opt.open = n; localStorage.setItem('wl_snake_line', n); }
-  const L = LINES[G.line + 1]; card(`${LINES[G.line].name} 운행 끝`, `${G.score.toLocaleString('ko-KR')}점`, L.need ? `다음은 ${L.name}. 손님 ${L.need}명을 태우면 됩니다.` : '모든 노선을 달렸어요. 순환선은 끝이 없습니다. 갈 수 있는 데까지 달려 보세요.', [[`${L.name} 출발`, () => startLine(G.line + 1, true), 1]]);
+  const L = LINES[G.line + 1]; card(`${LINES[G.line].name} 운행 끝`, `${G.score.toLocaleString('ko-KR')}점`, L.need ? `다음은 ${L.name}. 손님 ${L.need}명을 태우면 돼요.` : '모든 노선을 달렸어요. 순환선은 끝이 없어요. 갈 수 있는 데까지 달려 보세요.', [[`${L.name} 출발`, () => startLine(G.line + 1, true), 1]]);
 }
 function gameOver() {
   G.mode = 'over'; if (G.score > 0) window.WonderLab?.record({ score: G.score }, (a, b) => b.score > (a.score || 0));
-  card(G.why, `${G.score.toLocaleString('ko-KR')}점`, `${G.newBest ? '지금까지 중 가장 높은 점수예요. ' : ''}가장 길 때 ${G.longest}칸이었습니다.`, [['이 노선 다시', () => startLine(G.line), 1], ['점수 공유', () => window.WonderLab?.share({ title: '막차 스네이크', text: `막차 스네이크 ${LINES[G.line].name}에서 ${G.score}점, ${G.longest}칸까지 달렸어요.` })]]);
+  card(G.why, `${G.score.toLocaleString('ko-KR')}점`, `${G.newBest ? '지금까지 중 가장 높은 점수예요. ' : ''}가장 길 때 ${G.longest}칸이었어요.`, [['이 노선 다시', () => startLine(G.line), 1], ['점수 공유', () => window.WonderLab?.share({ title: '막차 스네이크', text: `막차 스네이크 ${LINES[G.line].name}에서 ${G.score}점, ${G.longest}칸까지 달렸어요.` })]]);
 }
 function puff(x, y, c, n = 14) { for (let i = 0; i < (reduced() ? n / 2 : n); i++) { const a = Math.random() * 6.28, v = 1 + Math.random() * 3; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: .35 + Math.random() * .4, c }); } }
 function turn(x, y) {
@@ -164,7 +165,7 @@ function render() {
   ctx.textAlign = 'center'; for (const p of pops) { if (p.t < 0) continue; const a = clamp((1.3 - p.t) * 4), s = p.big ? 23 : 20, px = clamp(B.x + p.x * cell, B.x + 70, B.x + B.s - 70), py = Math.max(B.y + 26, B.y + p.y * cell - 8 - p.t * 26); ctx.globalAlpha = a; ctx.font = `${s}px "Do Hyeon", sans-serif`; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(18,20,44,.85)'; ctx.strokeText(p.s, px, py); ctx.fillStyle = p.big ? '#ffd98a' : '#fff'; ctx.fillText(p.s, px, py); ctx.globalAlpha = 1; }
   if (G.mode === 'ready') hint();
 }
-function hint() { const mob = matchMedia('(pointer: coarse)').matches, s = mob ? '화면을 밀거나 화살표를 누르면 출발' : '방향키를 누르면 출발합니다', y = B.y + B.s * .72; ctx.font = `${mob ? 20 : 25}px "Do Hyeon", sans-serif`; const w = ctx.measureText(s).width + 36, x = B.x + B.s / 2; ctx.fillStyle = '#f4f1e8'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - 23, w, 44, 5); ctx.fill(); ctx.fillStyle = LINES[G.line].c; ctx.fillRect(x - w / 2, y + 17, w, 6); ctx.fillStyle = '#20222c'; ctx.fillText(s, x, y + 5); }
+function hint() { const mob = matchMedia('(pointer: coarse)').matches, s = mob ? '화면을 밀거나 화살표를 누르면 출발' : '방향키를 누르면 출발해요', y = B.y + B.s * .72; ctx.font = `${mob ? 20 : 25}px "Do Hyeon", sans-serif`; const w = ctx.measureText(s).width + 36, x = B.x + B.s / 2; ctx.fillStyle = '#f4f1e8'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - 23, w, 44, 5); ctx.fill(); ctx.fillStyle = LINES[G.line].c; ctx.fillRect(x - w / 2, y + 17, w, 6); ctx.fillStyle = '#20222c'; ctx.fillText(s, x, y + 5); }
 function stop(g, L) { g.save(); g.translate(.32, 0); g.fillStyle = '#d9d5ca'; g.fillRect(-.025, -.3, .05, .62); g.fillStyle = '#fbf8ef'; g.beginPath(); g.roundRect(-.13, -.5, .26, .22, .04); g.fill(); g.fillStyle = L.c; g.fillRect(-.13, -.35, .26, .06); g.restore(); }
 function tongue(g, a) { const f = food || gold; if (!f || G.dead) return; const k = Math.max(0, Math.sin(G.t * 5)) * .34; if (k < .05) return; g.save(); g.rotate(a); g.strokeStyle = '#e4574a'; g.lineWidth = .07; g.lineCap = 'round'; g.beginPath(); g.moveTo(.45, 0); g.lineTo(.5 + k, 0); g.lineTo(.62 + k, -.09); g.moveTo(.5 + k, 0); g.lineTo(.62 + k, .09); g.stroke(); g.restore(); }
 function depot(g, L) { const [x, y] = L.depot; g.save(); g.translate(x, y); g.fillStyle = '#4c4f63'; g.fillRect(-.04, -.1, 1.08, 1.12); g.fillStyle = G.gate ? '#fff0c0' : '#272a3d'; g.beginPath(); g.roundRect(.1, .12, .8, .82, [.3, .3, 0, 0]); g.fill(); if (!G.gate) { g.strokeStyle = '#6d718a'; g.lineWidth = .05; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(.1, .32 + i * .17); g.lineTo(.9, .32 + i * .17); g.stroke(); } } g.fillStyle = L.c; g.fillRect(-.04, -.18, 1.08, .16); g.restore(); }
@@ -177,7 +178,7 @@ function hud() {
 function card(tag, title, body, acts) { $('#c-tag').textContent = tag; $('#c-title').textContent = title; $('#c-body').textContent = body; const box = $('#c-acts'); box.replaceChildren(); acts.forEach(([t, fn, go]) => { const b = document.createElement('button'); b.className = 'k-btn' + (go ? ' k-btn--go' : ''); b.textContent = t; b.onclick = fn; box.append(b); }); $('#card').hidden = false; box.firstChild.focus({ preventScroll: true }); }
 function hideCard() { $('#card').hidden = true; }
 function openSheet() {
-  const box = $('#lines'); box.replaceChildren(); LINES.forEach((L, i) => { const b = document.createElement('button'); b.style.setProperty('--c', L.c); b.disabled = i >= opt.open; b.innerHTML = `<i>${L.need ? i + 1 : '순'}</i><span>${L.name}</span><small>${i >= opt.open ? '앞 노선을 마치면 열립니다' : L.need ? `손님 ${L.need}명` : '끝없이 달리기'}</small>`; b.onclick = () => { closeSheet(); startLine(i); }; box.append(b); });
+  const box = $('#lines'); box.replaceChildren(); LINES.forEach((L, i) => { const b = document.createElement('button'); b.style.setProperty('--c', L.c); b.disabled = i >= opt.open; b.innerHTML = `<i>${L.need ? i + 1 : '순'}</i><span>${L.name}</span><small>${i >= opt.open ? '앞 노선을 마치면 열려요' : L.need ? `손님 ${L.need}명` : '끝없이 달리기'}</small>`; b.onclick = () => { closeSheet(); startLine(i); }; box.append(b); });
   const mk = (el, items, cur, fn) => { el.replaceChildren(); items.forEach((t, i) => { const b = document.createElement('button'); b.className = 'k-btn' + (cur() === i ? ' is-on' : ''); b.textContent = t; b.onclick = () => { fn(i); openSheet(); }; el.append(b); }); };
   mk($('#speeds'), SPEEDS.map((s) => s[0]), () => opt.speed, (i) => { opt.speed = i; localStorage.setItem('wl_snake_speed', i); });
   mk($('#walls'), ['막혀 있음', '반대편으로 통과'], () => opt.wrap, (i) => { opt.wrap = i; localStorage.setItem('wl_snake_wrap', i); if (G.mode === 'run') startLine(G.line); else repaint(); });

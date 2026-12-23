@@ -62,7 +62,7 @@ function card(title, body, acts, cloth) {
   const c = $('#c-cloth'); c.hidden = !cloth; if (cloth) { const s = Math.min(230, vh * .28) / Math.max(cloth.width, cloth.height); c.width = cloth.width; c.height = cloth.height; c.style.width = cloth.width * s + 'px'; c.getContext('2d').drawImage(cloth, 0, 0); }
   $('#card').hidden = false;
 }
-const HELP = () => matchMedia('(pointer: coarse)').matches ? '판을 끌면 옮기고, 두드리면 돌고,\n아래로 튕기면 바로 놓아요. 위로 튕기면 맡겨 둡니다.' : '← → 옮기기, ↑ 또는 X 돌리기, Z 반대로 돌리기\n↓ 살살 내리기, 스페이스 바로 놓기, C 맡기기';
+const HELP = () => matchMedia('(pointer: coarse)').matches ? '판을 끌면 옮기고, 두드리면 돌고,\n아래로 튕기면 바로 놓아요. 위로 튕기면 맡겨 둬요.' : '← → 옮기기, ↑ 또는 X 돌리기, Z 반대로 돌리기\n↓ 살살 내리기, 스페이스 바로 놓기, C 맡기기';
 const starts = (a = '이어 짓기', go = kind) => [[a, () => start('endless'), go === 'endless'], ['마흔 줄 빨리 잇기', () => start('sprint'), go === 'sprint']];
 const intro = () => card('한 조각씩 이어 볼까요?', HELP(), starts());
 function pause() {
@@ -84,7 +84,7 @@ function hud(all) {
   $('#score').textContent = kind === 'sprint' && mode !== 'demo' ? mmss(time) : ko(G.score); $('#lines').textContent = kind === 'sprint' && mode !== 'demo' ? `${Math.min(GOAL, G.lines)}/${GOAL}` : G.lines; $('#level').textContent = G.level;
   if (!all) return; $('#score').previousElementSibling.textContent = kind === 'sprint' && mode !== 'demo' ? '시간' : '점수';
   $('#l-best').textContent = kind === 'sprint' ? '가장 빠른 때' : '최고'; $('#best').textContent = kind === 'sprint' ? (saved.sprint ? mmss(saved.sprint) : '-') : ko(saved.score);
-  $('#cloth-lbl').textContent = G.rows.length ? `지금까지 ${G.rows.length}줄` : '이은 줄이 여기 걸립니다';
+  $('#cloth-lbl').textContent = G.rows.length ? `지금까지 ${G.rows.length}줄` : '이은 줄이 여기 걸려요';
 }
 const say = (s, y) => { notes.push({ s, y, t: 0 }); $('#live').textContent = s; };
 
@@ -101,7 +101,7 @@ function events() {
     else if (e.t === 'clear') {
       clearT = 0; needle = { rows: e.rows, d: reduced() ? .16 : .34 + e.n * .03 }; if (!quiet) { sfx.sew(e.n); haptic(e.n === 4 ? [15, 30, 40] : 16); }
       const w = e.empty ? '깨끗이 다 이었어요' : e.tspin ? '돌려 끼우기' : e.n === 4 ? '네 줄 한꺼번에' : e.n === 3 ? '세 줄' : ''; if (!quiet && (w || e.combo > 1)) say(`${w}${w && e.combo > 1 ? ', ' : ''}${e.combo > 1 ? `${e.combo}번 잇달아` : ''}  +${ko(e.pts)}`, cy(e.rows[0]));
-    } else if (e.t === 'spin') say('돌려 끼우기', cy(12)); else if (e.t === 'level') { if (!quiet) say(`조금 빨라집니다 ${G.level}`, cy(9)); }
+    } else if (e.t === 'spin') say('돌려 끼우기', cy(12)); else if (e.t === 'level') { if (!quiet) say(`조금 빨라져요 ${G.level}`, cy(9)); }
     else if (e.t === 'over') { if (quiet) demo(); else if (mode === 'play') finish(false); return; }
     if (e.t === 'lock' || e.t === 'clear') hud(true);
   }

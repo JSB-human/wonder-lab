@@ -13,12 +13,12 @@ const STAGES = [
   { name: '종이 용', boss: true, map: ['', '', '', '', '', '', '', '', '#...??...#'] }
 ];
 const POWERS = {
-  multi: { name: '공 셋', c: INK.y, say: '공이 셋으로 늘어납니다' },
-  wide: { name: '긴 막대', c: INK.g, t: 14, say: '막대가 길어집니다' },
-  plane: { name: '종이비행기', c: INK.b, t: 8, say: '비행기를 연달아 날립니다' },
-  pierce: { name: '송곳', c: INK.p, t: 7, say: '공이 벽돌을 뚫고 지나갑니다' },
-  slow: { name: '느린 바람', c: INK.t, t: 10, say: '공이 느려집니다' },
-  life: { name: '여분의 공', c: INK.r, say: '목숨이 하나 늘어납니다' }
+  multi: { name: '공 셋', c: INK.y, say: '공이 셋으로 늘어나요' },
+  wide: { name: '긴 막대', c: INK.g, t: 14, say: '막대가 길어져요' },
+  plane: { name: '종이비행기', c: INK.b, t: 8, say: '비행기를 연달아 날려요' },
+  pierce: { name: '송곳', c: INK.p, t: 7, say: '공이 벽돌을 뚫고 지나가요' },
+  slow: { name: '느린 바람', c: INK.t, t: 10, say: '공이 느려져요' },
+  life: { name: '여분의 공', c: INK.r, say: '목숨이 하나 늘어나요' }
 };
 const W = 480, MAXL = 5;
 const cv = $('#cv'), ctx = cv.getContext('2d');
@@ -190,7 +190,7 @@ function killBoss() {
   const B = boss; B.dead = true; G.mode = 'win'; G.clearT = 0; G.slow = reduced() ? 1 : .3; G.slowT = 1; planes = []; drops = []; B.flames = []; for (const k in G.timers) delete G.timers[k];
   [B, ...B.segs].forEach((g, i) => setTimeout(() => { g.gone = true; G.shake = .8; sfx.boom(g.x); confetti(g.x, g.y, [INK.r, INK.o, INK.y, INK.g, INK.b, '#fff6e2'], 34, 1.6); }, 260 + i * 120));
   score(5000, W / 2, H * .45, '종이 용을 접었어요  +5,000');
-  setTimeout(() => { if (G.mode !== 'win') return; sfx.win(); card('마지막 쪽', '그림책을 다 넘겼어요', `${G.score.toLocaleString('ko-KR')}점. 처음부터 다시 넘기면 공이 조금 더 빨라집니다. 점수와 남은 공은 이어집니다.`, [['이어서 한 바퀴 더', () => { hideCard(); nextPage(); }, 1], ['점수 공유', shareIt]]); }, 2600);
+  setTimeout(() => { if (G.mode !== 'win') return; sfx.win(); card('마지막 쪽', '그림책을 다 넘겼어요', `${G.score.toLocaleString('ko-KR')}점. 처음부터 다시 넘기면 공이 조금 더 빨라져요. 점수와 남은 공은 이어져요.`, [['이어서 한 바퀴 더', () => { hideCard(); nextPage(); }, 1], ['점수 공유', shareIt]]); }, 2600);
 }
 
 /* ---------- 한 걸음 ---------- */
@@ -224,7 +224,7 @@ function step(h) {
     if (G.timers.plane && (G.planeT = (G.planeT || 0) - dt) <= 0) { G.planeT = .34; G.planeSide = -(G.planeSide || 1); planes.push({ x: pad.x + G.planeSide * (pad.w / 2 - 12), y: pad.y - 14, t: 0 }); audio.noise({ dur: .12, gain: .09, freq: 2200, slideTo: 4200, pan: pan(pad.x) }); }
     if (G.quiet > 8 && !boss && !G.timers.plane) { // 마지막 몇 장이 안 맞으면 비행기가 알아서 돕는다
       const l = bricks.filter((b) => !b.dead && b.type !== 'f').length;
-      if (l < 4) { G.quiet = 0; G.timers.plane = 1.6; pops.push({ x: clamp(pad.x, 90, W - 90), y: pad.y - 40, t: 0, s: '비행기가 도와줍니다', big: true }); sfx.power(); }
+      if (l < 4) { G.quiet = 0; G.timers.plane = 1.6; pops.push({ x: clamp(pad.x, 90, W - 90), y: pad.y - 40, t: 0, s: '비행기가 도와줘요', big: true }); sfx.power(); }
       else if (G.quiet > 14) { G.quiet = 0; drop(clamp(pad.x, 40, W - 40), H * .4, 'plane'); }
     }
     if (!balls.length) loseBall();
@@ -396,7 +396,7 @@ function openSheet() {
   $('#sheet').hidden = false; $('#b-close').focus({ preventScroll: true });
 }
 function closeSheet() { $('#sheet').hidden = true; G.paused = false; }
-const LEG = [['2', 'n', '테이프로 붙인 두 겹. 두 번 맞혀야 합니다.'], ['x', 'r', '폭죽. 둘레의 벽돌까지 함께 터집니다.'], ['q', 'k', '선물. 도움 쪽지가 꼭 나옵니다.'], ['f', 'w', '은박. 폭죽으로만 찢어지고, 남아 있어도 됩니다.']];
+const LEG = [['2', 'n', '테이프로 붙인 두 겹. 두 번 맞혀야 해요.'], ['x', 'r', '폭죽. 둘레의 벽돌까지 함께 터져요.'], ['q', 'k', '선물. 도움 쪽지가 꼭 나와요.'], ['f', 'w', '은박. 폭죽으로만 찢어지고, 남아 있어도 돼요.']];
 for (const [t, c, s] of LEG) { const li = document.createElement('li'), k = sheet(110, 66), x = k.getContext('2d'); x.drawImage(brick(c, t, 1), 0, 0, 110, 66); li.append(k, s); $('#legend').append(li); }
 for (const k in POWERS) { const li = document.createElement('li'), c = sheet(110, 66), x = c.getContext('2d'); x.translate(55, 33); x.scale(2.2, 2.2); drawTag(x, k); li.append(c, `${POWERS[k].name}. ${POWERS[k].say}.`); $('#legend').append(li); }
 

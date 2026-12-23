@@ -2,6 +2,7 @@ import * as THREE from '../lib/three.js';
 import { $, clamp, lerp, damp, loop, fitCanvas, audio, reduced, haptic } from '../lib/kit.js';
 import { Impact, PLACES, RINGS, PRESETS, sig, sci, koBig, fmtTNT, fmtLen, fmtYears, matName, haversineKm, placeName, KM_LAT, kmLon } from './model.js';
 import * as D from './scene.js';
+const ye = (w) => { const s = String(w), c = s.charCodeAt(s.length - 1), k = c - 44032; return s + ((k >= 0 && k < 11172 ? k % 28 : '013678lmnr'.includes(s.at(-1).toLowerCase())) ? '이에요' : '예요'); }; // 받침에 맞춰 이에요/예요
 
 const V3 = THREE.Vector3, cv = $('#cv'), IDS = Object.keys(RINGS);
 const INK = { crater: '#4a3a2c', fireball: '#d79a12', clothes: '#d9601a', burn3: '#c03a1c', burn2: '#e0854a', p273: '#8f1414', p42: '#cf2f4a', p27: '#8a3fa0', trees: '#2f8a48', p7: '#2461a8', quake: '#8a7200' };
@@ -23,27 +24,27 @@ const ringR = (id) => res.rings.find((x) => x.id === id)?.r || 0;
 function verdict() {
   const { en, crater: cr } = res, blastE = en.crater ? en.Ei : en.Eair, glass = ringR('p7'), wood = ringR('p27'); let title, text;
   if (en.airburst) {
-    title = `고도 ${sig(en.zb / 1000, 2)} km 상공에서 터집니다`;
-    if (glass > 0) text = `${fmtTNT(blastE)}의 폭발이 하늘에서 일어나 분화구는 생기지 않지만, 유리창은 반경 ${fmtLen(glass)}까지 깨집니다.` + (wood > 0 ? ` 반경 ${fmtLen(wood)} 안의 목조 건물은 거의 무너집니다.` : '');
-    else if (blastE > .05 * Impact.MT) text = `${fmtTNT(blastE)}가 높은 하늘에서 풀립니다. 이 모델로는 지상 과압이 유리창 기준(6.9 kPa)에 못 미치지만, 비슷한 규모였던 첼랴빈스크(약 500 kt, 고도 약 30 km)에서는 실제로 넓은 지역 유리창이 깨졌습니다. 이렇게 높은 폭발에서는 이 식이 피해를 작게 냅니다.`;
-    else text = '하늘을 가르는 아주 밝은 불덩이(화구)로 보이고, 땅에는 큰 피해가 없습니다. 작은 운석 조각이 떨어질 수 있습니다.';
+    title = `고도 ${sig(en.zb / 1000, 2)} km 상공에서 터져요`;
+    if (glass > 0) text = `${fmtTNT(blastE)}의 폭발이 하늘에서 일어나 분화구는 생기지 않지만, 유리창은 반경 ${fmtLen(glass)}까지 깨져요.` + (wood > 0 ? ` 반경 ${fmtLen(wood)} 안의 목조 건물은 거의 무너져요.` : '');
+    else if (blastE > .05 * Impact.MT) text = `${fmtTNT(blastE)}가 높은 하늘에서 풀려요. 이 모델로는 지상 과압이 유리창 기준(6.9 kPa)에 못 미치지만, 비슷한 규모였던 첼랴빈스크(약 500 kt, 고도 약 30 km)에서는 실제로 넓은 지역 유리창이 깨졌어요. 이렇게 높은 폭발에서는 이 식이 피해를 작게 내요.`;
+    else text = '하늘을 가르는 아주 밝은 불덩이(화구)로 보이고, 땅에는 큰 피해가 없어요. 작은 운석 조각이 떨어질 수 있어요.';
   } else {
-    title = `${state.L0 >= 1000 ? '대기를 뚫고 ' : ''}지름 ${fmtLen(cr.Dfr)} 분화구가 생깁니다`; const parts = [], b3 = ringR('burn3');
-    if (res.field) parts.push('부서진 조각 무리가 넓게 흩어져 떨어져, 분화구 하나 대신 여러 개가 생길 수 있습니다.');
-    if (b3 > 0 && glass > 0) parts.push(`열복사만으로 반경 ${fmtLen(b3)} 안에서 3도 화상을 입고, 유리창은 반경 ${fmtLen(glass)}까지 깨집니다.`); else if (b3 > 0) parts.push(`열복사만으로 반경 ${fmtLen(b3)} 안에서 3도 화상을 입습니다.`); else if (glass > 0) parts.push(`유리창은 반경 ${fmtLen(glass)}까지 깨집니다.`);
-    if (res.M >= 5) parts.push(`땅은 규모 ${res.M.toFixed(1)} 지진처럼 흔들립니다.`); if (!parts.length) parts.push('분화구 바로 주변을 빼면 큰 피해는 없습니다.');
-    text = parts.join(' '); if (res.Mt >= 1e5) text += ' 먼지와 기후 변화 같은 전 지구적 영향은 이 계산에 들어 있지 않습니다.';
+    title = `${state.L0 >= 1000 ? '대기를 뚫고 ' : ''}지름 ${fmtLen(cr.Dfr)} 분화구가 생겨요`; const parts = [], b3 = ringR('burn3');
+    if (res.field) parts.push('부서진 조각 무리가 넓게 흩어져 떨어져, 분화구 하나 대신 여러 개가 생길 수 있어요.');
+    if (b3 > 0 && glass > 0) parts.push(`열복사만으로 반경 ${fmtLen(b3)} 안에서 3도 화상을 입고, 유리창은 반경 ${fmtLen(glass)}까지 깨져요.`); else if (b3 > 0) parts.push(`열복사만으로 반경 ${fmtLen(b3)} 안에서 3도 화상을 입어요.`); else if (glass > 0) parts.push(`유리창은 반경 ${fmtLen(glass)}까지 깨져요.`);
+    if (res.M >= 5) parts.push(`땅은 규모 ${res.M.toFixed(1)} 지진처럼 흔들려요.`); if (!parts.length) parts.push('분화구 바로 주변을 빼면 큰 피해는 없어요.');
+    text = parts.join(' '); if (res.Mt >= 1e5) text += ' 먼지와 기후 변화 같은 전 지구적 영향은 이 계산에 들어 있지 않아요.';
   }
   return { title, text };
 }
 function renderSheet() {
   const { en, crater: cr } = res, hiro = res.E0 / (15 * Impact.KT), rows = [];
   rows.push(['충돌 에너지', fmtTNT(res.E0), `${sci(res.E0)} J · 히로시마 원폭(약 15 kt)의 ${hiro >= 1 ? koBig(hiro) + '배' : sig(hiro * 100, 2) + '%'}`]);
-  rows.push(['대기권 통과', ...(en.skipped ? ['거의 그대로 통과', '지름 1 km 이상은 대기가 거의 막지 못합니다'] : en.airburst ? [`고도 ${sig(en.zb / 1000, 2)} km 폭발`, `${sig(en.zStar / 1000, 2)} km에서 부서지기 시작 · 에너지 ${Math.round(en.Eair / en.E0 * 100)}%를 공중에서 방출`] : en.breakup ? ['조각 무리로 충돌', `${sig(en.zStar / 1000, 2)} km에서 부서짐 · 땅에 닿는 속도 ${sig(en.vi / 1000, 2)} km/s`] : ['부서지지 않고 충돌', `땅에 닿는 속도 ${sig(en.vi / 1000, 2)} km/s (대기에서 ${Math.round(en.Eair / en.E0 * 100)}% 손실)`])]);
-  rows.push(['분화구', ...(cr ? [`지름 ${fmtLen(cr.Dfr)}`, `${cr.complex ? '복합 분화구' : '단순 분화구'} · 깊이 ${fmtLen(cr.dfr)}${res.field ? ' · 조각이 흩어져 여러 개로 생길 수 있음' : ''}`] : ['없음', '공중에서 터져 분화구가 생기지 않습니다'])]);
-  rows.push(['지진 규모 환산', ...(cr ? [`규모 ${res.M.toFixed(1)}`, '지진파 효율 10⁻⁴ 가정 (Gutenberg–Richter 관계)'] : ['–', '땅을 직접 때리지 않아 계산하지 않습니다'])]);
+  rows.push(['대기권 통과', ...(en.skipped ? ['거의 그대로 통과', '지름 1 km 이상은 대기가 거의 막지 못해요'] : en.airburst ? [`고도 ${sig(en.zb / 1000, 2)} km 폭발`, `${sig(en.zStar / 1000, 2)} km에서 부서지기 시작 · 에너지 ${Math.round(en.Eair / en.E0 * 100)}%를 공중에서 방출`] : en.breakup ? ['조각 무리로 충돌', `${sig(en.zStar / 1000, 2)} km에서 부서짐 · 땅에 닿는 속도 ${sig(en.vi / 1000, 2)} km/s`] : ['부서지지 않고 충돌', `땅에 닿는 속도 ${sig(en.vi / 1000, 2)} km/s (대기에서 ${Math.round(en.Eair / en.E0 * 100)}% 손실)`])]);
+  rows.push(['분화구', ...(cr ? [`지름 ${fmtLen(cr.Dfr)}`, `${cr.complex ? '복합 분화구' : '단순 분화구'} · 깊이 ${fmtLen(cr.dfr)}${res.field ? ' · 조각이 흩어져 여러 개로 생길 수 있음' : ''}`] : ['없음', '공중에서 터져 분화구가 생기지 않아요'])]);
+  rows.push(['지진 규모 환산', ...(cr ? [`규모 ${res.M.toFixed(1)}`, '지진파 효율 10⁻⁴ 가정 (Gutenberg–Richter 관계)'] : ['–', '땅을 직접 때리지 않아 계산하지 않아요'])]);
   rows.push(['이만한 충돌은', fmtYears(res.rec), '지구 어딘가에 평균 한 번 (에너지 기준)']);
-  rows.push(['불덩이(파이어볼) 반지름', ...(res.Rf ? [fmtLen(res.Rf), '열복사가 가장 셀 때의 크기 (식 32)'] : ['–', en.crater ? '충돌 속도 15 km/s 미만: 증기 불덩이가 거의 없음' : '공중폭발의 열복사는 이 모델에서 계산하지 않습니다'])]);
+  rows.push(['불덩이(파이어볼) 반지름', ...(res.Rf ? [fmtLen(res.Rf), '열복사가 가장 셀 때의 크기 (식 32)'] : ['–', en.crater ? '충돌 속도 15 km/s 미만: 증기 불덩이가 거의 없음' : '공중폭발의 열복사는 이 모델에서 계산하지 않아요'])]);
   $('#stats').innerHTML = rows.map(([k, v, s]) => `<div><dt>${k}</dt><dd>${v}<small>${s}</small></dd></div>`).join('');
   $('#gz-name').textContent = `떨어지는 곳: ${placeName(state.gz)}`; $('#cond').textContent = `지름 ${fmtLen(state.L0)} · 밀도 ${state.rho.toLocaleString('ko-KR')} kg/m³ · 초속 ${sig(state.v, 4)} km · ${sig(state.angle, 3)}° (지면 기준)`;
   $('#preset-note').textContent = PRESETS.find((x) => x.id === state.preset)?.note || '';
@@ -56,7 +57,7 @@ function renderSheet() {
   $('#alt').innerHTML = h;
   const list = IDS.filter((id) => res.rings.some((x) => x.id === id)).map((id) => ({ id, r: ringR(id) })).sort((a, b) => a.r - b.r), live = list.filter((x) => x.r > 0), got = new Map(live.map((x) => [x.id, []]));
   for (const p of PLACES) { const d = haversineKm(state.gz, p) * 1000, hit = live.find((x) => d <= x.r); if (hit) got.get(hit.id).push(p.name); }
-  $('#rings').innerHTML = list.map((x) => { const R = RINGS[x.id], n = got.get(x.id) || [], t = x.r >= 1e7 ? '이 거리에서는 지구 곡률 때문에 식이 맞지 않습니다 (논문: 1만 Mt 이상은 2–5배 과대평가 가능)' : x.r > 0 ? n.join(', ') || '표시한 장소 중 여기에 처음 드는 곳 없음' : '이 피해 기준에 닿는 곳 없음'; return `<li class="${x.r > 0 ? '' : 'none'}" style="--c:${INK[x.id]}"><i></i><b>${R.name}<small>${R.desc}</small></b><strong class="k-num">${x.r > 0 ? '반경 ' + fmtLen(x.r) : '–'}</strong><p>${t}</p></li>`; }).join('');
+  $('#rings').innerHTML = list.map((x) => { const R = RINGS[x.id], n = got.get(x.id) || [], t = x.r >= 1e7 ? '이 거리에서는 지구 곡률 때문에 식이 맞지 않아요 (논문: 1만 Mt 이상은 2–5배 과대평가 가능)' : x.r > 0 ? n.join(', ') || '표시한 장소 중 여기에 처음 드는 곳 없음' : '이 피해 기준에 닿는 곳 없음'; return `<li class="${x.r > 0 ? '' : 'none'}" style="--c:${INK[x.id]}"><i></i><b>${R.name}<small>${R.desc}</small></b><strong class="k-num">${x.r > 0 ? '반경 ' + fmtLen(x.r) : '–'}</strong><p>${t}</p></li>`; }).join('');
 }
 const showBest = () => { const b = window.WonderLab?.load?.()[window.WonderLab.slug || 'asteroid']?.best; $('#best').textContent = b?.mt ? `내가 떨어뜨린 가장 큰 에너지: ${fmtTNT(b.mt * Impact.MT)}` : ''; };
 
@@ -126,24 +127,24 @@ function stage() {
   function launchIt() {
     place(); const E = res.en.airburst ? res.en.Eair : res.en.Ei, zb = res.en.airburst ? res.en.zb / 1000 : 0, A = arrival(E), rmax = Math.max(1, ...res.rings.filter((x) => !/burn|clothes|quake|crater|fireball/.test(x.id)).map((x) => Math.min(x.r / 1000, 1800))), de = Math.hypot(ev.x - gz.x, ev.z - gz.z), tEar = A.time(Math.hypot(de, zb)), end = Math.max(A.time(Math.hypot(rmax, zb)) * 1.04, A.time(Math.hypot(Math.min(22, 30), zb)), tEar < A.time(Math.hypot(rmax, zb)) * 4 ? tEar * 1.08 : 0, 6);
     run = { E, zb, A, de, tEar, tQ: res.M ? de / 5 : 0, end, N: Math.max(1, end / (reduced() ? 5 : 11)), t: -2.6, w: 0, real: false, big: clamp(Math.log10(E / Impact.MT + 1e-6) / 4 + .55, .12, 2), heard: false, felt: false, lit: false };
-    onT.fill(0); down = 1; C.user = 0; setMode('run'); frameAll(); $('#say').textContent = '돌이 대기를 가르고 내려옵니다.'; $('#clk').textContent = '떨어지는 중'; $('#rate').textContent = '실제 빠르기'; $('#b-real').setAttribute('aria-pressed', 'false'); haptic(12);
+    onT.fill(0); down = 1; C.user = 0; setMode('run'); frameAll(); $('#say').textContent = '돌이 대기를 가르고 내려와요.'; $('#clk').textContent = '떨어지는 중'; $('#rate').textContent = '실제 빠르기'; $('#b-real').setAttribute('aria-pressed', 'false'); haptic(12);
     if (audio.ctx) { audio.noise({ dur: 2.5, gain: .02, freq: 300, slideTo: 1400, q: .6, send: .3 }); }
   }
   function flash() {
-    run.lit = true; if (!reduced()) shake = 0; haptic(30); const s = $('#say'); s.textContent = `섬광이 먼저 보입니다. 깃발이 선 곳까지 소리가 오려면 ${fmtT(run.tEar)}가 걸립니다.`;
+    run.lit = true; if (!reduced()) shake = 0; haptic(30); const s = $('#say'); s.textContent = `섬광이 먼저 보여요. 깃발이 선 곳까지 소리가 오려면 ${fmtT(run.tEar)}가 걸려요.`;
     IDS.forEach((id, i) => { if (/burn|clothes|fireball|crater/.test(id)) onT[i] = 1; });
   }
-  const at = () => { const d = run.de * 1000, cr = res.crater; if (cr && d < cr.Dfr / 2) return '깃발이 선 곳은 분화구 안입니다.'; const p = run.zb ? Impact.overpressure(run.E, d, res.en.zb) : Impact.overpressure(run.E, d, 0); return p >= 273000 ? '철골 고층 건물도 버티기 어려운 세기입니다.' : p >= 42600 ? '여러 층 건물이 무너지는 세기입니다.' : p >= 26800 ? '목조 건물이 무너지는 세기입니다.' : p >= 6900 ? '유리창이 깨지는 세기입니다.' : '이 식으로는 유리창 기준(6.9 kPa)에 못 미치는 세기입니다.'; };
+  const at = () => { const d = run.de * 1000, cr = res.crater; if (cr && d < cr.Dfr / 2) return '깃발이 선 곳은 분화구 안이에요.'; const p = run.zb ? Impact.overpressure(run.E, d, res.en.zb) : Impact.overpressure(run.E, d, 0); return p >= 273000 ? '철골 고층 건물도 버티기 어려운 세기예요.' : p >= 42600 ? '여러 층 건물이 무너지는 세기예요.' : p >= 26800 ? '목조 건물이 무너지는 세기예요.' : p >= 6900 ? '유리창이 깨지는 세기예요.' : '이 식으로는 유리창 기준(6.9 kPa)에 못 미치는 세기예요.'; };
   function boom() {
     run.heard = true; const p = Impact.overpressure(run.E, run.de * 1000, run.zb ? res.en.zb : 0), g = clamp(.16 + Math.log10(p / 200 + 1) * .16, .12, .6); if (!reduced()) shake = Math.max(shake, clamp(g * .8, .1, .5)); haptic(60);
     audio.tone({ freq: 74, slideTo: 24, dur: 2.6, gain: g, attack: .006, send: .5 }); audio.noise({ dur: 1.5, gain: g * .9, band: 'lowpass', freq: 900, slideTo: 60, q: .4, send: .9 }); audio.noise({ at: audio.now + .08, dur: 4.6, gain: g * .5, band: 'lowpass', freq: 190, slideTo: 40, q: .5, send: .6 });
     if (p >= 6900) for (let i = 0; i < 16; i++) audio.noise({ at: audio.now + .1 + Math.random() * 1.1, dur: .05 + Math.random() * .16, gain: .05, freq: 3200 + Math.random() * 5200, q: 9, send: .4, pan: Math.random() * 1.6 - .8 });
-    $('#say').textContent = `지금 깃발이 선 곳에 충격파가 닿았습니다. ${at()}`;
+    $('#say').textContent = `지금 깃발이 선 곳에 충격파가 닿았어요. ${at()}`;
   }
-  const quakeFeel = () => { run.felt = true; const m = Impact.effMagnitude(res.M, run.de); if (m < 3.5) return; if (!reduced()) shake = Math.max(shake, clamp((m - 3) * .07, .05, .3)); audio.noise({ dur: 2.4, gain: clamp((m - 3) * .06, .04, .24), band: 'lowpass', freq: 70, q: 1.2, send: .3 }); if (!run.heard) $('#say').textContent = `소리보다 땅의 떨림이 먼저 닿았습니다. 이 자리의 체감 규모는 ${m.toFixed(1)}입니다.`; };
+  const quakeFeel = () => { run.felt = true; const m = Impact.effMagnitude(res.M, run.de); if (m < 3.5) return; if (!reduced()) shake = Math.max(shake, clamp((m - 3) * .07, .05, .3)); audio.noise({ dur: 2.4, gain: clamp((m - 3) * .06, .04, .24), band: 'lowpass', freq: 70, q: 1.2, send: .3 }); if (!run.heard) $('#say').textContent = `소리보다 땅의 떨림이 먼저 닿았어요. 이 자리의 체감 규모는 ${ye(m.toFixed(1))}.`; };
   function finish() {
     if (!run) return; run.t = run.end; IDS.forEach((id, i) => { onT[i] = ringR(id) > 0 ? 1 : 0; }); setMode('done'); const v = verdict(); $('#v-title').textContent = v.title; $('#v-text').textContent = v.text; const d = run.de; $('#v-ear').hidden = false;
-    $('#v-ear').textContent = `${placeName(ear)}(충돌 지점에서 ${sig(d, 2)} km)의 깃발에는 빛이 곧바로, 소리는 약 ${fmtT(run.tEar)} 뒤에 닿습니다. ${at()}`; layout();
+    $('#v-ear').textContent = `${placeName(ear)}(충돌 지점에서 ${sig(d, 2)} km)의 깃발에는 빛이 곧바로, 소리는 약 ${fmtT(run.tEar)} 뒤에 닿아요. ${at()}`; layout();
   }
   $('#b-skip').onclick = () => { if (!run) return; if (run.t < 0) { run.t = 0; } if (!run.lit) flash(); if (!run.heard) boom(); run.t = run.end; finish(); };
   $('#b-real').onclick = (e) => { if (!run) return; run.real = !run.real; e.currentTarget.setAttribute('aria-pressed', String(run.real)); };

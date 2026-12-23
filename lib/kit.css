@@ -47,3 +47,5 @@ input[type="range"] { width: 100%; height: 32px; accent-color: var(--k-accent); 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+/* 좁은 화면: 안내 글의 마지막 줄에 낱말 하나만 남지 않게 줄 길이를 고르게 나눈다 */
+@media (max-width: 760px) { :where(.k-stage p, [aria-live], .k-stage h2) { text-wrap: balance; text-wrap: pretty; } }

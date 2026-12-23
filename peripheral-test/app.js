@@ -35,7 +35,7 @@ function finish() {
   S.phase = 'res'; const r = tally(S.log), cm = mob ? 30 : 55, ex = angle(P[0].x - cx0, cm), ey = angle(cy0 - P[6].y, cm); sfx.horn(); WL?.record({ seen: r.seen }, (p, n) => !(p.seen >= n.seen)); S.sum = r; screen('res'); layout();
   $('#r-t').textContent = `불빛 ${r.total}번 중 ${r.seen}번을 알아챘어요`;
   const gap = r.near[0] / r.near[1] - r.far[0] / r.far[1]; $('#r-p').textContent = `가까운 배는 ${r.near[1]}번 중 ${r.near[0]}번, 먼 배는 ${r.far[1]}번 중 ${r.far[0]}번이에요. ${gap > .08 ? '가운데에서 멀수록 흐린 불빛을 놓치기 쉬워요.' : '이번엔 멀리 있는 배도 고르게 알아챘네요.'}${r.empty ? ` 아무도 답하지 않았을 때 ${r.empty}번 배를 짚었어요.` : ''}`;
-  $('#r-f').textContent = `배 옆의 점 세 개는 초저녁, 한밤, 안개 낀 밤 순서예요. 화면에서 ${cm}cm쯤 떨어졌다면 맨 옆의 배는 가운데에서 약 ${Math.round(ex)}도, 맨 위의 배는 약 ${Math.round(ey)}도입니다. 화면 밝기에 따라 달라지는 놀이이고 시야 검사가 아니에요.`; $('#b-again').focus({ preventScroll: true });
+  $('#r-f').textContent = `배 옆의 점 세 개는 초저녁, 한밤, 안개 낀 밤 순서예요. 화면에서 ${cm}cm쯤 떨어졌다면 맨 옆의 배는 가운데에서 약 ${Math.round(ex)}도, 맨 위의 배는 약 ${Math.round(ey)}도예요. 화면 밝기에 따라 달라지는 놀이이고 시야 검사가 아니에요.`; $('#b-again').focus({ preventScroll: true });
 }
 function idle() { S.phase = 'idle'; S.reveal = null; S.lit = null; S.bl = null; screen('idle'); layout(); }
 
@@ -44,7 +44,7 @@ const side = () => (mob ? 5.398 : 8.56); // 카드 크기 ISO/IEC 7810 ID-1: 85.
 const TILT = 1.5, FAR = 20; // 맹점은 시선에서 귀 쪽으로 약 15도, 수평보다 살짝 아래
 const usable = () => W - (mob ? 26 : 90) - (mob ? 14 : 60);
 const dist = () => Math.min(50, Math.floor(usable() / pxcm() / Math.tan(FAR * RAD)));
-function blindText() { const d = dist(); $('#bl-p').textContent = `눈 안쪽에서 시신경이 빠져나가는 자리에는 빛을 느끼는 세포가 없어요. 한쪽 눈을 감고 등대만 보고 있으면, 지나가던 배가 그 자리에서 사라집니다. 화면에서 약 ${d}cm 떨어져 주세요. 다른 눈이 메워 주고 뇌가 채워 넣어서 평소엔 모르고 지내요.${d < 20 && W < H ? ' 화면을 가로로 눕히면 더 멀리서 볼 수 있어요.' : ''}`; const c = $('#card'); c.max = Math.min(620, W - 60); c.min = Math.round(20 * side()); c.value = Math.round(pxcm() * side()); $('#cal label').textContent = mob ? '카드나 신분증을 세워서 화면에 대고, 네모의 폭을 카드의 짧은 쪽에 맞춰 주세요.' : '카드나 신분증을 화면에 대고, 네모의 폭을 카드의 긴 쪽에 맞춰 주세요.'; $('#cardbox').style.width = `${c.value}px`; }
+function blindText() { const d = dist(); $('#bl-p').textContent = `눈 안쪽에서 시신경이 빠져나가는 자리에는 빛을 느끼는 세포가 없어요. 한쪽 눈을 감고 등대만 보고 있으면, 지나가던 배가 그 자리에서 사라져요. 화면에서 약 ${d}cm 떨어져 주세요. 다른 눈이 메워 주고 뇌가 채워 넣어서 평소엔 모르고 지내요.${d < 20 && W < H ? ' 화면을 가로로 눕히면 더 멀리서 볼 수 있어요.' : ''}`; const c = $('#card'); c.max = Math.min(620, W - 60); c.min = Math.round(20 * side()); c.value = Math.round(pxcm() * side()); $('#cal label').textContent = mob ? '카드나 신분증을 세워서 화면에 대고, 네모의 폭을 카드의 짧은 쪽에 맞춰 주세요.' : '카드나 신분증을 화면에 대고, 네모의 폭을 카드의 긴 쪽에 맞춰 주세요.'; $('#cardbox').style.width = `${c.value}px`; }
 function openBlind() { audio.ensure(); startSea(); S.phase = 'blind'; blindText(); screen('blind'); }
 function sail() { S.phase = 'blplay'; S.bl = { a: 5, out: null, back: null, d: dist(), hold: 2.5 }; $('#blplay').classList.toggle('left', S.eye === 'l'); $('#prog').textContent = `${S.eye === 'r' ? '왼눈' : '오른눈'}을 감고, 화면에서 약 ${S.bl.d}cm`; $('#bl-say').textContent = '등대만 보세요. 배가 안 보이면 눌러 주세요.'; $('#bl-mark').textContent = '사라졌어요'; screen('blplay'); layout(); sfx.horn(); }
 function mark() {
@@ -52,7 +52,7 @@ function mark() {
   if (b.out === null) { b.out = b.a; $('#bl-mark').textContent = '다시 보여요'; $('#bl-say').textContent = '그대로 등대를 보세요. 다시 보이면 눌러 주세요.'; audio.tone({ freq: 330, type: 'triangle', dur: .2, gain: .07, send: .4 }); haptic(9); }
   else if (b.back === null) { b.back = b.a; endBlind(); }
 }
-function endBlind() { const b = S.bl; b.done = true; $('#bl-mark').textContent = '다시 띄우기'; if (b.out !== null && b.back !== null) { sfx.ok(0); $('#bl-say').textContent = `약 ${b.out.toFixed(0)}도에서 사라져 ${b.back.toFixed(0)}도에서 돌아왔어요. 흔히 15도 둘레에서 사라집니다.`; WL?.record({ blind: [+b.out.toFixed(1), +b.back.toFixed(1)] }); } else $('#bl-say').textContent = `${b.out === null ? '사라진 자리를 못 찾았어요.' : '배가 화면 끝에 닿았어요.'} 거리를 ${b.d}cm쯤으로 맞추고 등대만 바라봐 주세요.`; }
+function endBlind() { const b = S.bl; b.done = true; $('#bl-mark').textContent = '다시 띄우기'; if (b.out !== null && b.back !== null) { sfx.ok(0); $('#bl-say').textContent = `약 ${b.out.toFixed(0)}도에서 사라져 ${b.back.toFixed(0)}도에서 돌아왔어요. 흔히 15도 둘레에서 사라져요.`; WL?.record({ blind: [+b.out.toFixed(1), +b.back.toFixed(1)] }); } else $('#bl-say').textContent = `${b.out === null ? '사라진 자리를 못 찾았어요.' : '배가 화면 끝에 닿았어요.'} 거리를 ${b.d}cm쯤으로 맞추고 등대만 바라봐 주세요.`; }
 
 /* ---------- 자리 ---------- */
 const seaCv = $('#sea'), cv = $('#cv'), c2 = cv.getContext('2d'); let gl = null, prog = null, land = null, D = 1;

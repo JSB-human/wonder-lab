@@ -82,3 +82,5 @@ textarea, .out { width: 100%; font: 400 16px/1.6 var(--mono); padding: 10px 12px
   .file, .desk .note:empty { display: none; } #acts.only { position: absolute; right: 8px; top: 8px; } .top { padding: 6px 14px 0; } h1 { font-size: 21px; } .top .k-btn { min-height: 40px; font-size: 13px; } .tabs { padding: 4px 10px 0; } .tab { min-height: 40px; font-size: 13px; } .tab[aria-current="true"] { min-height: 44px; }
   .desk { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 14px; padding: 0 10px; } .folder { min-height: 0; padding: 12px 16px; gap: 6px; } .folder h2 { font-size: 22px; padding-right: 96px; min-height: 42px; } .story { font-size: 14px; line-height: 1.55; } .strip { padding: 4px 0; gap: 4px 11px; } .cell { width: 20px; font-size: 18px; } .bench { min-height: 0; padding-top: 6px; gap: 8px; align-content: start; } #wheel { width: min(100%, calc(100dvh - 156px)); min-width: 170px; } .disc { gap: 6px; } #tape { height: 74px; }
 }
+/* 큰 모니터에서는 책상 위를 통째로 키운다 */
+@media (min-width: 1700px) and (min-height: 900px) { .top, .tabs, .desk { zoom: 1.28; } #wheel { width: min(100%, 560px, calc(78dvh - 250px)); } }

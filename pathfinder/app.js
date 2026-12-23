@@ -1,4 +1,5 @@
 import { $, $$, clamp, lerp, loop, fitCanvas, audio, reduced, rng, haptic } from '../lib/kit.js';
+const ye = (w) => { const s = String(w), c = s.charCodeAt(s.length - 1), k = c - 44032; return s + ((k >= 0 && k < 11172 ? k % 28 : '013678lmnr'.includes(s.at(-1).toLowerCase())) ? '이에요' : '예요'); }; // 받침에 맞춰 이에요/예요
 const lab = window.WonderLab;
 
 /* ═════ 지형 ═════ 비용: 그 칸을 지나는 데 드는 힘 */
@@ -181,23 +182,23 @@ const say = (t) => { $('#say').textContent = t; };
 const button = (t, f, go) => Object.assign(document.createElement('button'), { type: 'button', className: `k-btn${go ? ' k-btn--go' : ''}`, textContent: t, onclick: () => { audio.ensure(); f(); } });
 function start() {
   runs = ALG.map((a) => solve(a.k)); clock = 0; rank = []; done = false; speed = clamp(Math.max(...runs.map((r) => r.order.length)) / 6, 40, 220); $('#table').hidden = true; panes.forEach((p) => { p.end = false; });
-  say(runs[1].found ? '네 방법이 같은 속도로 한 칸씩 살펴봅니다.\n어느 쪽이 먼저 깃발에 닿을까요?' : '깃발까지 이어지는 길이 없습니다. 지도 고치기에서 절벽을 치워 주세요.'); $('#ctl .k-btn--go') && ($('#ctl .k-btn--go').textContent = '처음부터 다시');
+  say(runs[1].found ? '네 방법이 같은 속도로 한 칸씩 살펴봐요.\n어느 쪽이 먼저 깃발에 닿을까요?' : '깃발까지 이어지는 길이 없어요. 지도 고치기에서 절벽을 치워 주세요.'); $('#ctl .k-btn--go') && ($('#ctl .k-btn--go').textContent = '처음부터 다시');
 }
 const f1 = (v) => (v === Infinity ? '없음' : v.toFixed(1));
 function report() {
   done = true; const [b, d, a, g] = runs, best = d.cost, few = Math.min(...runs.map((r) => r.order.length));
   $('#rows').innerHTML = ALG.map((m, i) => `<tr style="--c:${m.c}"><th scope="row">${m.n}</th><td class="${runs[i].order.length === few ? 'is-best' : ''}">${runs[i].order.length}</td><td class="${Math.abs(runs[i].cost - best) < 1e-6 ? 'is-best' : ''}">${f1(runs[i].cost)}</td></tr>`).join(''); $('#table').hidden = false;
   if (!d.found) return; const save = Math.round((1 - a.order.length / d.order.length) * 100), extra = Math.round((g.cost / best - 1) * 100), eb = Math.round((b.cost / best - 1) * 100);
-  say(`A*는 다익스트라와 똑같이 가장 싼 길을 ${save > 0 ? `${save}% 덜 살펴보고` : '비슷한 수고로'} 찾았습니다.\n탐욕은 ${g.order.length}칸만 보고 도착했지만 ${extra > 0 ? `길이 ${extra}% 더 비쌉니다.` : '이번에는 운 좋게 싼 길이었습니다.'}${eb > 0 && !port ? ` 너비 우선은 지형을 보지 않아 ${eb}% 더 듭니다.` : ''}`);
+  say(`A*는 다익스트라와 똑같이 가장 싼 길을 ${save > 0 ? `${save}% 덜 살펴보고` : '비슷한 수고로'} 찾았어요.\n탐욕은 ${g.order.length}칸만 보고 도착했지만 ${extra > 0 ? `길이 ${extra}% 더 비싸요.` : '이번에는 운 좋게 싼 길이었어요.'}${eb > 0 && !port ? ` 너비 우선은 지형을 보지 않아 ${eb}% 더 들어요.` : ''}`);
 }
 function setMode(m) {
   mode = m; $$('#modes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === m))); $('#panes').hidden = m !== 'race'; $('#big').hidden = m === 'race'; $('#table').hidden = true; $('#brush').replaceChildren(); cur = S;
   const mk = [button('새 산', () => { newMountain(); again(); }), button('미로', () => { newMaze(); again(); })];
   if (m === 'race') { $('#ctl').replaceChildren(button('출발', start, true), ...mk); start(); }
-  if (m === 'walk') { mine = [S]; walked = null; $('#ctl').replaceChildren(button('다시 걷기', () => setMode('walk'), true), ...mk); say('대피소에서 깃발까지 손으로 길을 그어 보세요. 숲과 깊은 눈은 힘이 많이 듭니다. 도착하면 가장 싼 길과 비교합니다.'); }
+  if (m === 'walk') { mine = [S]; walked = null; $('#ctl').replaceChildren(button('다시 걷기', () => setMode('walk'), true), ...mk); say('대피소에서 깃발까지 손으로 길을 그어 보세요. 숲과 깊은 눈은 힘이 많이 들어요. 도착하면 가장 싼 길과 비교해요.'); }
   if (m === 'edit') {
     $('#ctl').replaceChildren(button('이 지도로 경주', () => setMode('race'), true), ...mk, button('비우기', () => { cells.fill(SNOW); isMaze = false; mapChanged(); }));
-    say('지형을 골라 지도 위를 문지르세요. 대피소와 깃발은 끌어서 옮길 수 있습니다.');
+    say('지형을 골라 지도 위를 문지르세요. 대피소와 깃발은 끌어서 옮길 수 있어요.');
     $('#brush').replaceChildren(...LAND.map((l, i) => { const b = document.createElement('button'), c = document.createElement('canvas'); b.type = 'button'; b.className = 'br'; c.width = c.height = 68; swatch(c, i); b.append(c, l.n, Object.assign(document.createElement('small'), { textContent: l.c === Infinity ? '막힘' : `비용 ${l.c}` })); b.setAttribute('aria-pressed', String(i === brush)); b.onclick = () => { brush = i; $$('.br').forEach((o, k) => o.setAttribute('aria-pressed', String(k === i))); }; return b; }));
   }
 }
@@ -218,7 +219,7 @@ function stepTo(x, y) {
 function arrive() {
   const my = pathCost(mine), best = solve('ast'), pct = Math.round((best.cost / my) * 100); walked = { my, best, pct, t: 0 }; bell(pct >= 99 ? 4 : 2); haptic(30);
   const prev = lab?.load()['pathfinder']?.walkBest || 0; if (pct > prev) lab?.record({ walkBest: pct });
-  say(pct >= 100 ? `비용 ${f1(my)}. 가장 싼 길과 같은 비용으로 걸었습니다.` : `내 길 ${f1(my)}, 가장 싼 길 ${f1(best.cost)}입니다.\n${f1(my - best.cost)}만큼 더 들었습니다. 붉은 선이 A*가 찾은 길입니다.${prev ? ` 지금까지 가장 좋은 걸음은 ${Math.max(prev, pct)}점입니다.` : ''}`);
+  say(pct >= 100 ? `비용 ${f1(my)}. 가장 싼 길과 같은 비용으로 걸었어요.` : `내 길 ${f1(my)}, 가장 싼 길 ${ye(f1(best.cost))}.\n${f1(my - best.cost)}만큼 더 들었어요. 붉은 선이 A*가 찾은 길이에요.${prev ? ` 지금까지 가장 좋은 걸음은 ${Math.max(prev, pct)}점이에요.` : ''}`);
 }
 const bell = (n) => { for (let i = 0; i < n; i++) audio.tone({ freq: 523 * [1, 1.25, 1.5, 2][i], type: 'triangle', at: audio.now + i * 0.1, dur: 0.6, gain: 0.09, send: 0.5 }); };
 let drag = null;
@@ -226,7 +227,7 @@ function paintLine(x, y) { let [a, b] = drag.at; for (let k = 0; k < 99; k++) { 
 $('#bc').addEventListener('pointerdown', (e) => {
   audio.ensure(); e.currentTarget.setPointerCapture(e.pointerId); const [x, y] = bigMap.cell(e), i = id(x, y), near = (p) => Math.max(Math.abs(X(p) - x), Math.abs(Y(p) - y)) <= 1;
   if (mode === 'edit') { drag = near(S) ? { move: 'S' } : near(G) ? { move: 'G' } : { at: [x, y] }; if (!drag.move) paintLine(x, y); }
-  else { if (walked) { mine = [S]; walked = null; } const k = mine.indexOf(i); if (k >= 0) mine.length = k + 1; drag = { walk: true }; if (near(mine.at(-1)) || k >= 0) stepTo(x, y); else say('길은 이어서 그립니다. 마지막 발자국이나 대피소에서 시작해 주세요.'), (drag = null); }
+  else { if (walked) { mine = [S]; walked = null; } const k = mine.indexOf(i); if (k >= 0) mine.length = k + 1; drag = { walk: true }; if (near(mine.at(-1)) || k >= 0) stepTo(x, y); else say('길은 이어서 그려요. 마지막 발자국이나 대피소에서 시작해 주세요.'), (drag = null); }
 });
 $('#bc').addEventListener('pointermove', (e) => { if (!drag) return; const [x, y] = bigMap.cell(e), i = id(x, y); if (drag.walk) stepTo(x, y); else if (drag.move) { if (cells[i] !== ROCK && i !== S && i !== G) { if (drag.move === 'S') S = i; else G = i; mine = [S]; runs = null; } } else paintLine(x, y); });
 for (const n of ['pointerup', 'pointercancel']) $('#bc').addEventListener(n, () => { drag = null; });

@@ -1,6 +1,7 @@
 import { $, $$, clamp, lerp, damp, reduced, fitCanvas, audio, loop, haptic } from '../lib/kit.js';
 import { layout, paint, drawFire, drawWater, drawPuffs, drawLid, puff, puffs, gold } from './kitchen.js';
 import { print, has, N } from './print.js';
+const ye = (w) => { const s = String(w), c = s.charCodeAt(s.length - 1), k = c - 44032; return s + ((k >= 0 && k < 11172 ? k % 28 : '013678lmnr'.includes(s.at(-1).toLowerCase())) ? '이에요' : '예요'); }; // 받침에 맞춰 이에요/예요
 
 /* ---------- 자료 ---------- */
 const { START, CATS, E, R, GOALS } = window.ALCHEMY_DATA, KEY = 'wonderlab:alchemy', COOL = 25;
@@ -82,11 +83,11 @@ function reveal() {
   const m = isNew ? 26 : 9; for (let i = 0; i < m; i++) { const q = Math.random() * 6.28; puff(x + Math.cos(q) * L.rx * 0.6, y, Math.cos(q) * (isNew ? 230 : 90), -80 - Math.random() * (isNew ? 230 : 90), (isNew ? 52 : 34) * L.u, 1.2 + Math.random() * 0.6); }
   if (isNew) { const k = seq++ % 3; [0, 2, 3, 5, 7].forEach((d, i) => pluck(SCALE[Math.min(7, d + (k === 1 && i < 4 ? 1 : 0))], i * 0.075, 0.13)); audio.tone({ freq: 82, slideTo: 55, dur: 0.35, gain: 0.3 }); hiss(0.7, 0.12); haptic([12, 30, 26]); jolt(12); if (!reduced()) for (let i = 0; i < 46; i++) { const q = -Math.PI * (0.12 + 0.76 * Math.random()), v = (220 + Math.random() * 420) * Math.max(L.u, 0.7); gold.push({ x, y, vx: Math.cos(q) * v, vy: Math.sin(q) * v, t: 0, life: 0.9 + Math.random() * 0.8, s: 2 + Math.random() * 3.4, r: (Math.random() - 0.5) * 16, c: ['#f7cf6a', '#fff0bd', '#c8432e', '#e39a3c'][i % 4] }); } if (GOALS.includes(c)) setTimeout(jing, 420); }
   else pluck(SCALE[2 + (c.length % 4)], 0, 0.11);
-  showOut(c, a, b, isNew); if (isNew) { note(found.size === TOTAL ? `도감을 다 채웠습니다. ${TOTAL}장을 모두 찾으셨어요.` : GOALS.includes(c) ? `목표 달성. ${c}을(를) 찾았습니다.`.replace('을(를)', jo(c, '을', '를')) : ''); renderAll(); } else note(`${c}${jo(c, '은', '는')} 이미 가진 패입니다.`);
+  showOut(c, a, b, isNew); if (isNew) { note(found.size === TOTAL ? `도감을 다 채웠어요. ${TOTAL}장을 모두 찾으셨어요.` : GOALS.includes(c) ? `목표 달성. ${c}을(를) 찾았어요.`.replace('을(를)', jo(c, '을', '를')) : ''); renderAll(); } else note(`${c}${jo(c, '은', '는')} 이미 가진 패예요.`);
 }
 const jo = (w, a, b) => { const k = w.charCodeAt(w.length - 1) - 44032; return k >= 0 && k % 28 ? a : b; };
-const FAILS = ['김만 빠지고 말았습니다.', '둘은 섞이지 않았습니다.', '검은 연기만 났습니다.', '아직 어색한 사이인가 봅니다.'];
-function failLine(a, b) { if (Math.random() < 0.4) for (const x of Math.random() < 0.5 ? [a, b] : [b, a]) if ((USES.get(x) || []).some((u) => !found.has(u.c) && found.has(u.a) && found.has(u.b))) return `안 섞이네요. 하지만 ${x}에게는 아직 못 만난 짝이 있습니다.`; return FAILS[Math.random() * FAILS.length | 0]; }
+const FAILS = ['김만 빠지고 말았어요.', '둘은 섞이지 않았어요.', '검은 연기만 났어요.', '아직 어색한 사이인가 봐요.'];
+function failLine(a, b) { if (Math.random() < 0.4) for (const x of Math.random() < 0.5 ? [a, b] : [b, a]) if ((USES.get(x) || []).some((u) => !found.has(u.c) && found.has(u.a) && found.has(u.b))) return `안 섞이네요. 하지만 ${x}에게는 아직 못 만난 짝이 있어요.`; return FAILS[Math.random() * FAILS.length | 0]; }
 
 let noteT = 0; const note = (t) => { $('#note').textContent = t; clearTimeout(noteT); if (t) noteT = setTimeout(() => { if (!held) $('#note').textContent = ''; }, 6500); };
 let sway = 0; const jolt = (v) => { if (!reduced()) sway = Math.max(sway, v); };
@@ -110,8 +111,8 @@ function renderTabs() {
 const old = new Map();
 function renderCards() {
   let l = [...state.found]; const s = $('#sort').value; if (s === 'new') l.reverse(); else if (s === 'abc') l.sort((a, b) => a.localeCompare(b, 'ko')); l = l.filter((n) => (cat === '전체' || EL.get(n).cat === cat) && (!q || n.includes(q)));
-  if (!l.length) { const p = document.createElement('p'); p.className = 'none'; p.textContent = q ? `'${q}' 그림패는 아직 없습니다.` : '이 분류에서는 아직 찾은 패가 없습니다.'; box.replaceChildren(p); return; }
-  box.replaceChildren(...l.map((n) => { let b = old.get(n); if (!b) { b = token(n); bind(b, n); old.set(n, b); } const d = spent(n); b.classList.toggle('is-done', d); b.classList.toggle('is-new', fresh.has(n)); b.classList.toggle('is-held', held === n); b.setAttribute('aria-label', d ? `${n}, 더 만들 것이 없습니다` : n); return b; }));
+  if (!l.length) { const p = document.createElement('p'); p.className = 'none'; p.textContent = q ? `'${q}' 그림패는 아직 없어요.` : '이 분류에서는 아직 찾은 패가 없어요.'; box.replaceChildren(p); return; }
+  box.replaceChildren(...l.map((n) => { let b = old.get(n); if (!b) { b = token(n); bind(b, n); old.set(n, b); } const d = spent(n); b.classList.toggle('is-done', d); b.classList.toggle('is-new', fresh.has(n)); b.classList.toggle('is-held', held === n); b.setAttribute('aria-label', d ? `${n}, 더 만들 것이 없어요` : n); return b; }));
 }
 const mark = () => { for (const [n, b] of old) b.classList.toggle('is-held', held === n); };
 function bind(b, n) {
@@ -127,7 +128,7 @@ $('#q').addEventListener('input', () => { q = $('#q').value.trim(); renderCards(
 
 function renderTop() {
   $('#n-found').textContent = found.size; $('#n-all').textContent = TOTAL;
-  $('#tags').replaceChildren(...GOALS.map((n) => { const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span'), ok = found.has(n); li.className = 'tag' + (ok ? ' is-done' : '') + (n.length > 4 ? ' is-long' : ''); s.textContent = n; b.type = 'button'; if (ok) b.append(pic(n, 80)); b.append(s); b.setAttribute('aria-label', `목표 ${n}, ${ok ? '찾음' : '아직'}`); b.onclick = () => note(ok ? EL.get(n).desc : `${n}${jo(n, '을', '를')} 만들어 보세요. 목표 여덟 장 가운데 하나입니다.`); li.append(b); return li; }));
+  $('#tags').replaceChildren(...GOALS.map((n) => { const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span'), ok = found.has(n); li.className = 'tag' + (ok ? ' is-done' : '') + (n.length > 4 ? ' is-long' : ''); s.textContent = n; b.type = 'button'; if (ok) b.append(pic(n, 80)); b.append(s); b.setAttribute('aria-label', `목표 ${n}, ${ok ? '찾음' : '아직'}`); b.onclick = () => note(ok ? EL.get(n).desc : `${n}${jo(n, '을', '를')} 만들어 보세요. 목표 여덟 장 가운데 하나예요.`); li.append(b); return li; }));
 }
 const renderAll = () => { renderTop(); renderTabs(); renderCards(); };
 
@@ -135,9 +136,9 @@ const renderAll = () => { renderTop(); renderTabs(); renderCards(); };
 let ready = 0, tick = 0; const hb = $('#b-hint');
 const hintPaint = () => { const s = Math.ceil((ready - Date.now()) / 1000); hb.textContent = s > 0 ? `힌트 ${s}` : '힌트'; hb.toggleAttribute('aria-disabled', s > 0); if (s > 0) hb.setAttribute('aria-disabled', 'true'); else clearInterval(tick); };
 hb.onclick = () => {
-  if (Date.now() < ready) { note('힌트는 조금 뒤에 다시 쓸 수 있습니다.'); return; } const l = []; for (const [k, c] of RECIPE) { const [a, b] = k.split('+'); if (!found.has(c) && found.has(a) && found.has(b)) l.push([a, b]); }
-  if (!l.length) { note(found.size === TOTAL ? '도감을 다 채웠습니다.' : '지금 가진 패로 만들 수 있는 것은 다 찾았습니다.'); return; }
-  const [a, b] = l[Math.random() * l.length | 0]; note(a === b ? `${a} 두 장을 함께 넣어 보세요.` : `${a}${jo(a, '과', '와')} ${b}, 뭔가 나올 것 같습니다.`); state.hints++; save(); cat = '전체'; q = $('#q').value = ''; renderTabs(); renderCards(); let first = null; for (const n of new Set([a, b])) { const t = old.get(n); t.classList.remove('is-tip'); void t.offsetWidth; t.classList.add('is-tip'); first ??= t; } first?.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' }); audio.ensure(); pluck(SCALE[5], 0, 0.08); ready = Date.now() + COOL * 1000; clearInterval(tick); tick = setInterval(hintPaint, 1000); hintPaint();
+  if (Date.now() < ready) { note('힌트는 조금 뒤에 다시 쓸 수 있어요.'); return; } const l = []; for (const [k, c] of RECIPE) { const [a, b] = k.split('+'); if (!found.has(c) && found.has(a) && found.has(b)) l.push([a, b]); }
+  if (!l.length) { note(found.size === TOTAL ? '도감을 다 채웠어요.' : '지금 가진 패로 만들 수 있는 것은 다 찾았어요.'); return; }
+  const [a, b] = l[Math.random() * l.length | 0]; note(a === b ? `${a} 두 장을 함께 넣어 보세요.` : `${a}${jo(a, '과', '와')} ${b}, 뭔가 나올 것 같아요.`); state.hints++; save(); cat = '전체'; q = $('#q').value = ''; renderTabs(); renderCards(); let first = null; for (const n of new Set([a, b])) { const t = old.get(n); t.classList.remove('is-tip'); void t.offsetWidth; t.classList.add('is-tip'); first ??= t; } first?.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' }); audio.ensure(); pluck(SCALE[5], 0, 0.08); ready = Date.now() + COOL * 1000; clearInterval(tick); tick = setInterval(hintPaint, 1000); hintPaint();
 };
 audio.bindMute($('#b-mute'));
 
@@ -146,14 +147,14 @@ const book = $('#book'), pagesEl = $('#pages'); let pages = [], at = 0, picked =
 function bind2() { const per = one() ? 12 : innerHeight <= 500 ? 8 : 16; pages = [{ k: 'goal' }]; for (const c of CATS) { const l = E.filter((e) => e[2] === c.id).map((e) => e[0]); for (let i = 0; i < l.length; i += per) pages.push({ k: c.id, l: l.slice(i, i + per), have: l.filter((n) => found.has(n)).length, all: l.length, per }); } pages.push({ k: 'end' }); if (!one() && pages.length % 2) pages.push({ k: 'blank' }); }
 function pageEl(p, eager) { const pic = (n, px = 128) => { const c = pic0(n, px); if (eager) { seen.unobserve(c); if (!c.dataset.on) ask(c, n); } return c; };
   const d = document.createElement('div'); d.className = 'page'; if (!p || p.k === 'blank') return d; const h = document.createElement('h3'), sm = document.createElement('small'); d.append(h);
-  if (p.k === 'goal') { h.append('목표 여덟 장', sm); sm.textContent = `${GOALS.filter((n) => found.has(n)).length} / ${GOALS.length}`; const u = document.createElement('ul'); u.className = 'goals'; for (const n of GOALS) { const li = document.createElement('li'), ok = found.has(n), t = document.createElement('small'); t.textContent = ok ? '찾음' : '아직'; li.append(ok ? pic(n, 100) : document.createElement('i'), n, t); u.append(li); } const x = document.createElement('p'); x.textContent = '하지 않아도 되는 도전입니다. 재료를 거슬러 올라가 보세요.'; d.append(u, x); return d; }
-  if (p.k === 'end') { h.append('내 기록'); const b = document.createElement('p'), x = document.createElement('p'), y = document.createElement('p'), r = document.createElement('div'), s = document.createElement('button'), z = document.createElement('button'); b.className = 'big'; b.textContent = `${found.size} / ${TOTAL}`; x.textContent = `마지막으로 찾은 패는 ${state.found[state.found.length - 1]}입니다. 힌트는 ${state.hints}번 보았습니다.`; y.textContent = '찾은 그림패는 이 기기에만 저장합니다.'; r.className = 'k-row'; s.type = z.type = 'button'; s.className = z.className = 'k-btn'; s.textContent = '친구에게 보내기'; z.textContent = '처음부터 다시'; s.onclick = share; z.onclick = () => { $('#ask-n').textContent = found.size; $('#ask').showModal(); }; r.append(s, z); d.append(b, x, y, r); return d; }
+  if (p.k === 'goal') { h.append('목표 여덟 장', sm); sm.textContent = `${GOALS.filter((n) => found.has(n)).length} / ${GOALS.length}`; const u = document.createElement('ul'); u.className = 'goals'; for (const n of GOALS) { const li = document.createElement('li'), ok = found.has(n), t = document.createElement('small'); t.textContent = ok ? '찾음' : '아직'; li.append(ok ? pic(n, 100) : document.createElement('i'), n, t); u.append(li); } const x = document.createElement('p'); x.textContent = '하지 않아도 되는 도전이에요. 재료를 거슬러 올라가 보세요.'; d.append(u, x); return d; }
+  if (p.k === 'end') { h.append('내 기록'); const b = document.createElement('p'), x = document.createElement('p'), y = document.createElement('p'), r = document.createElement('div'), s = document.createElement('button'), z = document.createElement('button'); b.className = 'big'; b.textContent = `${found.size} / ${TOTAL}`; x.textContent = `마지막으로 찾은 패는 ${ye(state.found[state.found.length - 1])}. 힌트는 ${state.hints}번 보았어요.`; y.textContent = '찾은 그림패는 이 기기에만 저장해요.'; r.className = 'k-row'; s.type = z.type = 'button'; s.className = z.className = 'k-btn'; s.textContent = '친구에게 보내기'; z.textContent = '처음부터 다시'; s.onclick = share; z.onclick = () => { $('#ask-n').textContent = found.size; $('#ask').showModal(); }; r.append(s, z); d.append(b, x, y, r); return d; }
   h.append(p.k, sm); sm.textContent = `${p.have} / ${p.all}`; const s = document.createElement('div'); s.className = 'slots'; if (p.per === 8) s.style.gridTemplateRows = 'repeat(2, 1fr)';
   for (const n of p.l) { const ok = found.has(n), b = document.createElement(ok ? 'button' : 'div'), t = document.createElement('span'); b.className = 'slot' + (ok ? '' : ' is-un'); if (ok) { b.type = 'button'; b.dataset.name = n; b.setAttribute('aria-pressed', String(picked === n)); t.textContent = n; b.append(pic(n), t); b.onclick = () => { picked = n; for (const x of $$('.slot', book)) if (x.dataset.name) x.setAttribute('aria-pressed', String(x.dataset.name === n)); info(); pluck(SCALE[n.length % 6], 0, 0.06); }; } else { t.textContent = '?'; b.setAttribute('role', 'img'); b.setAttribute('aria-label', '아직 찾지 못한 그림패'); b.append(document.createElement('i'), t); } s.append(b); } d.append(s); return d;
 }
 function info() {
-  const i = $('#info'); if (!picked) { i.textContent = found.size === TOTAL ? '모든 그림패를 찾으셨습니다.' : '그림패를 누르면 설명과 만든 방법이 나옵니다.'; return; } const d = EL.get(picked), b = document.createElement('b'), mk = (MAKES.get(picked) || []).filter((m) => found.has(m.a) && found.has(m.b)), left = new Set((USES.get(picked) || []).filter((u) => !found.has(u.c)).map((u) => u.c)).size; b.textContent = picked;
-  i.replaceChildren(b, d.desc, document.createElement('br'), START.includes(picked) ? '처음부터 있던 패입니다. ' : mk.length ? `만드는 법: ${mk.map((m) => `${m.a} + ${m.b}`).join(', ')}. ` : '', left ? `이 패로 만들 것이 ${left}가지 남았습니다.` : '이 패로 만들 것은 다 찾았습니다.');
+  const i = $('#info'); if (!picked) { i.textContent = found.size === TOTAL ? '모든 그림패를 찾으셨어요.' : '그림패를 누르면 설명과 만든 방법이 나와요.'; return; } const d = EL.get(picked), b = document.createElement('b'), mk = (MAKES.get(picked) || []).filter((m) => found.has(m.a) && found.has(m.b)), left = new Set((USES.get(picked) || []).filter((u) => !found.has(u.c)).map((u) => u.c)).size; b.textContent = picked;
+  i.replaceChildren(b, d.desc, document.createElement('br'), START.includes(picked) ? '처음부터 있던 패예요. ' : mk.length ? `만드는 법: ${mk.map((m) => `${m.a} + ${m.b}`).join(', ')}. ` : '', left ? `이 패로 만들 것이 ${left}가지 남았어요.` : '이 패로 만들 것은 다 찾았어요.');
 }
 function renderBook() { const o = one(); $('#book-in').classList.toggle('one', o); if (!o) at -= at % 2; pagesEl.replaceChildren(...(o ? [pageEl(pages[at])] : [pageEl(pages[at]), pageEl(pages[at + 1])])); $('#pg-no').textContent = `${at + 1} / ${pages.length}`; $('#pg-prev').disabled = at <= 0; $('#pg-next').disabled = at + (o ? 1 : 2) >= pages.length; info(); }
 function turn(to) {
@@ -169,7 +170,7 @@ const stepB = () => (one() ? 1 : 2); $('#pg-prev').onclick = () => turn(at - ste
 book.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') turn(at + stepB()); if (e.key === 'ArrowLeft') turn(at - stepB()); });
 { let s = null; pagesEl.addEventListener('pointerdown', (e) => { s = e.clientX; }); pagesEl.addEventListener('pointerup', (e) => { if (s !== null && Math.abs(e.clientX - s) > 50) turn(at + Math.sign(s - e.clientX) * stepB()); s = null; }); pagesEl.style.touchAction = 'pan-y'; }
 function share() { const last = state.found[state.found.length - 1]; window.WonderLab?.share({ title: document.title, text: `한국식 조합 연금술: ${TOTAL}개 중 ${found.size}개 발견, 목표 ${GOALS.filter((n) => found.has(n)).length}/${GOALS.length} 달성! 최근 발견은 ${EL.get(last).icon} ${last}.`, url: location.href.split('#')[0] }); }
-$('#ask').addEventListener('close', () => { if ($('#ask').returnValue !== 'ok') return; $('#ask').returnValue = ''; state = blank(); found = new Set(state.found); fresh.clear(); cardsIn.length = 0; held = null; save(); hideOut(); renderAll(); bind2(); at = 0; picked = null; renderBook(); book.close(); note('물, 불, 흙, 바람부터 다시 시작합니다.'); });
+$('#ask').addEventListener('close', () => { if ($('#ask').returnValue !== 'ok') return; $('#ask').returnValue = ''; state = blank(); found = new Set(state.found); fresh.clear(); cardsIn.length = 0; held = null; save(); hideOut(); renderAll(); bind2(); at = 0; picked = null; renderBook(); book.close(); note('물, 불, 흙, 바람부터 다시 시작해요.'); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !book.open && !$('#ask').open) takeBack(); });
 
 /* ---------- 매 프레임 ---------- */
@@ -189,7 +190,7 @@ function render(_, dt, time) {
   drawPuffs(g, dt);
 }
 window.__lab = { get found() { return found.size; }, get phase() { return phase; }, get held() { return held; }, get busy() { return phase !== 'idle' || flying > 0; }, get L() { return L; }, get queue() { return want.length; }, get at() { return at; }, get turning() { return turning; }, get pages() { return pages.length; }, puffs };
-resize(); renderAll(); note(found.size > START.length ? `다시 오셨네요. 그림패 ${found.size}장이 있습니다.` : '그림패 두 장을 솥에 넣어 보세요.');
+resize(); renderAll(); note(found.size > START.length ? `다시 오셨네요. 그림패 ${found.size}장이 있어요.` : '그림패 두 장을 솥에 넣어 보세요.');
 document.fonts?.load('30px "Song Myung"', '물불흙바람').then(() => sprites.clear());
 loop({ render });
 // 틈날 때 가진 패를 미리 찍어 둔다

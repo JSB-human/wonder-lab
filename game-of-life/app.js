@@ -7,8 +7,8 @@ let cur = new Uint8Array(SZ), nxt = new Uint8Array(SZ), age = new Uint8Array(SZ)
 for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) dish[y * N + x] = Math.hypot(x + 0.5 - N / 2, y + 0.5 - N / 2) < RAD ? 1 : 0;
 let gen = 0, pop = 0, texDirty = true, box = [N, N, 0, 0]; // x0 y0 x1 y1
 const RULES = [
-  { n: '콘웨이', s: 'B3/S23', d: '이웃이 셋이면 태어나고, 둘이나 셋이면 살아남습니다. 나머지는 외롭거나 붐벼서 사라집니다.' }, { n: '하이라이프', s: 'B36/S23', d: '이웃이 여섯이어도 태어납니다. 자기를 복사하는 무늬가 나옵니다.' },
-  { n: '낮과 밤', s: 'B3678/S34678', d: '산 칸과 빈칸을 맞바꾸어도 똑같이 돌아가는 규칙입니다. 덩어리가 천천히 뭉칩니다.' }, { n: '씨앗', s: 'B2/S', d: '이웃이 둘이면 태어나고, 산 세포는 바로 사라집니다. 작은 점도 폭발하듯 번집니다.' }];
+  { n: '콘웨이', s: 'B3/S23', d: '이웃이 셋이면 태어나고, 둘이나 셋이면 살아남아요. 나머지는 외롭거나 붐벼서 사라져요.' }, { n: '하이라이프', s: 'B36/S23', d: '이웃이 여섯이어도 태어나요. 자기를 복사하는 무늬가 나와요.' },
+  { n: '낮과 밤', s: 'B3678/S34678', d: '산 칸과 빈칸을 맞바꾸어도 똑같이 돌아가는 규칙이에요. 덩어리가 천천히 뭉쳐요.' }, { n: '씨앗', s: 'B2/S', d: '이웃이 둘이면 태어나고, 산 세포는 바로 사라져요. 작은 점도 폭발하듯 번져요.' }];
 let rule = 0, table = new Uint8Array(18);
 function setRule(i) { rule = i; const [b, s] = RULES[i].s.split('/').map((t) => t.slice(1)); table.fill(0); for (const c of b) table[+c] = 1; for (const c of s) table[9 + +c] = 1; $$('#rules button').forEach((el, k) => el.setAttribute('aria-pressed', String(k === i))); $('#rule-d').textContent = RULES[i].d; }
 function step() {
@@ -41,24 +41,24 @@ const advance = () => { step(); record(); };
 /* ═════ 표본 ═════ */
 function rle(s) { const out = []; let x = 0, y = 0, n = ''; for (const c of s) { if (/\d/.test(c)) { n += c; continue; } const k = +n || 1; n = ''; if (c === 'b') x += k; else if (c === 'o') for (let i = 0; i < k; i++) out.push([x++, y]); else if (c === '$') { y += k; x = 0; } } return out; }
 const PAT = [
-  { n: '물방울', d: '무작위로 섞인 세포 한 방울입니다. 무엇이 남을지는 떨어뜨려 봐야 압니다.', soup: true },
-  { n: '글라이더', r: 'bo$2bo$3o!', d: '네 세대마다 대각선으로 한 칸씩 걸어갑니다.' },
-  { n: '글라이더 총', r: '24bo$22bobo$12b2o6b2o12b2o$11bo3bo4b2o12b2o$2o8bo5bo3b2o$2o8bo3bob2o4bobo$10bo5bo7bo$11bo3bo$12b2o!', d: '30세대마다 글라이더를 하나씩 쏩니다. 1970년 빌 고스퍼 팀이 찾았습니다.' },
-  { n: '펄서', r: '2b3o3b3o2$o4bobo4bo$o4bobo4bo$o4bobo4bo$2b3o3b3o2$2b3o3b3o$o4bobo4bo$o4bobo4bo$o4bobo4bo2$2b3o3b3o!', d: '세 세대마다 같은 모습으로 돌아옵니다.' },
-  { n: '긴 진동자', r: '2bo4bo$2ob4ob2o$2bo4bo!', d: '펜타데카슬론. 15세대가 한 박자입니다.' },
-  { n: '우주선', r: 'bo2bo$o$o3bo$4o!', d: '두 세대에 한 칸씩 옆으로 날아갑니다.' },
-  { n: 'R-펜토미노', r: 'b2o$2o$bo!', d: '세포 다섯 개로 시작합니다. 끝없이 넓은 판에서는 1,103세대 동안 요동칩니다.' },
-  { n: '도토리', r: 'bo$3bo$2o2b3o!', d: '세포 일곱 개. 끝없이 넓은 판에서는 5,206세대가 지나야 잠잠해집니다.' },
-  { n: '다이하드', r: '6bo$2o$bo3b3o!', d: '버티고 버티다 130세대에 흔적 없이 사라집니다.' },
-  { n: '끝없는 줄', r: '6bo$4bob2o$4bobo$4bo$2bo$obo!', d: '세포 열 개가 블록을 줄줄이 남기며 접시 벽까지 나아갑니다.' },
-  { n: '복제자', r: '2b3o$bo2bo$o3bo$o2bo$3o!', rule: 1, d: '하이라이프 규칙에서 자기 복사본을 대각선으로 늘립니다. 떨어뜨리면 규칙이 바뀝니다.' }];
+  { n: '물방울', d: '무작위로 섞인 세포 한 방울이에요. 무엇이 남을지는 떨어뜨려 봐야 알아요.', soup: true },
+  { n: '글라이더', r: 'bo$2bo$3o!', d: '네 세대마다 대각선으로 한 칸씩 걸어가요.' },
+  { n: '글라이더 총', r: '24bo$22bobo$12b2o6b2o12b2o$11bo3bo4b2o12b2o$2o8bo5bo3b2o$2o8bo3bob2o4bobo$10bo5bo7bo$11bo3bo$12b2o!', d: '30세대마다 글라이더를 하나씩 쏴요. 1970년 빌 고스퍼 팀이 찾았어요.' },
+  { n: '펄서', r: '2b3o3b3o2$o4bobo4bo$o4bobo4bo$o4bobo4bo$2b3o3b3o2$2b3o3b3o$o4bobo4bo$o4bobo4bo$o4bobo4bo2$2b3o3b3o!', d: '세 세대마다 같은 모습으로 돌아와요.' },
+  { n: '긴 진동자', r: '2bo4bo$2ob4ob2o$2bo4bo!', d: '펜타데카슬론. 15세대가 한 박자예요.' },
+  { n: '우주선', r: 'bo2bo$o$o3bo$4o!', d: '두 세대에 한 칸씩 옆으로 날아가요.' },
+  { n: 'R-펜토미노', r: 'b2o$2o$bo!', d: '세포 다섯 개로 시작해요. 끝없이 넓은 판에서는 1,103세대 동안 요동쳐요.' },
+  { n: '도토리', r: 'bo$3bo$2o2b3o!', d: '세포 일곱 개. 끝없이 넓은 판에서는 5,206세대가 지나야 잠잠해져요.' },
+  { n: '다이하드', r: '6bo$2o$bo3b3o!', d: '버티고 버티다 130세대에 흔적 없이 사라져요.' },
+  { n: '끝없는 줄', r: '6bo$4bob2o$4bobo$4bo$2bo$obo!', d: '세포 열 개가 블록을 줄줄이 남기며 접시 벽까지 나아가요.' },
+  { n: '복제자', r: '2b3o$bo2bo$o3bo$o2bo$3o!', rule: 1, d: '하이라이프 규칙에서 자기 복사본을 대각선으로 늘려요. 떨어뜨리면 규칙이 바뀌어요.' }];
 for (const p of PAT) if (p.r) { p.c = rle(p.r); p.w = Math.max(...p.c.map((c) => c[0])) + 1; p.h = Math.max(...p.c.map((c) => c[1])) + 1; }
 let sel = 0, turn = 0;
 const turned = () => { const p = PAT[sel]; if (!p.c) return []; return p.c.map(([x, y]) => { let a = x - (p.w - 1) / 2, b = y - (p.h - 1) / 2; for (let i = 0; i < turn; i++) [a, b] = [-b, a]; return [Math.round(a - 0.01), Math.round(b - 0.01)]; }); };
 function drop(cx, cy, quiet) {
   const p = PAT[sel]; cx = Math.floor(cx); cy = Math.floor(cy);
   if (p.soup) { for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) if (Math.hypot(x, y) < 6.5 && Math.random() < 0.42) put(cx + x, cy + y, 1); } else for (const [x, y] of turned()) put(cx + x, cy + y, 1);
-  if (p.rule != null && rule !== p.rule) { setRule(p.rule); lab?.toast(`${RULES[p.rule].n} 규칙으로 바꾸었습니다.`, 1800); }
+  if (p.rule != null && rule !== p.rule) { setRule(p.rule); lab?.toast(`${RULES[p.rule].n} 규칙으로 바꾸었어요.`, 1800); }
   record(true); if (quiet) return; ripples.push({ x: cx + 0.5, y: cy + 0.5, t: 0 }); audio.tone({ freq: 520, slideTo: 1100, dur: 0.09, gain: 0.12, send: 0.35 }); audio.tone({ freq: 300, slideTo: 170, dur: 0.16, gain: 0.1, at: audio.now + 0.03 }); haptic(8);
 }
 
@@ -151,7 +151,7 @@ const openMore = (v) => { $('#extra').classList.toggle('is-open', v); $('#more')
 $('#rules').append(...RULES.map((r, i) => Object.assign(document.createElement('button'), { type: 'button', className: 'k-btn', textContent: r.n, title: r.s, onclick: () => setRule(i) })));
 const soupIcon = (() => { const r = rng(6), c = []; for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) if (Math.hypot(x - 4, y - 4) < 4.4 && r() < 0.45) c.push([x, y]); return c; })();
 $('#slides').append(...PAT.map((p, i) => { const b = document.createElement('button'), s = document.createElement('span'); s.textContent = p.n; b.type = 'button'; b.className = 'slide'; b.append(icon(p.c || soupIcon, 184, 88), s); b.onclick = () => { audio.ensure(); if (sel === i && p.c) { turn = (turn + 1) % 4; } else { sel = i; turn = 0; } pick(); setTool('drop'); click(); }; return b; }));
-function pick() { $$('.slide').forEach((b, i) => b.setAttribute('aria-pressed', String(i === sel))); $('#about').textContent = PAT[sel].d + (PAT[sel].c ? ' 다시 누르면 90도 돌아갑니다.' : ''); }
+function pick() { $$('.slide').forEach((b, i) => b.setAttribute('aria-pressed', String(i === sel))); $('#about').textContent = PAT[sel].d + (PAT[sel].c ? ' 다시 누르면 90도 돌아가요.' : ''); }
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') openMore(false); if (e.target.closest?.('button') && (e.key === ' ' || e.key === 'Enter') || e.ctrlKey || e.metaKey) return; const k = e.key.toLowerCase(), m = 60 / cam.tz;
   if (k === ' ') setRun(!running); else if (k === 'arrowright') $('#fwd').click(); else if (k === 'arrowleft') $('#back').click(); else if (k === 'enter') { audio.ensure(); drop(cam.x, cam.y); } else if (k === 'r') turn = (turn + 1) % 4; else if (k === '+' || k === '=') zoomAt(1.25, view.w / 2, view.h / 2); else if (k === '-') zoomAt(0.8, view.w / 2, view.h / 2);

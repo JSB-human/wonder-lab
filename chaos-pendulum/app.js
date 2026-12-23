@@ -158,7 +158,7 @@ function paintText() {
 function onSplit() {
   splitAt = simT; flash = reduced() ? 0 : 1; if (!reduced()) slowT = 1.5;
   $('#clock').textContent = splitAt.toFixed(1); $('#clock').classList.add('is-split');
-  $('#verdict').textContent = `${splitAt.toFixed(1)}초 만에 갈라졌습니다. 이제 서로 다른 진자입니다.`;
+  $('#verdict').textContent = `${splitAt.toFixed(1)}초 만에 갈라졌어요. 이제 서로 다른 진자예요.`;
   if (navigator.userActivation?.hasBeenActive) haptic(25);
   audio.tone({ freq: 1568, dur: 1.6, gain: .07, send: .8 }); audio.noise({ dur: .05, gain: .12, freq: 2600, q: 3 });
 }
@@ -255,7 +255,7 @@ function hang() {
   const l = $('#line'); l.append(b); while (l.children.length > 3) l.firstChild.remove();
 }
 $('#p-save').onclick = () => { cancelAnimationFrame(printT); compose(lastPrint.img, lastPrint.meta); savePNG(photo, '이중진자-장노출'); };
-$('#p-share').onclick = () => window.WonderLab?.share({ title: '이중 진자 나비효과', text: splitAt ? `${fmtDeg(opt.diff)} 차이로 놓은 진자 ${opt.n}개가 ${splitAt.toFixed(1)}초 만에 갈라졌습니다.` : `진자 ${opt.n}개를 ${fmtDeg(opt.diff)} 차이로 놓았습니다.` });
+$('#p-share').onclick = () => window.WonderLab?.share({ title: '이중 진자 나비효과', text: splitAt ? `${fmtDeg(opt.diff)} 차이로 놓은 진자 ${opt.n}개가 ${splitAt.toFixed(1)}초 만에 갈라졌어요.` : `진자 ${opt.n}개를 ${fmtDeg(opt.diff)} 차이로 놓았어요.` });
 $('#p-x').onclick = () => $('#print').close();
 
 /* ================= 차이 실험 ================= */
@@ -263,7 +263,7 @@ $('#b-diff').onclick = () => {
   const ds = [1, .1, .01, .001, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8], ts = ds.map((d) => splitTime(pose.a1, pose.a2, d, opt.g)), mx = Math.max(...ts, 1);
   $('#diff-list').innerHTML = ds.map((d, i) => `<li><span>${fmtDeg(d)}</span><i style="width:${ts[i] ? ts[i] / mx * 100 : 100}%;animation-delay:${i * 60}ms${ts[i] ? '' : ';opacity:.25'}"></i><span>${ts[i] ? ts[i].toFixed(1) + '초' : '60초+'}</span></li>`).join('');
   const ok = ts.every(Boolean), per = (ts.at(-1) - ts[0]) / (ds.length - 1);
-  $('#diff-sum').textContent = ok ? `차이를 1억분의 1로 줄여도 ${(ts.at(-1) - ts[0]).toFixed(1)}초를 더 벌 뿐입니다. 열 배 정밀해질 때마다 평균 ${per.toFixed(1)}초씩입니다.` : '이 자세에서는 1분이 지나도 갈라지지 않는 경우가 있습니다. 낮은 곳에서 놓으면 움직임이 규칙적이기 때문입니다.';
+  $('#diff-sum').textContent = ok ? `차이를 1억분의 1로 줄여도 ${(ts.at(-1) - ts[0]).toFixed(1)}초를 더 벌 뿐이에요. 열 배 정밀해질 때마다 평균 ${per.toFixed(1)}초씩이에요.` : '이 자세에서는 1분이 지나도 갈라지지 않는 경우가 있어요. 낮은 곳에서 놓으면 움직임이 규칙적이기 때문이에요.';
   $('#diff').showModal();
 };
 $('#d-x').onclick = () => $('#diff').close();
@@ -285,7 +285,7 @@ function initMap() {
   return M;
 }
 function startMap() {
-  const m = initMap(); if (m.bad) { $('#map-read').textContent = '이 기기에서는 지도를 계산할 수 없습니다.'; return; }
+  const m = initMap(); if (m.bad) { $('#map-read').textContent = '이 기기에서는 지도를 계산할 수 없어요.'; return; }
   m.t = 0; m.m.draw(m.init, { uV: [mv.cx, mv.cy, mv.span] }, m.a); cancelAnimationFrame(m.raf);
   const f = () => { if (!$('#map').open || M.bad) return; for (let i = 0; i < (view.w <= 900 ? 2 : 3) && m.t < 27; i++) { m.m.draw(m.step, { uS: m.a.tex, uT: m.t, uG: opt.g }, m.b); [m.a, m.b] = [m.b, m.a]; m.t += .06; } m.m.draw(m.show, { uS: m.a.tex }); if (m.t < 27) m.raf = requestAnimationFrame(f); }; f();
 }
@@ -295,13 +295,13 @@ function pickMap() {
   const far = mv.u > .55 && mv.v > .55 ? 'left' : 'right'; $('#pose').style.cssText = `right:auto;left:auto;${far}:10px`;
   const x = Math.sin(a) * .5, y = Math.cos(a) * .5, X = x + Math.sin(b) * .5, Y = y + Math.cos(b) * .5;
   $('#pose-p').setAttribute('d', `M0 0L${x} ${y}L${X} ${Y}`); for (const [q, u, v] of [['#pose-a', x, y], ['#pose-b', X, Y]]) { $(q).setAttribute('cx', u); $(q).setAttribute('cy', v); }
-  const t = flipTime(a, b, opt.g); $('#map-read').textContent = `윗막대 ${deg(a)}, 아랫막대 ${deg(b)}. ${t < 0 ? '영영 넘어가지 못합니다.' : t ? `${t.toFixed(1)}초 뒤 처음 넘어갑니다.` : '40초 안에는 넘어가지 않습니다.'}`;
+  const t = flipTime(a, b, opt.g); $('#map-read').textContent = `윗막대 ${deg(a)}, 아랫막대 ${deg(b)}. ${t < 0 ? '영영 넘어가지 못해요.' : t ? `${t.toFixed(1)}초 뒤 처음 넘어가요.` : '40초 안에는 넘어가지 않아요.'}`;
 }
 const mapAt = (e) => { const r = mapc.getBoundingClientRect(); mv.u = clamp((e.clientX - r.left) / r.width); mv.v = clamp(1 - (e.clientY - r.top) / r.height); pickMap(); };
 mapc.addEventListener('pointerdown', (e) => { mapc.setPointerCapture(e.pointerId); mapAt(e); }); mapc.addEventListener('pointermove', (e) => { if (e.buttons) mapAt(e); });
 mapc.addEventListener('keydown', (e) => { const m = { ArrowLeft: [-.02, 0], ArrowRight: [.02, 0], ArrowUp: [0, .02], ArrowDown: [0, -.02] }[e.key]; if (m) { e.preventDefault(); mv.u = clamp(mv.u + m[0]); mv.v = clamp(mv.v + m[1]); pickMap(); } });
 $('#b-map').onclick = () => { $('#map').showModal(); mv.cx = mv.cy = 0; mv.span = 2 * Math.PI; mv.u = wrap(pose.a1) / mv.span + .5; mv.v = wrap(pose.a2) / mv.span + .5; startMap(); pickMap(); };
-$('#m-in').onclick = () => { if (mv.span < .004) return window.WonderLab?.toast('더 확대하면 계산 정밀도가 모자랍니다.'); mv.cx += (mv.u - .5) * mv.span; mv.cy += (mv.v - .5) * mv.span; mv.span /= 5; mv.u = mv.v = .5; startMap(); pickMap(); };
+$('#m-in').onclick = () => { if (mv.span < .004) return window.WonderLab?.toast('더 확대하면 계산 정밀도가 모자라요.'); mv.cx += (mv.u - .5) * mv.span; mv.cy += (mv.v - .5) * mv.span; mv.span /= 5; mv.u = mv.v = .5; startMap(); pickMap(); };
 $('#m-out').onclick = () => { const { a, b } = mapPose(); mv.cx = mv.cy = 0; mv.span = 2 * Math.PI; mv.u = a / mv.span + .5; mv.v = b / mv.span + .5; startMap(); pickMap(); };
 $('#m-x').onclick = () => $('#map').close();
 $('#m-go').onclick = () => { const { a, b } = mapPose(); pose.a1 = a; pose.a2 = b; $('#map').close(); audio.ensure(); choir(); release(); };

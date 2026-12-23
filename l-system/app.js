@@ -66,7 +66,7 @@ $('#b-save').onclick = async () => {
 };
 const encode = () => `#1.${S.sp}.${S.seed.toString(36)}.${tree.year}.${Math.round(S.par.ang * 100)}.${Math.round(S.par.len * 100)}.${Math.round(S.season * 100)}.${tree.ops.map((o) => `${o.y.toString(36)}${o.k}${o.id.toString(36)}${o.k === 'b' ? `~${Math.round(o.v * 100)}` : ''}`).join('_')}.${encodeURIComponent(S.name)}`;
 function decode(h) { const m = h.match(/^#1\.(\w+)\.(\w+)\.(\d+)\.(\d+)\.(\d+)\.(\d+)\.([^.]*)\.(.*)$/); if (!m || !SPECIES[m[1]]) return false; try { S.sp = m[1]; S.seed = parseInt(m[2], 36); S.par = { ang: clamp(m[4] / 100, .5, 1.5), len: clamp(m[5] / 100, .7, 1.3) }; const ops = (m[7] ? m[7].split('_') : []).slice(0, 400).map((s) => { const q = s.match(/^(\w)([cb])(\w+?)(?:~(-?\d+))?$/); return q && { y: parseInt(q[1], 36), k: q[2], id: parseInt(q[3], 36), v: (+q[4] || 0) / 100 }; }).filter(Boolean); S.name = [...decodeURIComponent(m[8])].slice(0, 4).join(''); tree = Tree.replay(S.sp, S.seed, S.par, Math.min(+m[3], 35), ops); S.season = clamp(m[6] / 100, 0, 3.99); S.intro = 0; falling.length = fallen.length = 0; redoUI(); if (S.name) stamp(); return true; } catch { return false; } }
-$('#b-share').onclick = () => { if (S.intro) return; history.replaceState(null, '', encode()); WonderLab.share({ title: '먹으로 키우는 나무', text: `${yearName(tree.year)} 된 ${SPECIES[S.sp].n}를 보냅니다.` }); };
+$('#b-share').onclick = () => { if (S.intro) return; history.replaceState(null, '', encode()); WonderLab.share({ title: '먹으로 키우는 나무', text: `${yearName(tree.year)} 된 ${SPECIES[S.sp].n}를 보내요.` }); };
 audio.bindMute($('#b-mute')); const label = () => `${yearName(tree.year)} ${SEASON[Math.min(3, Math.floor(S.season))]}`;
 
 /* ---------- 그리기 ---------- */

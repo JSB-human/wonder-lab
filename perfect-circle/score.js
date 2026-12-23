@@ -195,7 +195,7 @@ function analyze(raw, opts = {}) {
     return { ...base, ok: false, code: 'partial', title: '덜 그렸어요', reason: `${Math.round(base.sweepDeg)}°만 돌았어요. 시작한 곳까지 이어서 원을 닫아 주세요.` };
   }
   if (sweep > MAX_SWEEP) {
-    return { ...base, ok: false, code: 'over', title: '한 바퀴만 그려 주세요', reason: `${Math.round(base.sweepDeg)}°를 돌았어요. 시작한 곳에서 멈추면 됩니다.` };
+    return { ...base, ok: false, code: 'over', title: '한 바퀴만 그려 주세요', reason: `${Math.round(base.sweepDeg)}°를 돌았어요. 시작한 곳에서 멈추면 돼요.` };
   }
 
   // radial error profile

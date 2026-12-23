@@ -2,7 +2,7 @@
 import { $, $$, clamp, lerp, damp, loop, fitCanvas, pointIn, audio, shader } from '../lib/kit.js';
 
 const cv = $('#c'), top = $('#top'), g2 = top.getContext('2d'), sh = shader(cv), gl = sh?.gl;
-if (!sh || !sh.float) { document.body.insertAdjacentHTML('beforeend', '<p class="fail">이 브라우저에서는 물결을 계산하는 데 필요한 WebGL2 기능을 쓸 수 없습니다.</p>'); throw new Error('WebGL2 float 없음'); }
+if (!sh || !sh.float) { document.body.insertAdjacentHTML('beforeend', '<p class="fail">이 브라우저에서는 물결을 계산하는 데 필요한 WebGL2 기능을 쓸 수 없어요.</p>'); throw new Error('WebGL2 float 없음'); }
 
 const C = .5, HZ = 360, CELL = .1, WAVE = C * HZ * CELL; // 칸/걸음, 걸음/초, cm/칸, 물결 빠르기 18 cm/s
 const f32 = !!gl.getExtension('OES_texture_float_linear');
@@ -147,10 +147,10 @@ function hummer() { // 떨개 모터의 낮은 울림
 
 /* ================= 조작 ================= */
 const ASK = {
-  rain: '손끝으로 문지르고, 벽을 그어 물결을 가둬 보세요.', slit: '코르크를 끌어 물결이 지워지는 자리를 찾아보세요. 간격을 넓히면 무늬는 어떻게 될까요?', two: '놋쇠 떨개를 직접 끌어 보세요. 가까울수록 무늬가 넓어집니다.',
-  lens: '가운데 볼록한 곳은 물이 얕아 물결이 느립니다. 그래서 한 점에 모입니다.', dish: '초점에서 나온 둥근 물결이 벽에 부딪혀 곧게 펴집니다. 떨개를 옮기면 흐트러집니다.', doppler: ''
+  rain: '손끝으로 문지르고, 벽을 그어 물결을 가둬 보세요.', slit: '코르크를 끌어 물결이 지워지는 자리를 찾아보세요. 간격을 넓히면 무늬는 어떻게 될까요?', two: '놋쇠 떨개를 직접 끌어 보세요. 가까울수록 무늬가 넓어져요.',
+  lens: '가운데 볼록한 곳은 물이 얕아 물결이 느려요. 그래서 한 점에 모여요.', dish: '초점에서 나온 둥근 물결이 벽에 부딪혀 곧게 펴져요. 떨개를 옮기면 흐트러져요.', doppler: ''
 };
-function dopplerText() { const v = st.speed, l = lambda() * CELL; return v < .02 ? '떨개가 멈춰 있어 앞뒤의 물결 간격이 같습니다.' : v < .97 ? `앞쪽 물결 간격 ${(l * (1 - v)).toFixed(1)} cm, 뒤쪽 ${(l * (1 + v)).toFixed(1)} cm. 앞은 촘촘하고 뒤는 성깁니다.` : v < 1.05 ? '떨개가 제 물결을 따라잡았습니다. 앞에 물결이 겹겹이 쌓입니다.' : `물결보다 빠릅니다. 뒤로 반각 ${(Math.asin(1 / v) * 57.3).toFixed(0)}° 쐐기 모양 충격파가 남습니다.`; }
+function dopplerText() { const v = st.speed, l = lambda() * CELL; return v < .02 ? '떨개가 멈춰 있어 앞뒤의 물결 간격이 같아요.' : v < .97 ? `앞쪽 물결 간격 ${(l * (1 - v)).toFixed(1)} cm, 뒤쪽 ${(l * (1 + v)).toFixed(1)} cm. 앞은 촘촘하고 뒤는 성겨요.` : v < 1.05 ? '떨개가 제 물결을 따라잡았어요. 앞에 물결이 겹겹이 쌓여요.' : `물결보다 빨라요. 뒤로 반각 ${(Math.asin(1 / v) * 57.3).toFixed(0)}° 쐐기 모양 충격파가 남아요.`; }
 const KN = { rain: [], slit: ['freq', 'gap'], two: ['freq', 'gap'], lens: ['freq'], dish: ['freq'], doppler: ['freq', 'speed'] };
 function paintUI() {
   $$('#tabs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scene === st.scene))); $$('[data-tool]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === st.tool)));

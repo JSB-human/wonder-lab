@@ -68,10 +68,10 @@ function finish() { const k = cur.name, b = mem[k]; const best = b === undefined
 
 function say() {
   const s = $('#say');
-  if (rec) s.textContent = '치는 대로 종이에 구멍이 납니다.';
-  else if (mode === 'free') s.textContent = tape && cur === tape ? '새긴 종이를 오르골로 들어 보세요.' : '막대를 누르거나 죽 훑어 보세요. 울림구멍을 막으면 소리가 와우 하고 변합니다.';
-  else if (mode === 'follow') s.textContent = done ? (miss ? `${cur.name}, 끝까지 쳤습니다. 다른 음은 ${miss}번.` : `${cur.name}, 틀린 음 없이 끝까지 쳤습니다.`) : `${cur.name} ${idx} / ${groups.length}${miss ? ` · 다른 음 ${miss}번` : ''}`;
-  else s.textContent = `${cur.name}. 손잡이를 잡고 직접 돌릴 수 있습니다.`;
+  if (rec) s.textContent = '치는 대로 종이에 구멍이 나요.';
+  else if (mode === 'free') s.textContent = tape && cur === tape ? '새긴 종이를 오르골로 들어 보세요.' : '막대를 누르거나 죽 훑어 보세요. 울림구멍을 막으면 소리가 와우 하고 변해요.';
+  else if (mode === 'follow') s.textContent = done ? (miss ? `${cur.name}, 끝까지 쳤어요. 다른 음은 ${miss}번.` : `${cur.name}, 틀린 음 없이 끝까지 쳤어요.`) : `${cur.name} ${idx} / ${groups.length}${miss ? ` · 다른 음 ${miss}번` : ''}`;
+  else s.textContent = `${cur.name}. 손잡이를 잡고 직접 돌릴 수 있어요.`;
 }
 const btn = (t, f, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = 'k-btn ' + cls; b.textContent = t; b.onclick = f; return b; };
 function acts() {
@@ -91,7 +91,7 @@ function recToggle() {
 }
 const pack = (s) => { let p = 0; return s.ev.slice(0, 300).map((e) => { const q = Math.round(e.t * 24), d = q - p; p = q; return d.toString(36) + '.' + e.n.toString(36); }).join('_'); };
 function unpack(str) { try { let p = 0; const ev = str.split('_').slice(0, 300).map((x) => { const [d, n] = x.split('.'); p += parseInt(d, 36); const k = parseInt(n, 36); if (!(p >= 0) || !(k >= 0 && k < N)) throw 0; return { t: p / 24, n: k, k: 0 }; }); return ev.length ? { name: '내가 새긴 종이', by: '종이에 새긴 연주', bpm: 90, ev, len: ev.at(-1).t + 1, mine: true } : null; } catch { return null; } }
-function shareTape() { const s = cur.mine ? cur : tape; if (!s) return; const url = `${location.origin}${location.pathname}#t=${pack(s)}`; window.WonderLab?.share({ title: '칼림바 종이 악보', text: '칼림바로 새긴 종이 악보입니다. 열어서 태엽을 감아 보세요.', url }); }
+function shareTape() { const s = cur.mine ? cur : tape; if (!s) return; const url = `${location.origin}${location.pathname}#t=${pack(s)}`; window.WonderLab?.share({ title: '칼림바 종이 악보', text: '칼림바로 새긴 종이 악보예요. 열어서 태엽을 감아 보세요.', url }); }
 
 /* ---------- 그림 ---------- */
 const cv = $('#stage'), g = cv.getContext('2d'); let W = 1, H = 1, L = null, bgc = null;

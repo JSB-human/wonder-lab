@@ -35,7 +35,7 @@ const sfx = {
 const phrase = (n) => (n === 1 ? '바로 앞' : `${KO[n]} 번 전`);
 function paint() {
   $('#n-now').textContent = phrase(S.n); $('#b-dual').setAttribute('aria-pressed', String(S.dual)); $('#b-less').disabled = S.n <= 1; $('#b-more').disabled = S.n >= NMAX;
-  $('#lead').textContent = S.dual ? `지금 열린 서랍이, 또는 안에 든 약재가 ${phrase(S.n)}과 같으면 눌러 주세요. 둘은 따로 셉니다.` : `지금 열린 서랍이 ${phrase(S.n)}에 열린 서랍과 같으면 눌러 주세요.`;
+  $('#lead').textContent = S.dual ? `지금 열린 서랍이, 또는 안에 든 약재가 ${phrase(S.n)}과 같으면 눌러 주세요. 둘은 따로 세요.` : `지금 열린 서랍이 ${phrase(S.n)}에 열린 서랍과 같으면 눌러 주세요.`;
   const box = (p, on, s = 38) => `<svg width="${s}" height="${s}" viewBox="0 0 38 38"><rect width="38" height="38" rx="3" fill="#5a3420"/>${Array.from({ length: 9 }, (_, i) => `<rect x="${3 + i % 3 * 11}" y="${3 + Math.floor(i / 3) * 11}" width="10" height="10" fill="${i === p ? (on ? '#ecc257' : '#f5edd8') : '#8a5a38'}"/>`).join('')}</svg>`;
   const ex = [4, 1, 6, 3, 8, 5].slice(0, Math.max(0, S.n - 1)); $('#how').innerHTML = [box(2, true, S.n > 4 ? 30 : 38), ...ex.map((p) => box(p, false, S.n > 4 ? 30 : 38)), box(2, true, S.n > 4 ? 30 : 38)].join('<span>›</span>');
 }
@@ -66,7 +66,7 @@ function finish() {
   const pass = worst <= 3, down = worst >= 6; S.res = { n, r, pass }; S.n = clamp(n + (pass ? 1 : down ? -1 : 0), 1, NMAX);
   WL?.record({ next: S.n, dual: S.dual }); if (pass) WL?.record({ n, dual: S.dual, err: worst }, (p, q) => { const v = (z) => (+z.n || 0) * 100 + (z.dual ? 50 : 0) - (+z.err || 0); return v(q) > v(p); });
   $('#r-title').textContent = `${phrase(n)}, ${pass ? '잘 기억했어요' : down ? '많이 헷갈렸어요' : '아슬아슬했어요'}`;
-  $('#r-txt').textContent = r.map((q, i) => `${S.dual ? (i ? '약재는 ' : '서랍은 ') : ''}${q.hit ? `같았던 ${MATCH}번 중 ${q.hit}번을 알아챘고` : `같았던 ${MATCH}번을 모두 지나쳤고`}${q.wrong ? `, ${q.wrong}번은 헛짚었어요.` : ', 헛짚은 적은 없어요.'}`).join(' ') + (S.n > n ? ' 다음은 한 걸음 더 멀리 갑니다.' : S.n < n ? ' 한 걸음 가까이에서 다시 해 봐요.' : pass ? '' : ' 세 번 안으로 틀리면 다음 단계예요.');
+  $('#r-txt').textContent = r.map((q, i) => `${S.dual ? (i ? '약재는 ' : '서랍은 ') : ''}${q.hit ? `같았던 ${MATCH}번 중 ${q.hit}번을 알아챘고` : `같았던 ${MATCH}번을 모두 지나쳤고`}${q.wrong ? `, ${q.wrong}번은 헛짚었어요.` : ', 헛짚은 적은 없어요.'}`).join(' ') + (S.n > n ? ' 다음은 한 걸음 더 멀리 가요.' : S.n < n ? ' 한 걸음 가까이에서 다시 해 봐요.' : pass ? '' : ' 세 번 안으로 틀리면 다음 단계예요.');
   $('#rows').innerHTML = ks.map((k) => `<div>${S.dual ? `<h3>${k === 'p' ? '서랍' : '약재'}</h3>` : ''}<div class="line">${S.seq.map((q, i) => icon(q, i, k)).join('')}</div></div>`).join('');
   $('#b-next').textContent = `${phrase(S.n)}으로 ${S.n > n ? '계속' : '다시'}`; $('#play').hidden = true; paint();
   setTimeout(() => { if (S.phase === 'done') { $('#res').hidden = false; $('#b-next').focus({ preventScroll: true }); } }, reduced() ? 50 : 650);
@@ -160,7 +160,7 @@ press('#b-pos', 'p'); press('#b-herb', 'h');
 $('#b-go').onclick = $('#b-next').onclick = start; $('#b-stop').onclick = $('#b-back').onclick = stop;
 $('#b-less').onclick = () => { S.n = clamp(S.n - 1, 1, NMAX); paint(); }; $('#b-more').onclick = () => { S.n = clamp(S.n + 1, 1, NMAX); paint(); };
 $('#b-dual').onclick = () => { S.dual = !S.dual; paint(); };
-$('#b-share').onclick = () => { const r = S.res; WL?.share({ title: '약방 서랍', text: `약방 서랍에서 ${phrase(r.n)}까지 거슬러 기억했어요. 같았던 ${MATCH}번 중 ${r.r[0].hit}번을 알아챘습니다.` }); };
+$('#b-share').onclick = () => { const r = S.res; WL?.share({ title: '약방 서랍', text: `약방 서랍에서 ${phrase(r.n)}까지 거슬러 기억했어요. 같았던 ${MATCH}번 중 ${r.r[0].hit}번을 알아챘어요.` }); };
 cv.addEventListener('pointerdown', (e) => { if (S.phase !== 'idle') return; audio.ensure(); const p = pointIn(cv, e); for (let i = 0; i < 9; i++) { const [x, y, w, h] = cell(i); if (p.x > x && p.x < x + w && p.y > y && p.y < y + h) { S.want.fill(0); S.want[i] = 1; S.open[i] = 0; S.herb[i] = pick(8); S.idleT = 2.6; sfx.open(); WL?.toast(`${HERB[S.herb[i]]}${HERB[S.herb[i]] === '인삼' ? '이' : '가'} 들어 있어요.`, 1500); } } });
 addEventListener('keydown', (e) => { if (e.repeat || S.phase !== 'play') return; const k = e.key.toLowerCase(); if (k === 'a' || k === 'arrowleft' || (!S.dual && k === ' ')) { e.preventDefault(); say('p'); $('#b-pos').classList.add('down'); setTimeout(() => $('#b-pos').classList.remove('down'), 90); } else if (S.dual && (k === 'l' || k === 'arrowright')) { e.preventDefault(); say('h'); $('#b-herb').classList.add('down'); setTimeout(() => $('#b-herb').classList.remove('down'), 90); } else if (k === 'escape') stop(); });
 audio.bindMute($('#b-mute')); paint();

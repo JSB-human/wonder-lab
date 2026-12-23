@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>모시 조각보: 테트리스형 블록 게임 — 이상한 실험실</title>
-  <meta name="description" content="떨어지는 모시 조각을 돌려 맞추면 한 줄씩 바느질됩니다. 이은 줄은 햇빛에 비치는 조각보가 돼요.">
+  <meta name="description" content="떨어지는 모시 조각을 돌려 맞추면 한 줄씩 바느질돼요. 이은 줄은 햇빛에 비치는 조각보가 돼요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="모시 조각보: 테트리스형 블록 게임 — 이상한 실험실">
-  <meta property="og:description" content="떨어지는 모시 조각을 돌려 맞추면 한 줄씩 바느질됩니다. 이은 줄은 햇빛에 비치는 조각보가 돼요.">
+  <meta property="og:description" content="떨어지는 모시 조각을 돌려 맞추면 한 줄씩 바느질돼요. 이은 줄은 햇빛에 비치는 조각보가 돼요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/tetris-neon.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -20,7 +20,7 @@
   <link rel="canonical" href="https://lab.jsbean.art/tetris-neon/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="모시 조각보: 테트리스형 블록 게임 — 이상한 실험실">
-  <meta name="twitter:description" content="떨어지는 모시 조각을 돌려 맞추면 한 줄씩 바느질됩니다. 이은 줄은 햇빛에 비치는 조각보가 돼요.">
+  <meta name="twitter:description" content="떨어지는 모시 조각을 돌려 맞추면 한 줄씩 바느질돼요. 이은 줄은 햇빛에 비치는 조각보가 돼요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/tetris-neon.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,14 +29,14 @@
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
   <!-- wl:ld (tools/story.mjs가 생성) -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/tetris-neon/#app","name":"모시 조각보","alternateName":["테트리스형 블록 게임"],"description":"떨어지는 모시 조각을 돌려 맞추면 한 줄씩 바느질됩니다. 이은 줄은 햇빛에 비치는 조각보가 돼요.","url":"https://lab.jsbean.art/tetris-neon/","image":"https://lab.jsbean.art/og/tetris-neon.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"모시 조각보","item":"https://lab.jsbean.art/tetris-neon/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/tetris-neon/#app","name":"모시 조각보","alternateName":["테트리스형 블록 게임"],"description":"떨어지는 모시 조각을 돌려 맞추면 한 줄씩 바느질돼요. 이은 줄은 햇빛에 비치는 조각보가 돼요.","url":"https://lab.jsbean.art/tetris-neon/","image":"https://lab.jsbean.art/og/tetris-neon.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"모시 조각보","item":"https://lab.jsbean.art/tetris-neon/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
 <body class="k-stage">
-  <canvas id="cv" class="k-fill" aria-label="조각을 맞추는 판. 좌우로 끌면 옮기고, 두드리면 돌리고, 아래로 튕기면 바로 놓습니다."></canvas>
+  <canvas id="cv" class="k-fill" aria-label="조각을 맞추는 판. 좌우로 끌면 옮기고, 두드리면 돌리고, 아래로 튕기면 바로 놓아요."></canvas>
   <header class="left">
     <h1>모시 조각보</h1>
-    <p class="say" id="say">조각을 빈틈없이 맞추면 한 줄이 꿰매집니다.</p>
+    <p class="say" id="say">조각을 빈틈없이 맞추면 한 줄이 꿰매져요.</p>
     <dl class="nums">
       <div><dt>점수</dt><dd class="k-num" id="score">0</dd></div>
       <div><dt id="l-lines">이은 줄</dt><dd class="k-num" id="lines">0</dd></div>

@@ -51,7 +51,7 @@ function start() { audio.ensure(); reset(); G.mode = 'play'; $('#card').hidden =
 function demo() { reset(); G.mode = 'demo'; G.x = SEA * M * .3; G.next = G.x + 500; hud(); }
 function card(t, b, acts) { $('#c-title').textContent = t; $('#c-body').textContent = b; $('#c-acts').replaceChildren(...acts.map(([s, f, go]) => { const e = document.createElement('button'); e.className = 'k-btn' + (go ? ' k-btn--go' : ''); e.textContent = s; e.onclick = f; return e; })); $('#card').hidden = false; pops = []; }
 const intro = () => card('백구 달린다', '봄에 길을 나선 백구가 겨울 눈길 끝, 할머니 댁까지 달려요.', [['달리기', start, 1]]);
-function pause() { if (G.mode === 'pause') { G.mode = 'play'; $('#card').hidden = true; $('#b-pause').textContent = '멈춤'; return; } if (G.mode !== 'play') return; G.mode = 'pause'; D.want = D.hold = false; $('#b-pause').textContent = '계속'; card('숨 고르기', '짧게 누르면 낮게, 길게 누르면 높이 뜁니다. 공중에서 한 번 더 뛸 수 있어요.', [['계속 달리기', pause, 1], ['처음부터', () => { $('#b-pause').textContent = '멈춤'; start(); }]]); }
+function pause() { if (G.mode === 'pause') { G.mode = 'play'; $('#card').hidden = true; $('#b-pause').textContent = '멈춤'; return; } if (G.mode !== 'play') return; G.mode = 'pause'; D.want = D.hold = false; $('#b-pause').textContent = '계속'; card('숨 고르기', '짧게 누르면 낮게, 길게 누르면 높이 뛰어요. 공중에서 한 번 더 뛸 수 있어요.', [['계속 달리기', pause, 1], ['처음부터', () => { $('#b-pause').textContent = '멈춤'; start(); }]]); }
 const hud = () => { $('#dist').textContent = quiet() ? '0' : ko(meters()); $('#meter i').style.transform = `scaleX(${G.dash > 0 ? clamp(G.dash / 4.2) : G.meter / 12})`; $('#meter').classList.toggle('go', G.dash > 0); };
 
 /* ═════ 몸놀림 ═════ */

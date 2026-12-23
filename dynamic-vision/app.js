@@ -25,7 +25,7 @@ function makeTrain(sec, digits, decoy, dir) {
 }
 function call() {
   audio.ensure(); if (S.phase === 'pass' || S.phase === 'wait') return; if (S.phase === 'idle' || S.phase === 'over') { S.lv = 0; S.miss = 0; S.best = null; S.hist = []; }
-  $('#res').hidden = true; const L = lvOf(S.lv); S.dir = rnd() < .5 ? 1 : -1; S.typed = ''; S.phase = 'wait'; S.wait = 1.1 + rnd() * 1.1; S.train = null; S.need = L.digits; flap(); hud(); bell(5); $('#live').textContent = `${S.dir > 0 ? '왼쪽' : '오른쪽'}에서 기차가 옵니다.`;
+  $('#res').hidden = true; const L = lvOf(S.lv); S.dir = rnd() < .5 ? 1 : -1; S.typed = ''; S.phase = 'wait'; S.wait = 1.1 + rnd() * 1.1; S.train = null; S.need = L.digits; flap(); hud(); bell(5); $('#live').textContent = `${S.dir > 0 ? '왼쪽' : '오른쪽'}에서 기차가 와요.`;
   $('#b-go').disabled = true; $('#b-go').textContent = S.dir > 0 ? '왼쪽에서 와요' : '오른쪽에서 와요'; keysOn(false);
 }
 function depart() { const L = lvOf(S.lv); S.train = makeTrain(L.sec, L.digits, L.decoy, S.dir); S.phase = 'pass'; passSound(S.train); }
@@ -40,7 +40,7 @@ function judge() {
 }
 function over() {
   S.phase = 'over'; const s = S.best; $('#b-go').disabled = false; $('#b-go').textContent = '다시 부르기'; $('#res').hidden = false; $('#r-big').textContent = s ? `${s.toFixed(2)}초` : '다음 기차에';
-  $('#r-txt').textContent = s ? `번호판이 화면을 ${s.toFixed(2)}초 만에 가로지른 기차까지 읽었어요. 모두 ${S.lv}대를 읽었습니다.` : '첫 기차는 천천히 옵니다. 눈으로 기차를 따라가 보세요.';
+  $('#r-txt').textContent = s ? `번호판이 화면을 ${s.toFixed(2)}초 만에 가로지른 기차까지 읽었어요. 모두 ${S.lv}대를 읽었어요.` : '첫 기차는 천천히 와요. 눈으로 기차를 따라가 보세요.';
   const hz = Math.round(1 / period), px = s ? Math.round(W / s * period) : 0; $('#r-hz').textContent = `이 화면은 1초에 약 ${hz}번 바뀌어서${px ? ` 그 기차는 한 장면마다 ${px}픽셀씩 건너뛰며 보였어요.` : ' 빠른 기차는 띄엄띄엄 보여요.'} 화면 크기와 거리에 따라 달라지는 놀이이고 시력 검사가 아니에요.`;
   if (s) WL?.record({ sec: +s.toFixed(3), trains: S.lv }, (p, n) => !(p.trains >= n.trains)); $('#b-again').focus({ preventScroll: true }); sfx.horn(0);
 }

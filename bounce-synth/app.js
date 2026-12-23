@@ -8,7 +8,7 @@ const SONGS = [
     tall: '1~2k~0~jg.en.w8.ct.3_13.1j7.gd.1ke.3_-kh.au.-ay.f5.1_n.pu.ae.he.0_-e2.k4.-2p.mp.0_-vp.q0.-js.xk.0_-gv.pp.-68.wz.1_-a8.11l.53.12f.0_og.182.wg.wg.0~nt.5k.8.7_-d5.5k.8.1~' },
   { name: '돌림노래', desc: '프랑스 전래 「프레르 자크」의 앞 네 마디', wide: '1~34~1~-ya.97.-ob.he.0_-o1.p0.-cd.pl.0_-4l.js.5v.k8.0_dt.wo.n6.nt.0_-49.v6.88.rw.0_-qq.15i.-f3.166.0_-18t.xz.-ye.yv.0_-1qt.11e.-1hc.1a3.0_-1e7.13i.-13y.15i.2_-sq.1cd.-jo.1e3.2_-50.1fo.2z.1gc.2_1g5.2hw.1o5.2b6.2_ap.1zm.j6.23a.2_-ch.1pk.-5q.1tw.2~-ua.5k.g.1~',
     tall: '1~34~1~-jm.8y.-91.gb.0_-8c.mu.3c.nd.0_82.k0.ig.is.0_pf.pr.xl.fr.0_7i.x6.j8.rt.0_-jm.16c.-b3.1eb.0_-k.13l.9u.12n.0_lt.1bk.v8.12s.0_5a.19x.eu.15p.2_-cu.1js.-73.1r0.2_hf.1wz.on.1ti.2_rc.1tp.xy.1ll.2_5z.26k.dl.21c.2_-w4.2ts.-p5.2xq.2~-ep.5k.g.1~' },
-  { name: '끝없는 고리', desc: '여덟 박마다 구슬이 고리를 타고 돌아옵니다', wide: '1~2c~3~-16n.bo.-tc.li.1_-im.15u.-8a.w8.1_-14s.ta.-nq.yb.0_-1w7.t1.-1m2.14j.1_-146.11v.-oy.1d8.0_-64.2jy.8f.2c1.2_-zp.1es.-ma.1qg.2_mk.be.10b.mp.2_17u.1bv.1mc.xq.3~-11c.5k.w.0_rs.5k.6.5~-1if.2qq.-11c.5k',
+  { name: '끝없는 고리', desc: '여덟 박마다 구슬이 고리를 타고 돌아와요', wide: '1~2c~3~-16n.bo.-tc.li.1_-im.15u.-8a.w8.1_-14s.ta.-nq.yb.0_-1w7.t1.-1m2.14j.1_-146.11v.-oy.1d8.0_-64.2jy.8f.2c1.2_-zp.1es.-ma.1qg.2_mk.be.10b.mp.2_17u.1bv.1mc.xq.3~-11c.5k.w.0_rs.5k.6.5~-1if.2qq.-11c.5k',
     tall: '1~2c~3~eh.j9.sm.dc.2_-4x.l5.at.qc.3_-i9.hk.-4w.d1.1_-xk.gv.-pp.ph.1_-jx.nk.-53.re.0_ii.1ht.tg.1b0.1_-bf.xj.4o.11f.0_-rp.160.-gt.1ey.2_-1m.1gm.bh.18m.2~nw.5k.6.5_-bj.5k.w.0~-jw.2ft.-bj.5k' }
 ];
 const DO = ['도', '도♯', '레', '레♯', '미', '파', '파♯', '솔', '솔♯', '라', '라♯', '시'];
@@ -407,7 +407,7 @@ function showPop() {
     for (const [e, n] of RATES) pop.append(btn(n, () => { push(); if (!e || o.e === e) o.o = (o.o + 0.5) % (e || 1); o.e = e; if (!e) { drop(o, score.feeders.indexOf(o)); } touchSong(); refresh(); showPop(); }, o.e === e));
     if (o.e > 0.5) pop.append(btn(`첫 구슬 ${o.o % o.e ? o.o % o.e + '박 뒤' : '제자리'}`, () => { push(); o.o = (o.o + 0.5) % o.e; refresh(); showPop(); }));
     if (score.feeders.length > 1) pop.append(btn('홈통 치우기', remove)); px = o.x; py = o.y + 26;
-  } else { say('위로 들어간 구슬이 짝 고리에서 나옵니다.'); pop.append(btn('고리 지우기', remove)); px = o.ax; py = o.ay + 32; }
+  } else { say('위로 들어간 구슬이 짝 고리에서 나와요.'); pop.append(btn('고리 지우기', remove)); px = o.ax; py = o.ay + 32; }
   pop.hidden = false;
   const r = pop.getBoundingClientRect(), limit = $('.tools').getBoundingClientRect().top - 8; let y = Y(py);
   if (y + r.height > limit) y = Y(sel.k === 'board' ? Math.min(o.y1, o.y2) - 18 : (o.ay ?? o.y) - 60) - r.height;
@@ -416,7 +416,7 @@ function showPop() {
 
 /* ---------- 도구와 악보 종이 ---------- */
 const TOOLS = [...S.MATS.map((m) => m.name), '고리'];
-function setTool(i) { tool = i; document.querySelectorAll('.tool').forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; }); if (i === 4) hint('들어갈 곳에서 나올 곳까지 끌어 주세요. 구슬이 고리를 타고 옮겨 갑니다.'); else { hint(null); if (audio.ctx) strike(audio.ctx, audio.master, audio.wet, { m: i, midi: 67 + S.MATS[i].oct, vel: 0.5, at: audio.ctx.currentTime, pan: 0 }); } }
+function setTool(i) { tool = i; document.querySelectorAll('.tool').forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; }); if (i === 4) hint('들어갈 곳에서 나올 곳까지 끌어 주세요. 구슬이 고리를 타고 옮겨 가요.'); else { hint(null); if (audio.ctx) strike(audio.ctx, audio.master, audio.wet, { m: i, midi: 67 + S.MATS[i].oct, vel: 0.5, at: audio.ctx.currentTime, pan: 0 }); } }
 TOOLS.forEach((name, i) => {
   const b = document.createElement('button'), [c, x] = ctx2(116, 44); b.type = 'button'; b.className = 'tool'; b.setAttribute('role', 'radio');
   x.scale(2, 2); if (i < 4) { x.translate(5, 11); drawBoard(x, 48, i, 11, 0, 3); } else { drawRing(x, 18, 11, 9, true); drawRing(x, 42, 11, 9, false); }
@@ -446,9 +446,9 @@ $('#bpm').oninput = (e) => { // 구슬 길은 그대로 두고 박자만 바뀐�
 };
 $('#magnet').onchange = (e) => { magnet = e.target.checked; };
 $('#rain').onchange = (e) => { rainOn = e.target.checked; unlock(); rainSound(); };
-$('#b-clear').onclick = () => { push(); score.boards = []; score.rings = []; sel = null; touchSong(); refresh(); closeSheet(); hint('빈 곳을 그으면 발판이 됩니다. 길게 그을수록 낮은 음이 나요.'); };
+$('#b-clear').onclick = () => { push(); score.boards = []; score.rings = []; sel = null; touchSong(); refresh(); closeSheet(); hint('빈 곳을 그으면 발판이 돼요. 길게 그을수록 낮은 음이 나요.'); };
 $('#b-pipe').onclick = () => { if (score.feeders.length >= 3) return; push(); const xs = [0, 180, -180, 240, -240].find((x) => score.feeders.every((f) => Math.abs(f.x - x) > 90)) ?? 60; const f = { x: xs, y: 50, e: 4, o: 0 }; score.feeders.push(f); sel = { k: 'feeder', o: f }; touchSong(); refresh(); closeSheet(); showPop(); };
-$('#b-share').onclick = async () => { const url = `${location.origin}${location.pathname}#s=${S.encode(score)}`; history.replaceState(null, '', url); await window.WonderLab?.share({ title: '빗물받이 악보', text: `발판 ${score.boards.length}개로 만든 악보예요. 열면 바로 연주됩니다.`, url }); };
+$('#b-share').onclick = async () => { const url = `${location.origin}${location.pathname}#s=${S.encode(score)}`; history.replaceState(null, '', url); await window.WonderLab?.share({ title: '빗물받이 악보', text: `발판 ${score.boards.length}개로 만든 악보예요. 열면 바로 연주돼요.`, url }); };
 
 /* ---------- 그리기 ---------- */
 const fx = { rings: [], drops: [], notes: [], splash: [] }, bulbs = new Float32Array(14);
@@ -556,7 +556,7 @@ setTool(0);
   try { saved = S.decode(localStorage.getItem(SAVE) || ''); } catch { /* 없음 */ }
   const same = saved && SONGS.findIndex((s) => [s.wide, s.tall].includes(S.encode(saved)));
   if (shared) { songIdx = -1; use(shared, '받은 악보'); } else if (saved && same < 0) { songIdx = -1; use(saved, '내 악보'); } else load(Math.max(0, same ?? 0));
-  hint('빈 곳을 그으면 발판이 됩니다. 길게 그을수록 낮은 음이 나요.');
+  hint('빈 곳을 그으면 발판이 돼요. 길게 그을수록 낮은 음이 나요.');
 }
 loop({ render }).start();
 

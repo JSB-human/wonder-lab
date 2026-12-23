@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>달과 바다: 달의 위상 관측기 — 이상한 실험실</title>
-<meta name="description" content="날짜를 밀면 달이 차고 기울고, 아래 바다의 물때가 따라 바뀝니다. 오늘 달과 다음 보름, 내 생일의 달을 찾아보세요.">
+<meta name="description" content="날짜를 밀면 달이 차고 기울고, 아래 바다의 물때가 따라 바뀌어요. 오늘 달과 다음 보름, 내 생일의 달을 찾아보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="달과 바다: 달의 위상 관측기 — 이상한 실험실">
-  <meta property="og:description" content="날짜를 밀면 달이 차고 기울고, 아래 바다의 물때가 따라 바뀝니다. 오늘 달과 다음 보름, 내 생일의 달을 찾아보세요.">
+  <meta property="og:description" content="날짜를 밀면 달이 차고 기울고, 아래 바다의 물때가 따라 바뀌어요. 오늘 달과 다음 보름, 내 생일의 달을 찾아보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/moon-phase.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -20,7 +20,7 @@
   <link rel="canonical" href="https://lab.jsbean.art/moon-phase/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="달과 바다: 달의 위상 관측기 — 이상한 실험실">
-  <meta name="twitter:description" content="날짜를 밀면 달이 차고 기울고, 아래 바다의 물때가 따라 바뀝니다. 오늘 달과 다음 보름, 내 생일의 달을 찾아보세요.">
+  <meta name="twitter:description" content="날짜를 밀면 달이 차고 기울고, 아래 바다의 물때가 따라 바뀌어요. 오늘 달과 다음 보름, 내 생일의 달을 찾아보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/moon-phase.png">
   <!-- /wl:meta -->
 
@@ -30,12 +30,12 @@
 <link rel="stylesheet" href="../lib/kit.css">
 <link rel="stylesheet" href="style.css">
   <!-- wl:ld (tools/story.mjs가 생성) -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/moon-phase/#app","name":"달과 바다","alternateName":["달 모양 달력"],"description":"날짜를 밀면 달이 차고 기울고, 아래 바다의 물때가 따라 바뀝니다. 오늘 달과 다음 보름, 내 생일의 달을 찾아보세요.","url":"https://lab.jsbean.art/moon-phase/","image":"https://lab.jsbean.art/og/moon-phase.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"달과 바다","item":"https://lab.jsbean.art/moon-phase/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/moon-phase/#app","name":"달과 바다","alternateName":["달 모양 달력"],"description":"날짜를 밀면 달이 차고 기울고, 아래 바다의 물때가 따라 바뀌어요. 오늘 달과 다음 보름, 내 생일의 달을 찾아보세요.","url":"https://lab.jsbean.art/moon-phase/","image":"https://lab.jsbean.art/og/moon-phase.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"달과 바다","item":"https://lab.jsbean.art/moon-phase/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
 <body class="k-stage">
 <canvas id="scene" class="k-fill" aria-hidden="true"></canvas>
-<canvas id="over" class="k-fill" tabindex="0" aria-label="밤바다 위의 달. 좌우로 끌거나 화살표 키로 날짜를 옮깁니다."></canvas>
+<canvas id="over" class="k-fill" tabindex="0" aria-label="밤바다 위의 달. 좌우로 끌거나 화살표 키로 날짜를 옮겨요."></canvas>
 <header>
   <h1>달과 바다</h1>
 </header>
@@ -45,7 +45,7 @@
   <p class="facts" id="facts"></p>
 </section>
 <section class="sheet" id="birth" hidden aria-label="그날의 달 찾기">
-  <label for="b-date">궁금한 날의 달을 불러옵니다. 생일도 좋아요.</label>
+  <label for="b-date">궁금한 날의 달을 불러와요. 생일도 좋아요.</label>
   <div class="k-row"><input id="b-date" type="date" min="1900-01-01" max="2050-12-31" value="2000-01-01"><button class="k-btn k-btn--go" id="b-go">그날로 가기</button></div>
 </section>
 <footer>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>먹으로 키우는 나무: 분재 키우기 시뮬레이터 — 이상한 실험실</title>
-<meta name="description" content="한지 위에 먹으로 나무를 키웁니다. 가지를 치고 휘고 계절을 보내면 나만의 분재가 됩니다.">
+<meta name="description" content="한지 위에 먹으로 나무를 키워요. 가지를 치고 휘고 계절을 보내면 나만의 분재가 돼요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="먹으로 키우는 나무: 분재 키우기 시뮬레이터 — 이상한 실험실">
-  <meta property="og:description" content="한지 위에 먹으로 나무를 키웁니다. 가지를 치고 휘고 계절을 보내면 나만의 분재가 됩니다.">
+  <meta property="og:description" content="한지 위에 먹으로 나무를 키워요. 가지를 치고 휘고 계절을 보내면 나만의 분재가 돼요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/l-system.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -20,7 +20,7 @@
   <link rel="canonical" href="https://lab.jsbean.art/l-system/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="먹으로 키우는 나무: 분재 키우기 시뮬레이터 — 이상한 실험실">
-  <meta name="twitter:description" content="한지 위에 먹으로 나무를 키웁니다. 가지를 치고 휘고 계절을 보내면 나만의 분재가 됩니다.">
+  <meta name="twitter:description" content="한지 위에 먹으로 나무를 키워요. 가지를 치고 휘고 계절을 보내면 나만의 분재가 돼요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/l-system.png">
   <!-- /wl:meta -->
 
@@ -30,14 +30,14 @@
 <link rel="stylesheet" href="../lib/kit.css">
 <link rel="stylesheet" href="style.css">
   <!-- wl:ld (tools/story.mjs가 생성) -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/l-system/#app","name":"먹으로 키우는 나무","alternateName":["분재 키우기 시뮬레이터"],"description":"한지 위에 먹으로 나무를 키웁니다. 가지를 치고 휘고 계절을 보내면 나만의 분재가 됩니다.","url":"https://lab.jsbean.art/l-system/","image":"https://lab.jsbean.art/og/l-system.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"먹으로 키우는 나무","item":"https://lab.jsbean.art/l-system/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/l-system/#app","name":"먹으로 키우는 나무","alternateName":["분재 키우기 시뮬레이터"],"description":"한지 위에 먹으로 나무를 키워요. 가지를 치고 휘고 계절을 보내면 나만의 분재가 돼요.","url":"https://lab.jsbean.art/l-system/","image":"https://lab.jsbean.art/og/l-system.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"먹으로 키우는 나무","item":"https://lab.jsbean.art/l-system/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
 <body class="k-stage">
-<canvas id="gl" class="k-fill" tabindex="0" aria-label="한지 위에서 자라는 화분 나무. 가지를 누르면 잘리고, 끌면 휘어집니다. 방향키로 가지를 고르고 Enter로 자릅니다."></canvas>
+<canvas id="gl" class="k-fill" tabindex="0" aria-label="한지 위에서 자라는 화분 나무. 가지를 누르면 잘리고, 끌면 휘어져요. 방향키로 가지를 고르고 Enter로 잘라요."></canvas>
 <header>
   <h1>먹으로 키우는 나무</h1>
-  <p id="hint">가지를 누르면 잘리고, 끌면 휘어집니다.</p>
+  <p id="hint">가지를 누르면 잘리고, 끌면 휘어져요.</p>
 </header>
 <p id="when" aria-live="polite"></p>
 <canvas id="seal" width="160" height="160" aria-hidden="true"></canvas>
@@ -61,7 +61,7 @@
 </section>
 <aside id="trait" hidden aria-label="나무 성질">
   <p class="rule" id="rule"></p>
-  <p class="note">가지 끝의 눈(A)마다 이 규칙을 해마다 되풀이합니다. 둘레가 붐비는 눈은 쉬게 했습니다.</p>
+  <p class="note">가지 끝의 눈(A)마다 이 규칙을 해마다 되풀이해요. 둘레가 붐비는 눈은 쉬게 했어요.</p>
   <label>벌어짐 <input type="range" id="p-ang" min="0.5" max="1.5" step="0.01"></label>
   <label>마디 <input type="range" id="p-len" min="0.7" max="1.3" step="0.01"></label>
   <label>바람 <input type="range" id="p-wind" min="0" max="2" step="0.05"></label>

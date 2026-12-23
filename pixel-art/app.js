@@ -28,7 +28,7 @@ const copy = (d) => ({ ...d, pal: [...d.pal], frames: d.frames.map((f) => f.slic
 const push = (s = snap()) => { undo.push(s); if (undo.length > 80) undo.shift(); redo = []; };
 const hist = (a, b) => { if (!a.length) return; b.push(snap()); const s = a.pop(); doc = s.d; cur = s.cur; sync(); audio.noise({ dur: 0.05, freq: 1400, gain: 0.12 }); };
 const b64 = (a) => [...a].map((v) => v.toString(36).slice(-1)).join('');
-let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(saveNow, 300); }, saveNow = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...doc, bg, frames: doc.frames.map(b64) })); } catch { lab?.toast('저장 공간이 부족해 자동 저장하지 못했습니다.', 2600); } };
+let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(saveNow, 300); }, saveNow = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...doc, bg, frames: doc.frames.map(b64) })); } catch { lab?.toast('저장 공간이 부족해 자동 저장하지 못했어요.', 2600); } };
 function restore() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (![16, 24, 32].includes(d.n) || d.pal.length !== 16) return null; bg = d.bg | 0; return { n: d.n, pal: d.pal, fps: d.fps || 8, mv: d.mv | 0, frames: d.frames.slice(0, MAXF).map((s) => Uint8Array.from({ length: d.n * d.n }, (_, i) => clamp(parseInt(s[i], 36) || 0, 0, 16))) }; } catch { return null; } }
 const newDoc = (t) => ({ n: 16, pal: [...PALS[0].c], fps: t.fps, mv: t.mv, frames: Array.from({ length: t.f }, (_, f) => t.d(f)) });
 
@@ -113,10 +113,10 @@ $('#sw').append(...PALS[0].c.map((_, i) => { const b = document.createElement('b
 function pickColor(c) { color = c; $$('#sw button').forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === c))); $('#mix').value = doc.pal[c - 1]; dirty = true; }
 let mixing = false; $('#mix').oninput = (e) => { if (!mixing) { push(); mixing = true; } doc.pal[color - 1] = e.target.value; sync(true); }; $('#mix').onchange = () => { mixing = false; };
 const drawer = (v) => { $('#drawer').classList.toggle('is-open', v); $('#more').setAttribute('aria-expanded', String(v)); if (v) $('#shut').focus(); }; $('#more').onclick = () => drawer(true); $('#shut').onclick = () => drawer(false);
-const T0 = PALS[0].c; $('#tpl').append(...TPL.map((t) => { const b = document.createElement('button'); b.type = 'button'; b.append(spr(t.d(0), 16, T0), t.n); b.onclick = () => { audio.ensure(); push(); doc = newDoc(t); cur = 0; view.z = 1; view.x = view.y = 0; sync(); drawer(false); lab?.toast('이전 그림은 되돌리기로 되살릴 수 있습니다.', 2000); audio.tone({ freq: 520, slideTo: 880, type: 'square', dur: 0.1, gain: 0.04 }); }; return b; }));
+const T0 = PALS[0].c; $('#tpl').append(...TPL.map((t) => { const b = document.createElement('button'); b.type = 'button'; b.append(spr(t.d(0), 16, T0), t.n); b.onclick = () => { audio.ensure(); push(); doc = newDoc(t); cur = 0; view.z = 1; view.x = view.y = 0; sync(); drawer(false); lab?.toast('이전 그림은 되돌리기로 되살릴 수 있어요.', 2000); audio.tone({ freq: 520, slideTo: 880, type: 'square', dur: 0.1, gain: 0.04 }); }; return b; }));
 $('#pals').append(...PALS.map((p) => mk(p.n, () => { push(); doc.pal = [...p.c]; sync(); })));
 $('#sizes').append(...[16, 24, 32].map((n) => mk(`${n}×${n}`, () => { if (n === doc.n) return; push(); const o = doc.n, d = Math.floor((n - o) / 2), dy = n - o; doc.frames = doc.frames.map((f) => { const a = new Uint8Array(n * n); f.forEach((v, i) => { const x = (i % o) + d, y = ((i / o) | 0) + (dy > 0 ? dy : Math.floor(dy / 2)); if (v && x >= 0 && y >= 0 && x < n && y < n) a[y * n + x] = v; }); return a; }); doc.n = n; view.z = 1; view.x = view.y = 0; sync(); }, { 'data-n': n })));
-$('#add').onclick = () => { audio.ensure(); if (doc.frames.length >= MAXF) return lab?.toast(`장면은 ${MAXF}장까지 그릴 수 있습니다.`, 1800); push(); doc.frames.splice(cur + 1, 0, doc.frames[cur].slice()); cur++; sync(); };
+$('#add').onclick = () => { audio.ensure(); if (doc.frames.length >= MAXF) return lab?.toast(`장면은 ${MAXF}장까지 그릴 수 있어요.`, 1800); push(); doc.frames.splice(cur + 1, 0, doc.frames[cur].slice()); cur++; sync(); };
 $('#del').onclick = () => { push(); if (doc.frames.length > 1) { doc.frames.splice(cur, 1); cur = Math.min(cur, doc.frames.length - 1); } else doc.frames[0].fill(0); sync(); };
 $('#onion').onclick = () => { onion = !onion; $('#onion').setAttribute('aria-pressed', String(onion)); dirty = true; }; $('#fps').onclick = () => { const f = [4, 6, 8, 10, 12, 15]; doc.fps = f[(f.indexOf(doc.fps) + 1) % f.length]; sync(true); };
 $('#bg').onclick = () => { bg = (bg + 1) % 4; buildScene(); sync(true); }; $('#mv').onclick = () => { doc.mv = (doc.mv + 1) % 4; sync(true); }; audio.bindMute($('#mute'));
@@ -143,8 +143,8 @@ function gif(k = Math.floor(384 / doc.n)) {
   } w(0x3b); return new Blob([new Uint8Array(out)], { type: 'image/gif' });
 }
 const sheet = () => { const n = doc.n, c = document.createElement('canvas'); c.width = n * doc.frames.length; c.height = n; cache.forEach((s, i) => c.getContext('2d').drawImage(s, i * n, 0)); return c; };
-$('#gif').onclick = () => { const u = URL.createObjectURL(gif()), a = document.createElement('a'); a.href = u; a.download = 'pixel-art.gif'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); lab?.toast('GIF로 저장했습니다.', 1600); };
-$('#sheet').onclick = () => { savePNG(sheet(), 'pixel-sheet.png'); lab?.toast(`${doc.frames.length}장을 원래 크기로 한 줄에 이어 저장했습니다.`, 2200); }; $('#png').onclick = () => savePNG(spr(doc.frames[cur], doc.n, doc.pal, Math.floor(512 / doc.n)), 'pixel-art.png');
+$('#gif').onclick = () => { const u = URL.createObjectURL(gif()), a = document.createElement('a'); a.href = u; a.download = 'pixel-art.gif'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); lab?.toast('GIF로 저장했어요.', 1600); };
+$('#sheet').onclick = () => { savePNG(sheet(), 'pixel-sheet.png'); lab?.toast(`${doc.frames.length}장을 원래 크기로 한 줄에 이어 저장했어요.`, 2200); }; $('#png').onclick = () => savePNG(spr(doc.frames[cur], doc.n, doc.pal, Math.floor(512 / doc.n)), 'pixel-art.png');
 
 doc = restore() || newDoc(TPL[0]); setTool('pen'); sync(); addEventListener('pagehide', saveNow);
 loop({ render(_, dt) { draw(dt); show(dt); } });

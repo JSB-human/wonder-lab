@@ -125,20 +125,20 @@ function countGroups() {
 const KO = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
 function say() {
   sat = 0; for (let i = 0; i < N; i += 7) if (sit[i] >= 1) sat += 7;
-  let s; if (sat > N * .8) s = '물 위에서 쉬고 있습니다. 물을 건드리면 날아오릅니다.'; else if (landing) s = '하나둘 내려앉습니다.';
+  let s; if (sat > N * .8) s = '물 위에서 쉬고 있어요. 물을 건드리면 날아올라요.'; else if (landing) s = '하나둘 내려앉아요.';
   else {
     groups = countGroups();
     if (groups > 1 && liftAt >= 0 && clock - liftAt < 6) groups = 1;
-    if (groups > 1) { splitT = clock; if (!wasSplit) wasSplit = clock; if (groups > best && touched) { best = groups; window.WonderLab?.record({ split: best }); } s = `${KO[Math.min(10, groups)]} 갈래로 갈라졌습니다.`; if (best > 1) s += ` 최고 기록은 ${KO[Math.min(10, best)]} 갈래입니다.`; }
-    else if (wasSplit) { s = `${(clock - wasSplit).toFixed(0)}초 만에 다시 하나가 되었습니다.`; if (clock - splitT > 5) wasSplit = 0; }
-    else s = `${N.toLocaleString('ko-KR')}마리가 한 무리로 납니다.`;
+    if (groups > 1) { splitT = clock; if (!wasSplit) wasSplit = clock; if (groups > best && touched) { best = groups; window.WonderLab?.record({ split: best }); } s = `${KO[Math.min(10, groups)]} 갈래로 갈라졌어요.`; if (best > 1) s += ` 최고 기록은 ${KO[Math.min(10, best)]} 갈래예요.`; }
+    else if (wasSplit) { s = `${(clock - wasSplit).toFixed(0)}초 만에 다시 하나가 되었어요.`; if (clock - splitT > 5) wasSplit = 0; }
+    else s = `${N.toLocaleString('ko-KR')}마리가 한 무리로 나요.`;
   }
   if ($('#state').textContent !== s) $('#state').textContent = s;
 }
 
 /* ================= 그리기 ================= */
 const cv = $('#c'), sh = shader(cv, { antialias: true }), gl = sh?.gl;
-if (!sh) { document.body.insertAdjacentHTML('beforeend', '<p class="fail">이 브라우저에서는 WebGL2를 쓸 수 없어 새 떼를 그리지 못합니다.</p>'); throw new Error('WebGL2 없음'); }
+if (!sh) { document.body.insertAdjacentHTML('beforeend', '<p class="fail">이 브라우저에서는 WebGL2를 쓸 수 없어 새 떼를 그리지 못해요.</p>'); throw new Error('WebGL2 없음'); }
 const SKY = `
 uniform float uSun,uTime; 
 float h1(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
@@ -244,7 +244,7 @@ cv.addEventListener('pointermove', (e) => { if (down) { const p = pointIn(cv, e)
 cv.addEventListener('pointerup', letGo); cv.addEventListener('pointercancel', letGo);
 cv.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) { e.preventDefault(); key.x = clamp(key.x + ({ ArrowLeft: -.05, ArrowRight: .05 }[e.key] || 0)); key.y = clamp(key.y + ({ ArrowUp: -.05, ArrowDown: .05 }[e.key] || 0)); if (down) press(key.x * view.w, key.y * view.h, false); } else if (e.key === ' ' && !e.repeat) { e.preventDefault(); down = true; press(key.x * view.w, key.y * view.h, true); } });
 cv.addEventListener('keyup', (e) => { if (e.key === ' ') letGo(); });
-$$('[data-tool]').forEach((b) => b.onclick = () => { tool = b.dataset.tool; $$('[data-tool]').forEach((q) => q.setAttribute('aria-pressed', String(q === b))); const h = $('#hint'); h.textContent = tool === 'hawk' ? '하늘을 누르면 매가 그리로 덮칩니다.' : '누르고 끌면 무리가 손끝을 따라옵니다.'; h.classList.remove('is-off'); });
+$$('[data-tool]').forEach((b) => b.onclick = () => { tool = b.dataset.tool; $$('[data-tool]').forEach((q) => q.setAttribute('aria-pressed', String(q === b))); const h = $('#hint'); h.textContent = tool === 'hawk' ? '하늘을 누르면 매가 그리로 덮쳐요.' : '누르고 끌면 무리가 손끝을 따라와요.'; h.classList.remove('is-off'); });
 $('#b-land').onclick = (e) => { audio.ensure(); windOn(); touched = true; $('#hint').classList.add('is-off'); if (landing) takeoff(c.x - 20, c.z); else { landing = true; liftAt = -1; hawk.on = false; e.currentTarget.textContent = '날려 보내기'; } };
 $('#b-rule').onclick = () => { const r = $('#rule'); r.hidden = !r.hidden; $('#b-rule').setAttribute('aria-expanded', String(!r.hidden)); }; $('#rule-x').onclick = () => $('#b-rule').click();
 for (const k of ['sep', 'ali', 'coh']) $(`#s-${k}`).oninput = (e) => { rule[k] = +e.target.value; }; $('#s-sun').oninput = (e) => { sunTo = +e.target.value * .82; };

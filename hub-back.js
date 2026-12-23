@@ -364,9 +364,16 @@
           listEl.appendChild(none);
         }
       };
-      const closeDrawer = () => { bg.classList.remove('is-open'); menu.focus({ preventScroll: true }); };
+      // 시간이 흐르는 게임은 목록이 열린 동안 멈춘다: 다른 탭에 간 것과 똑같이 알린다
+      const TIMED = ['tetris-neon', 'flappy-cyber', 'snake-neon', 'brick-breaker', 'space-invaders', 'whack-mole', 'dino-jump', 'pong-ai', 'rhythm-tap', 'typing-rain', 'color-blind', 'n-back', 'dynamic-vision', 'stroop-rush', 'memory-matrix', 'minesweeper', 'sudoku-mini', 'human-benchmark', 'peripheral-test', 'raycast-3d', 'maze-runner', 'lightning-lab'];
+      const hold = (on) => {
+        if (!TIMED.includes(slug) || document.visibilityState === 'hidden') return;
+        if (on) Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); else if (!delete document.hidden) return;
+        document.dispatchEvent(new Event('visibilitychange'));
+      };
+      const closeDrawer = () => { bg.classList.remove('is-open'); hold(false); menu.focus({ preventScroll: true }); };
       menu.onclick = () => {
-        renderList(searchEl.value); bg.classList.add('is-open'); showTab(false);
+        renderList(searchEl.value); bg.classList.add('is-open'); hold(true); showTab(false);
         listEl.querySelector('.is-cur')?.scrollIntoView({ block: 'center' });
         // 휴대폰에서는 키보드가 목록을 가리지 않게 검색칸을 누를 때만 띄운다
         (matchMedia('(pointer: coarse)').matches ? closeEl : searchEl).focus({ preventScroll: true });

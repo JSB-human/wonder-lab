@@ -28,3 +28,6 @@ header { position: fixed; left: 30px; top: 22px; color: #fbf0d0; pointer-events:
 .plot:has(input:focus-visible) { outline: 2px solid var(--k-accent); outline-offset: 2px; }
 /* 작은 폰을 가로로 들었을 때: 오른쪽 칸이 화면 밖으로 밀리지 않게 */
 @media (max-width: 760px) and (max-height: 520px) and (min-width: 600px) { .side { grid-template-columns: minmax(0, 1fr); } .info div { flex-wrap: wrap; column-gap: 5px; row-gap: 0; } .stub { display: block; } .stub span { white-space: normal; } .desk { left: auto; right: auto; bottom: auto; min-width: 0; } .live thead th:first-child { display: none; } .live tr { grid-template-columns: 1fr 1fr; } .live tbody th { grid-column: 1 / -1; } }
+/* 좁은 폰: 위 단추 넷이 한 줄에 다 들어오고, 안내 글이 계기판에 걸치지 않게 한다 */
+@media (max-width: 400px) { .tools { gap: 4px; } .tools .k-btn { padding: 0 5px; letter-spacing: -.05em; } }
+@media (max-width: 760px) and (max-height: 700px) { .lever__plate { width: 66px; height: 66px; } .lever { padding: 2px 2px 4px; } .live { margin-top: 6px; } .status { bottom: calc(var(--k-dock) + 202px); min-height: 0; } }

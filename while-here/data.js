@@ -12,7 +12,7 @@ export const SEOUL_SPEED = EQ_SPEED * Math.cos((37.5665 * Math.PI) / 180);
 export const SOURCES = {
   vitals: {
     title: 'MedlinePlus (미국 국립의학도서관) — Vital signs',
-    detail: '성인 안정 시 맥박 분당 60~100회, 호흡 분당 12~18회. 여기서는 심박 70회(직접 바꿀 수 있어요), 호흡 15회로 계산합니다.',
+    detail: '성인 안정 시 맥박 분당 60~100회, 호흡 분당 12~18회. 여기서는 심박 70회(직접 바꿀 수 있어요), 호흡 15회로 계산해요.',
     url: 'https://medlineplus.gov/ency/article/002341.htm'
   },
   cells: {
@@ -42,7 +42,7 @@ export const SOURCES = {
   },
   budget: {
     title: '국회예산정책처 — 2026년도 예산 심의결과',
-    detail: '2026년 본예산 총지출 727.9조 원. 1년 내내 고르게 쓴다고 가정한 평균이며, 실제 집행 시기는 고르지 않습니다.',
+    detail: '2026년 본예산 총지출 727.9조 원. 1년 내내 고르게 쓴다고 가정한 평균이며, 실제 집행 시기는 고르지 않아요.',
     url: 'https://www.nabo.go.kr/ko/notice/releasesView.do?idx=9021'
   },
   gdp: {
@@ -57,12 +57,12 @@ export const SOURCES = {
   },
   lightning: {
     title: 'Christian 외 (2003), Journal of Geophysical Research — 위성(OTD)으로 본 지구 번개',
-    detail: '전 지구 평균 초당 44±5회(구름 속 번개 포함), 연간 약 14억 회. 흔히 말하는 "초당 100번"보다 적습니다.',
+    detail: '전 지구 평균 초당 44±5회(구름 속 번개 포함), 연간 약 14억 회. 흔히 말하는 "초당 100번"보다 적어요.',
     url: 'https://doi.org/10.1029/2002JD002347'
   },
   co2: {
     title: 'Global Carbon Budget 2025 (2025-11 발표)',
-    detail: '2025년 화석연료 이산화탄소 배출 전망 381억 톤. 아직 확정치가 아닌 전망입니다.',
+    detail: '2025년 화석연료 이산화탄소 배출 전망 381억 톤. 아직 확정치가 아닌 전망이에요.',
     url: 'https://www.csiro.au/en/news/all/articles/2025/november/global-carbon-budget-2025'
   },
   forest: {
@@ -72,7 +72,7 @@ export const SOURCES = {
   },
   google: {
     title: '구글 발표 (2025-03) — 연간 검색 5조 회 이상',
-    detail: '"1년에 5조 회가 넘는다"는 하한값이라 실제로는 이보다 많습니다. Search Engine Land 보도.',
+    detail: '"1년에 5조 회가 넘는다"는 하한값이라 실제로는 이보다 많아요. Search Engine Land 보도.',
     url: 'https://searchengineland.com/google-5-trillion-searches-per-year-452928'
   },
   earth: {
@@ -82,7 +82,7 @@ export const SOURCES = {
   },
   galaxy: {
     title: 'Reid 외 (2019), The Astrophysical Journal 885:131',
-    detail: '태양 위치에서 은하 회전 속도 약 236±7km/s. 측정 방법에 따라 220~250km/s 정도로 차이가 나는 추정치입니다.',
+    detail: '태양 위치에서 은하 회전 속도 약 236±7km/s. 측정 방법에 따라 220~250km/s 정도로 차이가 나는 추정치예요.',
     url: 'https://iopscience.iop.org/article/10.3847/1538-4357/ab4a11'
   },
   light: {
@@ -92,12 +92,12 @@ export const SOURCES = {
   },
   voyager: {
     title: 'NASA — 보이저 1호',
-    detail: '태양 기준 속도 약 17.0km/s(2024년 8월 NASA 발표 값). 1977년에 떠나 지금은 성간 공간을 날고 있습니다.',
+    detail: '태양 기준 속도 약 17.0km/s(2024년 8월 NASA 발표 값). 1977년에 떠나 지금은 성간 공간을 날고 있어요.',
     url: 'https://science.nasa.gov/mission/voyager/voyager-1/'
   },
   sun: {
     title: '국제천문연맹(IAU) 2015 결의 B3 — 태양 광도 기준값',
-    detail: '태양 광도 3.828×10²⁶W를 E=mc²로 나누면 초당 약 42.6억 kg(426만 톤)의 질량이 빛으로 바뀝니다.',
+    detail: '태양 광도 3.828×10²⁶W를 E=mc²로 나누면 초당 약 42.6억 kg(426만 톤)의 질량이 빛으로 바뀌어요.',
     url: 'https://arxiv.org/abs/1510.07674'
   }
 };

@@ -198,7 +198,7 @@ audio.bindMute($('#b-mute'));
 const dlg = $('#beats');
 $('#beat-list').append(...BEATS.map((b, i) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'cass'; x.style.setProperty('--c', b.c); x.innerHTML = `<b>${b.name}</b><span>${b.kind}</span><em>${b.bpm}</em>`; x.onclick = () => { const old = encode(); loadBeat(i); undo = [old]; paint(); masterKnobs.forEach((k) => k.draw()); paintTone(); save(); dlg.close(); if (!playing) start(); }; return x; }));
 $('#b-beats').onclick = () => dlg.showModal(); $('#b-shut').onclick = () => dlg.close(); dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-$('#b-share').onclick = () => { const url = `${location.origin}${location.pathname}#b=${encode()}`; history.replaceState(null, '', url); window.WonderLab?.share({ title: '리듬박스 비트', text: `${st.bpm}박으로 만든 비트입니다. 열어서 재생을 눌러 보세요.`, url }); };
+$('#b-share').onclick = () => { const url = `${location.origin}${location.pathname}#b=${encode()}`; history.replaceState(null, '', url); window.WonderLab?.share({ title: '리듬박스 비트', text: `${st.bpm}박으로 만든 비트예요. 열어서 재생을 눌러 보세요.`, url }); };
 /** 이어 붙인 패턴을 두 바퀴, 오프라인으로 그려 낸다 */
 async function bounce(loops = 1, tail = 0.8) {
   const seq = Array.from({ length: loops }, () => st.chain.length ? st.chain : [st.cur]).flat(), sr = 44100, len = seq.length * 16 * s16() + tail, o = new OfflineAudioContext(2, Math.ceil(len * sr), sr), comp = o.createDynamicsCompressor(), m = o.createGain(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.18; m.gain.value = 0.8; m.connect(comp).connect(o.destination);
@@ -217,7 +217,7 @@ function paintBar() { const b = $('#b-play'); b.textContent = playing ? '멈추�
 function paint() {
   const p = st.pat[st.cur]; keys.forEach((k, i) => { const v = p.t[st.sel][i]; k.dataset.v = v; k.firstChild.textContent = st.sel === 7 && v ? BNAME[p.n[i]] : ''; k.setAttribute('aria-pressed', String(!!v)); k.setAttribute('aria-label', `${TR[st.sel].name} ${i + 1}칸, ${['꺼짐', '보통', '강하게'][v]}${st.sel === 7 && v ? ', ' + BNAME[p.n[i]] : ''}`); });
   [...$('#tracks').children].forEach((b, i) => b.setAttribute('aria-checked', String(i === st.sel))); [...$('#pats').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === st.cur)));
-  $('#tip').textContent = chainOn ? 'A, B, C, D를 연주할 순서대로 누른 뒤 "다 이었어요"를 눌러 주세요.' : st.sel === 7 ? '베이스 칸은 위아래로 끌면 음이 바뀝니다.' : '칸을 한 번 누르면 켜지고, 또 누르면 강하게, 한 번 더 누르면 꺼집니다.'; paintBar();
+  $('#tip').textContent = chainOn ? 'A, B, C, D를 연주할 순서대로 누른 뒤 "다 이었어요"를 눌러 주세요.' : st.sel === 7 ? '베이스 칸은 위아래로 끌면 음이 바뀌어요.' : '칸을 한 번 누르면 켜지고, 또 누르면 강하게, 한 번 더 누르면 꺼져요.'; paintBar();
 }
 const lcd = $('#lcd'), g = lcd.getContext('2d'); let geo = null;
 const lv = fitCanvas(lcd, { ctx: g });

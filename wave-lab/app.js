@@ -22,7 +22,7 @@ const PRE = [
 ];
 function preset(i, quiet) {
   const [name, a, p] = PRE[i]; let mx = 0; for (let n = 1; n <= M; n++) { st.amp[n - 1] = a(n); st.ph[n - 1] = p ? p(n) : 0; mx = Math.max(mx, st.amp[n - 1]); } for (let k = 0; k < M; k++) st.amp[k] /= mx;
-  st.name = name; drawn = null; build = null; changed(); if (!quiet) msg({ 사각파: '홀수 배음만 1, 1/3, 1/5로 더하면 네모가 됩니다. 원 수를 줄여 보세요.', 톱니파: '모든 배음을 1/n로 더하면 톱니가 됩니다.', 삼각파: '홀수 배음을 1/n²로, 하나 건너 뒤집어 더합니다.', 아: "성대 소리에서 '아' 할 때 울리는 배음만 키운 흉내입니다.", 이: "'이'는 아주 높은 배음이 다시 커지는 것이 특징입니다." }[name] || '');
+  st.name = name; drawn = null; build = null; changed(); if (!quiet) msg({ 사각파: '홀수 배음만 1, 1/3, 1/5로 더하면 네모가 돼요. 원 수를 줄여 보세요.', 톱니파: '모든 배음을 1/n로 더하면 톱니가 돼요.', 삼각파: '홀수 배음을 1/n²로, 하나 건너 뒤집어 더해요.', 아: "성대 소리에서 '아' 할 때 울리는 배음만 키운 흉내예요.", 이: "'이'는 아주 높은 배음이 다시 커지는 것이 특징이에요." }[name] || '');
 }
 
 /* ---------- 소리: 화면과 같은 배음 표를 그대로 진동자에 넣는다 ---------- */
@@ -47,7 +47,7 @@ let scale = 1;
 function draw(_, dt) {
   if (!G) return; const calm = reduced();
   if (dirty) { dirty -= dt * 14; if (dirty <= 0) { dirty = 0; if (on) updateSound(); } }
-  if (build) { build.t += dt; const k = Math.min(M, Math.floor(build.t / 0.085)); if (k !== build.k) { build.k = k; if (k > 0) { st.n = k; $('#nmax').value = k; dirty = dirty || 0.6; if (k <= 12) audio.ctx && audio.tone({ freq: F0() * k, dur: 0.12, gain: 0.03 }); } paint(); } if (k >= M) { const e = errOf(); build = null; msg(`원 32개로 그린 선에 ${Math.round((1 - e) * 100)}% 가까워졌습니다. 소리로 들어 보세요.`); } }
+  if (build) { build.t += dt; const k = Math.min(M, Math.floor(build.t / 0.085)); if (k !== build.k) { build.k = k; if (k > 0) { st.n = k; $('#nmax').value = k; dirty = dirty || 0.6; if (k <= 12) audio.ctx && audio.tone({ freq: F0() * k, dur: 0.12, gain: 0.03 }); } paint(); } if (k >= M) { const e = errOf(); build = null; msg(`원 32개로 그린 선에 ${Math.round((1 - e) * 100)}% 가까워졌어요. 소리로 들어 보세요.`); } }
   for (let i = 0; i < M; i++) show[i] = damp(show[i], i < st.n ? st.amp[i] : 0, 14, dt);
   if (!drawMode && !calm) th += dt * TAU / 4;
   let pk = 0; for (let k = 0; k < 160; k++) pk = Math.max(pk, Math.abs(at(show, st.ph, k / 160 * TAU))); let sum = 0; for (const v of show) sum += v; scale = damp(scale, 1 / Math.max(pk, sum * 0.62, 0.35), 8, dt);
@@ -73,7 +73,7 @@ function draw(_, dt) {
 }
 /* 직접 그리기 */
 const area = () => [W * (G.sm ? 0.05 : 0.12), W * (G.sm ? 0.95 : 0.88)];
-function setDraw(v) { drawMode = v; if (v) { quitGame(); drawing = null; msg('두 점선 사이에 왼쪽에서 오른쪽으로 한 번에 그어 주세요. 이 모양이 되풀이됩니다.'); } sc.parentElement.classList.toggle('is-draw', v); $('#b-draw').setAttribute('aria-pressed', String(v)); $('#b-draw').textContent = v ? '그리기 그만두기' : '파형 직접 그리기'; }
+function setDraw(v) { drawMode = v; if (v) { quitGame(); drawing = null; msg('두 점선 사이에 왼쪽에서 오른쪽으로 한 번에 그어 주세요. 이 모양이 되풀이돼요.'); } sc.parentElement.classList.toggle('is-draw', v); $('#b-draw').setAttribute('aria-pressed', String(v)); $('#b-draw').textContent = v ? '그리기 그만두기' : '파형 직접 그리기'; }
 function put(p) { const [a, b] = area(), i = Math.round(clamp((p.x - a) / (b - a)) * 255), v = clamp((H * 0.54 - p.y) / (H * 0.36), -1.15, 1.15), d = drawing; if (d.last !== null) { const n = Math.abs(i - d.last) || 1; for (let k = 0; k <= n; k++) d.y[Math.round(lerp(d.last, i, k / n))] = lerp(d.lv, v, k / n); } else d.y[i] = v; d.last = i; d.lv = v; }
 sc.addEventListener('pointerdown', (e) => { if (!drawMode) return; audio.ensure(); try { sc.setPointerCapture(e.pointerId); } catch { /* 끝난 포인터 */ } drawing = { y: Array(256).fill(null), last: null, lv: 0, id: e.pointerId }; put(pointIn(sc, e)); });
 sc.addEventListener('pointermove', (e) => { if (drawing?.id === e.pointerId) for (const q of e.getCoalescedEvents?.() || [e]) put(pointIn(sc, q)); });
@@ -82,7 +82,7 @@ sc.addEventListener('pointerup', drop); sc.addEventListener('pointercancel', () 
 function finishDraw(y) {
   let a = y.findIndex((v) => v !== null), b = 255; while (y[b] === null) b--; for (let i = 0; i < 256; i++) if (y[i] === null) { if (i < a) y[i] = y[a]; else if (i > b) y[i] = lerp(y[b], y[a], (i - b) / (255 - b + a + 1)); }
   const m = y.reduce((s, v) => s + v, 0) / 256; let q = y.map((v) => v - m), mx = Math.max(0.05, ...q.map(Math.abs)); // 평균 높이는 소리가 되지 않으므로 뺀다
-  let r = analyse(q), top = Math.max(...r.amp); q = q.map((v) => v / top); r = analyse(q); st.amp.set(r.amp); st.ph.set(r.ph); st.name = '내 파형'; drawn = Float32Array.from(q); setDraw(false); st.n = 0; show.fill(0); th = 0; build = { t: 0, k: 0 }; haptic(12); msg('원을 하나씩 더해 그린 선에 다가갑니다.'); paint(); if (!on) setOn(true);
+  let r = analyse(q), top = Math.max(...r.amp); q = q.map((v) => v / top); r = analyse(q); st.amp.set(r.amp); st.ph.set(r.ph); st.name = '내 파형'; drawn = Float32Array.from(q); setDraw(false); st.n = 0; show.fill(0); th = 0; build = { t: 0, k: 0 }; haptic(12); msg('원을 하나씩 더해 그린 선에 다가가요.'); paint(); if (!on) setOn(true);
 }
 function errOf() { if (!drawn) return 0; let e = 0, s = 0; for (let i = 0; i < drawn.length; i++) { const d = drawn[i] - at(st.amp, st.ph, i / drawn.length * TAU, st.n); e += d * d; s += drawn[i] ** 2; } return Math.sqrt(e / s); }
 
@@ -106,20 +106,20 @@ bc.addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowRight: 1
 
 /* ---------- 모양 맞추기 ---------- */
 const LV = [[1, 3], [1, 2], [1, 2, 3], [1, 3, 5], [1, 2, 4, 7], [1, 3, 4, 6, 9]]; let game = null, best = 0; try { best = +(localStorage.getItem('wl_wave_stage') || 0); } catch { /* 없음 */ }
-function startGame(l) { setDraw(false); const r = rng(l * 77 + 5), amp = new Float32Array(M), ph = new Float32Array(M), cap = Array(M).fill(false); LV[l].forEach((n, k) => { amp[n - 1] = k ? Math.round((0.25 + r() * 0.6) * 10) / 10 : 1; cap[n - 1] = true; }); if (l < 3) for (let i = 0; i < 4 + l; i++) cap[i] = true; else for (let i = 0; i < 12; i++) cap[i] = true; game = { l, amp, ph, cap, won: false }; st.amp.fill(0); st.amp[0] = 1; st.ph.fill(0); st.n = 32; drawn = null; build = null; st.name = `${l + 1}단계`; changed(); msg(`${l + 1}단계. 색칠된 배음을 움직여 주황색 선에 겹쳐 보세요. 배음 ${LV[l].length}개로 만든 모양입니다.`); $('#b-game').setAttribute('aria-pressed', 'true'); $('#b-game').textContent = '맞추기 그만두기'; judge(); }
+function startGame(l) { setDraw(false); const r = rng(l * 77 + 5), amp = new Float32Array(M), ph = new Float32Array(M), cap = Array(M).fill(false); LV[l].forEach((n, k) => { amp[n - 1] = k ? Math.round((0.25 + r() * 0.6) * 10) / 10 : 1; cap[n - 1] = true; }); if (l < 3) for (let i = 0; i < 4 + l; i++) cap[i] = true; else for (let i = 0; i < 12; i++) cap[i] = true; game = { l, amp, ph, cap, won: false }; st.amp.fill(0); st.amp[0] = 1; st.ph.fill(0); st.n = 32; drawn = null; build = null; st.name = `${l + 1}단계`; changed(); msg(`${l + 1}단계. 색칠된 배음을 움직여 주황색 선에 겹쳐 보세요. 배음 ${LV[l].length}개로 만든 모양이에요.`); $('#b-game').setAttribute('aria-pressed', 'true'); $('#b-game').textContent = '맞추기 그만두기'; judge(); }
 function quitGame() { if (!game) return; game = null; $('#b-game').setAttribute('aria-pressed', 'false'); $('#b-game').textContent = '모양 맞추기'; paint(); }
 const score = () => { let e = 0, s = 0; for (let i = 0; i < M; i++) { e += (st.amp[i] - game.amp[i]) ** 2; s += game.amp[i] ** 2; } return clamp(1 - Math.sqrt(e / s)); };
-function judge() { if (!game || game.won) return; const v = score(); $('#read').textContent = `겹친 정도 ${Math.round(v * 100)}%`; if (v > 0.93) { const l = game.l; game.won = true; st.amp.set(game.amp); changed(); haptic(30); [0, 4, 7, 12].forEach((s, i) => audio.tone({ freq: 440 * 2 ** (s / 12), at: audio.now + i * 0.09, dur: 0.5, gain: 0.06, send: 0.4 })); best = Math.max(best, l + 1); try { localStorage.setItem('wl_wave_stage', best); } catch { /* 저장 불가 */ } window.WonderLab?.record({ stage: best, total: LV.length }, (p, q) => q.stage > (p.stage || 0)); const cur = game; if (l + 1 < LV.length) { msg('겹쳤습니다. 다음 모양을 보여 드릴게요.'); setTimeout(() => { if (game === cur) startGame(l + 1); }, 2200); } else msg('여섯 모양을 모두 맞췄습니다. 이제 귀로도 구별해 보세요.'); } }
+function judge() { if (!game || game.won) return; const v = score(); $('#read').textContent = `겹친 정도 ${Math.round(v * 100)}%`; if (v > 0.93) { const l = game.l; game.won = true; st.amp.set(game.amp); changed(); haptic(30); [0, 4, 7, 12].forEach((s, i) => audio.tone({ freq: 440 * 2 ** (s / 12), at: audio.now + i * 0.09, dur: 0.5, gain: 0.06, send: 0.4 })); best = Math.max(best, l + 1); try { localStorage.setItem('wl_wave_stage', best); } catch { /* 저장 불가 */ } window.WonderLab?.record({ stage: best, total: LV.length }, (p, q) => q.stage > (p.stage || 0)); const cur = game; if (l + 1 < LV.length) { msg('겹쳤어요. 다음 모양을 보여 드릴게요.'); setTimeout(() => { if (game === cur) startGame(l + 1); }, 2200); } else msg('여섯 모양을 모두 맞췄어요. 이제 귀로도 구별해 보세요.'); } }
 
 /* ---------- 조작부 ---------- */
 const msg = (t) => { $('#msg').textContent = t; };
 function paint() {
-  $('#nv').textContent = st.n; $('#nmax').value = st.n; $('#fv').textContent = `${nname(st.semi)} ${Math.round(F0())}Hz`; $('#slow').textContent = `화면은 실제보다 ${Math.round(F0() * 4).toLocaleString('ko-KR')}배 느리게 돕니다.`;
+  $('#nv').textContent = st.n; $('#nmax').value = st.n; $('#fv').textContent = `${nname(st.semi)} ${Math.round(F0())}Hz`; $('#slow').textContent = `화면은 실제보다 ${Math.round(F0() * 4).toLocaleString('ko-KR')}배 느리게 돌아요.`;
   if (!game) $('#read').textContent = `${st.name} · ${pick + 1}번째 ${Math.round(F0() * (pick + 1)).toLocaleString('ko-KR')}Hz`; bc.setAttribute('aria-valuenow', Math.round(st.amp[pick] * 100)); bc.setAttribute('aria-valuetext', `${pick + 1}번째 배음, 세기 ${Math.round(st.amp[pick] * 100)}`);
   [...$('#pre').children].forEach((x) => x.setAttribute('aria-pressed', String(x.textContent === st.name)));
 }
 PRE.forEach(([n], i) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'k-btn'; x.textContent = n; x.onclick = () => { audio.ensure(); quitGame(); setDraw(false); st.n = 32; preset(i); if (!on) setOn(true); }; $('#pre').append(x); });
-$('#nmax').oninput = (e) => { build = null; st.n = +e.target.value; changed(); if (drawn) msg(`원 ${st.n}개: 그린 선과 ${Math.round((1 - errOf()) * 100)}% 가깝습니다.`); else if (st.name === '사각파' && st.n > 6) msg('모서리의 뾰족한 튐은 원을 더 넣어도 낮아지지 않고 좁아지기만 합니다. 깁스 현상입니다.'); };
+$('#nmax').oninput = (e) => { build = null; st.n = +e.target.value; changed(); if (drawn) msg(`원 ${st.n}개: 그린 선과 ${Math.round((1 - errOf()) * 100)}% 가까워요.`); else if (st.name === '사각파' && st.n > 6) msg('모서리의 뾰족한 튐은 원을 더 넣어도 낮아지지 않고 좁아지기만 해요. 깁스 현상이에요.'); };
 $('#freq').oninput = (e) => { st.semi = +e.target.value; changed(); };
 $('#b-sound').onclick = () => setOn(!on); $('#b-draw').onclick = () => { audio.ensure(); setDraw(!drawMode); if (!drawMode) msg(''); };
 $('#b-game').onclick = () => { audio.ensure(); if (game) { quitGame(); preset(1); } else startGame(best >= LV.length ? 0 : best); };
@@ -127,7 +127,7 @@ audio.bindMute($('#b-mute'));
 const n36 = (v) => Math.round(v).toString(36).padStart(2, '0');
 const encode = () => `1${n36(st.semi)}` + [...st.amp].map((a, i) => n36(a * 1200) + n36(((st.ph[i] / TAU % 1) + 1) % 1 * 1200)).join('');
 function decode(s) { if (s[0] !== '1' || s.length !== 3 + M * 4) return false; const v = (i) => parseInt(s.slice(i, i + 2), 36); st.semi = clamp(v(1) || 0, 0, 24); for (let i = 0; i < M; i++) { st.amp[i] = clamp((v(3 + i * 4) || 0) / 1200); st.ph[i] = (v(5 + i * 4) || 0) / 1200 * TAU; } st.name = '받은 파형'; return true; }
-$('#b-link').onclick = () => { const url = `${location.origin}${location.pathname}#w=${encode()}`; window.WonderLab?.share({ title: '푸리에 파형 실험대', text: '배음으로 만든 파형입니다. 열어서 소리 듣기를 눌러 보세요.', url }); };
-{ const m = location.hash.match(/w=([0-9a-z]+)/); if (m && decode(m[1])) { changed(); msg('받은 파형입니다. 소리 듣기를 눌러 보세요.'); } else { preset(1, true); msg('원들이 돌며 사각파를 그립니다. 아래 막대를 끌거나 파형을 직접 그려 보세요.'); } $('#freq').value = st.semi; }
+$('#b-link').onclick = () => { const url = `${location.origin}${location.pathname}#w=${encode()}`; window.WonderLab?.share({ title: '푸리에 파형 실험대', text: '배음으로 만든 파형이에요. 열어서 소리 듣기를 눌러 보세요.', url }); };
+{ const m = location.hash.match(/w=([0-9a-z]+)/); if (m && decode(m[1])) { changed(); msg('받은 파형이에요. 소리 듣기를 눌러 보세요.'); } else { preset(1, true); msg('원들이 돌며 사각파를 그려요. 아래 막대를 끌거나 파형을 직접 그려 보세요.'); } $('#freq').value = st.semi; }
 loop({ render: draw }).start();
 window.__lab = { st, analyse, at, waveOf, norm, preset: (i) => preset(i, true), PRE, encode, decode, finishDraw, errOf, F0, startGame, get game() { return game; }, get drawn() { return drawn; }, get building() { return !!build; }, get on() { return on; }, spec() { if (!an) return null; const d = new Float32Array(an.frequencyBinCount); an.getFloatFrequencyData(d); const hz = audio.ctx.sampleRate / an.fftSize; return Array.from({ length: 8 }, (_, i) => { const k = Math.round(F0() * (i + 1) / hz); return Math.max(d[k - 1], d[k], d[k + 1]); }); } };

@@ -79,7 +79,7 @@ function finish() {
   const m = G.err.length ? G.err.reduce((a, b) => a + b, 0) / G.err.length * 1000 : 0;
   G.res = { acc, rank, fc }; $('#r-song').textContent = `${G.song.title}, ${['쉬움', '보통', '어려움'][diff]}${isNew && old ? ' · 새 기록' : ''}`; $('#r-rank').textContent = rank; $('#r-score').textContent = `${G.score.toLocaleString('ko-KR')}점`;
   $('#r-acc').textContent = `${acc.toFixed(1)}%`; $('#r-combo').textContent = fc ? `${G.max} 전부` : G.max; $('#r-p').textContent = G.c.p; $('#r-g').textContent = G.c.g; $('#r-o').textContent = G.c.o; $('#r-m').textContent = G.c.m;
-  $('#r-tip').textContent = G.err.length < 8 ? '' : Math.abs(m) < 10 ? '박자가 거의 정확했습니다.' : `평균 ${Math.abs(m).toFixed(0)}ms ${m < 0 ? '빨리' : '늦게'} 눌렀습니다.${Math.abs(m) > 35 ? ' 박자 맞추기를 하면 나아질 수 있습니다.' : ''}`;
+  $('#r-tip').textContent = G.err.length < 8 ? '' : Math.abs(m) < 10 ? '박자가 거의 정확했어요.' : `평균 ${Math.abs(m).toFixed(0)}ms ${m < 0 ? '빨리' : '늦게'} 눌렀어요.${Math.abs(m) > 35 ? ' 박자 맞추기를 하면 나아질 수 있어요.' : ''}`;
   paintSongs(); show('result'); $('#b-again').focus({ preventScroll: true });
 }
 function pause() { if (state !== 'play') return; state = 'pause'; audio.ctx.suspend(); show('pause'); }
@@ -174,14 +174,14 @@ function paintSongs() {
 function preview() { audio.ensure(); stopSound(); bus().gain.value = 1; const s = SONGS[songI], e = expand(s), a = e.six * 32, t = audio.now + 0.06; for (const v of e.ev) if (v.t >= a && v.t < a + e.six * 32) play(v, t + v.t - a, s); }
 $$('#diff button').forEach((b) => { b.onclick = () => { diff = +b.dataset.d; write('wl_rhythm_diff', diff); paintSongs(); }; });
 $('#b-start').onclick = () => begin(); $('#b-again').onclick = () => begin(); $('#b-pause').onclick = pause; $('#b-resume').onclick = resume; $('#b-quit').onclick = menu; $('#b-menu').onclick = menu; audio.bindMute($('#b-mute'));
-$('#b-share').onclick = () => window.WonderLab?.share({ title: '네 줄 리듬', text: `${G.song.title}(${['쉬움', '보통', '어려움'][diff]})에서 ${G.score.toLocaleString('ko-KR')}점, ${G.res.rank} 등급을 받았습니다.` });
+$('#b-share').onclick = () => window.WonderLab?.share({ title: '네 줄 리듬', text: `${G.song.title}(${['쉬움', '보통', '어려움'][diff]})에서 ${G.score.toLocaleString('ko-KR')}점, ${G.res.rank} 등급을 받았어요.` });
 // 박자 맞추기: 0.5초 간격 소리에 맞춘 여덟 번의 중앙값을 기기 지연으로 저장한다
 let cal = null;
 $('#b-cal').onclick = () => { audio.ensure(); stopSound(); state = 'cal'; show('cal'); cal = { t0: audio.now + 0.5, i: 0, taps: [], timer: setInterval(() => { while (cal && cal.t0 + cal.i * 0.5 < audio.now + 0.3) { audio.tone({ at: cal.t0 + cal.i * 0.5, freq: cal.i % 4 ? 880 : 1320, dur: 0.05, gain: 0.25 }); cal.i++; } }, 60) }; };
 function calEnd() { if (cal) clearInterval(cal.timer); cal = null; menu(); }
 function calTap(e) {
   if (!cal) return; const t = audio.now - late(e) - (audio.ctx.outputLatency || 0) - cal.t0; if (t < -0.25) return; cal.taps.push(t - Math.round(t / 0.5) * 0.5); $('#cal-msg').textContent = `${cal.taps.length} / 8`;
-  if (cal.taps.length >= 8) { const m = cal.taps.sort((a, b) => a - b)[4]; offset = clamp(m, -0.2, 0.2); write('wl_rhythm_offset', offset); calEnd(); window.WonderLab?.toast(`이 기기는 ${Math.round(offset * 1000)}ms로 맞췄습니다.`); }
+  if (cal.taps.length >= 8) { const m = cal.taps.sort((a, b) => a - b)[4]; offset = clamp(m, -0.2, 0.2); write('wl_rhythm_offset', offset); calEnd(); window.WonderLab?.toast(`이 기기는 ${Math.round(offset * 1000)}ms로 맞췄어요.`); }
 }
 $('#b-tap').addEventListener('pointerdown', calTap); $('#b-cal-x').onclick = calEnd;
 inks(SONGS[0]); paintSongs(); show('menu');

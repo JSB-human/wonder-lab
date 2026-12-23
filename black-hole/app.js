@@ -70,7 +70,7 @@ function read(x, y) {
   if (hit.length) { const c = hit[0], camSide = c.p[0] * ry.p[0] + c.p[2] * ry.p[2] > 0, sameFace = c.top === (ry.p[1] > 0); // 처음 만난 면만 보면 된다. 원반은 거의 불투명하다.
     if (hit.length > 2 || t.turn > Math.PI * 2.05 && hit.length > 1) { k = 'ring'; s = '원반을 여러 번 가로지른 빛이에요. 블랙홀 바로 바깥을 돌아 나와 가는 고리로 보여요.'; }
     else if (!sameFace) { k = 'under'; s = '원반 뒤쪽 아랫면에서 나온 빛이에요. 블랙홀 아래를 돌아 올라왔어요.'; } else if (camSide) { k = 'front'; s = `원반 앞쪽, 지평선 반지름의 ${c.r.toFixed(1)}배 거리에서 거의 곧게 왔어요.`; } else { k = 'over'; s = '원반 뒤쪽 윗면이에요. 가려져야 할 곳인데 빛이 위로 넘어와서 보여요.'; }
-  } else if (t.end === 'hole') { k = 'shadow'; s = '여기서 되짚어 간 길은 지평선에서 끝나요. 올 수 있는 빛이 없어 까맣습니다.'; } else { k = deg > 4 ? 'star' : null; s = t.turn > Math.PI * 2 ? `블랙홀을 한 바퀴 돌아 나온 별빛이에요. 방향이 ${deg}도 꺾였어요.` : `뒤쪽 하늘의 별빛이에요. 오는 길에 ${deg}도 꺾였어요.`; if (t.turn > Math.PI * 2 && deg > 200) k = 'ring'; }
+  } else if (t.end === 'hole') { k = 'shadow'; s = '여기서 되짚어 간 길은 지평선에서 끝나요. 올 수 있는 빛이 없어 까매요.'; } else { k = deg > 4 ? 'star' : null; s = t.turn > Math.PI * 2 ? `블랙홀을 한 바퀴 돌아 나온 별빛이에요. 방향이 ${deg}도 꺾였어요.` : `뒤쪽 하늘의 별빛이에요. 오는 길에 ${deg}도 꺾였어요.`; if (t.turn > Math.PI * 2 && deg > 200) k = 'ring'; }
   picked = { t, end: hit.length ? hit[0].i : t.pts.length, x, y }; $('#path').hidden = false; $('#pathmsg').textContent = s; drawMini(); find(k); audio.tone({ freq: k === 'shadow' ? 70 : 240 + Math.min(deg, 400) * 1.6, slideTo: k === 'shadow' ? 34 : undefined, dur: 0.5, gain: 0.09, type: 'triangle', send: 0.5 }); return k;
 }
 /** 처음 방향 v에서 나갈 때 방향까지 꺾인 총 각(라디안). 돈 바퀴 수까지 센다. */

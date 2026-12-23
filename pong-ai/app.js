@@ -6,8 +6,8 @@ const cv = $('#cv'), lab = window.WonderLab, V3 = THREE.Vector3, sgn = Math.sign
 /* 상대 셋. v 발 빠르기(m/s), late 알아채는 시간, err 기본 흔들림, read 회전 읽기(1이면 다 읽음), slow 시간 흐름, reach 내 라켓 도움 */
 const FOES = [
   { n: '막내', say: '둥실둥실 넘겨 줘요. 처음이라면 여기부터.', style: '천천히', v: 1.5, late: .26, err: .46, read: .25, sp: [3.6, 4.6], top: [-10, 60], wide: .42, slow: .56, reach: .3, look: { top: '#f2b632', pants: '#3f6c9b', hair: '#3a2a20', cap: '#d9483b', k: .86 } },
-  { n: '총무님', say: '좀처럼 안 놓쳐요. 깎아서 낮게 보냅니다.', style: '깎기', v: 2.2, late: .19, err: .36, read: .6, sp: [3.8, 5.2], top: [-190, -40], wide: .56, slow: .64, reach: .25, look: { top: '#5b7f5b', pants: '#3c3f46', hair: '#8d8a84', glass: 1, stripe: 1 } },
-  { n: '관장님', say: '빠르고 강하게 겁니다. 구석을 노려요.', style: '걸기', v: 2.8, late: .15, err: .35, read: .8, sp: [5, 7.7], top: [60, 330], wide: .66, slow: .74, reach: .21, look: { top: '#c8372d', pants: '#23262d', hair: '#22201f', band: '#fff', stripe: 1 } }
+  { n: '총무님', say: '좀처럼 안 놓쳐요. 깎아서 낮게 보내요.', style: '깎기', v: 2.2, late: .19, err: .36, read: .6, sp: [3.8, 5.2], top: [-190, -40], wide: .56, slow: .64, reach: .25, look: { top: '#5b7f5b', pants: '#3c3f46', hair: '#8d8a84', glass: 1, stripe: 1 } },
+  { n: '관장님', say: '빠르고 강하게 걸어요. 구석을 노려요.', style: '걸기', v: 2.8, late: .15, err: .35, read: .8, sp: [5, 7.7], top: [60, 330], wide: .66, slow: .74, reach: .21, look: { top: '#c8372d', pants: '#23262d', hair: '#22201f', band: '#fff', stripe: 1 } }
 ];
 const data = (() => { const e = lab?.load?.()?.['pong-ai'] || {}; return { w: [0, 1, 2].map((i) => (Number.isFinite(+e.wins?.[i]) ? +e.wins[i] : 0)), rally: Number.isFinite(+e.best?.rally) ? +e.best.rally : 0 }; })();
 const G = { mode: 'demo', foe: 1, s: [0, 0], server: 0, turn: 0, rally: 0, last: -1, bn: 0, isServe: false, t: 0, wait: 0, joy: [0, 0], shake: 0, live: false, slow: .64, pt: 0, toss: 0 };
@@ -93,7 +93,7 @@ let auto = 0, aid = { p: null, t: 0, o: 0 }; function pilot(dt) { // 시범과 �
 
 /* ═════ 화면 ═════ */
 const card = (t, b, acts, end) => { $('#c-title').textContent = t; $('#c-body').textContent = b; $('#foes').replaceChildren(...(end ? [] : FOES.map((f, i) => { const e = document.createElement('button'); e.innerHTML = `<b>${f.n}</b><span>${f.say}</span><em>${data.w[i] ? `내가 ${data.w[i]}번 이겼어요` : f.style}</em>`; e.onclick = () => start(i); return e; }))); $('#c-acts').replaceChildren(...(acts || []).map(([s, f, go]) => { const e = document.createElement('button'); e.className = 'k-btn' + (go ? ' k-btn--go' : ''); e.textContent = s; e.onclick = f; return e; })); $('#fine').hidden = !!end; $('#card').hidden = false; };
-const HOW = () => (matchMedia('(pointer: coarse)').matches ? '손가락으로 라켓을 끌어 공 앞에 두면 받아 칩니다.\n칠 때 위로 쓸면 걸고, 아래로 쓸면 깎아요.' : '마우스나 ← → 로 라켓을 공 앞에 두면 받아 칩니다.\n칠 때 위로 쓸면 걸고, 아래로 쓸면 깎아요.\n키보드는 ↑ ↓ 를 써요.');
+const HOW = () => (matchMedia('(pointer: coarse)').matches ? '손가락으로 라켓을 끌어 공 앞에 두면 받아 쳐요.\n칠 때 위로 쓸면 걸고, 아래로 쓸면 깎아요.' : '마우스나 ← → 로 라켓을 공 앞에 두면 받아 쳐요.\n칠 때 위로 쓸면 걸고, 아래로 쓸면 깎아요.\n키보드는 ↑ ↓ 를 써요.');
 function menu() { const mid = G.mode === 'play' && total() > 0; G.back = G.mode; G.mode = G.mode === 'demo' || G.mode === 'end' ? 'demo' : 'menu'; $('#call').classList.remove('on'); if (G.mode === 'demo') { G.s = [0, 0]; ready(); } card('누구랑 칠까요?', HOW(), mid || G.back === 'play' ? [['하던 경기 계속', () => { G.mode = 'play'; $('#card').hidden = true; if (G.mode2 === 'serve' && G.server === 0) call('눌러서 서브', 0); }, 1]] : []); }
 function start(i) { audio.ensure(); setFoe(i); Object.assign(G, { mode: 'play', s: [0, 0], first: 0, joy: [0, 0], rally: 0, wait: 0 }); $('#card').hidden = true; me.hist = []; me.ky = 0; ready(); }
 function demo() { setFoe(1); G.mode = 'demo'; G.first = 1; ready(); G.wait = .1; card('동네 탁구장', HOW()); }

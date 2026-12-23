@@ -30,7 +30,7 @@ const BOOK = [
   ['boil', '물이 끓어 수증기로', '물을 아주 뜨겁게'], ['rain', '수증기가 식어 비로', '수증기를 높이 올려 보내기'], ['freeze', '물이 얼음으로', '얼음 곁에 물을 오래'],
   ['thaw', '얼음이 물로', '얼음에 온기를'], ['saltice', '소금이 얼음을 녹임', '겨울 도로에 뿌리는 것'], ['crust', '용암이 물에 식어 돌로', '용암과 물'],
   ['burn', '나무가 타고 재로', '나무에 불을 붙이고 기다리기'], ['boom', '화약 폭발', '화약과 불씨'], ['wire', '전선을 타고 간 불꽃', '화약에 쇠줄을 대고 번개를'],
-  ['fulgur', '번개가 모래를 유리로', '모래밭에 떨어진 번개. 섬전암'], ['forest', '재를 섞은 모래가 유리로', '재는 모래가 녹는 온도를 낮춥니다'], ['redhot', '쇠가 빨갛게 달아오름', '쇠를 불 속에 오래'],
+  ['fulgur', '번개가 모래를 유리로', '모래밭에 떨어진 번개. 섬전암'], ['forest', '재를 섞은 모래가 유리로', '재는 모래가 녹는 온도를 낮춰요'], ['redhot', '쇠가 빨갛게 달아오름', '쇠를 불 속에 오래'],
   ['float', '기름이 물 위로', '물과 기름'], ['oilfire', '기름불에 물을 부으면', '부엌에서는 절대 하면 안 되는 일'], ['brine', '소금이 물에 녹음', '소금과 물'],
   ['salt', '바닷물에서 소금으로', '소금물을 끓이기'], ['sprout', '씨앗이 싹틈', '씨앗과 젖은 흙'], ['bloom', '꽃이 핌', '싹이 튼 뒤 기다리기'],
   ['wither', '소금물에 시듦', '식물에 소금물'], ['corrode', '산이 돌을 녹임', '돌에 산을'], ['jar', '유리는 산을 견딤', '산을 담을 그릇'],
@@ -44,7 +44,7 @@ const QUESTS = [
   { id: 'salt', text: '소금물을 끓여 소금 되찾기', need: 40, hint: '물에 소금을 녹인 뒤 아래에서 달구세요.' },
   { id: 'wire', text: '쇠줄 끝에 번개를 쳐서 멀리 있는 화약 터뜨리기', need: 1, hint: '쇠를 길게 이어 화약에 닿게 하고 반대쪽 끝을 번개로 치세요.' },
   { id: 'pop', text: '수소를 모아 펑 터뜨리기', need: 80, hint: '쇠에 산을 붓고 유리로 지붕을 씌워 모은 뒤 불씨를 대세요.' },
-  { id: 'boom', text: '화약 400알을 한 번에 터뜨리기', need: 400, hint: '한 덩어리로 이어진 화약일수록 크게 터집니다.' }
+  { id: 'boom', text: '화약 400알을 한 번에 터뜨리기', need: 400, hint: '한 덩어리로 이어진 화약일수록 크게 터져요.' }
 ];
 const saved = window.WonderLab?.load?.()['sand-alchemy'] || {};
 const found = new Set((saved.found || []).filter((id) => BOOK.some((b) => b[0] === id)));
@@ -453,7 +453,7 @@ function discover(id) {
   if (quiet || !touched || found.has(id)) return;
   found.add(id); save(); paintBook();
   const b = BOOK.find((q) => q[0] === id), el = $('#found');
-  el.innerHTML = `도감에 적었습니다<b>${b[1]}</b>`; el.classList.add('is-on'); foundT = 2.6;
+  el.innerHTML = `도감에 적었어요<b>${b[1]}</b>`; el.classList.add('is-on'); foundT = 2.6;
   note(784, .09); note(1175, .08, .09); buzz(12);
 }
 function progress(id, n, best) {
@@ -462,14 +462,14 @@ function progress(id, n, best) {
   $('#q-bar').style.width = `${Math.min(100, questN / q.need * 100)}%`;
   if (questN >= q.need) {
     questWait = 2.6; questAt++; questN = 0; save();
-    $('#quest').classList.add('is-done'); $('#q-text').textContent = '해냈습니다';
+    $('#quest').classList.add('is-done'); $('#q-text').textContent = '해냈어요';
     [523, 659, 784, 1047].forEach((f, k) => note(f, .1, k * .1));
   }
 }
 let questWait = 0;
 function paintQuest() {
   const q = QUESTS[questAt]; $('#quest').classList.remove('is-done');
-  $('#q-text').textContent = q ? q.text : '과제를 모두 마쳤습니다. 이제 마음대로 섞어 보세요.'; $('#q-bar').style.width = '0';
+  $('#q-text').textContent = q ? q.text : '과제를 모두 마쳤어요. 이제 마음대로 섞어 보세요.'; $('#q-bar').style.width = '0';
 }
 function paintBook() {
   $('#n-found').textContent = `${found.size}/${BOOK.length}`;

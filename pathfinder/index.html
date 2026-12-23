@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>겨울 산 길찾기: 길찾기 알고리즘 비교 — 이상한 실험실</title>
-  <meta name="description" content="눈 덮인 산악 지도에서 네 가지 길찾기 방법이 동시에 출발합니다. 지형을 고치거나 직접 길을 그어 가장 싼 길과 비교해 보세요.">
+  <meta name="description" content="눈 덮인 산악 지도에서 네 가지 길찾기 방법이 동시에 출발해요. 지형을 고치거나 직접 길을 그어 가장 싼 길과 비교해 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="겨울 산 길찾기: 길찾기 알고리즘 비교 — 이상한 실험실">
-  <meta property="og:description" content="눈 덮인 산악 지도에서 네 가지 길찾기 방법이 동시에 출발합니다. 지형을 고치거나 직접 길을 그어 가장 싼 길과 비교해 보세요.">
+  <meta property="og:description" content="눈 덮인 산악 지도에서 네 가지 길찾기 방법이 동시에 출발해요. 지형을 고치거나 직접 길을 그어 가장 싼 길과 비교해 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/pathfinder.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -20,7 +20,7 @@
   <link rel="canonical" href="https://lab.jsbean.art/pathfinder/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="겨울 산 길찾기: 길찾기 알고리즘 비교 — 이상한 실험실">
-  <meta name="twitter:description" content="눈 덮인 산악 지도에서 네 가지 길찾기 방법이 동시에 출발합니다. 지형을 고치거나 직접 길을 그어 가장 싼 길과 비교해 보세요.">
+  <meta name="twitter:description" content="눈 덮인 산악 지도에서 네 가지 길찾기 방법이 동시에 출발해요. 지형을 고치거나 직접 길을 그어 가장 싼 길과 비교해 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/pathfinder.png">
   <!-- /wl:meta -->
 
@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
   <!-- wl:ld (tools/story.mjs가 생성) -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/pathfinder/#app","name":"겨울 산 길찾기","alternateName":["길찾기 알고리즘 비교"],"description":"눈 덮인 산악 지도에서 네 가지 길찾기 방법이 동시에 출발합니다. 지형을 고치거나 직접 길을 그어 가장 싼 길과 비교해 보세요.","url":"https://lab.jsbean.art/pathfinder/","image":"https://lab.jsbean.art/og/pathfinder.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"겨울 산 길찾기","item":"https://lab.jsbean.art/pathfinder/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/pathfinder/#app","name":"겨울 산 길찾기","alternateName":["길찾기 알고리즘 비교"],"description":"눈 덮인 산악 지도에서 네 가지 길찾기 방법이 동시에 출발해요. 지형을 고치거나 직접 길을 그어 가장 싼 길과 비교해 보세요.","url":"https://lab.jsbean.art/pathfinder/","image":"https://lab.jsbean.art/og/pathfinder.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"겨울 산 길찾기","item":"https://lab.jsbean.art/pathfinder/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
 <body class="k-stage">
@@ -41,7 +41,7 @@
 
   <main id="main">
     <div class="panes" id="panes"></div>
-    <div class="big" id="big" hidden><canvas id="bc" tabindex="0" aria-label="산악 지도. 화살표로 움직이고 스페이스로 칠합니다"></canvas></div>
+    <div class="big" id="big" hidden><canvas id="bc" tabindex="0" aria-label="산악 지도. 화살표로 움직이고 스페이스로 칠해요"></canvas></div>
   </main>
 
   <aside class="side">
@@ -52,17 +52,17 @@
     <div class="ctl ctl--modes" id="modes" role="group" aria-label="보기">
       <button class="k-btn" type="button" data-v="race">나란히 경주</button><button class="k-btn" type="button" data-v="walk">직접 걷기</button><button class="k-btn" type="button" data-v="edit">지도 고치기</button>
     </div>
-    <p class="fine">가상의 산입니다. 비용은 한 칸을 지나는 힘을 뜻하는 상대값이고, 대각선은 1.41배로 셉니다.</p>
+    <p class="fine">가상의 산이에요. 비용은 한 칸을 지나는 힘을 뜻하는 상대값이고, 대각선은 1.41배로 세요.</p>
   </aside>
 
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">길찾기 알고리즘 비교</p>
-    <p>너비 우선, 다익스트라, A*, 탐욕 탐색을 같은 산에 풀어놓고 누가 먼저 깃발에 닿는지 봅니다. 대피소에서 깃발까지 직접 길을 그어 A*가 찾은 길과 견줄 수도 있고, 숲과 절벽을 손수 칠한 지도로 경주를 붙일 수도 있습니다.</p>
+    <p>너비 우선, 다익스트라, A*, 탐욕 탐색을 같은 산에 풀어놓고 누가 먼저 깃발에 닿는지 봐요. 대피소에서 깃발까지 직접 길을 그어 A*가 찾은 길과 견줄 수도 있고, 숲과 절벽을 손수 칠한 지도로 경주를 붙일 수도 있어요.</p>
     <h2>원리와 규칙</h2>
-    <p>땅마다 지나는 비용이 다릅니다. 눈밭은 1, 깊은 눈은 5라서 돌아가는 길이 더 쌀 때가 있습니다. 너비 우선은 칸 수만 세고, 다익스트라는 지금까지 든 비용이 적은 칸부터 엽니다. A*는 거기에 남은 거리의 어림값을 더해, 같은 비용의 길을 대개 더 적은 칸만 열고 찾습니다. 탐욕은 남은 거리만 보기 때문에 비싼 길로 들어서기도 합니다.</p>
+    <p>땅마다 지나는 비용이 달라요. 눈밭은 1, 깊은 눈은 5라서 돌아가는 길이 더 쌀 때가 있어요. 너비 우선은 칸 수만 세고, 다익스트라는 지금까지 든 비용이 적은 칸부터 열어요. A*는 거기에 남은 거리의 어림값을 더해, 같은 비용의 길을 대개 더 적은 칸만 열고 찾아요. 탐욕은 남은 거리만 보기 때문에 비싼 길로 들어서기도 해요.</p>
     <h2>조작</h2>
-    <p>출발을 누르면 네 방법이 함께 움직이고, 새 산이나 미로로 지도를 바꿉니다. 직접 걷기에서는 대피소부터 길을 끌어 그리거나 화살표 키로 걷습니다. 지도 고치기에서는 땅을 문질러 칠하고 대피소와 깃발을 끌어 옮깁니다.</p>
+    <p>출발을 누르면 네 방법이 함께 움직이고, 새 산이나 미로로 지도를 바꿔요. 직접 걷기에서는 대피소부터 길을 끌어 그리거나 화살표 키로 걸어요. 지도 고치기에서는 땅을 문질러 칠하고 대피소와 깃발을 끌어 옮겨요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../maze-runner/">아침 정원 미로</a></li><li><a href="../game-of-life/">생명 게임 관찰실</a></li><li><a href="../one-line/">첫눈 제설차</a></li></ul>
   </div>

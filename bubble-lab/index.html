@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>마당 비눗방울: 비눗방울 시뮬레이터 — 이상한 실험실</title>
-  <meta name="description" content="햇빛 드는 마당에서 비눗방울을 불어요. 막 두께로 계산한 무지갯빛이 흐르고, 얇아지면 검게 변하다 터집니다.">
+  <meta name="description" content="햇빛 드는 마당에서 비눗방울을 불어요. 막 두께로 계산한 무지갯빛이 흐르고, 얇아지면 검게 변하다 터져요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0e14">
@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="마당 비눗방울: 비눗방울 시뮬레이터 — 이상한 실험실">
-  <meta property="og:description" content="햇빛 드는 마당에서 비눗방울을 불어요. 막 두께로 계산한 무지갯빛이 흐르고, 얇아지면 검게 변하다 터집니다.">
+  <meta property="og:description" content="햇빛 드는 마당에서 비눗방울을 불어요. 막 두께로 계산한 무지갯빛이 흐르고, 얇아지면 검게 변하다 터져요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/bubble-lab.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -20,7 +20,7 @@
   <link rel="canonical" href="https://lab.jsbean.art/bubble-lab/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="마당 비눗방울: 비눗방울 시뮬레이터 — 이상한 실험실">
-  <meta name="twitter:description" content="햇빛 드는 마당에서 비눗방울을 불어요. 막 두께로 계산한 무지갯빛이 흐르고, 얇아지면 검게 변하다 터집니다.">
+  <meta name="twitter:description" content="햇빛 드는 마당에서 비눗방울을 불어요. 막 두께로 계산한 무지갯빛이 흐르고, 얇아지면 검게 변하다 터져요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/bubble-lab.png">
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,14 +29,14 @@
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
   <!-- wl:ld (tools/story.mjs가 생성) -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/bubble-lab/#app","name":"마당 비눗방울","alternateName":["비눗방울 시뮬레이터"],"description":"햇빛 드는 마당에서 비눗방울을 불어요. 막 두께로 계산한 무지갯빛이 흐르고, 얇아지면 검게 변하다 터집니다.","url":"https://lab.jsbean.art/bubble-lab/","image":"https://lab.jsbean.art/og/bubble-lab.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"마당 비눗방울","item":"https://lab.jsbean.art/bubble-lab/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/bubble-lab/#app","name":"마당 비눗방울","alternateName":["비눗방울 시뮬레이터"],"description":"햇빛 드는 마당에서 비눗방울을 불어요. 막 두께로 계산한 무지갯빛이 흐르고, 얇아지면 검게 변하다 터져요.","url":"https://lab.jsbean.art/bubble-lab/","image":"https://lab.jsbean.art/og/bubble-lab.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"마당 비눗방울","item":"https://lab.jsbean.art/bubble-lab/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
 <body class="k-stage">
-<canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="비눗방울 마당. 누르고 있으면 방울이 커지고 놓으면 날아갑니다. 키보드는 화살표로 고리를 옮기고 스페이스로 붑니다."></canvas>
+<canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="비눗방울 마당. 누르고 있으면 방울이 커지고 놓으면 날아가요. 키보드는 화살표로 고리를 옮기고 스페이스로 불어요."></canvas>
   <canvas id="top" class="k-fill" aria-hidden="true"></canvas>
   <header class="top">
-    <div><h1>마당 비눗방울</h1><p id="say" aria-live="polite">누르고 있으면 커지고, 놓으면 날아가요. 쓸면 작은 방울이 줄줄이 나옵니다.</p></div>
+    <div><h1>마당 비눗방울</h1><p id="say" aria-live="polite">누르고 있으면 커지고, 놓으면 날아가요. 쓸면 작은 방울이 줄줄이 나와요.</p></div>
     <button class="k-btn" id="b-mute" type="button">소리 켜짐</button>
   </header>
   <nav class="tray" aria-label="비눗물과 바람">
@@ -47,7 +47,7 @@
   <section class="note" id="note" hidden aria-label="관찰 수첩">
     <div class="note__h"><h2>관찰 수첩</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div>
     <ul id="finds"></ul>
-    <p class="fine">색은 막 앞뒤에서 반사된 빛의 간섭을 파장별로 더해 얻었어요. 막이 흐르고 마르는 속도와 비눗물별 차이는 보기 좋게 빠르고 단순하게 바꿨습니다.</p>
+    <p class="fine">색은 막 앞뒤에서 반사된 빛의 간섭을 파장별로 더해 얻었어요. 막이 흐르고 마르는 속도와 비눗물별 차이는 보기 좋게 빠르고 단순하게 바꿨어요.</p>
   </section>
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>

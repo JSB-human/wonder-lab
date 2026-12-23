@@ -4,9 +4,9 @@ import { $, clamp, lerp, damp, rng, fitCanvas, pointIn, audio, loop, haptic, sha
 const RAD = 1.25, GAP = 0.012, TOP = 19.2, REST = 4.6, LEN = TOP - REST, G = 980.7, ZW = 4.6;
 const MAT = [
   { name: '강철', e: 0.985, k: 0, say: '강철끼리는 부딪혀도 힘을 거의 잃지 않아요.' },
-  { name: '유리', e: 0.95, k: 1, say: '유리구슬도 잘 튀지만 강철보다 조금 빨리 잦아듭니다.' },
+  { name: '유리', e: 0.95, k: 1, say: '유리구슬도 잘 튀지만 강철보다 조금 빨리 잦아들어요.' },
   { name: '나무', e: 0.6, k: 2, say: '나무는 부딪힐 때마다 에너지를 많이 잃어 금세 한 덩어리로 흔들려요.' },
-  { name: '찰흙', e: 0, k: 3, say: '찰흙은 튕기지 않아서 붙은 채 함께 움직입니다.' }
+  { name: '찰흙', e: 0, k: 3, say: '찰흙은 튕기지 않아서 붙은 채 함께 움직여요.' }
 ];
 let N = 5, mat = 0, th = [], om = [], hits = 0, slow = false, time = 0, held = -1, aim = 0, heat = [];
 const px0 = (i) => (i - (N - 1) / 2) * (2 * RAD + GAP);
@@ -156,28 +156,28 @@ audio.bindMute($('#b-mute'));
 /* ---------- 맞혀 보기: 답은 미리 적지 않고 지금 물리로 돌려 나온 결과로 채점한다 ---------- */
 const QS = [
   { n: 5, m: 0, l: 1, r: 0, q: '하나를 들어 놓으면, 반대쪽에서 몇 개가 튀어 오를까요?', a: ['1개', '2개', '4개'], ok: (L, R) => `${R}개`, why: '운동량과 에너지를 함께 지키려면 같은 빠르기로 하나만 튀어야 해요.' },
-  { n: 5, m: 0, l: 2, r: 0, q: '이번에는 둘을 함께 놓습니다. 하나가 두 배 빠르게 튈까요?', a: ['1개, 두 배 빠르게', '2개, 같은 빠르기로'], ok: (L, R) => (R === 2 ? '2개, 같은 빠르기로' : '1개, 두 배 빠르게'), why: '하나가 두 배로 빨라지면 운동량은 맞아도 에너지가 두 배로 늘어 버립니다.' },
-  { n: 5, m: 0, l: 3, r: 0, q: '다섯 가운데 셋을 놓으면요?', a: ['2개만 튄다', '3개가 튄다', '1개만 튄다'], ok: (L, R) => (R === 3 ? '3개가 튄다' : R === 2 ? '2개만 튄다' : '1개만 튄다'), why: '가운데 구슬은 멈추지 않고 그대로 지나가 세 개를 채웁니다.' },
-  { n: 5, m: 0, l: 1, r: 2, q: '왼쪽에서 하나, 오른쪽에서 둘을 동시에 놓으면 부딪힌 뒤에는요?', a: ['왼쪽 1 · 오른쪽 2', '왼쪽 2 · 오른쪽 1', '모두 멈춘다'], ok: (L, R) => (L + R === 0 ? '모두 멈춘다' : `왼쪽 ${L} · 오른쪽 ${R}`), why: '양쪽의 운동이 서로를 지나 반대편으로 건너갑니다.' },
+  { n: 5, m: 0, l: 2, r: 0, q: '이번에는 둘을 함께 놓아요. 하나가 두 배 빠르게 튈까요?', a: ['1개, 두 배 빠르게', '2개, 같은 빠르기로'], ok: (L, R) => (R === 2 ? '2개, 같은 빠르기로' : '1개, 두 배 빠르게'), why: '하나가 두 배로 빨라지면 운동량은 맞아도 에너지가 두 배로 늘어 버려요.' },
+  { n: 5, m: 0, l: 3, r: 0, q: '다섯 가운데 셋을 놓으면요?', a: ['2개만 튄다', '3개가 튄다', '1개만 튄다'], ok: (L, R) => (R === 3 ? '3개가 튄다' : R === 2 ? '2개만 튄다' : '1개만 튄다'), why: '가운데 구슬은 멈추지 않고 그대로 지나가 세 개를 채워요.' },
+  { n: 5, m: 0, l: 1, r: 2, q: '왼쪽에서 하나, 오른쪽에서 둘을 동시에 놓으면 부딪힌 뒤에는요?', a: ['왼쪽 1 · 오른쪽 2', '왼쪽 2 · 오른쪽 1', '모두 멈춘다'], ok: (L, R) => (L + R === 0 ? '모두 멈춘다' : `왼쪽 ${L} · 오른쪽 ${R}`), why: '양쪽의 운동이 서로를 지나 반대편으로 건너가요.' },
   { n: 5, m: 3, l: 1, r: 0, q: '구슬을 찰흙으로 바꾸고 하나를 놓으면요?', a: ['1개가 튄다', '모두 함께 조금 움직인다', '전혀 안 움직인다'], ok: (L, R) => (R >= 4 ? '모두 함께 조금 움직인다' : R ? '1개가 튄다' : '전혀 안 움직인다'), why: '운동량은 남지만 에너지는 찰흙을 찌그러뜨리는 데 쓰여요.' }
 ];
 const AMP = 0.68; let quizOn = false; const quiz = { i: 0, score: 0, state: '', t: 0, pick: '', free: false };
 /** 화면과 같은 계산을 따로 돌려, 처음 충돌이 끝나고 가장 높이 올랐을 때 몇 개가 떠 있는지 센다 */
 export function outcome(n, m, l, r, a = AMP) { const keep = [N, mat, th, om, heat, hits, held, w8, settle]; const mu = audio.ctx; audio.ctx = null; setN(n); mat = m; held = -1; settle = null; if (l) lift(l - 1, -a); if (r) lift(n - r, a); let t = 0; const T = 2 * Math.PI * Math.sqrt(LEN / G); while (t < T * 0.5) { sub(SUB); t += SUB; } const lim = m === 3 ? 0.03 : 0.2, out = [th.filter((x) => x < -lim).length, th.filter((x) => x > lim).length]; audio.ctx = mu; [N, mat, th, om, heat, hits, held, w8, settle] = keep; return out; }
 function ask() { const Q = QS[quiz.i]; mat = Q.m; paintMat(); setN(Q.n); paintN(); w8 = null; if (Q.l) lift(Q.l - 1, -AMP); if (Q.r) lift(N - Q.r, AMP); quiz.state = 'ask'; quiz.free = false; $('#quiz').hidden = false; $('#q-n').textContent = `${quiz.i + 1} / ${QS.length}`; $('#q-q').textContent = Q.q; $('#q-a').replaceChildren(...Q.a.map((t) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => pick(t); return b; })); say('놓기 전에 먼저 골라 보세요.'); }
-function pick(t) { audio.ensure(); quiz.pick = t; quiz.state = 'run'; quiz.t = 0; for (const b of $('#q-a').children) b.disabled = true; say('놓습니다.'); }
+function pick(t) { audio.ensure(); quiz.pick = t; quiz.state = 'run'; quiz.t = 0; for (const b of $('#q-a').children) b.disabled = true; say('놓아요.'); }
 function quizStep(dt) {
   if (w8) { w8.t += dt * (slow ? 0.08 : 1); if (w8.t > 0.5 * 2 * Math.PI * Math.sqrt(LEN / G)) { const k = count(-w8.s); if (!quizOn && k && mat < 2) say(`${w8.n}개를 놓으니 ${k}개가 튀었어요.`); w8 = null; } }
   if (!quizOn) return; const Q = QS[quiz.i];
   if (quiz.state === 'ask') { th.fill(0); om.fill(0); if (Q.l) lift(Q.l - 1, -AMP); if (Q.r) lift(N - Q.r, AMP); }
   if (quiz.state === 'run') { quiz.t += dt * (slow ? 0.08 : 1); if (quiz.t > 2.3) { const [L, R] = outcome(Q.n, Q.m, Q.l, Q.r), ans = Q.ok(L, R), ok = ans === quiz.pick; quiz.state = 'done'; quiz.free = true; if (ok) { quiz.score++; haptic(14); } if (audio.ctx) audio.tone({ freq: ok ? 784 : 262, dur: 0.35, gain: 0.08, send: 0.3 }); for (const b of $('#q-a').children) b.className = b.textContent === ans ? 'yes' : b.textContent === quiz.pick ? 'no' : ''; say(Q.why); const b = document.createElement('button'); b.type = 'button'; b.className = 'go'; b.textContent = quiz.i + 1 < QS.length ? '다음 문제' : '결과 보기'; b.onclick = next; $('#q-a').append(b); } }
 }
-function next() { quiz.i++; if (quiz.i < QS.length) return ask(); window.WonderLab?.record({ score: quiz.score, total: QS.length }, (p, n) => n.score > (p.score || 0)); $('#q-n').textContent = '마침'; $('#q-q').textContent = `${QS.length}문제 가운데 ${quiz.score}개를 맞혔어요.`; const a = document.createElement('button'), b = document.createElement('button'); a.type = b.type = 'button'; a.textContent = '처음부터 다시'; a.onclick = startQuiz; b.textContent = '자유롭게 해 보기'; b.className = 'go'; b.onclick = endQuiz; $('#q-a').replaceChildren(a, b); quiz.state = 'end'; quiz.free = true; mat = 0; paintMat(); stop(); lift(0, -0.7); say('구슬은 이제 마음대로 만져도 됩니다.'); }
+function next() { quiz.i++; if (quiz.i < QS.length) return ask(); window.WonderLab?.record({ score: quiz.score, total: QS.length }, (p, n) => n.score > (p.score || 0)); $('#q-n').textContent = '마침'; $('#q-q').textContent = `${QS.length}문제 가운데 ${quiz.score}개를 맞혔어요.`; const a = document.createElement('button'), b = document.createElement('button'); a.type = b.type = 'button'; a.textContent = '처음부터 다시'; a.onclick = startQuiz; b.textContent = '자유롭게 해 보기'; b.className = 'go'; b.onclick = endQuiz; $('#q-a').replaceChildren(a, b); quiz.state = 'end'; quiz.free = true; mat = 0; paintMat(); stop(); lift(0, -0.7); say('구슬은 이제 마음대로 만져도 돼요.'); }
 function startQuiz() { audio.ensure(); quizOn = true; quiz.i = quiz.score = 0; $('#b-quiz').textContent = '그만 맞히기'; ask(); }
 function endQuiz() { quizOn = false; quiz.state = ''; $('#quiz').hidden = true; $('#b-quiz').textContent = '맞혀 보기'; if (mat === 3) { mat = 0; paintMat(); } stop(); say('구슬을 잡아 옆으로 들었다 놓아 보세요.'); }
 $('#b-quiz').onclick = () => (quizOn ? endQuiz() : startQuiz());
 
-if (!S) say('이 브라우저에서는 WebGL2를 쓸 수 없어 구슬을 그리지 못합니다.');
+if (!S) say('이 브라우저에서는 WebGL2를 쓸 수 없어 구슬을 그리지 못해요.');
 else {
   const g = S.gl, tex = (c, wrapT) => { const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, c); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.REPEAT); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, wrapT); const x = g.getExtension('EXT_texture_filter_anisotropic'); if (x) g.texParameterf(g.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8); return t; };
   P = { trace: S.program(TRACE), room: tex(room(), g.CLAMP_TO_EDGE), desk: tex(desk(), g.REPEAT) }; P.soft = S.target(1024, 512); S.draw(S.program(BLUR), { uT: P.room }, P.soft); g.bindTexture(g.TEXTURE_2D, P.soft.tex); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.REPEAT);
