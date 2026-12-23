@@ -131,8 +131,17 @@
   /* names:end */
   const slug = SLUGS.find((s) => window.location.pathname.includes(`/${s}`)) || null;
   const KEY = 'wonderlab:v1';
+  const SELF = document.currentScript?.src;
 
   /* ---------- storage ---------- */
+  // 쿠키를 막아 저장소를 못 쓰는 브라우저: 창을 닫을 때까지만 기억하는 대체 저장소로 실험이 멈추지 않게 한다
+  for (const k of ['localStorage', 'sessionStorage']) {
+    let ok = false; try { ok = !!window[k]; } catch { /* 막힘 */ }
+    if (ok) continue;
+    const m = new Map();
+    const mem = { getItem: (i) => (m.has(String(i)) ? m.get(String(i)) : null), setItem: (i, v) => { m.set(String(i), String(v)); }, removeItem: (i) => { m.delete(String(i)); }, clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } };
+    try { Object.defineProperty(window, k, { value: mem, configurable: true }); } catch { /* 바꿀 수 없음 */ }
+  }
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
   }
@@ -178,6 +187,12 @@
   @keyframes wl-turn{0%,25%{transform:rotate(-90deg)}65%,100%{transform:none}}
   @media (max-height:500px) and (orientation:landscape) and (pointer:coarse){.wl-turn:not([hidden]){display:flex}}
   @media (prefers-reduced-motion: reduce){.wl-turn i{animation:none}}
+  .wl-note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10000;box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:18px;border-radius:16px;background:#fffdf9;color:#141413;border:1px solid #c2baa8;box-shadow:0 20px 50px rgba(0,0,0,.4);font:500 15px/1.55 "Pretendard","Noto Sans KR",system-ui,sans-serif;text-align:left}
+  .wl-note b{display:block;margin-bottom:4px;font-size:17px;line-height:1.35}
+  .wl-note div{display:flex;gap:8px;margin-top:14px}
+  .wl-note button{flex:1;min-height:44px;padding:0 10px;border-radius:999px;border:1px solid #141413;background:none;color:#141413;font:700 14px/1.2 "Pretendard","Noto Sans KR",system-ui,sans-serif;cursor:pointer}
+  .wl-note button:first-child{background:#141413;color:#fffdf9}
+  .wl-note button:focus-visible{outline:2px solid #1b4dff;outline-offset:2px}
   .wl-drawer-bg{position:fixed;inset:0;z-index:10001;background:rgba(20,20,19,.5);display:none;align-items:flex-end;justify-content:center;padding:14px}
   .wl-drawer-bg.is-open{display:flex}
   .wl-drawer{box-sizing:border-box;width:min(560px,100%);max-height:min(78dvh,720px);background:#fffdf9;color:#141413;border:1px solid #c2baa8;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(20,20,19,.35);font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;text-align:left}
@@ -268,7 +283,10 @@
       sh.textContent = '↗';
       sh.title = '공유하기';
       sh.setAttribute('aria-label', '이 실험 공유하기');
-      sh.onclick = () => share({ title: document.title, text: `${document.title} — 이상한 실험실` });
+      sh.onclick = () => {
+        const best = window.WonderRecord?.(slug, load()[slug]);
+        share({ title: NAMES[slug], text: best ? `${NAMES[slug]} · 내 기록: ${best}` : `${NAMES[slug]} · 이상한 실험실` });
+      };
       dock.appendChild(sh);
 
       const menu = document.createElement('button');
@@ -467,6 +485,30 @@
     document.body.appendChild(el);
   }
 
-  if (document.body) { mountBack(); mountTurn(); }
-  else document.addEventListener('DOMContentLoaded', () => { mountBack(); mountTurn(); });
+  /* ---------- 그림 장치(WebGL) 안내 ---------- */
+  // 휴대폰은 메모리가 모자라면 다른 앱을 보는 사이 그림 장치를 끊는다. 까만 화면으로 두지 않고 다시 여는 길을 준다
+  const NEEDS_GL = 'aurora-wind black-hole boids-flock bubble-lab cloth-sim cloud-maker coral-reef domino-chain fluid-ink maze-runner mandelbrot newton-cradle pendulum-wave pong-ai pool-physics raycast-3d solar-system spring-mesh sundial-3d tornado-sim voronoi-art weather-globe wind-tunnel wireframe-3d zen-garden'.split(' ');
+  let note = null;
+  function showNote(title, body, label, act) {
+    note?.remove();
+    note = document.createElement('div'); note.className = 'wl-note'; note.setAttribute('role', 'alertdialog'); note.setAttribute('aria-label', title);
+    const b = document.createElement('b'), row = document.createElement('div'), go = document.createElement('button'), no = document.createElement('button');
+    b.textContent = title; go.type = no.type = 'button'; go.textContent = label; no.textContent = '닫기';
+    const shut = () => { note?.remove(); note = null; };
+    go.onclick = () => { shut(); act(); }; no.onclick = shut; row.append(go, no); note.append(b, body, row);
+    for (const t of ['pointerdown', 'touchstart', 'mousedown', 'keydown']) note.addEventListener(t, (e) => e.stopPropagation());
+    document.body.appendChild(note);
+  }
+  document.addEventListener('webglcontextlost', () => showNote('그림이 끊겼어요', '기기가 그래픽을 잠시 껐어요. 다시 열면 처음 화면부터 볼 수 있고, 저장된 기록은 그대로예요.', '다시 열기', () => window.location.reload()), true);
+  document.addEventListener('webglcontextrestored', () => { note?.remove(); note = null; }, true);
+  function checkGL() {
+    if (!NEEDS_GL.includes(slug)) return;
+    let gl = null; try { gl = document.createElement('canvas').getContext('webgl2'); } catch { /* 없음 */ }
+    if (gl) { gl.getExtension('WEBGL_lose_context')?.loseContext(); return; }
+    showNote('이 브라우저에서는 그림이 안 보여요', '이 실험은 3D 그래픽(WebGL 2)이 필요해요. 브라우저 설정에서 하드웨어 가속을 켜거나, 다른 브라우저로 열어 주세요.', '다른 실험 찾기', () => document.querySelector('.wl-dock [aria-label="다른 실험 찾기 열기"]')?.click());
+  }
+
+  const mount = () => { mountBack(); mountTurn(); checkGL(); if (slug && SELF) { const r = document.createElement('script'); r.src = new URL('lib/records.js', SELF).href; r.async = true; document.head.appendChild(r); } };
+  if (document.body) mount();
+  else document.addEventListener('DOMContentLoaded', mount);
 })();

@@ -15,6 +15,7 @@ function layout() {
   const w = view.w, h = view.h, side = w > 860 && w > h || h <= 480, hd = $('.head').getBoundingClientRect(), ft = $('.foot').getBoundingClientRect(), n = free ? FREE.length : Math.max(tray.length + items.filter(movable).length, 1); let u, bx, by, T;
   if (side) { const x0 = hd.right + 34, slot = Math.min(74, (h - 40) / n); u = Math.min((h - 60) / N, (w - x0 - slot - 58) / N); const W = u * N; bx = x0 + (w - x0 - slot - 40 - W) / 2; by = (h - W) / 2; T = { x: bx + W + 26, y: by + (W - slot * n) / 2, w: slot, h: slot * n, s: slot, v: 1, n }; }
   else { const top = hd.bottom + 12, room = ft.top - top - 6, s = Math.min(58, (w - 20) / n); u = Math.min((w - 20) / N, (room - s - 14) / N); const W = u * N; bx = (w - W) / 2; by = top + Math.max(0, (room - W - s - 14) / 2); T = { x: (w - s * n) / 2, y: by + W + 12, w: s * n, h: s, s, v: 0, n }; }
+  if (u < 6) { u = 6; bx = (w - u * N) / 2; } // 키보드 등으로 화면이 아주 낮을 때
   L = { u, bx, by, T, cx: (x) => bx + (x + .5) * u, cy: (y) => by + (y + .5) * u }; scene = null;
 }
 const P = (() => { const R = rng(4), p = new Float32Array(65536); for (let i = 0; i < 65536; i++) p[i] = R(); return p; })();

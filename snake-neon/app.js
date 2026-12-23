@@ -41,7 +41,7 @@ function layout(vw, vh, dpr) {
   const mob = vw <= 900 || vw / vh <= 1.1; let s, x, y;
   if (mob) { const top = 86, free = vh - top - 70; s = Math.min(vw - 14, free - 168); y = top; x = (vw - s) / 2; const rest = vh - 72 - (y + s), pc = Math.floor(Math.min(64, (rest - 14) / 3)); document.documentElement.style.setProperty('--pc', Math.max(44, pc) + 'px'); document.documentElement.style.setProperty('--pt', Math.max(8, (rest - pc * 3) / 2) + 'px'); }
   else { s = Math.min(vh - 44, vw - 540); x = Math.max(250, (vw - s) / 2 - 10); y = (vh - s) / 2; }
-  s = Math.floor(s / N) * N; B = { x: Math.round(x), y: Math.round(y), s }; cell = s / N;
+  s = Math.max(7, Math.floor(s / N)) * N; B = { x: Math.round(x), y: Math.round(y), s }; cell = s / N;
   for (const [k, v] of [['bx', B.x], ['by', B.y], ['bs', s]]) document.documentElement.style.setProperty(`--${k}`, v + 'px');
   repaint();
 }

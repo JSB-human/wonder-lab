@@ -13,7 +13,7 @@ const undo = [];
 /* ---------- 화면 ---------- */
 function layout() {
   const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, small ? 1.75 : 2), dt = $('.desk').offsetTop; Object.assign(view, { W: w, H: h, dpr: d });
-  view.hor = Math.round(Math.min(h * .76, dt - (w < 860 ? 78 : 62))); view.f = Math.min(view.hor * 1.22, w * 1.42);
+  view.hor = Math.round(Math.max(60, Math.min(h * .76, dt - (w < 860 ? 78 : 62)))); view.f = Math.min(view.hor * 1.22, w * 1.42);
   cv.width = Math.round(w * d); cv.height = Math.round(h * d); R?.resize(cv.width, cv.height, paint(w, h, d, view.hor, view.f, dt));
 }
 let lt = 0; addEventListener('resize', () => { clearTimeout(lt); lt = setTimeout(layout, 120); }); layout();
