@@ -44,7 +44,7 @@
     <div class="rack"><div class="bar" id="bar"><i></i></div><div class="board" id="board" role="group" aria-label="색 견본"></div></div>
     <aside class="side">
       <p class="found" id="found" aria-live="polite">다른 색 한 장을 골라 보세요.</p>
-      <div class="acts"><button class="k-btn" id="b-hint">어디인지 보기 1</button><button class="k-btn" id="b-mode">한 번 틀리면 끝</button><button class="k-btn" id="b-new">처음부터</button><button class="k-btn" id="b-mute">소리 켜짐</button></div>
+      <div class="acts"><button class="k-btn" id="b-hint">어디인지 보기 1</button><button class="k-btn" id="b-mode">한 번 틀리면 끝</button><button class="k-btn" id="b-new">처음부터</button><button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
       <p class="note">화면과 밝기에 따라 난이도가 달라져요. 색각 검사가 아니에요.</p>
     </aside>
   </main>
@@ -60,6 +60,9 @@
       <div class="k-row"><button class="k-btn k-btn--go" id="b-again">다시 고르기</button><button class="k-btn" id="b-save">색 띠 저장</button><button class="k-btn" id="b-share">도전장 보내기</button></div>
     </div>
   </section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">넷 중 하나만 색이 달라요</b><span>다른 색을 찾아 누르세요. 60초 동안 점점 어려워져요.</span><button type="button">찾아보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">다른 색 찾기 게임</p>

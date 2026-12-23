@@ -40,7 +40,7 @@
 <body class="k-stage">
 <canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="접시 위 푸딩. 끌면 늘어나고 톡 누르면 출렁여요. 키보드는 화살표로 접시를 밀고 스페이스로 위에서 눌러요."></canvas>
   <header class="top"><h1>접시 위 푸딩</h1><p id="say" aria-live="polite">톡 누르거나, 쥐고 당겼다 놓아 보세요. 접시를 끌어도 돼요.</p></header>
-  <div class="side"><button class="k-btn" id="b-mute" type="button">소리 켜짐</button><button class="k-btn" id="b-new" type="button">다시 담기</button></div>
+  <div class="side"><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button><button class="k-btn" id="b-new" type="button">다시 담기</button></div>
   <section class="shake" id="shake" hidden aria-label="접시 흔들기">
     <div class="shake__h"><label for="hz">접시를 1초에 <b id="hzv" class="k-num"></b>번</label><span id="ampv" class="k-num"></span></div>
     <canvas id="plot" role="img" aria-label="흔드는 박자마다 푸딩 꼭대기가 얼마나 출렁였는지 찍은 점"></canvas>
@@ -49,6 +49,9 @@
     <p class="fine">단단함은 실제 음식을 잰 값이 아니라 손맛에 맞춘 값이에요.</p>
   </section>
   <nav class="foot" aria-label="디저트와 흔들기"><div class="seg" id="kind" role="radiogroup" aria-label="접시에 담을 것"></div><button class="k-btn" id="b-shake" type="button" aria-pressed="false">접시 흔들기</button></nav>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">탱글탱글한 푸딩이에요</b><span>톡 누르거나, 쥐고 당겼다 놓아 보세요. 접시를 끌면 출렁거려요.</span><button type="button">건드려 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">푸딩 물리 시뮬레이터</p>

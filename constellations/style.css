@@ -77,3 +77,4 @@ nav.k-strip { position: relative; }
   .story { left: 12px; right: 292px; top: auto; bottom: 74px; width: auto; max-height: 62vh; overflow: auto; padding: 10px 14px; } .story h2 { font-size: 18px; } .story p:not(.sub) { font-size: 14px; line-height: 1.55; margin-top: 4px; } .story .k-row { margin-top: 8px; }
   .sheet { left: 12px; right: auto; top: 66px; width: min(440px, calc(100vw - 300px)) !important; max-height: calc(100dvh - 76px); overflow: auto; z-index: 10001; } #find-sheet { width: calc(100vw - 24px) !important; max-height: calc(100dvh - 76px); }
 }
+#dark { overflow: visible; } #dark::-webkit-slider-thumb { border-image: none; } #dark::-moz-range-progress { background: none; }

@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(.acts) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/kaleidoscope/#app","name":"만화경 통","alternateName":["온라인 만화경"],"description":"통을 돌리면 색유리와 구슬, 꽃잎이 굴러떨어지며 거울 속 무늬가 바뀌어요. 직접 그은 선도 색실이 되어 통에 들어가요.","url":"https://lab.jsbean.art/kaleidoscope/","image":"https://lab.jsbean.art/og/kaleidoscope.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"만화경 통","item":"https://lab.jsbean.art/kaleidoscope/"}]}]}</script>
   <!-- /wl:ld -->
@@ -36,7 +39,7 @@
 <body class="k-stage">
   <main class="room">
     <canvas id="cv" class="k-fill" tabindex="0" role="slider" aria-label="만화경 통. 좌우 화살표로 돌려요." aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></canvas>
-    <header class="head"><h1>만화경 통</h1><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+    <header class="head"><h1>만화경 통</h1><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></header>
     <section class="panel">
       <p id="msg" aria-live="polite">통을 잡고 둥글게 돌려 보세요.</p>
       <div class="set"><h2 id="h-in">통 속</h2><div class="opt" id="pal" role="radiogroup" aria-labelledby="h-in"></div></div>
@@ -51,6 +54,9 @@
       </div>
     </section>
   </main>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">돌릴 때마다 무늬가 바뀌는 만화경이에요</b><span>통을 잡고 둥글게 돌려 보세요. 안에 든 색유리와 꽃잎도 바꿀 수 있어요.</span><button type="button">돌려 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">온라인 만화경</p>

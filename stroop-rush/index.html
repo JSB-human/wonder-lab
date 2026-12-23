@@ -43,7 +43,7 @@
 <aside>
   <button class="k-btn" id="b-task">뜻 고르기로 바꾸기</button>
   <button class="k-btn" id="b-new">새 종이</button>
-  <button class="k-btn" id="b-mute">소리 켜짐</button>
+  <button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
 </aside>
 <section id="res" hidden aria-live="polite">
   <p class="big" id="r-big"></p>
@@ -54,6 +54,9 @@
 <div data-pre id="tins" role="group" aria-label="잉크 이름 고르기"><button class="tin" type="button" aria-label="빨강"><span>빨강</span><small aria-hidden="true">1</small></button><button class="tin" type="button" aria-label="파랑"><span>파랑</span><small aria-hidden="true">2</small></button><button class="tin" type="button" aria-label="노랑"><span>노랑</span><small aria-hidden="true">3</small></button><button class="tin" type="button" aria-label="검정"><span>검정</span><small aria-hidden="true">4</small></button></div>
 <p id="note"><span class="wide">화면과 입력 장치의 </span>지연이 함께 재어져요. 검사가 아니라 놀이예요.</p>
 <p class="k-sr" id="live" aria-live="polite"></p>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">글자를 읽지 말고 색을 고르세요</b><span>빨간색으로 찍힌 ‘파랑’이면 답은 빨강이에요. 생각보다 어려워요.</span><button type="button">해 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">스트룹 효과 게임</p>

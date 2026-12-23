@@ -28,16 +28,22 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(#nums) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/wireframe-3d/#app","name":"철사로 엮은 도형","alternateName":["정다면체 3D 모형"],"description":"구리 철사로 엮은 다섯 정다면체와 4차원 도형을 손으로 돌려 보세요. 벽에 비친 그림자를 연필 선에 맞추는 그림자 맞추기 여덟 문제도 있어요.","url":"https://lab.jsbean.art/wireframe-3d/","image":"https://lab.jsbean.art/og/wireframe-3d.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"철사로 엮은 도형","item":"https://lab.jsbean.art/wireframe-3d/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="철사 도형. 끌거나 화살표 키를 눌러 돌려요."></canvas>
-  <header class="top"><div><h1>철사로 엮은 도형</h1><p id="say" role="status"></p></div><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <header class="top"><div><h1>철사로 엮은 도형</h1><p id="say" role="status"></p></div><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></header>
   <aside class="tag" id="tag" aria-live="polite"><h2 id="name"></h2><dl id="nums"></dl><p id="fact"></p></aside>
   <div class="meter" id="meter" hidden><span>그림자 일치</span><i><b id="fill"></b></i><strong class="k-num" id="pct">0%</strong></div>
   <nav class="bar" aria-label="도형 고르기"><label class="turn" id="turn"><span>4차원으로 돌리기</span><input id="w" type="range" min="0" max="360" value="0"></label><div class="k-strip" id="list" role="radiogroup" aria-label="도형"></div><div class="acts"><button class="k-btn" id="b-weave" type="button">다시 엮기</button><button class="k-btn k-btn--go" id="b-play" type="button">그림자 맞추기</button></div></nav>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">4차원 도형의 그림자예요</b><span>끌어서 돌려 보세요. 막대를 밀면 4차원으로 돌아 안과 밖이 뒤집혀요.</span><button type="button">돌려 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">정다면체 3D 모형</p>

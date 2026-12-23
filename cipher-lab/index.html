@@ -38,7 +38,7 @@
   <svg class="prop" viewBox="0 0 330 300" aria-hidden="true"><ellipse cx="190" cy="170" rx="128" ry="126" fill="#cfc6b2"/><ellipse cx="190" cy="168" rx="120" ry="118" fill="#f1ead8"/><ellipse cx="190" cy="168" rx="78" ry="76" fill="#d9cfb9"/><path d="M118 120c-52-22-86 4-74 34s52 30 76 10" fill="none" stroke="#e9e0cb" stroke-width="17"/><circle cx="190" cy="164" r="70" fill="#efe7d3"/><circle cx="190" cy="164" r="59" fill="#2a1409"/><path d="M146 140a50 50 0 0 1 60-24" fill="none" stroke="#7b4a2a" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg>
   <header class="top">
     <h1>비밀 암호 해독기</h1>
-    <button class="k-btn" type="button" id="mute">소리 켜짐</button>
+    <button class="k-btn" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   </header>
   <nav data-pre class="tabs" id="tabs" aria-label="사건과 도구"><button type="button" class="tab" aria-current="true" aria-label="사건 1 다리 위의 전문">1호</button><button type="button" class="tab" aria-current="false" aria-label="사건 2 눈 속의 발신음">2호</button><button type="button" class="tab" aria-current="false" aria-label="사건 3 알아들었다는 답">3호</button><button type="button" class="tab" aria-current="false" aria-label="사건 4 거울 속의 승강장">4호</button><button type="button" class="tab" aria-current="false" aria-label="사건 5 마지막 천공 테이프">5호</button><button type="button" class="tab tab--tool" aria-current="false">변환 도구</button></nav>
 
@@ -95,6 +95,9 @@
     </section>
   </main>
 
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">암호로 적힌 비밀 편지를 풀어요</b><span>둥근 판을 돌려 아래 줄이 말이 되는 자리를 찾으면 돼요.</span><button type="button">풀어 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">암호 풀기 게임</p>

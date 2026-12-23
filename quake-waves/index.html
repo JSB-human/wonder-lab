@@ -39,7 +39,7 @@
       <header class="head">
         <h1>진앙을 찾아서</h1>
         <p class="k-num" id="round"></p>
-        <button class="k-btn" id="b-mute" type="button"></button>
+        <button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
       </header>
       <p class="msg" id="msg" aria-live="polite"></p>
       <div class="strips" id="strips"></div>
@@ -55,6 +55,9 @@
       <div class="k-row"><button class="k-btn k-btn--go" id="b-again" type="button">새 지진 다섯 번</button><button class="k-btn" id="b-share" type="button">결과 보내기</button></div>
     </section>
   </main>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">땅이 흔들린 기록으로 지진이 난 곳을 찾아요</b><span>세 곳의 기록에서 처음 떨린 때와 크게 떨린 때를 짚으면 지도에 거리가 그려져요.</span><button type="button">찾아보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">지진 진앙 찾기</p>

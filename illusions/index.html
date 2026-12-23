@@ -35,7 +35,7 @@
 </head>
 <body class="k-stage">
   <canvas id="desk" class="k-fill" aria-hidden="true"></canvas>
-  <header class="top"><h1>착시 연감</h1><div class="top__btns"><button class="k-btn" id="b-list" type="button">차례</button><button class="k-btn" id="b-measure" type="button">측정</button><button class="k-btn" id="b-pause" type="button" aria-pressed="false">멈춤</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div></header>
+  <header class="top"><h1>착시 연감</h1><div class="top__btns"><button class="k-btn" id="b-list" type="button">차례</button><button class="k-btn" id="b-measure" type="button">측정</button><button class="k-btn" id="b-pause" type="button" aria-pressed="false">멈춤</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div></header>
   <main>
     <div class="pile" id="pile"><i class="under under--2"></i><i class="under"></i>
       <section class="sheet"><canvas class="art" role="img" width="600" height="390"></canvas><div class="sheet__cap"><p class="sheet__no">도판 1</p><h2 class="sheet__title">아델슨 체커 그림자</h2><p class="sheet__read k-num"></p></div></section>
@@ -66,6 +66,9 @@
   <div class="tool holes" id="holes" tabindex="0" role="group" aria-label="구멍 뚫린 종이. 끌어서 도판 위에 올리면 두 구멍 속 색을 읽어요."><canvas></canvas><b class="k-num" id="h-val">구멍 종이</b></div>
   <dialog class="paper" id="d-list" aria-labelledby="l-t"><header><h2 id="l-t">차례</h2><span id="l-n"></span><button class="k-btn" type="button" data-shut>닫기</button></header><ol id="items"></ol><p class="fine">모든 도판은 사진 없이 화면에서 계산해 그려요. 증거는 같은 그림에서 주변만 걷어 내 보여 줘요. 움직임을 줄이도록 설정한 기기에서는 멈춘 채로 열려요.</p></dialog>
   <dialog class="paper paper--text" id="d-why" aria-labelledby="w-t"><header><h2 id="w-t">해설</h2><button class="k-btn" type="button" data-shut>닫기</button></header><div id="w-body"></div></dialog>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">눈이 속는 그림 17가지예요</b><span>보이는 대로 답을 고르면, 실제로는 어떤지 바로 보여 드려요.</span><button type="button">속아 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">착시 현상 그림 모음</p>

@@ -44,7 +44,7 @@
   <div class="step" role="group" aria-label="몇 번 전과 견줄지"><button class="k-btn" id="b-less" aria-label="한 단계 쉽게">−</button><output id="n-now" aria-live="polite"></output><button class="k-btn" id="b-more" aria-label="한 단계 어렵게">+</button></div>
   <button class="k-btn" id="b-dual" aria-pressed="false">약재도 함께 기억하기</button>
   <button class="k-btn k-btn--go" id="b-go">서랍 열기 시작</button>
-  <button class="k-btn" id="b-mute"></button>
+  <button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
 </section>
 <section id="play" hidden>
   <p id="turn" class="k-num"></p>
@@ -62,6 +62,9 @@
   </div>
 </section>
 <p class="k-sr" id="live" aria-live="polite"></p>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">방금 전 서랍을 기억하고 있나요?</b><span>서랍이 차례로 열려요. 두 번 전에 열렸던 서랍이 또 열리면 누르세요.</span><button type="button">준비됐어요</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">N-back 기억력 게임</p>

@@ -1,4 +1,4 @@
-// 홈 카드 그림: 실제 작품 화면을 찍어 thumb/<slug>.jpg (800×450) 로 저장한다.
+// 홈 카드 그림: 실제 작품 화면을 찍어 thumb/<slug>.jpg (800×450) 로 저장한다. 메뉴 목록용 작은 그림 thumb/s/<slug>.webp (112×84), 첫 화면용 thumb/m/<slug>.webp (480×270) 도 함께 만든다.
 //
 //   node tools/thumb.mjs <slug ...>      설치된 Chrome 과 playwright-core 를 쓴다
 import { createServer } from 'node:http';
@@ -47,7 +47,7 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`, jobs = process.argv.slice(2);
 if (!jobs.length) { console.log('찍을 작품 이름을 적어 주세요.'); process.exit(1); }
-await mkdir(OUT, { recursive: true });
+for (const d of ['s', 'm']) await mkdir(join(OUT, d), { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] });
 await Promise.all(Array.from({ length: 3 }, async () => {
   for (let slug; (slug = jobs.shift());) {
@@ -59,8 +59,8 @@ await Promise.all(Array.from({ length: 3 }, async () => {
       await page.waitForTimeout(2500);
       const clip = await PREP[slug]?.(page);
       const png = (await page.screenshot(clip ? { clip } : {})).toString('base64');
-      const jpg = await page.evaluate(async (d) => { const i = new Image(); i.src = `data:image/png;base64,${d}`; await i.decode(); const c = document.createElement('canvas'); c.width = 800; c.height = 450; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, 800, 450); return c.toDataURL('image/jpeg', 0.8).split(',')[1]; }, png);
-      await writeFile(join(OUT, `${slug}.jpg`), Buffer.from(jpg, 'base64'));
+      const jpg = await page.evaluate(async (d) => { const i = new Image(); i.src = `data:image/png;base64,${d}`; await i.decode(); const c = document.createElement('canvas'); c.width = 800; c.height = 450; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, 800, 450); const s = document.createElement('canvas'); s.width = 112; s.height = 84; const q = s.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 100, 0, 600, 450, 0, 0, 112, 84); const m = document.createElement('canvas'); m.width = 480; m.height = 270; const r = m.getContext('2d'); r.imageSmoothingQuality = 'high'; r.drawImage(c, 0, 0, 480, 270); return [c.toDataURL('image/jpeg', 0.8), s.toDataURL('image/webp', 0.75), m.toDataURL('image/webp', 0.75)].map((u) => u.split(',')[1]); }, png);
+      await writeFile(join(OUT, `${slug}.jpg`), Buffer.from(jpg[0], 'base64')); await writeFile(join(OUT, 's', `${slug}.webp`), Buffer.from(jpg[1], 'base64')); await writeFile(join(OUT, 'm', `${slug}.webp`), Buffer.from(jpg[2], 'base64'));
     } catch (e) { console.log(`실패 ${slug}: ${e.message.split('\n')[0]}`); process.exitCode = 1; }
     await page.close();
   }

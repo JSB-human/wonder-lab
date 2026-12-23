@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(#views, #span, #b-moon) { display: none !important; } body:not(.k-more) .opts .k-btn { flex: 1; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/pendulum-wave/#app","name":"진자 파도","alternateName":["진자 파동 시뮬레이션"],"description":"길이가 조금씩 다른 나무 진자 열다섯 개가 물결을 이루다 흩어지고, 정해 둔 시간에 다시 한 줄이 돼요.","url":"https://lab.jsbean.art/pendulum-wave/","image":"https://lab.jsbean.art/og/pendulum-wave.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"진자 파도","item":"https://lab.jsbean.art/pendulum-wave/"}]}]}</script>
   <!-- /wl:ld -->
@@ -40,13 +43,16 @@
 <body class="k-stage">
 <canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="나무 틀에 매단 진자 열다섯 개. 구슬을 끌었다 놓으면 처음부터 흔들려요. 스페이스로 멈추고, 좌우 화살표로 시간을 옮겨요."></canvas>
   <header class="top"><h1>진자 파도</h1><p id="say" aria-live="polite">구슬 줄을 잡아당겼다 놓아 보세요.</p></header>
-  <button class="k-btn mute" id="b-mute" type="button">소리 켜짐</button>
+  <button class="k-btn mute" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   <div class="views" id="views" role="radiogroup" aria-label="보는 자리"></div>
   <section class="deck" aria-label="시간과 조건">
     <div class="time"><button class="k-btn play" id="b-play" type="button">멈추기</button><div class="rail"><input id="t" type="range" min="0" max="1000" value="0" aria-label="지난 시간"><div class="ticks" id="ticks"><span style="left: 0%;">출발</span><span style="left: 25%;">4</span><span style="left: 33.3333%;">3</span><span style="left: 50%;">2갈래</span><span style="left: 100%;">한 줄</span></div></div><output id="tv" class="k-num"></output></div>
     <div class="opts"><div data-pre class="seg" id="span" role="radiogroup" aria-label="다시 한 줄이 되는 시간"><button type="button" role="radio" aria-checked="false" tabindex="-1">30초마다</button><button type="button" role="radio" aria-checked="true" tabindex="0">60초마다</button><button type="button" role="radio" aria-checked="false" tabindex="-1">90초마다</button></div><button class="k-btn" id="b-moon" type="button" aria-pressed="false">달에서 보기</button><button class="k-btn k-btn--go" id="b-game" type="button">순간 잡기</button></div>
     <p class="info k-num" id="info">줄 길이 34.4cm부터 21.2cm까지. 60초 동안 51번, 52번 … 65번 흔들려요.</p>
   </section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">구슬 15개가 물결처럼 춤춰요</b><span>줄 길이만 조금씩 달라요. 흩어졌다가 1분 뒤 다시 한 줄로 모여요.</span><button type="button">지켜보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">진자 파동 시뮬레이션</p>

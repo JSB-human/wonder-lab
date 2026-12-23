@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(.ctl__b, #b-pos, #b-turn) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/galaxy-collide/#app","name":"은하 던지기","alternateName":["은하 충돌 시뮬레이터"],"description":"작은 은하를 끌어 던지면 별 수만 개가 중력에 끌려 꼬리와 다리, 고리로 늘어나요. 옛 천문대의 유리 건판처럼 보여 드려요.","url":"https://lab.jsbean.art/galaxy-collide/","image":"https://lab.jsbean.art/og/galaxy-collide.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"은하 던지기","item":"https://lab.jsbean.art/galaxy-collide/"}]}]}</script>
   <!-- /wl:ld -->
@@ -36,7 +39,7 @@
 <canvas id="gl" class="k-fill" aria-hidden="true"></canvas>
   <canvas id="ov" class="k-fill" tabindex="0" aria-label="하늘 건판. 끌면 작은 은하를 던져요. 돌려 보기를 켜면 보는 방향이 바뀌어요. 엔터를 누르면 지금 방향으로 던져요."></canvas>
   <header class="top"><h1>은하 던지기</h1><p id="msg" aria-live="polite"></p></header>
-  <button class="k-btn" id="b-mute" type="button">소리 켜짐</button>
+  <button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   <aside class="cards" id="cards" role="group" aria-label="찾을 모양 네 가지"></aside>
   <section class="ctl">
     <div class="ctl__a">
@@ -48,6 +51,9 @@
       <label><span>작은 은하 무게 <b id="mv"></b></span><input id="m" type="range" min="1" max="10" value="5"></label>
     </div>
   </section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">은하 두 개를 부딪혀 봐요</b><span>빈 곳을 누르고 끌었다 놓으면 작은 은하가 날아가요.</span><button type="button">던져 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">은하 충돌 시뮬레이터</p>

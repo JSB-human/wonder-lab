@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(#things, .note) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/tornado-sim/#app","name":"토네이도 몰기","alternateName":["토네이도 시뮬레이터"],"description":"밀밭 위의 토네이도를 끌고 다니며 조여 보세요. 가늘어질수록 빨라져 의자부터 트럭까지 차례로 떠올라요.","url":"https://lab.jsbean.art/tornado-sim/","image":"https://lab.jsbean.art/og/tornado-sim.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"토네이도 몰기","item":"https://lab.jsbean.art/tornado-sim/"}]}]}</script>
   <!-- /wl:ld -->
@@ -40,7 +43,7 @@
 </head>
 <body class="k-stage">
 <canvas id="gl" class="k-fill" tabindex="0" aria-label="밀밭. 끌거나 화살표 키로 토네이도를 움직여요."></canvas>
-  <header class="top"><div><h1>토네이도 몰기</h1><p id="msg" aria-live="polite">들판을 끌어 토네이도를 몰고, 손잡이로 가늘게 조여 보세요. 숫자는 뜨는 데 필요한 초속으로, 어림값이에요.</p></div><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <header class="top"><div><h1>토네이도 몰기</h1><p id="msg" aria-live="polite">들판을 끌어 토네이도를 몰고, 손잡이로 가늘게 조여 보세요. 숫자는 뜨는 데 필요한 초속으로, 어림값이에요.</p></div><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></header>
   <p class="ef" id="ef" aria-live="off">EF1<small>바람 초속 49m · 위로 초속 31m<br>가장 센 고리까지 24m</small></p>
   <section class="pad">
     <ul class="things" id="things" aria-label="떠오르는 데 필요한 바람"></ul>
@@ -48,6 +51,9 @@
     <p class="note">위로 부는 바람은 도는 바람의 약 0.62배로 어림했어요.</p>
     <div class="btns"><button class="k-btn" id="b-follow" type="button" aria-pressed="false">따라 날기</button><button class="k-btn" id="b-reset" type="button">들판 되돌리기</button></div>
   </section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">토네이도를 몰고 다녀요</b><span>들판을 끌면 따라와요. 막대를 오른쪽으로 밀면 가늘고 세져서 트럭도 떠올라요.</span><button type="button">몰아 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">토네이도 시뮬레이터</p>

@@ -43,7 +43,7 @@
     <div class="top__btns">
       <button class="key" type="button" id="btn-pause" aria-pressed="false">멈춤</button>
       <button class="key" type="button" id="open-office">역무실</button>
-      <button class="key" type="button" id="mute">소리 켜짐</button>
+      <button class="key" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
     </div>
   </header>
 
@@ -92,6 +92,9 @@
     </div>
   </dialog>
 
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">이 화면을 보는 동안 세상에서 벌어지는 일이에요</b><span>내 심장, 한국, 지구, 우주의 숫자가 지금도 올라가요. 아래에서 골라 보세요.</span><button type="button">지켜보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">실시간 통계 시계</p>

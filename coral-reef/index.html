@@ -34,10 +34,13 @@
 </head>
 <body class="k-stage">
   <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="산호초 바닷속. 끌거나 좌우 화살표로 둘러보고, 생물을 누르면 이름과 행동을 알려 줘요. 엔터를 누르면 화면 가운데 가까운 생물을 살펴봐요."></canvas>
-  <header class="top"><div><h1>살아 있는 산호초</h1><p id="say" role="status"></p></div><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <header class="top"><div><h1>살아 있는 산호초</h1><p id="say" role="status"></p></div><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></header>
   <aside class="card" id="card" aria-live="polite" hidden><h2 id="c-name"></h2><i id="c-sci"></i><p id="c-text"></p></aside>
   <section class="book" id="book" aria-label="관찰 수첩" hidden><div class="bh"><h2>관찰 수첩</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div><ol id="items"></ol><p class="note">항목을 누르면 그곳으로 가요. 생물의 크기 비율과 밤낮이 바뀌는 속도, 거리는 보기 좋게 줄였어요.</p></section>
   <nav class="bar" aria-label="바다 조작"><button class="k-btn" id="b-food" type="button">먹이 뿌리기</button><button class="k-btn" id="b-night" type="button">밤으로</button><button class="k-btn" id="b-moon" type="button">산란의 밤</button><button class="k-btn k-btn--go" id="b-book" type="button" aria-expanded="false">수첩 0/10</button></nav>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">물고기들이 진짜처럼 사는 산호초예요</b><span>끌어서 둘러보고 물고기를 누르세요. 숨은 행동 열 가지를 찾아 수첩에 적어요.</span><button type="button">들어가기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">산호초 생태 관찰</p>

@@ -53,10 +53,13 @@
 <section class="more" id="more" hidden aria-label="더 많은 조작">
   <div class="line"><span id="g-lab">도미노 간격</span><div class="seg" role="group" aria-labelledby="g-lab" id="gaps"><button data-v="0.72">좁게</button><button data-v="1" >보통</button><button data-v="1.4">넓게</button></div></div>
   <div class="line"><span id="t-lab">시간</span><div class="seg" role="group" aria-labelledby="t-lab" id="times"><button data-v="0.2">아주 느리게</button><button data-v="0.5">느리게</button><button data-v="1">실제 속도</button></div></div>
-  <div class="k-row"><button class="k-btn" id="b-undo">한 획 지우기</button><button class="k-btn" id="b-clear">책상 비우기</button><button class="k-btn" id="b-mute"></button><button class="k-btn" id="b-link">배치 공유</button></div>
+  <div class="k-row"><button class="k-btn" id="b-undo">한 획 지우기</button><button class="k-btn" id="b-clear">책상 비우기</button><button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button><button class="k-btn" id="b-link">배치 공유</button></div>
   <p class="note">도미노 한 개는 48×24×7.7mm로 계산해요. 간격을 바꾸면 넘어가는 속도도 달라져요.</p>
 </section>
 <p class="fallback" id="fallback" hidden>이 브라우저에서는 3D 화면을 열 수 없어요. 하드웨어 가속을 켜거나 다른 브라우저로 열어 주세요.</p>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">한 번 밀면 전부 쓰러져요</b><span>‘밀기’를 누르세요. ‘그리기’로 손가락이 지나간 길에 직접 세울 수도 있어요.</span><button type="button">밀어 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">도미노 시뮬레이터</p>

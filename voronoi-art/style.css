@@ -10,7 +10,7 @@ h1 { font: 400 34px/1.15 "Song Myung", serif; } #hint { margin-top: 10px; font-s
 .glass button { width: 44px; height: 44px; border: 0; padding: 5px; background: none; cursor: pointer; } .glass i { display: block; width: 100%; height: 100%; background: radial-gradient(circle at 35% 30%, #ffffff66, transparent 45%), var(--c); clip-path: polygon(18% 4%, 86% 0, 100% 62%, 66% 100%, 4% 84%); }
 .glass [aria-pressed="true"] { outline: 2px solid var(--k-accent); outline-offset: -2px; }
 .foot { position: fixed; right: 28px; bottom: 16px; left: 372px; display: grid; gap: 6px; justify-items: end; }
-.day { display: grid; grid-template-columns: 118px 1fr; align-items: center; width: min(560px, 100%); padding: 0 12px; background: var(--k-panel); border-radius: 3px; font-size: 15px; text-shadow: 0 1px 6px #000; } .day span { white-space: nowrap; } .day input { width: 100%; height: 32px; accent-color: var(--k-accent); }
+.day { display: grid; grid-template-columns: 118px 1fr; align-items: center; width: min(560px, 100%); padding: 0 12px; background: var(--k-panel); border-radius: 3px; font-size: 15px; text-shadow: 0 1px 6px #000; } .day span { white-space: nowrap; } .day input { width: 100%; height: 32px; accent-color: var(--k-accent); --k-range: var(--k-accent); }
 .acts { gap: 6px; max-width: 100%; } .k-btn { padding: 0 13px; font-size: 14px; }
 @media (max-width: 1080px) and (min-width: 861px) { .designs { left: 22px; } .tools { right: 16px; } }
 @media (max-width: 860px) {

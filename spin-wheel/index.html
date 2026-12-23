@@ -45,7 +45,7 @@
   <button class="k-btn k-btn--go" id="b-spin">돌리기</button>
   <button class="k-btn" id="b-edit" aria-expanded="false">항목 고치기</button>
   <button class="k-btn" id="b-fair">정말 공정할까</button>
-  <button class="k-btn" id="b-mute"></button>
+  <button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
 </nav>
 <section id="edit" aria-label="항목 고치기">
   <div class="top"><label class="k-sr" for="set">판 고르기</label><select id="set"></select><button class="k-btn" id="b-new">새 판</button><button class="k-btn" id="b-close">닫기</button></div>
@@ -62,6 +62,9 @@
     <div class="k-row"><button class="k-btn k-btn--go" id="f-more">만 번 더</button><button class="k-btn" id="f-x">닫기</button></div>
   </div>
 </section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">못 고르겠을 때 돌리는 돌림판이에요</b><span>판을 손으로 튕기거나 ‘돌리기’를 누르세요. 항목은 마음대로 바꿔요.</span><button type="button">돌려 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">돌림판 돌리기</p>

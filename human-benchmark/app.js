@@ -52,7 +52,7 @@ const S = {}; // 종목별 장면 상태
 const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
 function go(i) {
   clearTimeout(timer);
-  cur = i; phase = 'idle'; grid.hidden = true; grid.className = 'grid';
+  cur = i; phase = 'idle'; document.body.dataset.e = i; grid.hidden = true; grid.className = 'grid';
   $('#ev-name').textContent = `${i + 1}번 종목 ${EV[i].name}`;
   paintBibs();
   START[EV[i].k]();

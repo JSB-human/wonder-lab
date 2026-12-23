@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(.place, #more, #b-now, #b-quiz) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/sundial-3d/#app","name":"앙부일구","alternateName":["해시계 시뮬레이터"],"description":"솥처럼 오목한 조선의 해시계에 햇빛을 비춰 그림자로 시각과 절기를 읽어 보세요. 해의 위치와 균시차를 실제로 계산해요.","url":"https://lab.jsbean.art/sundial-3d/","image":"https://lab.jsbean.art/og/sundial-3d.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"앙부일구","item":"https://lab.jsbean.art/sundial-3d/"}]}]}</script>
   <!-- /wl:ld -->
@@ -51,8 +54,11 @@
       <label class="rng" for="r-term"><span>내가 읽은 절기선</span><output id="o-term" for="r-term"></output><input id="r-term" type="range" min="0" max="12" step="1" value="6"></label>
     </div>
     <p class="why" id="why">시계와 다른 까닭은 둘이에요. 표준시의 기준 경도와 떨어져 있어 −32분, 지구 공전 때문에 생기는 균시차 +1분.</p>
-    <div class="k-row btns"><button class="k-btn k-btn--go" id="b-day" type="button">하루 돌리기</button><button class="k-btn" id="b-now" type="button">지금으로</button><button class="k-btn" id="b-quiz" type="button" aria-pressed="false">그림자 읽기</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div>
+    <div class="k-row btns"><button class="k-btn k-btn--go" id="b-day" type="button">하루 돌리기</button><button class="k-btn" id="b-now" type="button">지금으로</button><button class="k-btn" id="b-quiz" type="button" aria-pressed="false">그림자 읽기</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
   </section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">그림자로 시간을 읽는 조선 해시계예요</b><span>막대를 밀면 해가 움직이고, 바늘 그림자가 지금 시각을 가리켜요.</span><button type="button">해 움직이기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">해시계 시뮬레이터</p>

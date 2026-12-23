@@ -120,3 +120,6 @@ figure { margin: 0; position: relative; }
   .big { top: 21%; font-size: 40px; } .grid.bags { width: min(80vw, 46dvh); } .grid.chalk { width: min(88vw, 58dvh); }
   .panel { padding: 8px 10px; gap: 6px; } .msg { font-size: 14px; }
 }
+/* 달리기: 큰 글자가 학교 시계탑과 만국기에 엉키지 않게 운동장 바닥에 쓴다 */
+body[data-e="0"] .big { top: auto; bottom: 150px; }
+@media (max-width: 760px) { body[data-e="0"] .big { bottom: calc(var(--k-dock) + 118px); left: 58%; } }

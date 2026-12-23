@@ -148,15 +148,28 @@
   function save(data) {
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* private mode */ }
   }
+  let first = false; // 이 실험을 처음 여는 사람
   function touchVisit() {
     if (!slug) return;
     const data = load();
     const entry = data[slug] || {};
+    first = !entry.visits;
     entry.visits = (entry.visits || 0) + 1;
     entry.lastAt = Date.now();
     data[slug] = entry;
     save(data);
   }
+
+  /* ---------- 아이콘: 기기마다 다르게 보이는 이모지 대신 같은 굵기의 선 그림 ---------- */
+  const ICON = {
+    back: '<path d="M19 12H5m6-6-6 6 6 6"/>', next: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+    dice: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01" stroke-width="2.6"/>',
+    star: '<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
+    share: '<path d="M12 15V4m-4 3.6L12 3.6l4 4M7 11H6a2 2 0 0 0-2 2v5.4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V13a2 2 0 0 0-2-2h-1"/>',
+    tune: '<path d="M4 8h9m6 0h1M4 16h1m6 0h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h10"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>'
+  };
+  const icon = (k) => `<svg class="wl-i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
   /* ---------- styles ---------- */
   const css = `
@@ -164,21 +177,39 @@
   body{word-break:keep-all;overflow-wrap:break-word}
   canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
   @media (pointer:coarse){select,textarea,input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]){font-size:max(16px,1em)!important}}
+  .wl-i{width:20px;height:20px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .wl-dock{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9999;
-    display:inline-flex;align-items:center;gap:6px;transition:transform .25s ease,opacity .25s ease}
+    display:inline-flex;align-items:center;padding:0 4px;border-radius:999px;background:rgba(22,21,20,.84);color:#fffdf9;
+    -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+    box-shadow:inset 0 0 0 1px rgba(255,253,249,.14),0 1px 2px rgba(0,0,0,.24),0 8px 22px rgba(0,0,0,.24);transition:transform .25s ease,opacity .25s ease}
   .wl-dock.is-hidden{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
   .wl-dock.is-top.is-hidden{transform:translateY(calc(-100% - 24px))}
-  .wl-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px;border-radius:999px;
-    background:rgba(20,20,19,.88);color:#fffdf9;border:1px solid rgba(255,253,249,.2);
-    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-    font:700 13px/1 "Pretendard","Noto Sans KR",system-ui,sans-serif;text-decoration:none;
-    box-shadow:0 8px 24px rgba(0,0,0,.28)}
-  .wl-back:focus-visible{outline:2px solid #1b4dff;outline-offset:2px}
-  .wl-back--next{background:#1b4dff;border-color:rgba(255,255,255,.25);color:#fff}
-  .wl-back--icon{padding:0 11px;cursor:pointer}
-  .wl-back--fav.is-on{color:#fbbf24;border-color:rgba(251,191,36,.55);background:rgba(45,35,10,.9)}
-  @media (max-width:360px){.wl-dock{left:8px;gap:4px}.wl-back{padding:0 9px}.wl-back--icon{width:36px;padding:0;justify-content:center}}
-  @media (max-height:500px) and (orientation:landscape){.wl-back:not(.wl-back--icon){padding:0 14px}.wl-back>span:not([aria-hidden]),.wl-back--rand,.wl-back--fav{display:none}}
+  .wl-back{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:46px;padding:0 12px;border:0;border-radius:999px;background:none;color:inherit;
+    font:700 14px/1 "Pretendard","Noto Sans KR",system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .wl-back::before{content:"";position:absolute;inset:4px 1px;border-radius:999px;background:currentColor;opacity:0;transition:opacity .16s ease}
+  @media (hover:hover){.wl-back:hover::before{opacity:.13}}
+  .wl-back:active::before{opacity:.22}
+  .wl-back:focus-visible{outline:2px solid #fffdf9;outline-offset:-5px}
+  .wl-back .wl-i{transition:translate .18s ease,rotate .3s ease,scale .18s ease}
+  @media (hover:hover){.wl-back--home:hover .wl-i{translate:-2px 0}.wl-back--next:hover .wl-i{translate:2px 0}.wl-back--rand:hover .wl-i{rotate:90deg}}
+  .wl-back--icon{width:40px;padding:0}.wl-back--icon>span{display:none}
+  /* 폰: 아래 메뉴는 셋만 남기고, 나머지는 메뉴를 열면 나온다. 오른쪽에는 접어 둔 조작을 펴는 단추 */
+  .wl-tune{left:auto;right:14px;display:none}.wl-tune .wl-back{padding:0 15px 0 12px}
+  @media (max-width:760px) and (orientation:portrait){.wl-tune{display:inline-flex}}
+  .wl-drawer__acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.wl-drawer__acts:empty{display:none}
+  .wl-drawer__acts .wl-back{width:auto;min-height:46px;border-radius:12px;background:#f4f1ea;color:#141413;font-size:13px}.wl-drawer__acts .wl-back>span{display:inline}.wl-drawer__acts .wl-back::before{display:none}
+  .wl-drawer__acts .wl-back--fav.is-on{color:#8a5a00}.wl-drawer__acts .wl-back:focus-visible{outline-color:#1b4dff}
+  .wl-intro{position:fixed;left:0;right:0;bottom:0;z-index:10000;box-sizing:border-box;display:grid;gap:8px;padding:24px 22px calc(20px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:#fffdf9;color:#141413;box-shadow:0 -14px 44px rgba(0,0,0,.34);text-align:left;font:500 16px/1.55 "Pretendard","Noto Sans KR",system-ui,sans-serif;animation:wl-up .42s cubic-bezier(.2,.8,.3,1) .15s backwards}
+  .wl-intro[hidden]{display:none}
+  .wl-intro b{font-weight:900;font-size:24px;line-height:1.28;letter-spacing:-.035em;text-wrap:balance}.wl-intro span{color:#4b4a46;text-wrap:pretty}
+  .wl-intro button{all:unset;box-sizing:border-box;margin-top:10px;min-height:54px;border-radius:16px;background:#141413;color:#fffdf9;font-weight:800;font-size:17px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}.wl-intro button:active{scale:.98}.wl-intro button:focus-visible{outline:3px solid #1b4dff;outline-offset:2px}
+  .wl-intro.is-off{translate:0 105%;transition:translate .26s ease-in}
+  .wl-back--home+.wl-back--next{margin:0 5px 0 -4px}
+  .wl-back--home+.wl-back--next::after{content:"";position:absolute;right:-3px;top:14px;bottom:14px;width:1px;background:rgba(255,253,249,.2)}
+  .wl-back--fav.is-on{color:#ffc94d}.wl-back--fav.is-on .wl-i{fill:currentColor;animation:wl-pop .36s cubic-bezier(.3,1.7,.5,1)}
+  @keyframes wl-pop{from{scale:.55}}
+  @media (max-width:360px){.wl-dock:not(.wl-tune){left:8px}.wl-tune{right:8px}.wl-tune .wl-back{padding:0 11px 0 9px}.wl-back{padding:0 9px}.wl-back--icon{width:38px;padding:0}}
+  @media (max-height:500px) and (orientation:landscape){.wl-back:not(.wl-back--icon){padding:0 14px}.wl-back>span,.wl-back--rand,.wl-back--fav{display:none}}
   .wl-note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10000;box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:18px;border-radius:16px;background:#fffdf9;color:#141413;border:1px solid #c2baa8;box-shadow:0 20px 50px rgba(0,0,0,.4);font:500 15px/1.55 "Pretendard","Noto Sans KR",system-ui,sans-serif;text-align:left}
   .wl-note b{display:block;margin-bottom:4px;font-size:17px;line-height:1.35}
   .wl-note div{display:flex;gap:8px;margin-top:14px}
@@ -186,21 +217,24 @@
   .wl-note button:first-child{background:#141413;color:#fffdf9}
   .wl-note button:focus-visible{outline:2px solid #1b4dff;outline-offset:2px}
   .wl-drawer-bg{position:fixed;inset:0;z-index:10001;background:rgba(20,20,19,.5);display:none;align-items:flex-end;justify-content:center;padding:14px}
-  .wl-drawer-bg.is-open{display:flex}
+  .wl-drawer-bg.is-open{display:flex;animation:wl-fade .18s ease}
+  .wl-drawer-bg.is-open .wl-drawer{animation:wl-up .28s cubic-bezier(.2,.8,.3,1)}
+  @keyframes wl-fade{from{opacity:0}}@keyframes wl-up{from{translate:0 36px;opacity:0}}
   .wl-drawer{box-sizing:border-box;width:min(560px,100%);max-height:min(78dvh,720px);background:#fffdf9;color:#141413;border:1px solid #c2baa8;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(20,20,19,.35);font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;text-align:left}
   .wl-drawer *{box-sizing:border-box}
   .wl-drawer__head{display:flex;justify-content:space-between;align-items:center;gap:12px}
   .wl-drawer__title{font-weight:800;font-size:17px}
-  .wl-drawer__close{background:none;color:#141413;border:1px solid #c2baa8;border-radius:999px;width:44px;height:44px;cursor:pointer;font:700 16px/1 system-ui,sans-serif}
+  .wl-drawer__close{background:none;color:#141413;border:1px solid #c2baa8;border-radius:999px;width:44px;height:44px;cursor:pointer;display:grid;place-items:center;padding:0;flex:none}
   .wl-drawer__search{width:100%;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid #c2baa8;background:#f4f1ea;color:#141413;font:500 16px "Pretendard","Noto Sans KR",sans-serif}
   .wl-drawer__search::placeholder{color:#6b675f;opacity:1}
   .wl-drawer__list{overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:6px;min-height:min(300px,40dvh);overscroll-behavior:contain}
-  .wl-drawer__item{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 10px;border-radius:10px;color:#141413;background:#f4f1ea;text-decoration:none;font-size:14px;line-height:1.3;font-weight:600;border:1px solid transparent}
-  .wl-drawer__item:hover{border-color:#141413}
+  .wl-drawer__item{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:52px;padding:6px 10px 6px 6px;border-radius:12px;color:#141413;background:#f4f1ea;text-decoration:none;font-size:14px;line-height:1.3;font-weight:600;transition:background .16s ease}
+  .wl-drawer__item img{display:block;width:52px;height:40px;object-fit:cover;border-radius:7px;background:#ddd6c8;transition:scale .2s ease}
+  @media (hover:hover){.wl-drawer__item:not(.is-cur):hover{background:#e9e3d5}.wl-drawer__item:hover img{scale:1.06}}
   .wl-drawer__item.is-cur{background:#141413;color:#fffdf9}
   .wl-drawer__item:focus-visible,.wl-drawer__close:focus-visible,.wl-drawer__search:focus-visible{outline:2px solid #1b4dff;outline-offset:1px}
-  .wl-drawer__no{font:600 12px "IBM Plex Mono",monospace;opacity:.7;flex:none}
-  .wl-drawer__mark{margin-left:auto;flex:none;font-size:13px;opacity:.75}
+  .wl-drawer__no{display:block;font:600 12px/1.2 "IBM Plex Mono",monospace;opacity:.7}
+  .wl-drawer__mark{opacity:.6}.wl-drawer__mark .wl-i{width:16px;height:16px}.wl-drawer__mark.is-fav{opacity:1;color:#b97900}.wl-drawer__mark.is-fav .wl-i{fill:currentColor}.is-cur .wl-drawer__mark.is-fav{color:#ffc94d}
   .wl-drawer__none{grid-column:1/-1;padding:24px 8px;text-align:center;font-size:14px;color:#4b4a46}
   .wl-drawer__tabs{display:flex;gap:4px;min-width:0}
   .wl-drawer__tab{min-height:44px;padding:0 12px;border:0;border-radius:999px;background:none;color:#4b4a46;font:700 15px/1.2 "Pretendard","Noto Sans KR",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
@@ -215,15 +249,16 @@
   .wl-drawer .wl-story a{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #c2baa8;background:#f4f1ea;color:#141413;font-weight:700;font-size:14px;line-height:1.3;cursor:pointer}
   .wl-drawer .wl-story a:hover{border-color:#141413}
   .wl-drawer .wl-story:focus-visible,.wl-drawer .wl-story a:focus-visible{outline:2px solid #1b4dff;outline-offset:1px}
+  @media (max-width:480px){.wl-drawer__no{display:none}.wl-drawer__item{gap:8px;padding-right:8px}}
   @media (max-width:360px){.wl-drawer__tab{padding:0 9px;font-size:14px}}
   @media (max-width:340px){.wl-drawer__list{grid-template-columns:1fr}}
-  .wl-toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:10000;width:max-content;box-sizing:border-box;
+  .wl-toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:10002;width:max-content;box-sizing:border-box;
     transform:translate(-50%,16px);opacity:0;max-width:min(92vw,420px);padding:12px 16px;border-radius:12px;
     background:#11141c;color:#f4f6fb;border:1px solid rgba(255,255,255,.18);
     font:600 14px/1.45 "Noto Sans KR",system-ui,sans-serif;text-align:center;
     box-shadow:0 12px 32px rgba(0,0,0,.4);transition:transform .25s ease,opacity .25s ease;pointer-events:none}
   .wl-toast.is-on{transform:translate(-50%,0);opacity:1}
-  @media (prefers-reduced-motion: reduce){.wl-dock,.wl-toast{transition:none}}
+  @media (prefers-reduced-motion: reduce){.wl-dock,.wl-toast{transition:none}.wl-drawer-bg,.wl-drawer,.wl-i{animation:none!important;transition:none!important}}
   `;
   const style = document.createElement('style');
   style.textContent = css;
@@ -235,9 +270,9 @@
     dock.className = 'wl-dock';
 
     const link = document.createElement('a');
-    link.className = 'wl-back';
+    link.className = 'wl-back wl-back--home';
     link.href = '../';
-    link.innerHTML = '<span aria-hidden="true">←</span><span>실험실</span>';
+    link.innerHTML = icon('back') + '<span>실험실</span>';
     link.setAttribute('aria-label', '이상한 실험실 전체 목록으로 돌아가기');
     dock.appendChild(link);
     // 홈이 방금 본 카드 자리로 돌아가게 알려 준다
@@ -248,14 +283,15 @@
       const next = document.createElement('a');
       next.className = 'wl-back wl-back--next';
       next.href = `../${nextSlug}/`;
-      next.innerHTML = '<span>다음</span><span aria-hidden="true">→</span>';
-      next.setAttribute('aria-label', '다음 실험으로 이동');
+      next.innerHTML = '<span>다음</span>' + icon('next');
+      next.title = `다음 실험: ${NAMES[nextSlug]}`;
+      next.setAttribute('aria-label', `다음 실험으로 이동: ${NAMES[nextSlug]}`);
       dock.appendChild(next);
 
       const rand = document.createElement('button');
       rand.type = 'button';
       rand.className = 'wl-back wl-back--icon wl-back--rand';
-      rand.textContent = '🎲';
+      rand.innerHTML = icon('dice') + '<span>아무거나</span>';
       rand.title = '랜덤 실험';
       rand.setAttribute('aria-label', '랜덤 실험으로 이동');
       rand.onclick = () => {
@@ -269,7 +305,7 @@
       const curData = load();
       let isFav = !!(curData[slug] && curData[slug].fav);
       fav.className = 'wl-back wl-back--icon wl-back--fav' + (isFav ? ' is-on' : '');
-      fav.textContent = isFav ? '★' : '☆';
+      fav.innerHTML = icon('star') + '<span>즐겨찾기</span>';
       fav.title = '즐겨찾기';
       fav.setAttribute('aria-label', '즐겨찾기');
       fav.setAttribute('aria-pressed', String(isFav));
@@ -278,15 +314,14 @@
         record({ fav: isFav });
         fav.classList.toggle('is-on', isFav);
         fav.setAttribute('aria-pressed', String(isFav));
-        fav.textContent = isFav ? '★' : '☆';
-        toast(isFav ? '★ 즐겨찾기에 추가했어요.' : '즐겨찾기에서 해제했어요.', 1600);
+        toast(isFav ? '즐겨찾기에 넣었어요.' : '즐겨찾기에서 뺐어요.', 1600);
       };
       dock.appendChild(fav);
 
       const sh = document.createElement('button');
       sh.type = 'button';
       sh.className = 'wl-back wl-back--icon';
-      sh.textContent = '↗';
+      sh.innerHTML = icon('share') + '<span>공유</span>';
       sh.title = '공유하기';
       sh.setAttribute('aria-label', '이 실험 공유하기');
       sh.onclick = () => {
@@ -298,7 +333,7 @@
       const menu = document.createElement('button');
       menu.type = 'button';
       menu.className = 'wl-back wl-back--icon';
-      menu.textContent = '☰';
+      menu.innerHTML = icon('menu');
       const tale = document.getElementById('wl-story');
       menu.title = tale ? '다른 실험과 이 실험 이야기' : '다른 실험 찾기';
       menu.setAttribute('aria-label', tale ? '다른 실험 찾기와 이 실험 이야기 열기' : '다른 실험 찾기 열기');
@@ -310,12 +345,17 @@
       bg.innerHTML = `<div class="wl-drawer" role="dialog" aria-modal="true" aria-label="다른 실험 찾기">
         <div class="wl-drawer__head">
           ${tale ? '<div class="wl-drawer__tabs" role="tablist"><button type="button" class="wl-drawer__tab" role="tab" id="wl-tab-list" aria-controls="wl-list" aria-selected="true">다른 실험</button><button type="button" class="wl-drawer__tab" role="tab" id="wl-tab-story" aria-controls="wl-story" aria-selected="false" tabindex="-1">이 실험 이야기</button></div>' : '<span class="wl-drawer__title">다른 실험 찾기</span>'}
-          <button type="button" class="wl-drawer__close" aria-label="닫기">✕</button>
+          <button type="button" class="wl-drawer__close" aria-label="닫기">${icon('close')}</button>
         </div>
+        <div class="wl-drawer__acts"></div>
         <input class="wl-drawer__search" type="search" placeholder="이름, 초성, 번호" aria-label="실험 이름이나 초성, 번호로 찾기" enterkeyhint="search">
         <div class="wl-drawer__list" id="wl-list"></div>
       </div>`;
       document.body.appendChild(bg);
+      // 폰에서는 셋(아무거나·즐겨찾기·공유)을 메뉴 안으로 옮겨 아래 막대를 짧게 한다
+      const slim = matchMedia('(max-width: 760px) and (orientation: portrait)'), place = () => { if (slim.matches) bg.querySelector('.wl-drawer__acts').append(rand, fav, sh); else menu.before(rand, fav, sh); };
+      place(); slim.addEventListener('change', place);
+      mountPhone(slim, dock);
       const listEl = bg.querySelector('.wl-drawer__list');
       const searchEl = bg.querySelector('.wl-drawer__search');
       const closeEl = bg.querySelector('.wl-drawer__close');
@@ -349,12 +389,13 @@
           a.className = 'wl-drawer__item' + (s === slug ? ' is-cur' : '');
           a.href = `../${s}/`;
           if (s === slug) a.setAttribute('aria-current', 'page');
-          const n = document.createElement('span'), name = document.createElement('span');
-          n.className = 'wl-drawer__no'; n.textContent = no; name.textContent = NAMES[s];
-          a.append(n, name);
+          const pic = document.createElement('img'), name = document.createElement('span'), n = document.createElement('span');
+          pic.loading = 'lazy'; pic.decoding = 'async'; pic.alt = ''; pic.width = 52; pic.height = 40; pic.src = `../thumb/s/${s}.webp`;
+          n.className = 'wl-drawer__no'; n.textContent = no; name.append(n, NAMES[s]);
+          a.append(pic, name);
           if (seen[s]?.fav || seen[s]?.visits) {
-            const m = document.createElement('span'); m.className = 'wl-drawer__mark';
-            m.textContent = seen[s].fav ? '★' : '✓'; m.setAttribute('aria-label', seen[s].fav ? '즐겨찾기' : '해 본 실험'); m.setAttribute('role', 'img'); a.append(m);
+            const m = document.createElement('span'); m.className = 'wl-drawer__mark' + (seen[s].fav ? ' is-fav' : '');
+            m.innerHTML = icon(seen[s].fav ? 'star' : 'check'); m.setAttribute('aria-label', seen[s].fav ? '즐겨찾기' : '해 본 실험'); m.setAttribute('role', 'img'); a.append(m);
           }
           listEl.appendChild(a);
         });
@@ -413,6 +454,37 @@
     }, { passive: true });
     dock.addEventListener('focusin', () => dock.classList.remove('is-hidden'));
   }
+
+  /* ---------- 폰: 첫 안내와 접어 둔 조작 (내용은 tools/phone.json) ---------- */
+  function mountPhone(slim, dock) {
+    if (document.getElementById('wl-fold')) {
+      const box = document.createElement('div'), b = document.createElement('button');
+      box.className = 'wl-dock wl-tune'; b.type = 'button'; b.className = 'wl-back';
+      const set = (on, keep) => {
+        document.body.classList.toggle('k-more', on); b.innerHTML = icon(on ? 'close' : 'tune') + `<span>${on ? '접기' : '조절'}</span>`;
+        b.setAttribute('aria-expanded', String(on)); b.setAttribute('aria-label', on ? '조작 접기' : '조작 더 보기');
+        if (keep) { record({ panel: on ? 1 : 0 }); dispatchEvent(new Event('wl-panel')); dispatchEvent(new Event('resize')); }
+      };
+      set(load()[slug]?.panel === 1); b.onclick = () => set(!document.body.classList.contains('k-more'), true);
+      box.append(b); document.body.appendChild(box);
+    }
+    const intro = document.getElementById('wl-intro'); if (!intro || !first || !slim.matches) return;
+    intro.hidden = false;
+    // 안내가 떠 있어도 그림은 만질 수 있고, 만지면 안내가 비켜난다
+    const shut = (e) => { if (e?.type === 'pointerdown' && intro.contains(e.target)) return; document.removeEventListener('pointerdown', shut, true); intro.classList.add('is-off'); setTimeout(() => { intro.hidden = true; }, 280); };
+    document.addEventListener('pointerdown', shut, true); intro.querySelector('button').onclick = shut;
+    for (const t of ['pointerdown', 'touchstart', 'mousedown']) intro.addEventListener(t, (e) => e.stopPropagation());
+  }
+
+  /* ---------- 단추에 올렸을 때 ----------
+   * 밝은 단추는 살짝 어둡게, 어두운 단추는 밝게. 바탕이 투명하면 글자색의 반대로 본다. (kit.css --k-hover) */
+  if (matchMedia('(hover: hover)').matches) document.addEventListener('pointerover', (e) => {
+    const b = e.target.closest?.('button,select,a.k-btn'); if (!b || b.closest('.wl-dock,.wl-drawer-bg')) return;
+    const c = getComputedStyle(b), lum = (v) => { const m = v.match(/[\d.]+/g)?.map(Number); return !m || (m.length > 3 && m[3] < .35) ? null : (m[0] * .3 + m[1] * .59 + m[2] * .11) / 255; };
+    const grad = c.backgroundImage.includes('gradient') ? c.backgroundImage.match(/rgba?\([^)]+\)/)?.[0] : null;
+    const l = (grad && lum(grad)) ?? lum(c.backgroundColor) ?? 1 - (lum(c.color) ?? 0);
+    b.style.setProperty('--k-hover', l > .55 ? '.94' : l > .2 ? '1.12' : '1.35');
+  }, { passive: true });
 
   /* ---------- toast ---------- */
   let toastEl = null;
@@ -493,8 +565,6 @@
 
   window.WonderLab = { slug, share, toast, copyText, record, load, SLUGS };
 
-  touchVisit();
-
   /* ---------- 그림 장치(WebGL) 안내 ---------- */
   // 휴대폰은 메모리가 모자라면 다른 앱을 보는 사이 그림 장치를 끊는다. 까만 화면으로 두지 않고 다시 여는 길을 준다
   const NEEDS_GL = 'aurora-wind black-hole boids-flock bubble-lab cloth-sim cloud-maker coral-reef domino-chain fluid-ink maze-runner mandelbrot newton-cradle pendulum-wave pong-ai pool-physics raycast-3d solar-system spring-mesh sundial-3d tornado-sim voronoi-art weather-globe wind-tunnel wireframe-3d zen-garden'.split(' ');
@@ -517,6 +587,8 @@
     if (gl) { gl.getExtension('WEBGL_lose_context')?.loseContext(); return; }
     showNote('이 브라우저에서는 그림이 안 보여요', '이 실험은 3D 그래픽(WebGL 2)이 필요해요. 브라우저 설정에서 하드웨어 가속을 켜거나, 다른 브라우저로 열어 주세요.', '다른 실험 찾기', () => document.querySelector('.wl-dock [aria-label="다른 실험 찾기 열기"]')?.click());
   }
+
+  touchVisit();
 
   const mount = () => { mountBack(); checkGL(); if (slug && SELF) { const r = document.createElement('script'); r.src = new URL('lib/records.js', SELF).href; r.async = true; document.head.appendChild(r); } };
   if (document.body) mount();

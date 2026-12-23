@@ -57,11 +57,14 @@
         <button class="k-btn" id="b-undo">되돌리기 3</button>
         <button class="k-btn" id="b-hint">어디로 밀까</button>
         <button class="k-btn" id="b-new">새 판</button>
-        <button class="k-btn" id="b-mute">소리 켜짐</button>
+        <button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
       </div>
     </section>
     <section class="shelf" aria-label="지금까지 구운 유약"><ol id="shelf"></ol><p id="glaze">분청. 흰 흙물을 붓으로 쓱 바른 회색 그릇이에요.</p></section>
   </main>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">같은 숫자 그릇끼리 부딪히면 하나로 합쳐져요</b><span>판을 위아래, 양옆으로 밀어 2048까지 만들어 보세요.</span><button type="button">밀어 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">2048 퍼즐 게임</p>

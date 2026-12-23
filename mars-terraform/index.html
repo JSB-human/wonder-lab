@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Orbit&family=Gothic+A1:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(.nums, #dia, .desk h2, #real, .foot) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/mars-terraform/#app","name":"화성에 물 한 컵","alternateName":["화성 테라포밍 시뮬레이터"],"description":"화성의 기압과 온도를 바꾸며 물 한 컵이 얼고, 끓고, 마침내 고이는 순간을 찾아보세요. 실제 물의 상태 식과 알려진 이산화탄소 양으로 계산해요.","url":"https://lab.jsbean.art/mars-terraform/","image":"https://lab.jsbean.art/og/mars-terraform.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"화성에 물 한 컵","item":"https://lab.jsbean.art/mars-terraform/"}]}]}</script>
   <!-- /wl:ld -->
@@ -51,8 +54,11 @@
     <label class="rng"><span>밖에서 가져온 공기</span><input id="r-air" type="range" min="0" max="100" value="0"><output id="o-air"></output></label>
     <label class="rng"><span>온실가스와 거울</span><input id="r-heat" type="range" min="0" max="60" value="0"><output id="o-heat"></output></label>
     <ol class="finds" id="finds" aria-label="발견"><li class="">찬물이 끓는 모습 보기</li><li class="">알려진 이산화탄소 다 모으기</li><li class="">몸속 물이 끓지 않는 기압 넘기</li><li class="">적도에 물이 고이게 하기</li><li class="">극까지 물이 고이게 하기</li></ol>
-    <div class="foot"><p><span class="long">한 해 평균 기온만 어림한 식(주브린·매케이 1993)이에요. 낮밤 차이와 산소는 빠졌고, 풍경은 그려 낸 분지예요.</span><span class="short">평균 기온만 어림한 값이고, 풍경은 그림이에요.</span></p><button class="k-btn" id="b-reset" type="button">지금 화성으로</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div>
+    <div class="foot"><p><span class="long">한 해 평균 기온만 어림한 식(주브린·매케이 1993)이에요. 낮밤 차이와 산소는 빠졌고, 풍경은 그려 낸 분지예요.</span><span class="short">평균 기온만 어림한 값이고, 풍경은 그림이에요.</span></p><button class="k-btn" id="b-reset" type="button">지금 화성으로</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
   </section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">화성에서 물 한 컵이 얼지 않게 할 수 있을까요?</b><span>두 막대를 밀어 공기와 온기를 더해 보세요. 얼음이 녹으면 성공이에요.</span><button type="button">녹여 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">화성 테라포밍 시뮬레이터</p>

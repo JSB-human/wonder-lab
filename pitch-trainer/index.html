@@ -37,7 +37,7 @@
   <main class="studio">
     <header class="top">
       <h1>청음 연습실</h1>
-      <div class="top__b"><button class="k-btn" id="b-card" type="button" aria-expanded="false">진도 카드</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div>
+      <div class="top__b"><button class="k-btn" id="b-card" type="button" aria-expanded="false">진도 카드</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
     </header>
     <section class="stand">
       <article class="page" id="page">
@@ -54,6 +54,9 @@
     </section>
     <section class="piano" id="piano" aria-label="피아노 건반"></section>
   </main>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">소리만 듣고 무슨 음인지 맞혀요</b><span>‘첫 문제 듣기’를 누르고, 들린 음의 건반을 누르세요.</span><button type="button">들어 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">절대음감·상대음감 연습</p>

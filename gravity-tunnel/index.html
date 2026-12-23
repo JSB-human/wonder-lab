@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400..800&family=Noto+Sans+KR:wght@400..700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(.time, #b-follow, #b-more) { display: none !important; } body:not(.k-more) .desk { bottom: var(--k-dock); } body:not(.k-more) .status { bottom: calc(var(--k-dock) + 104px); } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/gravity-tunnel/#app","name":"지구 반대편 중력 터널","alternateName":["중력 터널","지구 관통 터널 시뮬레이터"],"description":"서울에서 지구 반대편, 부산, 도쿄, 뉴욕까지 곧은 터널을 뚫고 중력만으로 떨어져요. 밀도가 균일한 지구에서는 어느 터널이든 약 42분, 실제 지구(PREM 밀도 모델)에서는 중심을 지나는 터널이 약 38분이에요. 수치 적분으로 직접 계산해요.","url":"https://lab.jsbean.art/gravity-tunnel/","image":"https://lab.jsbean.art/og/gravity-tunnel.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"지구 반대편 중력 터널","item":"https://lab.jsbean.art/gravity-tunnel/"}]}]}</script>
   <!-- /wl:ld -->
@@ -44,7 +47,7 @@
   <canvas id="cv" class="k-fill" tabindex="0" aria-label="반으로 가른 지구. 두 도시를 잇는 터널과 캡슐 두 대가 보여요. 끌어서 돌려 봐요."></canvas>
   <canvas id="ov" class="k-fill" aria-hidden="true"></canvas>
   <header><h1>중력 터널</h1><p>지구를 뚫고 떨어지면 몇 분 만에 반대편일까</p></header>
-  <div class="tools k-strip"><button class="k-btn" id="b-pick" type="button" aria-pressed="false">지구본에서 고르기</button><button class="k-btn" id="b-follow" type="button" aria-pressed="false">따라가기</button><button class="k-btn" id="b-more" type="button">계산 자세히</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div>
+  <div class="tools k-strip"><button class="k-btn" id="b-pick" type="button" aria-pressed="false">지구본에서 고르기</button><button class="k-btn" id="b-follow" type="button" aria-pressed="false">따라가기</button><button class="k-btn" id="b-more" type="button">계산 자세히</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
 
   <aside class="side">
     <div class="ticket" id="ticket">
@@ -95,6 +98,9 @@
         </div>
       </div>
   </aside>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">지구를 뚫고 뛰어내리면 반대편까지 얼마나 걸릴까요?</b><span>빨간 손잡이를 당기면 캡슐 두 개가 떨어져요.</span><button type="button">뛰어내리기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">지구 관통 터널 시뮬레이터</p>

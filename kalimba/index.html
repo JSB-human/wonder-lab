@@ -39,7 +39,7 @@
     <div><h1>나무 칼림바</h1><p id="say" aria-live="polite"></p></div>
     <div class="top__b">
       <button class="k-btn" id="b-song" type="button" aria-expanded="false">악보 고르기</button>
-      <button class="k-btn" id="b-mute" type="button">소리 켜짐</button>
+      <button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
     </div>
   </header>
   <nav class="foot" aria-label="연주 방법">
@@ -55,6 +55,9 @@
     <div class="k-row" id="voices" role="radiogroup" aria-label="음색"></div>
     <p class="fine">전래 선율과 저작권이 끝난 고전만 골라 칼림바에 맞게 단순하게 옮겼어요. 소리는 한쪽이 고정된 쇠막대의 진동비로 합성해요.</p>
   </section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">손톱으로 튕기는 작은 나무 악기예요</b><span>빛나는 막대를 차례로 누르면 ‘작은 별’이 돼요.</span><button type="button">연주하기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">온라인 칼림바 연주</p>

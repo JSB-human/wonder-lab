@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(.sub) { display: none !important; } body:not(.k-more) .deck { height: calc(var(--k-dock) + 64px); grid-template-columns: minmax(0, 1fr); } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/zen-garden/#app","name":"모래 정원","alternateName":["젠가든 모래 그리기"],"description":"갈퀴로 모래에 결을 내고 돌과 이끼를 놓아 보세요. 돌을 톡 누르면 갈퀴가 둘레를 돌고, 해를 옮기면 그림자가 길어져요.","url":"https://lab.jsbean.art/zen-garden/","image":"https://lab.jsbean.art/og/zen-garden.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"모래 정원","item":"https://lab.jsbean.art/zen-garden/"}]}]}</script>
   <!-- /wl:ld -->
@@ -36,12 +39,15 @@
 <canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="모래 정원. 끌어서 갈퀴질하고, 돌을 누르면 둘레를 한 바퀴 돌아요. 키보드는 화살표로 갈퀴를 옮기고 스페이스를 누른 채 그어요."></canvas>
   <canvas id="top" class="k-fill" aria-hidden="true"></canvas>
   <header class="tag"><h1>모래 정원</h1><p id="say" aria-live="polite">모래를 끌어 결을 내 보세요. 돌을 톡 누르면 갈퀴가 둘레를 돌아요.</p></header>
-  <div class="cor"><button class="k-btn" id="b-idea" type="button" aria-expanded="false">글감 <b id="cnt" class="k-num"></b></button><button class="k-btn" id="b-save" type="button">사진 저장</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div>
+  <div class="cor"><button class="k-btn" id="b-idea" type="button" aria-expanded="false">글감 <b id="cnt" class="k-num"></b></button><button class="k-btn" id="b-save" type="button">사진 저장</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
   <section class="deck" id="deck" aria-label="정원 도구">
     <div class="tools" id="tools" role="radiogroup" aria-label="도구"></div>
     <div class="sub"><div class="tines" id="tines" role="radiogroup" aria-label="갈퀴 크기"></div><label class="sun"><span>해</span><input id="sun" type="range" min="0" max="100" value="17" aria-label="해의 자리. 왼쪽이 아침, 오른쪽이 저녁"></label><button class="k-btn" id="b-undo" type="button">되돌리기</button><button class="k-btn" id="b-new" type="button">새 모래</button></div>
   </section>
   <section class="idea" id="idea" hidden aria-label="글감"><div class="idea__h"><h2>오늘의 글감</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div><ul id="ideas"></ul><p>꼭 따라 하지 않아도 괜찮아요. 정원은 이 기기에 저절로 남아요.</p></section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">갈퀴로 모래에 결을 내는 작은 정원이에요</b><span>모래 위를 천천히 끌어 보세요. 돌과 이끼도 놓을 수 있어요.</span><button type="button">빗어 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">젠가든 모래 그리기</p>

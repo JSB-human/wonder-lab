@@ -36,7 +36,7 @@
 <canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="뉴턴의 요람. 구슬을 끌어 들었다 놓아요. 키보드는 숫자 1부터 3으로 왼쪽 구슬을 그만큼 들어 놓고, 스페이스로 멈춰요."></canvas>
   <header class="top">
     <div><h1>뉴턴의 요람</h1><p id="say" aria-live="polite">구슬을 잡아 옆으로 들었다 놓아 보세요.</p></div>
-    <button class="k-btn" id="b-mute" type="button">소리 켜짐</button>
+    <button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   </header>
   <aside class="quiz" id="quiz" hidden aria-label="맞혀 보기">
     <p class="quiz__n k-num" id="q-n"></p><p class="quiz__q" id="q-q"></p><div class="quiz__a" id="q-a"></div>
@@ -48,6 +48,9 @@
     <button class="k-btn k-btn--go" id="b-quiz" type="button">맞혀 보기</button>
   </nav>
   <p class="read k-num" id="read"></p>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">구슬 하나를 치면 반대쪽에서 하나가 튀어요</b><span>끝 구슬을 옆으로 들었다 놓아 보세요. 두 개를 들면 어떻게 될까요?</span><button type="button">들었다 놓기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">뉴턴의 진자 시뮬레이터</p>

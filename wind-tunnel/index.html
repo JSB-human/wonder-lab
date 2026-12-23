@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(.nums, .note, .rngs, #b-pen, #b-view, #b-hum) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/wind-tunnel/#app","name":"소용돌이 풍동","alternateName":["풍동 시뮬레이터"],"description":"물체를 고르거나 직접 그려 바람 앞에 세워 보세요. 격자 볼츠만 방정식을 풀어 카르만 소용돌이와 항력을 실제로 계산해요.","url":"https://lab.jsbean.art/wind-tunnel/","image":"https://lab.jsbean.art/og/wind-tunnel.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"소용돌이 풍동","item":"https://lab.jsbean.art/wind-tunnel/"}]}]}</script>
   <!-- /wl:ld -->
@@ -47,9 +50,12 @@
         <label class="rng" for="r-re"><span>레이놀즈 수</span><input id="r-re" type="range" min="10" max="240" step="5" value="150"><output id="o-re" for="r-re"></output></label>
         <label class="rng" for="r-an"><span>기울기</span><input id="r-an" type="range" min="-30" max="45" step="1" value="0"><output id="o-an" for="r-an"></output></label>
       </div>
-      <div class="k-row acts"><button class="k-btn" id="b-pen" type="button" aria-pressed="false">지우개</button><button class="k-btn" id="b-view" type="button">압력 보기</button><button class="k-btn" id="b-hum" type="button" aria-pressed="false">바람 소리</button><button class="k-btn k-btn--go" id="b-game" type="button" aria-pressed="false">저항 줄이기</button><button class="k-btn" id="b-mute" type="button"></button></div>
+      <div class="k-row acts"><button class="k-btn" id="b-pen" type="button" aria-pressed="false">지우개</button><button class="k-btn" id="b-view" type="button">압력 보기</button><button class="k-btn" id="b-hum" type="button" aria-pressed="false">바람 소리</button><button class="k-btn k-btn--go" id="b-game" type="button" aria-pressed="false">저항 줄이기</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
     </section>
   </main>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">바람이 물건을 지나면 소용돌이가 생겨요</b><span>화면을 문지르면 그 자리에 물건이 그려져요. 아래에서 다른 모양을 골라도 돼요.</span><button type="button">바람 불기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">풍동 시뮬레이터</p>

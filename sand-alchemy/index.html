@@ -54,7 +54,7 @@
     <button type="button" id="b-pause">잠시 멈추기</button>
     <button type="button" id="b-night">밤으로 바꾸기</button>
     <button type="button" id="b-photo">사진으로 저장</button>
-    <button type="button" id="b-mute">소리</button>
+    <button type="button" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   </div>
   <button class="quest" id="quest" type="button"><span id="q-text">물을 끓여 비를 내리기</span><i><u id="q-bar"></u></i></button>
   <div class="found" id="found" role="status" aria-live="polite"></div>
@@ -67,6 +67,9 @@
     <ol id="book-list"></ol>
     <p class="note">온도 전달과 상태 변화는 실제 순서를 따르되, 시간은 크게 줄이고 반응은 단순하게 만들었어요.</p>
   </dialog>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">모래와 불, 물을 부으면 서로 반응해요</b><span>아래 병을 고르고 어항 안을 문질러 부어 보세요.</span><button type="button">부어 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">모래 시뮬레이션 게임</p>

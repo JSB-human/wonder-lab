@@ -43,11 +43,14 @@
   <canvas id="iron" class="k-fill" aria-hidden="true"></canvas>
   <canvas id="c" class="k-fill" tabindex="0" role="application" aria-label="쇳가루를 뿌린 종이. 자석을 끌면 쇳가루가 다시 늘어서요. N 키로 물건을 고르고 화살표로 옮기고 대괄호로 돌려요."></canvas>
   <header class="head"><h1>쇳가루 종이</h1><p id="note" role="status">자석을 끌고, 종이를 톡톡 두드려 보세요.</p></header>
-  <nav class="acts"><button type="button" id="b-task" aria-haspopup="dialog">과제 <b id="cnt">0/5</b></button><button type="button" id="b-lines" aria-pressed="false">역선</button><button type="button" id="b-dust">다시 뿌리기</button><button type="button" id="b-mute">소리</button></nav>
+  <nav class="acts"><button type="button" id="b-task" aria-haspopup="dialog">과제 <b id="cnt">0/5</b></button><button type="button" id="b-lines" aria-pressed="false">역선</button><button type="button" id="b-dust">다시 뿌리기</button><button type="button" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></nav>
   <div class="box" id="box" role="group" aria-label="올려놓을 것"><button type="button" data-add="bar"><canvas width="112" height="64"></canvas>막대자석</button><button type="button" data-add="shoe"><canvas width="112" height="64"></canvas>말굽자석</button><button type="button" data-add="wire"><canvas width="112" height="64"></canvas>전류 도선</button><button type="button" data-add="comp"><canvas width="112" height="64"></canvas>나침반</button></div>
   <button type="button" id="b-free" hidden>과제 그만하기</button>
   <div class="tag" id="tag" hidden><button type="button" id="t-flip">뒤집기</button><button type="button" id="t-del">치우기</button></div>
   <dialog id="tasks" aria-labelledby="tasks-h"><h2 id="tasks-h">나침반 과제</h2><ol id="list"></ol><p>나침반마다 붉은 화살표가 있어요. 자석을 옮기고 돌려 바늘의 붉은 끝을 모두 맞추면 돼요. 멀리 두면 지구 자기장이 바늘을 북쪽으로 당겨요.</p><p>자극을 점으로 나눠 계산한 근사이고, 자석끼리 당기는 힘은 뺐어요. 도선은 종이를 꿰뚫는 500 A 다발이에요.</p><button type="button" id="tasks-x">닫기</button></dialog>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">자석 둘레에 쇳가루가 줄을 서요</b><span>자석을 끌어 옮기고 종이를 톡톡 두드려 보세요.</span><button type="button">움직여 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">자기장 시뮬레이터</p>

@@ -34,6 +34,8 @@ const VIEWS = { pc: { viewport: { width: 1280, height: 800 } }, mobile: { viewpo
 async function run(slug, name) {
   const bad = [];
   const ctx = await browser.newContext({ ...VIEWS[name], locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+  // 폰의 첫 안내와 접어 둔 조작은 이미 본 사람처럼 연 상태로 시작한다 (안내·접힘 자체는 tools/phone-check.mjs가 본다)
+  if (name === 'mobile') await ctx.addInitScript((s) => { try { if (!localStorage.getItem('wonderlab:v1')) localStorage.setItem('wonderlab:v1', JSON.stringify({ [s]: { visits: 1, panel: 1 } })); } catch { /* 저장이 막힌 화면 */ } }, slug);
   const page = await ctx.newPage();
   page.setDefaultTimeout(8000);
   page.on('pageerror', (e) => bad.push(`오류: ${e.message}`));

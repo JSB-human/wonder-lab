@@ -28,13 +28,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(.tempo, .oct, #b-undo, #b-home) { display: none !important; } body:not(.k-more) .bar { grid-template-columns: 1.4fr 1fr; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/piano-roll/#app","name":"자동피아노 두루마리","alternateName":["피아노 롤 작곡 도구"],"description":"종이에 구멍을 뚫으면 피아노가 저절로 쳐요. 바흐와 베토벤의 두루마리를 걸어 보고, 뒤집거나 거꾸로 감아 듣고, 내 두루마리를 링크로 보낼 수 있어요.","url":"https://lab.jsbean.art/piano-roll/","image":"https://lab.jsbean.art/og/piano-roll.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"자동피아노 두루마리","item":"https://lab.jsbean.art/piano-roll/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="자동피아노. 화살표로 칸을 옮기고 엔터로 구멍을 뚫거나 메워요. 스페이스로 연주하고 멈춰요. A부터 K까지 글자판으로 건반을 쳐요."></canvas>
-  <header class="top"><h1>자동피아노 두루마리</h1><p id="say" role="status"></p><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <header class="top"><h1>자동피아노 두루마리</h1><p id="say" role="status"></p><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></header>
   <nav class="bar" aria-label="연주와 두루마리">
     <button class="k-btn k-btn--go" id="b-play" type="button">연주</button>
     <button class="k-btn" id="b-home" type="button">처음으로</button>
@@ -50,6 +53,9 @@
     <div class="k-row"><button class="k-btn" id="b-flip" type="button">좌우 뒤집기</button><button class="k-btn" id="b-back" type="button">거꾸로 감기</button><button class="k-btn" id="b-rec" type="button" aria-pressed="false">치면서 뚫기</button><button class="k-btn" id="b-link" type="button">링크 보내기</button></div>
     <p class="fine">좌우를 뒤집으면 높은 음과 낮은 음이 서로 바뀌어요. 실제 자동피아노는 88건반이고, 여기서는 가운데 49건반만 다뤄요.</p>
   </section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">종이에 구멍을 뚫으면 피아노가 저절로 쳐요</b><span>‘연주’를 눌러 듣고, 빈 칸을 눌러 음을 더해 보세요.</span><button type="button">들어 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">피아노 롤 작곡 도구</p>

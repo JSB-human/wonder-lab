@@ -29,6 +29,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Song+Myung&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../lib/kit.css">
 <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(.time, .tools) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/weather-globe/#app","name":"마을이 든 스노우볼","alternateName":["온라인 스노우볼 만들기"],"description":"한옥 마을이 든 유리 스노우볼. 잡고 흔들면 눈이 소용돌이치다 지붕에 쌓여요. 계절과 시간을 바꾸고 받침에 글귀를 새겨 보내 보세요.","url":"https://lab.jsbean.art/weather-globe/","image":"https://lab.jsbean.art/og/weather-globe.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"마을이 든 스노우볼","item":"https://lab.jsbean.art/weather-globe/"}]}]}</script>
   <!-- /wl:ld -->
@@ -55,7 +58,7 @@
     <button class="k-btn" id="b-text" aria-expanded="false">글귀 새기기</button>
     <button class="k-btn" id="b-share">보내기</button>
     <button class="k-btn" id="b-save">사진 저장</button>
-    <button class="k-btn" id="b-mute"></button>
+    <button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   </div>
 </section>
 <form class="sheet" id="text-sheet" hidden>
@@ -63,6 +66,9 @@
   <div class="k-row"><input id="msg" type="text" maxlength="16" autocomplete="off" placeholder="첫눈 오는 날"><button class="k-btn k-btn--go">새기기</button></div>
 </form>
 <p id="nogl" hidden>이 브라우저에서는 3D 화면을 띄울 수 없어요. 다른 브라우저나 기기에서 열어 주세요.</p>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">한옥 마을이 든 스노우볼이에요</b><span>유리구를 잡고 흔들면 눈이 날려요. 계절도 바꿀 수 있어요.</span><button type="button">흔들어 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">온라인 스노우볼 만들기</p>

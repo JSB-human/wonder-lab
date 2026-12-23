@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Nanum+Pen+Script&family=Gothic+A1:wght@500;700&family=IBM+Plex+Mono:wght@600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(#master, #b-rec, #b-chain, #b-undo, #pats) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/drum-machine/#app","name":"리듬박스 16","alternateName":["온라인 드럼 머신"],"description":"열여섯 칸을 눌러 비트를 만드는 드럼 머신. 스윙과 강세, 패턴 네 개 연결, 음색 노브, 링크와 WAV 저장까지.","url":"https://lab.jsbean.art/drum-machine/","image":"https://lab.jsbean.art/og/drum-machine.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"리듬박스 16","item":"https://lab.jsbean.art/drum-machine/"}]}]}</script>
   <!-- /wl:ld -->
@@ -42,7 +45,7 @@
           <button class="mini" id="b-beats" type="button" aria-expanded="false">비트<i> 고르기</i></button>
           <button class="mini" id="b-share" type="button">링크<i> 보내기</i></button>
           <button class="mini" id="b-wav" type="button">WAV<i> 저장</i></button>
-          <button class="mini" id="b-mute" type="button">소리 켜짐</button>
+          <button class="mini" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
         </div>
       </header>
 
@@ -72,6 +75,9 @@
     <div id="beat-list"></div>
     <button class="mini" id="b-shut" type="button">닫기</button>
   </dialog>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">칸을 눌러 드럼 비트를 만들어요</b><span>아래 16칸이 한 마디예요. 악기를 고르고 칸을 켠 다음 재생을 누르세요.</span><button type="button">비트 만들기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">온라인 드럼 머신</p>

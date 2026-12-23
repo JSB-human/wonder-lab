@@ -39,7 +39,7 @@
   <header class="top">
     <h1>체력장 <span>인간 감각 한계 테스트관</span></h1>
     <nav class="bibs" aria-label="종목 고르기" id="bibs"></nav>
-    <button class="k-btn sound" type="button" id="mute"></button>
+    <button class="k-btn sound" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   </header>
 
   <main>
@@ -78,6 +78,9 @@
     </article>
   </section>
 
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">내 반응 속도와 기억력은 몇 점일까요?</b><span>다섯 종목을 차례로 해요. 첫 종목은 깃발이 올라가는 순간 누르기예요.</span><button type="button">도전하기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">반응속도·기억력 테스트</p>

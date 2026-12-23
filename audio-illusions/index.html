@@ -37,7 +37,7 @@
   <main class="room" id="room">
     <header class="head">
       <h1>소리 미술관</h1>
-      <button class="k-btn" id="b-mute" type="button">소리 켜짐</button>
+      <button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
     </header>
     <figure class="frame">
       <canvas id="art" role="img" aria-label="작품"></canvas>
@@ -58,6 +58,9 @@
       <button class="k-btn plan__step" id="b-next" type="button" aria-label="다음 방">›</button>
     </nav>
   </main>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">귀가 속는 소리 10가지예요</b><span>소리를 듣고 답을 고르면 실제로는 어떤 소리였는지 보여 드려요.</span><button type="button">들어 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">청각 착시 체험</p>

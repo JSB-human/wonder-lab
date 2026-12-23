@@ -29,7 +29,6 @@ canvas { display: block; }
   font-weight: 700; font-size: 14px; line-height: 1.2; cursor: pointer; white-space: nowrap;
   touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
-.k-btn:active { transform: translateY(1px); }
 .k-btn:disabled { opacity: .45; cursor: default; }
 .k-btn[aria-pressed="true"], .k-btn.is-on { background: var(--k-ink); color: var(--k-bg); border-color: transparent; }
 .k-btn--go { background: var(--k-accent); color: var(--k-on-accent); border-color: transparent; }
@@ -40,12 +39,42 @@ canvas { display: block; }
 .k-strip > * { flex: none; }
 
 :focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }
-input[type="range"] { width: 100%; height: 32px; accent-color: var(--k-accent); cursor: pointer; touch-action: pan-y; }
+/* 막대: 채워진 쪽은 손잡이 양옆으로 뻗는 border-image가 그린다. 색을 바꾸려면 --k-range */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; background: none; accent-color: var(--k-accent); cursor: pointer; touch-action: pan-y; overflow: hidden; }
+input[type="range"]::-webkit-slider-runnable-track { height: 18px; background: linear-gradient(color-mix(in srgb, currentColor 26%, transparent) 0 0) center / 100% 4px no-repeat; border-radius: 9px; }
+input[type="range"]::-moz-range-track { height: 4px; background: color-mix(in srgb, currentColor 26%, transparent); border-radius: 2px; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border: 0; border-radius: 50%; background: radial-gradient(circle, #fff 0 3px, transparent 3.6px) var(--k-range, var(--k-accent)); border-image: linear-gradient(90deg, var(--k-range, var(--k-accent)) 50%, transparent 0) 0 1 / calc(50% - 2px) 100vw / 0 100vw; transition: scale .12s ease; }
+input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: radial-gradient(circle, #fff 0 3px, transparent 3.6px) var(--k-range, var(--k-accent)); }
+input[type="range"]::-moz-range-progress { height: 4px; background: var(--k-range, var(--k-accent)); border-radius: 2px; }
+input[type="range"]:disabled { opacity: .4; cursor: default; }
+/* 고르기 칸: 브라우저 기본 화살표 대신 얇은 꺾쇠. 작품이 background를 통째로 덮어써도 남도록 !important */
+select { -webkit-appearance: none; appearance: none; cursor: pointer; text-overflow: ellipsis; padding-right: 28px !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 10px center !important; background-size: 12px !important; }
+/* 소리 단추: 상태는 글자 대신 그림으로 (kit.js bindMute) */
+button[data-mute]::before { content: ""; display: inline-block; flex: none; width: 18px; height: 18px; margin: 0 5px 0 0; vertical-align: -4px; background: currentColor; -webkit-mask: var(--k-spk) center / contain no-repeat; mask: var(--k-spk) center / contain no-repeat; --k-spk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z' fill='%23000'/%3E%3Cpath d='M15.5 9a4.2 4.2 0 0 1 0 6M18 6.3a8 8 0 0 1 0 11.4'/%3E%3C/svg%3E"); }
+.k-btn[data-mute]::before { margin: 0; }
+button[data-mute] { white-space: nowrap; }
+button[data-mute="off"]::before { --k-spk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z' fill='%23000'/%3E%3Cpath d='m16 9.5 5 5m0-5-5 5'/%3E%3C/svg%3E"); }
+
+/* 손맛: 올리면 살짝 밝아지거나 어두워지고, 누르면 눌린다. --k-hover는 hub-back.js가 바탕 밝기를 보고 정한다 */
+:where(button:not(:disabled), select, summary) { transition: scale .12s ease, filter .16s ease; }
+:where(.k-btn) { transition: scale .12s ease, filter .16s ease, background-color .16s ease, color .16s ease, border-color .16s ease, opacity .16s ease; }
+@media (hover: hover) { :where(button:not(:disabled), select, a.k-btn):hover { filter: brightness(var(--k-hover, 1)); } }
+:where(button:not(:disabled)):active { scale: .965; }
+/* 창은 툭 튀어나오지 않고 떠오른다 */
+@keyframes k-rise { from { opacity: 0; translate: 0 12px; } }
+@keyframes k-fade { from { opacity: 0; } }
+:where(dialog[open]) { animation: k-rise .24s cubic-bezier(.2, .8, .3, 1); }
+:where(dialog[open])::backdrop { animation: k-fade .2s ease; }
+:where([role="dialog"]:not(.wl-drawer)) { animation: k-fade .2s ease; }
+/* PC에서 넘치는 칸의 스크롤 막대도 작품 색을 따른다 */
+@media (pointer: fine) { :where(.k-stage, .k-stage *) { scrollbar-color: color-mix(in srgb, currentColor 34%, transparent) transparent; } }
+/* 실험에서 실험으로, 홈으로 넘어갈 때 번쩍이지 않고 겹쳐 바뀐다 */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 .k-num { font-variant-numeric: tabular-nums; }
 .k-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
-/* 좁은 화면: 안내 글의 마지막 줄에 낱말 하나만 남지 않게 줄 길이를 고르게 나눈다 */
-@media (max-width: 760px) { :where(.k-stage p, [aria-live], .k-stage h2) { text-wrap: balance; text-wrap: pretty; } }
+/* 안내 글의 마지막 줄에 낱말 하나만 남지 않게 줄 길이를 고르게 나눈다 */
+:where(.k-stage p, [aria-live], .k-stage h2) { text-wrap: balance; text-wrap: pretty; }

@@ -15,3 +15,4 @@ a { color: var(--accent); }
 .note { color: var(--muted); font-size: 0.9rem; }
 .box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
 .box > :last-child { margin-bottom: 0; }
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }

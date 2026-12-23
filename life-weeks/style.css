@@ -45,7 +45,7 @@ dialog h2 { font: 700 30px/1.1 var(--hand); } dialog h3 { font: 700 23px/1.2 var
 .nums { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; } .nums div { border-left: 4px solid var(--c, #8f959b); padding-left: 11px; } .nums span { display: block; font-size: 14px; } .nums b { display: block; font: 700 28px/1.1 var(--hand); } .nums small { font-size: 13px; line-height: 1.4; color: #55595d; display: block; }
 .basis { margin: 22px 0 12px; } details { border-top: 1px solid #b5a98c; } summary { min-height: 46px; line-height: 46px; cursor: pointer; font-weight: 700; } details ul { padding-left: 18px; margin: 0; } details li { font-size: 14px; margin-bottom: 8px; }
 #poster { display: block; width: min(300px, 76%); height: auto; margin: 16px auto; box-shadow: 0 8px 20px rgba(60, 35, 5, .35); transform: rotate(-1deg); }
-.check, fieldset label { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; margin-right: 14px; cursor: pointer; } input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-color: #c2452d; }
+.check, fieldset label { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; margin-right: 14px; cursor: pointer; } input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-color: #c2452d; --k-range: #c2452d; }
 fieldset { border: 0; padding: 0; margin: 18px 0; } legend, .field span { font: 700 20px var(--hand); display: block; margin-bottom: 4px; } #share-p { font-style: normal; background: #fff6c9; padding: 10px 14px; }
 
 @media (max-width: 1050px) and (min-width: 760px) and (min-height: 501px) { .tools { left: 16px; bottom: 68px; } }

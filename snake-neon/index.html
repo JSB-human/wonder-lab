@@ -47,7 +47,7 @@
   </div>
   <div class="acts">
     <button class="k-btn" id="b-lines">노선도</button>
-    <button class="k-btn" id="b-mute">소리 켜짐</button>
+    <button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   </div>
   <div class="pad" id="pad">
     <button data-d="0,-1" aria-label="위로"><svg viewBox="0 0 24 24"><path d="M12 5 20 17H4z"/></svg></button>
@@ -74,6 +74,9 @@
     </div>
   </div>
   <p class="k-sr" id="live" aria-live="polite">감나무 골목. 방향을 정하면 출발해요.</p>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">밤 골목을 도는 막차를 몰아요</b><span>화면을 밀어 방향을 바꾸고 승객을 태우세요. 꼬리에 부딪히면 끝나요.</span><button type="button">운전하기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">스네이크 게임</p>

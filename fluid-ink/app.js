@@ -164,7 +164,7 @@ $('#s-freq').oninput = (e) => { st.freq = +e.target.value; audio.ensure(); compu
 $('#s-gap').oninput = (e) => { st.gap = +e.target.value; audio.ensure(); if (st.scene === 'slit') { const k = cork; mc.fillStyle = '#000'; build(); cork = k; } else { const m = P(0, across() / 2), d = Math.min(st.gap / CELL, across() * .6) / 2; if (port()) { src[0].x = m.x - d; src[1].x = m.x + d; src[1].y = src[0].y; } else { src[0].y = m.y - d; src[1].y = m.y + d; src[1].x = src[0].x; } computeTheory(); paintUI(); } };
 $('#s-speed').oninput = (e) => { st.speed = +e.target.value; audio.ensure(); paintUI(); };
 $('#b-reset').onclick = () => reset(); $('#b-slow').onclick = (e) => { st.slow = !st.slow; e.currentTarget.setAttribute('aria-pressed', String(st.slow)); };
-audio.bindMute($('#b-mute')); const short = () => { $('#b-mute').textContent = audio.muted ? '소리 꺼짐' : '소리'; }; short(); $('#b-mute').addEventListener('click', short);
+audio.bindMute($('#b-mute'));
 let hand = null;
 const cellAt = (e) => { const p = pointIn(top, e); return { x: (p.x - tank.x) / tank.w * W, y: (p.y - tank.y) / tank.h * H }; };
 const thing = (c) => { const near = (q) => q && Math.hypot(q.x - c.x, q.y - c.y) < 26 / tank.w * W; if (near(cork)) return cork; return mover ? null : src.find((s) => !s.line && near(s)); };

@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500..800&family=Gothic+A1:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(#modes) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/pathfinder/#app","name":"겨울 산 길찾기","alternateName":["길찾기 알고리즘 비교"],"description":"눈 덮인 산악 지도에서 네 가지 길찾기 방법이 동시에 출발해요. 지형을 고치거나 직접 길을 그어 가장 싼 길과 비교해 보세요.","url":"https://lab.jsbean.art/pathfinder/","image":"https://lab.jsbean.art/og/pathfinder.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"겨울 산 길찾기","item":"https://lab.jsbean.art/pathfinder/"}]}]}</script>
   <!-- /wl:ld -->
@@ -36,7 +39,7 @@
 <body class="k-stage">
   <header class="top">
     <div><h1>겨울 산 길찾기</h1><p id="peak"></p></div>
-    <button class="k-btn" type="button" id="mute"></button>
+    <button class="k-btn" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   </header>
 
   <main id="main">
@@ -55,6 +58,9 @@
     <p class="fine">가상의 산이에요. 비용은 한 칸을 지나는 힘을 뜻하는 상대값이고, 대각선은 1.41배로 세요.</p>
   </aside>
 
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">산을 넘는 네 가지 방법의 경주예요</b><span>내비게이션이 길을 찾는 방법들이에요. 누가 먼저 깃발에 닿는지 보세요.</span><button type="button">출발시키기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">길찾기 알고리즘 비교</p>

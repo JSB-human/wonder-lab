@@ -37,9 +37,12 @@
   <header class="head"><h1>첫눈 제설차</h1><p class="lead" id="lead"></p><button type="button" class="where" id="b-map"><b id="w-name"></b><span id="w-left"></span></button></header>
   <section class="foot">
     <p class="say" id="say" aria-live="polite"></p>
-    <div class="acts"><button class="k-btn" type="button" id="b-undo">되돌리기</button><button class="k-btn" type="button" id="b-re">처음부터</button><button class="k-btn" type="button" id="b-hint">길 묻기</button><button class="k-btn" type="button" id="b-odd" aria-pressed="false">홀수 교차로</button><button class="k-btn" type="button" id="mute"></button></div>
+    <div class="acts"><button class="k-btn" type="button" id="b-undo">되돌리기</button><button class="k-btn" type="button" id="b-re">처음부터</button><button class="k-btn" type="button" id="b-hint">길 묻기</button><button class="k-btn" type="button" id="b-odd" aria-pressed="false">홀수 교차로</button><button class="k-btn" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
   </section>
   <dialog class="sheet" id="sheet"><h2 id="s-title"></h2><p id="s-body"></p><div class="k-row" id="s-acts"></div><div class="maps" id="maps"></div></dialog>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">모든 길을 한 번씩만 지나며 눈을 치워요</b><span>제설차를 끌어 다음 길로 가세요. 지나간 길은 다시 못 가요.</span><button type="button">출발하기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">한붓그리기 게임</p>

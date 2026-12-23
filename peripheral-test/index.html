@@ -42,7 +42,7 @@
 <nav id="menu">
   <button class="k-btn k-btn--go" id="b-go">등대 지키기</button>
   <button class="k-btn" id="b-blind">사라지는 배</button>
-  <button class="k-btn" id="b-mute"></button>
+  <button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
 </nav>
 <div id="boats" role="group" aria-label="불을 켠 배 고르기" hidden></div>
 <div id="mid" hidden><p id="say" role="status"></p><button class="k-btn" id="b-none">못 봤어요</button></div>
@@ -59,6 +59,9 @@
   <div class="k-row"><button class="k-btn k-btn--go" id="bl-go">배 띄우기</button><button class="k-btn" id="bl-x">닫기</button></div>
 </section>
 <div id="blplay" hidden><p id="bl-say" role="status"></p><button class="k-btn k-btn--go" id="bl-mark">사라졌어요</button></div>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">정면을 보면서 옆도 볼 수 있나요?</b><span>가운데 등대만 바라보세요. 0.1초 켜졌다 꺼진 배가 어느 배인지 맞혀요.</span><button type="button">시작하기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">주변 시야 게임</p>

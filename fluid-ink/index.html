@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(#knobs) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/fluid-ink/#app","name":"물결통","alternateName":["물결 간섭 시뮬레이터"],"description":"얕은 물통에 물결을 일으켜 이중 슬릿과 렌즈, 도플러 효과를 직접 재 봐요.","url":"https://lab.jsbean.art/fluid-ink/","image":"https://lab.jsbean.art/og/fluid-ink.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"물결통","item":"https://lab.jsbean.art/fluid-ink/"}]}]}</script>
   <!-- /wl:ld -->
@@ -51,9 +54,12 @@
     </div>
     <div class="tools" role="group" aria-label="손에 쥔 것">
       <button type="button" data-tool="touch" aria-pressed="true">손끝</button><button type="button" data-tool="wall" aria-pressed="false">벽 긋기</button><button type="button" data-tool="shoal" aria-pressed="false">얕게</button><button type="button" data-tool="erase" aria-pressed="false">지우기</button>
-      <button type="button" id="b-slow" aria-pressed="false">느리게</button><button type="button" id="b-reset">되돌리기</button><button type="button" id="b-mute">소리</button>
+      <button type="button" id="b-slow" aria-pressed="false">느리게</button><button type="button" id="b-reset">되돌리기</button><button type="button" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
     </div>
   </div>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">물결이 만나면 커지기도 하고 사라지기도 해요</b><span>수면을 손끝으로 건드려 보세요. 코르크를 끌면 물결 세기를 재요.</span><button type="button">물결 내기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">물결 간섭 시뮬레이터</p>

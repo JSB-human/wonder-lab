@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(#kinds, .pad .note, .sl) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/cloud-maker/#app","name":"뭉게구름 공작소","alternateName":["구름 만들기 시뮬레이션"],"description":"햇볕으로 땅을 데워 구름을 띄워 보세요. 습도와 위쪽 공기, 바람에 따라 여섯 가지 구름이 생겨요.","url":"https://lab.jsbean.art/cloud-maker/","image":"https://lab.jsbean.art/og/cloud-maker.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"뭉게구름 공작소","item":"https://lab.jsbean.art/cloud-maker/"}]}]}</script>
   <!-- /wl:ld -->
@@ -36,7 +39,7 @@
 <body class="k-stage">
 <canvas id="gl" class="k-fill" aria-hidden="true"></canvas>
   <canvas id="cv" class="k-fill" tabindex="0" aria-label="들판과 하늘. 누르고 있으면 그 아래 땅이 데워져요. 좌우 화살표로 옮기고 스페이스로 데워요."></canvas>
-  <header class="top"><div><h1>뭉게구름 공작소</h1><p id="msg" aria-live="polite"></p></div><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <header class="top"><div><h1>뭉게구름 공작소</h1><p id="msg" aria-live="polite"></p></div><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></header>
   <section class="pad">
     <p class="now" id="now"></p>
     <ul class="kinds" id="kinds" aria-label="여섯 가지 구름"></ul>
@@ -48,6 +51,9 @@
     <p class="note" id="note"></p>
     <div class="row"><button class="k-btn" id="b-hill" type="button" aria-pressed="false">산 세우기</button><button class="k-btn" id="b-clear" type="button">맑게 개기</button></div>
   </section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">구름은 땅이 데워지면 생겨요</b><span>땅을 꾹 눌러 보세요. 따뜻한 공기가 올라가 뭉게구름이 돼요.</span><button type="button">구름 만들기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">구름 만들기 시뮬레이션</p>

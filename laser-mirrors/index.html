@@ -36,9 +36,12 @@
   <canvas class="k-fill" id="cv" tabindex="0" role="application" aria-label="광학대. 화살표로 구멍을 고르고 엔터로 부품을 끼우거나 빼며 Q와 E로 돌려요"></canvas>
   <header class="head"><h1>광학 실험대</h1><button type="button" class="where" id="b-list"><small id="w-no"></small><b id="w-name"></b></button></header>
   <section class="foot"><p class="say" id="say" aria-live="polite"></p>
-    <div class="acts"><button class="k-btn" type="button" id="b-ccw">왼쪽으로 돌리기</button><button class="k-btn" type="button" id="b-hint">하나 놓아 보기</button><button class="k-btn" type="button" id="b-re">처음부터</button><button class="k-btn" type="button" id="b-png" hidden>사진 저장</button><button class="k-btn" type="button" id="mute"></button></div>
+    <div class="acts"><button class="k-btn" type="button" id="b-ccw">왼쪽으로 돌리기</button><button class="k-btn" type="button" id="b-hint">하나 놓아 보기</button><button class="k-btn" type="button" id="b-re">처음부터</button><button class="k-btn" type="button" id="b-png" hidden>사진 저장</button><button class="k-btn" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
     <p class="fine">빛의 세기만 계산해요. 간섭과 거울에서 잃는 빛은 뺐어요.</p></section>
   <dialog class="sheet" id="sheet"><h2 id="s-title"></h2><p id="s-body"></p><div class="k-row" id="s-acts"></div><ol class="list" id="list"></ol></dialog>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">거울로 빛을 꺾어 센서에 맞혀요</b><span>거울을 누르면 돌아가요. 빛이 센서에 닿으면 성공이에요.</span><button type="button">빛 꺾기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">레이저 거울 반사 퍼즐</p>

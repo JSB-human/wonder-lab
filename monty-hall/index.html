@@ -46,7 +46,7 @@
 
   <header class="top">
     <h1>몬티 홀 확률 역설</h1>
-    <button class="k-btn snd" type="button" id="mute"></button>
+    <button class="k-btn snd" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
     <section class="board" aria-label="내 전적">
       <div class="row"><b>바꾸기</b><span class="lamps" id="l-sw" aria-hidden="true"></span><output id="o-sw">0판</output></div>
       <div class="row"><b>지키기</b><span class="lamps" id="l-st" aria-hidden="true"></span><output id="o-st">0판</output></div>
@@ -91,6 +91,9 @@
     </div>
   </section>
 
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">문을 바꾸면 자동차를 받을 확률이 정말 오를까요?</b><span>문 하나를 고르세요. 사회자가 염소가 든 문을 열고 바꿀지 물어봐요.</span><button type="button">문 고르기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">몬티홀 문제 시뮬레이션</p>

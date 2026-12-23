@@ -47,7 +47,7 @@
     <p class="lives" id="lives" role="img"></p>
     <div class="acts">
       <button class="k-btn" id="b-pages">쪽 고르기</button>
-      <button class="k-btn" id="b-mute"></button>
+      <button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
     </div>
   </aside>
   <div class="powers" id="powers" aria-hidden="true"></div>
@@ -68,6 +68,9 @@
     </div>
   </div>
   <p class="k-sr" id="live" aria-live="polite"></p>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">색종이 벽돌을 공으로 모두 찢어요</b><span>손가락으로 밀어 받침을 움직이고, 떼면 공이 나가요.</span><button type="button">시작하기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">벽돌깨기 게임</p>

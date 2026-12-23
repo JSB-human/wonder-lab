@@ -36,13 +36,16 @@
 <body class="k-stage">
 <canvas id="gl" class="k-fill" aria-hidden="true"></canvas>
   <canvas id="ov" class="k-fill" tabindex="0" aria-label="폭풍이 오는 들판. 누르면 그 자리에 번개가 쳐요."></canvas>
-  <header class="top"><div><h1>번개와 천둥 사이</h1><p id="msg" aria-live="polite"></p></div><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <header class="top"><div><h1>번개와 천둥 사이</h1><p id="msg" aria-live="polite"></p></div><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></header>
   <p class="clock" id="clock" aria-hidden="true"></p>
   <section class="bar">
     <div class="log" id="log" hidden></div>
     <div class="rod" id="rod" hidden><label><span>고른 피뢰침 높이 <b id="hv"></b></span><input id="h" type="range" min="4" max="26" value="12"></label></div>
     <div class="row"><button class="k-btn" id="b-mode" type="button">피뢰침 세우기</button><button class="k-btn k-btn--go" id="b-go" type="button">거리 재기 시작</button></div>
   </section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">번개가 얼마나 멀리서 쳤는지 알 수 있어요</b><span>들판을 누르면 번개가 쳐요. 멀수록 천둥이 늦게 들려요.</span><button type="button">번개 치기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">번개 거리 재기 실험</p>

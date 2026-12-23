@@ -43,8 +43,11 @@
   <div class="mist" id="mist" aria-hidden="true"></div><div class="stick" id="stick" aria-hidden="true" hidden><i></i></div>
   <header class="head"><h1>아침 정원 미로</h1><button type="button" class="where" id="b-list"><b id="w-name"></b><span id="w-rab"></span></button></header>
   <figure class="map" id="map"><canvas id="mc" role="img" aria-label="지나온 길을 그린 지도"></canvas><figcaption id="steps" class="k-num"></figcaption></figure>
-  <section class="foot"><p class="say" id="say" aria-live="polite"></p><div class="acts"><button class="k-btn" type="button" id="b-help">나비 따라가기</button><button class="k-btn" type="button" id="b-re">처음부터</button><button class="k-btn" type="button" id="mute"></button></div></section>
+  <section class="foot"><p class="say" id="say" aria-live="polite"></p><div class="acts"><button class="k-btn" type="button" id="b-help">나비 따라가기</button><button class="k-btn" type="button" id="b-re">처음부터</button><button class="k-btn" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div></section>
   <dialog class="sheet" id="sheet"><h2 id="s-title"></h2><p id="s-body"></p><div class="k-row" id="s-acts"></div><div class="list" id="list"></div></dialog>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">안개 낀 정원에서 길 잃은 토끼를 찾아요</b><span>가고 싶은 길을 누르거나 끌면 걸어가요. 찾으면 문으로 데려가세요.</span><button type="button">들어가기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">미로 찾기 게임</p>

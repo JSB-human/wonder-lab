@@ -35,7 +35,7 @@
 </head>
 <body class="k-stage">
   <main class="desk">
-    <header class="head"><h1>픽셀 공작실</h1><div class="k-row"><button class="k-btn" type="button" id="mute">소리 켜짐</button><button class="k-btn k-btn--go" type="button" id="more" aria-expanded="false">도안과 저장</button></div></header>
+    <header class="head"><h1>픽셀 공작실</h1><div class="k-row"><button class="k-btn" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button><button class="k-btn k-btn--go" type="button" id="more" aria-expanded="false">도안과 저장</button></div></header>
     <section class="stage" aria-label="무대"><canvas id="stage" role="button" tabindex="0" aria-label="무대. 누르면 그림이 뛰어올라요"></canvas><div class="acts"><button class="k-btn" type="button" id="bg">배경: 들판</button><button class="k-btn" type="button" id="mv">걷기</button></div></section>
     <section class="tools" role="group" aria-label="도구" id="tools"></section>
     <section class="paper"><canvas id="ed" tabindex="0" aria-label="그림판. 화살표로 칸을 옮기고 스페이스로 찍어요"></canvas></section>
@@ -50,6 +50,9 @@
       <p class="fine">그림은 이 브라우저에 저절로 저장돼요.</p>
     </section>
   </main>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">점을 찍어 움직이는 그림을 만들어요</b><span>색을 고르고 칸을 누르세요. 여러 장을 그리면 위에서 걸어다녀요.</span><button type="button">찍어 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">도트 그림 GIF 만들기</p>

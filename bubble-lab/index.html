@@ -37,7 +37,7 @@
   <canvas id="top" class="k-fill" aria-hidden="true"></canvas>
   <header class="top">
     <div><h1>마당 비눗방울</h1><p id="say" aria-live="polite">누르고 있으면 커지고, 놓으면 날아가요. 쓸면 작은 방울이 줄줄이 나와요.</p></div>
-    <button class="k-btn" id="b-mute" type="button">소리 켜짐</button>
+    <button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   </header>
   <nav class="tray" aria-label="비눗물과 바람">
     <div class="mix" id="mix" role="radiogroup" aria-label="비눗물"></div>
@@ -49,6 +49,9 @@
     <ul id="finds"></ul>
     <p class="fine">색은 막 앞뒤에서 반사된 빛의 간섭을 파장별로 더해 얻었어요. 막이 흐르고 마르는 속도와 비눗물별 차이는 보기 좋게 빠르고 단순하게 바꿨어요.</p>
   </section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">마당에서 부는 비눗방울이에요</b><span>꾹 누르면 커지고 놓으면 날아가요. 떠다니는 방울은 톡 터뜨릴 수 있어요.</span><button type="button">불어 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">비눗방울 시뮬레이터</p>

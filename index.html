@@ -43,153 +43,114 @@
         <span class="mono brand__count">100</span>
       </a>
       <nav class="nav-links" aria-label="주요 섹션">
-        <a href="#showcase">라이브 체험</a>
-        <a href="#worlds">5개 세계</a>
-        <a href="#archive">100개 도감</a>
+        <a href="#first">추천</a>
+        <a href="#worlds">분야</a>
+        <a href="#archive">전체 100개</a>
       </nav>
-      <button class="rand-btn" type="button" id="btn-random">랜덤 실험</button>
+      <button class="rand-btn" type="button" id="btn-random">아무거나 열기</button>
     </header>
   </div>
 
-  <!-- CHAPTER 1: SUNLIT EXHIBITION HERO -->
-  <section class="cinematic-hero" aria-labelledby="hero-title">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <div class="hero-badge">
-          <span class="mono hero-badge__num">EXHIBITION 100</span>
-          <span>로그인 없이 브라우저에서 바로 열어보는 인터랙티브 웹 미술관</span>
-        </div>
-        <h1 class="hero-title" id="hero-title">만지고 깨뜨리는<br><em>100가지</em> 실험실.</h1>
-        <p class="hero-sub">블랙홀 곁에서 휘는 빛, 밤의 한옥 산책, 100조 원 쓰기, 눈을 속이는 착시까지. 백 가지를 바로 만져 보세요.</p>
-        <div class="hero-actions">
-          <a class="cta-main" href="#archive">100개 도감 둘러보기</a>
-          <button class="cta-glass" type="button" id="btn-hero-rand">랜덤 실험 열기</button>
-        </div>
-        <div class="hero-metrics" aria-label="실험실 현황">
-          <div class="metric"><span>수록 작품</span><strong class="mono">100</strong></div>
-          <div class="metric"><span>체험 완료</span><strong class="mono" id="stat-vis">0 / 100</strong></div>
-          <div class="metric"><span>즐겨찾기</span><strong class="mono" id="stat-fav">0</strong></div>
-          <div class="metric"><span>등급</span><strong id="stat-rank">견습 연구원</strong></div>
-        </div>
-        <div class="progress" id="progress" hidden>
-          <div class="progress__bar"><span class="progress__fill" id="progress-fill"></span></div>
-          <p class="progress__text mono" id="progress-text"></p>
-        </div>
-      </div>
-
-      <div class="hero-frame">
-        <canvas id="hero-canvas" width="560" height="420" aria-label="인터랙티브 궤도 드로잉"></canvas>
-        <div class="hero-frame__foot">
-          <span><strong>Exhibit 00 · 라이브 궤도</strong> — 캔버스를 탭해 행성을 던져보세요</span>
-          <a class="hero-frame__link" href="./black-hole/">전체 화면 →</a>
-        </div>
-      </div>
-    </div>
-
-    <!-- 오늘의 실험: 날짜로 정해지고 100일 동안 겹치지 않는다 -->
-    <div class="today" id="today" hidden>
-      <a class="today__card" id="today-card">
-        <span class="today__art" aria-hidden="true"></span>
-        <span class="today__txt"><span class="today__k" id="today-k"></span><strong id="today-t"></strong><span class="today__d" id="today-d"></span></span>
-      </a>
-      <div class="today__recent" id="recent" hidden><span class="today__k">최근에 한 실험</span><div id="recent-list"></div><button type="button" class="today__share" id="recent-share">내 기록 보내기</button></div>
-    </div>
-
-    <div class="marquee" aria-label="대표 실험 미리보기">
-      <div class="marquee__track">
-        <a class="mq-pill" href="./black-hole/"><span>61</span>블랙홀 곁의 빛</a>
-        <a class="mq-pill" href="./spend-100t/"><span>02</span>100조 원 탕진기</a>
-        <a class="mq-pill" href="./deep-sea/"><span>03</span>마리아나 해구 잠수</a>
-        <a class="mq-pill" href="./cosmic-zoom/"><span>04</span>우주 스케일 무한 줌</a>
-        <a class="mq-pill" href="./tetris-neon/"><span>81</span>모시 조각보</a>
-        <a class="mq-pill" href="./raycast-3d/"><span>99</span>밤의 고택</a>
-        <a class="mq-pill" href="./cloth-sim/"><span>32</span>옥상 빨래</a>
-        <a class="mq-pill" href="./fireworks/"><span>28</span>한강 불꽃 연출</a>
-        <a class="mq-pill" href="./kalimba/"><span>29</span>나무 칼림바</a>
-        <a class="mq-pill" href="./sand-alchemy/"><span>13</span>어항 속 연금술</a>
-        <a class="mq-pill" href="./illusions/"><span>01</span>착시 연감 17종</a>
-        <a class="mq-pill" href="./rhythm-tap/"><span>50</span>네 줄 리듬</a>
-        <!-- duplicate for seamless infinite loop -->
-        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./black-hole/"><span>61</span>블랙홀 곁의 빛</a>
-        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./spend-100t/"><span>02</span>100조 원 탕진기</a>
-        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./deep-sea/"><span>03</span>마리아나 해구 잠수</a>
-        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./cosmic-zoom/"><span>04</span>우주 스케일 무한 줌</a>
-        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./tetris-neon/"><span>81</span>모시 조각보</a>
-        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./raycast-3d/"><span>99</span>밤의 고택</a>
-        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./cloth-sim/"><span>32</span>옥상 빨래</a>
-        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./fireworks/"><span>28</span>한강 불꽃 연출</a>
-        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./kalimba/"><span>29</span>나무 칼림바</a>
-        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./sand-alchemy/"><span>13</span>어항 속 연금술</a>
-        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./illusions/"><span>01</span>착시 연감 17종</a>
-        <a class="mq-pill" aria-hidden="true" tabindex="-1" href="./rhythm-tap/"><span>50</span>네 줄 리듬</a>
+  <!-- 여는 화면: 작품 그림으로 된 유리 벽. 누르면 깨지고 뒤에서 다른 실험이 나온다 -->
+  <section class="wall" aria-labelledby="hero-title">
+    <canvas id="wall" aria-hidden="true"></canvas>
+    <div class="wall__copy">
+      <a class="wall__now" id="wall-now" href="./black-hole/" hidden></a>
+      <h1 class="hero-title" id="hero-title">만지고 깨뜨리는<br><em>100가지</em> 실험실</h1>
+      <p class="hero-sub">유리를 눌러 보세요. 깨진 자리에서 실험이 하나씩 나와요.</p>
+      <div class="hero-actions">
+        <button class="cta-main" type="button" id="btn-hero-rand">아무거나 해 보기</button>
+        <a class="cta-glass" href="#archive">100개 다 보기</a>
       </div>
     </div>
   </section>
 
   <main class="wrap sections">
-    <!-- CHAPTER 2: LIVE PLAYABLE SHOWCASE -->
-    <section id="showcase" aria-labelledby="sc-title">
-      <div class="sec-header">
-        <span class="sec-kicker">01 / INTERACTIVE PREVIEW</span>
-        <h2 class="sec-title" id="sc-title">들어가기 전에, 여기서 바로 만져보세요.</h2>
-        <p class="sec-desc">정적인 스크린샷이 아니에요. 아래 캔버스 위를 직접 탭하거나 드래그해 세 가지 물리·아트 엔진을 즉시 체험해 보세요.</p>
+    <div class="mine" id="mine" hidden>
+      <div class="hero-metrics" id="metrics" aria-label="내 기록" hidden>
+        <div class="metric"><span>체험 완료</span><strong class="mono" id="stat-vis">0 / 100</strong></div>
+        <div class="metric"><span>즐겨찾기</span><strong class="mono" id="stat-fav">0</strong></div>
+        <div class="metric"><span>등급</span><strong id="stat-rank">견습 연구원</strong></div>
       </div>
-      <div class="showcase-shell">
-        <div class="showcase-tabs">
-          <div class="showcase-tab-group" role="tablist">
-            <button class="sc-tab is-on" type="button" data-demo="gravity">블랙홀 중력 궤도</button>
-            <button class="sc-tab" type="button" data-demo="ripple">파동 간섭 리플</button>
-            <button class="sc-tab" type="button" data-demo="kaleido">12면 네온 만화경</button>
-          </div>
-          <a class="sc-open" id="sc-open" href="./black-hole/">전체 화면으로 열기</a>
-        </div>
-        <div class="showcase-stage">
-          <canvas id="live-showcase" role="img" aria-label="만져 보는 미리보기 그림" width="1120" height="480"></canvas>
-          <div class="showcase-caption" id="sc-cap">캔버스를 탭해 새로운 행성을 블랙홀 궤도에 던져보세요</div>
-        </div>
+      <div class="progress" id="progress" hidden>
+        <div class="progress__bar"><span class="progress__fill" id="progress-fill"></span></div>
+        <p class="progress__text mono" id="progress-text"></p>
+      </div>
+      <div class="today" id="recent" hidden>
+        <div class="today__recent"><span class="today__k">최근에 한 실험</span><div id="recent-list"></div><button type="button" class="today__share" id="recent-share">내 기록 보내기</button></div>
+      </div>
+    </div>
+
+    <!-- 오늘의 실험: 날짜로 정해지고 100일 동안 겹치지 않는다 -->
+      <a class="feature" id="today-card" href="#archive">
+        <span class="feature__art" aria-hidden="true"></span>
+        <span class="feature__txt"><span class="feature__k" id="today-k">오늘의 실험</span><strong id="today-t">&nbsp;</strong><span class="feature__d" id="today-d">&nbsp;</span></span>
+      </a>
+
+    <section id="first" aria-labelledby="first-title">
+      <div class="sec-header"><h2 class="sec-title" id="first-title">처음이라면 이것부터</h2></div>
+      <div class="picks">
+        <a class="pick" href="./black-hole/">
+          <img src="./thumb/black-hole.jpg" width="800" height="450" alt="" loading="lazy" decoding="async">
+          <span class="pick__t"><strong>블랙홀 곁의 빛</strong><span>휘어진 시공간을 지나온 빛을 하나씩 거꾸로 따라가 보세요.</span></span>
+        </a>
+        <a class="pick" href="./cloth-sim/">
+          <img src="./thumb/cloth-sim.jpg" width="800" height="450" alt="" loading="lazy" decoding="async">
+          <span class="pick__t"><strong>옥상 빨래</strong><span>빨랫줄에 널린 비단과 무명, 데님, 레이스를 당기고 찢으며 천마다 다른 질김을 느껴 봐요.</span></span>
+        </a>
+        <a class="pick" href="./spend-100t/">
+          <img src="./thumb/spend-100t.jpg" width="800" height="450" alt="" loading="lazy" decoding="async">
+          <span class="pick__t"><strong>100조 원 탕진기</strong><span>김밥 한 줄부터 KF-21, 항공모함까지 출처를 확인한 실제 가격으로, 창고에 쌓인 100조 원을 실어 보내 보세요.</span></span>
+        </a>
+        <a class="pick" href="./fireworks/">
+          <img src="./thumb/fireworks.jpg" width="800" height="450" alt="" loading="lazy" decoding="async">
+          <span class="pick__t"><strong>한강 불꽃 연출</strong><span>한강 위 30초 불꽃 공연을 직접 짜서 링크로 보내요.</span></span>
+        </a>
+        <a class="pick" href="./raycast-3d/">
+          <img src="./thumb/raycast-3d.jpg" width="800" height="450" alt="" loading="lazy" decoding="async">
+          <span class="pick__t"><strong>밤의 고택</strong><span>불 꺼진 한옥을 초롱 하나 들고 걸으며 등불 열 개를 켜요.</span></span>
+        </a>
       </div>
     </section>
 
-    <!-- CHAPTER 3: 5 WORLDS PORTAL -->
     <section id="worlds" aria-labelledby="worlds-title">
       <div class="sec-header">
-        <span class="sec-kicker">02 / FIVE DOMAINS</span>
-        <h2 class="sec-title" id="worlds-title">다섯 개의 세계로 떠나는 탐험.</h2>
-        <p class="sec-desc">원하는 분야를 고르면 아래 100개 도감에서 해당 세계의 작품만 모아 바로 펼쳐져요.</p>
+        <h2 class="sec-title" id="worlds-title">분야별로 보기</h2>
+        <p class="sec-desc">고르면 아래 목록에 그 분야만 모아 보여요.</p>
       </div>
       <div class="worlds-grid">
-        <button class="world-card" type="button" data-jump-cat="physics" style="--w-col:#38bdf8">
-          <span class="world-card__cnt">21 EXPERIMENTS</span>
+        <button class="world-card" type="button" data-jump-cat="physics">
+          <span class="world-card__art" aria-hidden="true"><img src="./thumb/m/cloth-sim.webp" width="480" height="270" alt="" loading="lazy" decoding="async"><img src="./thumb/m/domino-chain.webp" width="480" height="270" alt="" loading="lazy" decoding="async"><img src="./thumb/m/bubble-lab.webp" width="480" height="270" alt="" loading="lazy" decoding="async"></span>
           <div>
-            <h3 class="world-card__name">물리 · 시뮬</h3>
+            <h3 class="world-card__name">물리 · 시뮬 <span>21</span></h3>
             <p class="world-card__sub">옥상 빨래, 도미노, 화산 단면도, 어항 속 연금술, 토네이도 몰기</p>
           </div>
         </button>
-        <button class="world-card" type="button" data-jump-cat="cosmos" style="--w-col:#fbbf24">
-          <span class="world-card__cnt">20 EXPERIMENTS</span>
+        <button class="world-card" type="button" data-jump-cat="cosmos">
+          <span class="world-card__art" aria-hidden="true"><img src="./thumb/m/black-hole.webp" width="480" height="270" alt="" loading="lazy" decoding="async"><img src="./thumb/m/coral-reef.webp" width="480" height="270" alt="" loading="lazy" decoding="async"><img src="./thumb/m/aurora-wind.webp" width="480" height="270" alt="" loading="lazy" decoding="async"></span>
           <div>
-            <h3 class="world-card__name">우주 · 자연</h3>
+            <h3 class="world-card__name">우주 · 자연 <span>20</span></h3>
             <p class="world-card__sub">블랙홀, 우주 무한 줌, 마리아나 해구, 산호초, 오로라</p>
           </div>
         </button>
-        <button class="world-card" type="button" data-jump-cat="brain" style="--w-col:#a855f7">
-          <span class="world-card__cnt">17 EXPERIMENTS</span>
+        <button class="world-card" type="button" data-jump-cat="brain">
+          <span class="world-card__art" aria-hidden="true"><img src="./thumb/m/illusions.webp" width="480" height="270" alt="" loading="lazy" decoding="async"><img src="./thumb/m/peripheral-test.webp" width="480" height="270" alt="" loading="lazy" decoding="async"><img src="./thumb/m/sudoku-mini.webp" width="480" height="270" alt="" loading="lazy" decoding="async"></span>
           <div>
-            <h3 class="world-card__name">착시 · 두뇌</h3>
+            <h3 class="world-card__name">착시 · 두뇌 <span>17</span></h3>
             <p class="world-card__sub">착시 연감, 다른 색 하나, 조각보 스도쿠, 약방 서랍, 암호</p>
           </div>
         </button>
-        <button class="world-card" type="button" data-jump-cat="game" style="--w-col:#f43f5e">
-          <span class="world-card__cnt">21 EXPERIMENTS</span>
+        <button class="world-card" type="button" data-jump-cat="game">
+          <span class="world-card__art" aria-hidden="true"><img src="./thumb/m/tetris-neon.webp" width="480" height="270" alt="" loading="lazy" decoding="async"><img src="./thumb/m/pong-ai.webp" width="480" height="270" alt="" loading="lazy" decoding="async"><img src="./thumb/m/whack-mole.webp" width="480" height="270" alt="" loading="lazy" decoding="async"></span>
           <div>
-            <h3 class="world-card__name">게임 · 도전</h3>
+            <h3 class="world-card__name">게임 · 도전 <span>21</span></h3>
             <p class="world-card__sub">모시 조각보, 동네 탁구장, 백구 달린다, 100조 탕진, 2048</p>
           </div>
         </button>
-        <button class="world-card" type="button" data-jump-cat="art" style="--w-col:#34d399">
-          <span class="world-card__cnt">21 EXPERIMENTS</span>
+        <button class="world-card" type="button" data-jump-cat="art">
+          <span class="world-card__art" aria-hidden="true"><img src="./thumb/m/raycast-3d.webp" width="480" height="270" alt="" loading="lazy" decoding="async"><img src="./thumb/m/neon-sign.webp" width="480" height="270" alt="" loading="lazy" decoding="async"><img src="./thumb/m/voronoi-art.webp" width="480" height="270" alt="" loading="lazy" decoding="async"></span>
           <div>
-            <h3 class="world-card__name">소리 · 아트</h3>
+            <h3 class="world-card__name">소리 · 아트 <span>21</span></h3>
             <p class="world-card__sub">밤의 고택, 한강 불꽃 연출, 골목 네온 공방, 만화경</p>
           </div>
         </button>
@@ -199,11 +160,9 @@
     <!-- 광고 자리 (ads.js). 위아래 버튼에서 멀리 띄우고, 광고가 안 오면 접는다 -->
     <div data-wl-ad="hub" hidden></div>
 
-    <!-- CHAPTER 4: 100-EXPERIMENT ARCHIVE -->
     <section class="archive-sec" id="archive" aria-labelledby="archive-title">
       <div class="sec-header" style="margin-bottom:20px">
-        <span class="sec-kicker">03 / THE COMPLETE ARCHIVE</span>
-        <h2 class="sec-title" id="archive-title">100가지 전체 도감.</h2>
+        <h2 class="sec-title" id="archive-title">전체 100개</h2>
       </div>
       <div class="archive-bar" aria-label="작품 필터 및 검색">
         <div class="hub-cats" role="group" aria-label="분야">
@@ -1757,7 +1716,7 @@
         const favBtn = document.createElement('button');
         favBtn.type = 'button';
         favBtn.className = 'tile__fav' + (entry.fav ? ' is-on' : '');
-        favBtn.textContent = entry.fav ? '★' : '☆';
+        favBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
         const title = tile.querySelector('.tile__title').textContent;
         favBtn.setAttribute('aria-label', `${title} 즐겨찾기`);
         favBtn.setAttribute('aria-pressed', String(!!entry.fav));
@@ -1768,7 +1727,6 @@
           data[slug].fav = !data[slug].fav;
           saveData();
           favBtn.classList.toggle('is-on', data[slug].fav);
-          favBtn.textContent = data[slug].fav ? '★' : '☆';
           favBtn.setAttribute('aria-pressed', String(data[slug].fav));
           document.getElementById('stat-fav').textContent = SLUGS.filter((x) => data[x]?.fav).length;
           if (activeCat === 'fav') applyFilter();
@@ -1841,7 +1799,7 @@
         emptyEl.hidden = shown > 0;
         if (shown === 0) {
           emptyEl.textContent = activeCat === 'fav'
-            ? (q ? '즐겨찾기 안에는 맞는 작품이 없어요.' : '아직 즐겨찾기한 작품이 없어요. 카드의 ☆를 누르면 여기에 모여요.')
+            ? (q ? '즐겨찾기 안에는 맞는 작품이 없어요.' : '아직 즐겨찾기한 작품이 없어요. 카드의 별을 누르면 여기에 모여요.')
             : activeCat === 'unvisited'
             ? (q ? '아직 안 해 본 작품 중에는 맞는 것이 없어요.' : '100개 실험을 모두 해 봤어요.')
             : '맞는 작품이 없어요. 다른 낱말이나 초성으로 찾아보세요.';
@@ -1869,7 +1827,7 @@
       const day = Math.floor((Date.now() + 9 * 36e5) / 864e5), today = document.querySelector(`.tile[data-slug="${SLUGS[(day * 37 + 11) % SLUGS.length]}"]`);
       const date = new Date(day * 864e5), $id = (id) => document.getElementById(id);
       $id('today-card').href = today.getAttribute('href');
-      $id('today-card').querySelector('.today__art').append(...[...today.querySelector('.tile__art').children].map((n) => { const c = n.cloneNode(true); c.removeAttribute('loading'); return c; }));
+      $id('today-card').querySelector('.feature__art').append(...[...today.querySelector('.tile__art').children].map((n) => { const c = n.cloneNode(true); c.removeAttribute('loading'); c.fetchPriority = 'high'; return c; }));
       $id('today-k').textContent = `오늘의 실험 · ${date.getUTCMonth() + 1}월 ${date.getUTCDate()}일`;
       $id('today-t').textContent = today.querySelector('.tile__title').textContent;
       $id('today-d').textContent = today.querySelector('.tile__desc').textContent;
@@ -1883,7 +1841,6 @@
         let ok = false; try { await navigator.clipboard.writeText(`${text}\n${url}`); ok = true; } catch { /* 복사가 막힌 브라우저 */ }
         btn.textContent = ok ? '복사했어요' : '복사하지 못했어요'; setTimeout(() => { btn.textContent = '내 기록 보내기'; }, 2000);
       };
-      $id('today').hidden = false;
       if (SLUGS.includes(from)) {
         let was = null; try { was = JSON.parse(take('wl-hub')); } catch { /* 없거나 깨짐 */ }
         if (was) { searchIn.value = was[1] || ''; document.querySelector(`.hub-cat[data-cat="${was[0]}"]`)?.click(); }
@@ -1915,163 +1872,10 @@
   <button class="hub-top" id="hub-top" type="button" hidden aria-label="맨 위로">↑</button>
   <script>
     (() => {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      // 화면에 보일 때만 그린다 (휴대폰 배터리)
-      const seen = new Map(), io = new IntersectionObserver((es) => es.forEach((e) => { const o = seen.get(e.target), was = o.on; o.on = e.isIntersecting; if (o.on && !was) o.draw(); }));
-      const watch = (cv, draw) => { seen.set(cv, { on: false, draw }); io.observe(cv); };
-      const next = (cv, draw) => { if (seen.get(cv)?.on) requestAnimationFrame(draw); };
       const heroRand = document.getElementById('btn-hero-rand');
       if (heroRand) heroRand.onclick = () => document.getElementById('btn-random')?.click();
 
-      // 1. Hero Framed Sunlit Paper Orbital Art Canvas
-      const hc = document.getElementById('hero-canvas');
-      if (hc) {
-        const ctx = hc.getContext('2d');
-        const W = hc.width, H = hc.height, cx = W / 2, cy = H / 2;
-        const cols = ['#1b4dff', '#e04626', '#141413', '#0d7a5f', '#b45309'];
-        const orbs = [];
-        function addOrb(x, y) {
-          const dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy) + 1;
-          const sp = Math.sqrt(2200 / Math.max(42, d));
-          orbs.push({ x, y, vx: (-dy / d) * sp, vy: (dx / d) * sp, r: 4 + Math.random() * 3.5, c: cols[orbs.length % cols.length], tr: [] });
-          if (orbs.length > 22) orbs.shift();
-        }
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2, r = 68 + i * 22;
-          addOrb(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.85);
-        }
-        hc.addEventListener('pointerdown', (e) => {
-          const r = hc.getBoundingClientRect();
-          addOrb(((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H);
-        });
-        function drawHero() {
-          ctx.fillStyle = 'rgba(251, 249, 244, 0.28)';
-          ctx.fillRect(0, 0, W, H);
-          // Architectural hairline grid rings
-          ctx.strokeStyle = 'rgba(20, 20, 19, 0.08)'; ctx.lineWidth = 1;
-          [60, 115, 170].forEach((r) => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); });
-          ctx.beginPath(); ctx.moveTo(cx, 16); ctx.lineTo(cx, H - 16); ctx.moveTo(16, cy); ctx.lineTo(W - 16, cy); ctx.stroke();
-
-          // Central Vermilion Core
-          ctx.fillStyle = '#141413'; ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#e04626'; ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fill();
-
-          for (const b of orbs) {
-            if (!reduced) {
-              const dx = cx - b.x, dy = cy - b.y, d2 = dx * dx + dy * dy + 180, d = Math.sqrt(d2);
-              b.vx += (dx / d) * (2200 / d2); b.vy += (dy / d) * (2200 / d2);
-              b.x += b.vx; b.y += b.vy;
-              b.tr.push([b.x, b.y]); if (b.tr.length > 36) b.tr.shift();
-            }
-            if (b.tr.length > 1) {
-              ctx.strokeStyle = b.c; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.6;
-              ctx.beginPath(); b.tr.forEach(([tx, ty], k) => k === 0 ? ctx.moveTo(tx, ty) : ctx.lineTo(tx, ty)); ctx.stroke();
-              ctx.globalAlpha = 1;
-            }
-            ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-          }
-          if (!reduced) next(hc, drawHero);
-        }
-        drawHero(); if (!reduced) watch(hc, drawHero);
-      }
-
-      // 2. Chapter 2 Live Playable 3-Engine Showcase (Warm Paper Canvas)
-      const sc = document.getElementById('live-showcase');
-      if (sc) {
-        // 좁은 화면에서 그림이 찌그러지지 않게 캔버스 비율을 자리에 맞춘다
-        sc.width = Math.round(sc.height * Math.max(0.8, sc.clientWidth / (sc.clientHeight || 480)));
-        const sctx = sc.getContext('2d');
-        let mode = 'gravity', bodies = [], ripples = [], drawing = false, lx = 0, ly = 0, hue = 0;
-        const W = sc.width, H = sc.height, cx = W / 2, cy = H / 2;
-        const META = {
-          gravity: { href: './black-hole/', cap: '캔버스를 탭해 새로운 행성을 궤도에 던져보세요' },
-          ripple: { href: './fluid-ink/', cap: '종이 수면을 탭하거나 문질러 파동 간섭을 일으켜보세요' },
-          kaleido: { href: './kaleidoscope/', cap: '마우스나 손가락으로 그리면 12면 대칭 기하학 만화경이 그려져요' }
-        };
-        const INK_COLS = ['#1b4dff', '#e04626', '#141413', '#0d7a5f', '#b45309'];
-        function initMode(m) {
-          mode = m;
-          sctx.fillStyle = '#fbf9f4'; sctx.fillRect(0, 0, W, H);
-          bodies = []; ripples = [];
-          if (m === 'gravity') {
-            for (let i = 0; i < 8; i++) {
-              const a = (i / 8) * Math.PI * 2, r = 90 + i * 24;
-              const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.65;
-              const sp = Math.sqrt(3600 / r);
-              bodies.push({ x, y, vx: -Math.sin(a) * sp, vy: Math.cos(a) * sp * 0.75, c: INK_COLS[i % INK_COLS.length], tr: [] });
-            }
-          } else if (m === 'ripple') {
-            ripples.push({ x: cx - 140, y: cy, r: 10, a: 1, c: '#1b4dff' }, { x: cx + 140, y: cy, r: 10, a: 1, c: '#e04626' });
-          }
-          document.getElementById('sc-open').href = META[m].href;
-          document.getElementById('sc-cap').textContent = META[m].cap;
-          document.querySelectorAll('.sc-tab').forEach((b) => b.classList.toggle('is-on', b.dataset.demo === m));
-        }
-        function getSCXY(e) { const r = sc.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; }
-        sc.addEventListener('pointerdown', (e) => {
-          drawing = true; sc.setPointerCapture(e.pointerId);
-          const [x, y] = getSCXY(e); lx = x; ly = y;
-          if (mode === 'gravity') {
-            const dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy) + 1, sp = Math.sqrt(3600 / Math.max(50, d));
-            bodies.push({ x, y, vx: (-dy / d) * sp, vy: (dx / d) * sp, c: INK_COLS[bodies.length % INK_COLS.length], tr: [] });
-            if (bodies.length > 26) bodies.shift();
-          } else if (mode === 'ripple') {
-            ripples.push({ x, y, r: 8, a: 1, c: INK_COLS[(hue++) % INK_COLS.length] });
-          }
-        });
-        sc.addEventListener('pointermove', (e) => {
-          if (!drawing) return;
-          const [x, y] = getSCXY(e);
-          if (mode === 'ripple' && Math.random() < 0.32) {
-            ripples.push({ x, y, r: 6, a: 0.9, c: INK_COLS[(hue++) % INK_COLS.length] });
-          } else if (mode === 'kaleido') {
-            sctx.strokeStyle = INK_COLS[(hue++) % INK_COLS.length]; sctx.lineWidth = 2.4; sctx.lineCap = 'round';
-            const dx1 = lx - cx, dy1 = ly - cy, dx2 = x - cx, dy2 = y - cy;
-            for (let i = 0; i < 12; i++) {
-              sctx.save(); sctx.translate(cx, cy); sctx.rotate((i / 12) * Math.PI * 2);
-              sctx.beginPath(); sctx.moveTo(dx1, dy1); sctx.lineTo(dx2, dy2); sctx.stroke();
-              sctx.scale(1, -1);
-              sctx.beginPath(); sctx.moveTo(dx1, dy1); sctx.lineTo(dx2, dy2); sctx.stroke();
-              sctx.restore();
-            }
-          }
-          lx = x; ly = y;
-        });
-        sc.addEventListener('pointerup', () => { drawing = false; });
-        document.querySelectorAll('.sc-tab').forEach((b) => { b.onclick = () => initMode(b.dataset.demo); });
-
-        function loopSC() {
-          if (mode === 'gravity') {
-            sctx.fillStyle = 'rgba(251, 249, 244, 0.25)'; sctx.fillRect(0, 0, W, H);
-            sctx.fillStyle = '#141413'; sctx.beginPath(); sctx.arc(cx, cy, 24, 0, Math.PI * 2); sctx.fill();
-            sctx.strokeStyle = '#e04626'; sctx.lineWidth = 2.5; sctx.beginPath(); sctx.arc(cx, cy, 32, 0, Math.PI * 2); sctx.stroke();
-            for (const b of bodies) {
-              const dx = cx - b.x, dy = cy - b.y, d2 = dx * dx + dy * dy + 220, d = Math.sqrt(d2);
-              b.vx += (dx / d) * (3600 / d2); b.vy += (dy / d) * (3600 / d2);
-              b.x += b.vx; b.y += b.vy;
-              b.tr.push([b.x, b.y]); if (b.tr.length > 36) b.tr.shift();
-              sctx.strokeStyle = b.c; sctx.globalAlpha = 0.5; sctx.lineWidth = 1.8; sctx.beginPath();
-              b.tr.forEach(([tx, ty], i) => i === 0 ? sctx.moveTo(tx, ty) : sctx.lineTo(tx, ty)); sctx.stroke();
-              sctx.globalAlpha = 1;
-              sctx.fillStyle = b.c; sctx.beginPath(); sctx.arc(b.x, b.y, 4.2, 0, Math.PI * 2); sctx.fill();
-            }
-          } else if (mode === 'ripple') {
-            sctx.fillStyle = 'rgba(251, 249, 244, 0.2)'; sctx.fillRect(0, 0, W, H);
-            for (let i = ripples.length - 1; i >= 0; i--) {
-              const r = ripples[i]; r.r += 3.2; r.a -= 0.011;
-              sctx.strokeStyle = r.c; sctx.globalAlpha = Math.max(0, r.a); sctx.lineWidth = 2.2;
-              sctx.beginPath(); sctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); sctx.stroke();
-              sctx.globalAlpha = 1;
-              if (r.a <= 0) ripples.splice(i, 1);
-            }
-          }
-          next(sc, loopSC);
-        }
-        initMode('gravity');
-        watch(sc, loopSC);
-      }
-
-      // 3. 5-World Portal Jump buttons
+      // 분야 카드
       document.querySelectorAll('[data-jump-cat]').forEach((btn) => {
         btn.onclick = () => {
           const catBtn = document.querySelector(`.hub-cat[data-cat="${btn.dataset.jumpCat}"]`);
@@ -2080,7 +1884,7 @@
         };
       });
 
-      // 4. Cursor-tracking Spotlight Glow on Archive Cards
+      // 카드 위 빛
       document.querySelector('.grid')?.addEventListener('pointermove', (e) => {
         const tile = e.target.closest('.tile');
         if (!tile) return;
@@ -2089,7 +1893,7 @@
         tile.style.setProperty('--my', `${e.clientY - r.top}px`);
       });
 
-      // 5. Stats, Rank, View Toggle, Sort, Top FAB
+      // 내 기록, 보기 방식, 정렬, 맨 위로
       let d = {};
       try { d = JSON.parse(localStorage.getItem('wonderlab:v1')) || {}; } catch {}
       const tiles = [...document.querySelectorAll('.tile[data-slug]')];
@@ -2097,6 +1901,7 @@
       const favs = tiles.filter((t) => d[t.dataset.slug]?.fav).length;
       const rank = vis >= 80 ? '전설의 마스터' : vis >= 40 ? '천재 박사' : vis >= 15 ? '수석 연구원' : vis >= 5 ? '정식 연구원' : '견습 연구원';
       const elR = document.getElementById('stat-rank'), elV = document.getElementById('stat-vis'), elF = document.getElementById('stat-fav');
+      document.getElementById('metrics').hidden = document.getElementById('mine').hidden = !vis && !favs;
       if (elR) elR.textContent = rank;
       if (elV) elV.textContent = vis + ' / ' + tiles.length;
       if (elF) elF.textContent = String(favs);
@@ -2127,6 +1932,7 @@
       }
     })();
   </script>
+  <script src="./wall.js"></script>
   <script src="./ads.js"></script>
 </body>
 </html>

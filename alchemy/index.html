@@ -42,7 +42,7 @@
     <nav class="acts" aria-label="도구">
       <button class="k-btn" type="button" id="b-book">도감</button>
       <button class="k-btn" type="button" id="b-hint">힌트</button>
-      <button class="k-btn" type="button" id="b-mute">소리 켜짐</button>
+      <button class="k-btn" type="button" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
     </nav>
   </header>
   <p class="note" id="note" role="status" aria-live="polite">그림패 두 장을 솥에 넣어 보세요.</p>
@@ -81,6 +81,9 @@
     <form method="dialog"><h2 id="ask-t">처음부터 다시 할까요?</h2><p>지금까지 찾은 <b id="ask-n">0</b>장이 지워지고 물, 불, 흙, 바람만 남아요. 되돌릴 수 없어요.</p>
       <div class="k-row"><button class="k-btn" value="no" autofocus>그대로 두기</button><button class="k-btn k-btn--go" value="ok">모두 지우기</button></div></form>
   </dialog>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">두 가지를 솥에 넣어 새로운 것을 만들어요</b><span>불과 물, 흙과 바람부터 넣어 보세요. 모두 294가지가 숨어 있어요.</span><button type="button">불 지피기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">원소 조합 게임</p>

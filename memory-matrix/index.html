@@ -40,7 +40,7 @@
     <h1>반딧불이 연못</h1>
     <p class="lv" id="lv" hidden></p>
     <p class="lamps" id="lamps" role="img" hidden></p>
-    <button class="k-btn" id="b-mute"></button>
+    <button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   </header>
   <p class="say" id="say" aria-live="polite"></p>
   <div class="menu" id="menu">
@@ -56,6 +56,9 @@
     <p id="c-body"></p>
     <div class="k-row"><button class="k-btn k-btn--go" id="b-again">다시 하기</button><button class="k-btn" id="b-share">공유</button><button class="k-btn" id="b-menu">다른 방식</button></div>
   </section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">반딧불이가 켜진 자리를 기억할 수 있나요?</b><span>불이 꺼진 뒤 같은 연잎을 누르세요. 아래에서 하나를 고르면 시작해요.</span><button type="button">준비됐어요</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">자리 기억력 게임</p>

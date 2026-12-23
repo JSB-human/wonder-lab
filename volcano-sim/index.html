@@ -28,13 +28,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Nanum+Gothic:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(#plates, .note, .row) { display: none !important; } body:not(.k-more) #b-push { grid-column: 1 / -1; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/volcano-sim/#app","name":"화산 단면도","alternateName":["화산 폭발 시뮬레이터"],"description":"마그마의 끈적임과 가스 양을 정해 밀어 올리면 여섯 가지 방식으로 분화하고, 터질 때마다 산에 새 층이 쌓여요.","url":"https://lab.jsbean.art/volcano-sim/","image":"https://lab.jsbean.art/og/volcano-sim.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"화산 단면도","item":"https://lab.jsbean.art/volcano-sim/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
 <body class="k-stage">
 <canvas id="cv" class="k-fill" tabindex="0" aria-label="화산섬의 단면. 누르고 있으면 마그마가 차올라요. 스페이스를 누르고 있어도 돼요."></canvas>
-  <header class="top"><div><h1>화산 단면도</h1><p id="msg" aria-live="polite"></p></div><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <header class="top"><div><h1>화산 단면도</h1><p id="msg" aria-live="polite"></p></div><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></header>
   <ul class="plates" id="plates" aria-label="여섯 가지 분화"></ul>
   <section class="mix">
     <p class="mix__r" id="read"></p>
@@ -44,6 +47,9 @@
     <p class="note">온도와 점도는 어림값, 산은 세로로 늘린 그림이에요.</p>
     <button class="k-btn k-btn--go" id="b-push" type="button">꾹 눌러 밀어 올리기</button>
   </section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">화산은 왜 어떤 건 흐르고 어떤 건 폭발할까요?</b><span>빨간 단추를 꾹 눌러 마그마를 밀어 올려 보세요. 끈적할수록 세게 터져요.</span><button type="button">터뜨리기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">화산 폭발 시뮬레이터</p>

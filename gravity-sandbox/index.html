@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(#b-map, #b-fast) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/gravity-sandbox/#app","name":"중력 항해도","alternateName":["행성 궤도 시뮬레이터"],"description":"옛 해도 위에 별과 행성을 띄워 궤도를 만들고, 쌍둥이 별과 세 별의 춤을 지켜봐요.","url":"https://lab.jsbean.art/gravity-sandbox/","image":"https://lab.jsbean.art/og/gravity-sandbox.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"중력 항해도","item":"https://lab.jsbean.art/gravity-sandbox/"}]}]}</script>
   <!-- /wl:ld -->
@@ -37,13 +40,16 @@
 <canvas id="c" class="k-fill" tabindex="0" role="application" aria-label="중력 항해도. 빈 곳을 누르면 둥근 궤도로 천체가 놓이고, 끌었다 놓으면 새총처럼 날아가요."></canvas>
   <header class="head"><h1>중력 항해도</h1><p id="year" class="k-num">0.0년째</p></header>
   <div class="task" id="task" role="status"></div>
-  <nav class="acts"><button type="button" id="b-task" aria-haspopup="dialog">항해 과제</button><button type="button" id="b-map" aria-expanded="false" aria-controls="maps">다른 해도</button><button type="button" id="b-pause">멈추기</button><button type="button" id="b-fast" aria-pressed="false">빨리</button><button type="button" id="b-mute">소리</button></nav>
+  <nav class="acts"><button type="button" id="b-task" aria-haspopup="dialog">항해 과제</button><button type="button" id="b-map" aria-expanded="false" aria-controls="maps">다른 해도</button><button type="button" id="b-pause">멈추기</button><button type="button" id="b-fast" aria-pressed="false">빨리</button><button type="button" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></nav>
   <div class="maps" id="maps" hidden>
     <button type="button" data-map="solar">태양 둘레<small>실제 거리와 속도의 네 행성</small></button><button type="button" data-map="binary">쌍둥이 별<small>두 별을 함께 도는 행성</small></button><button type="button" data-map="eight">여덟 팔 자<small>2000년에 증명된 세 별의 춤</small></button><button type="button" data-map="trojan">앞서가는 소행성<small>거대 행성의 앞뒤 60°</small></button><button type="button" data-map="empty">빈 해도<small>별 하나 없는 바다</small></button>
   </div>
   <div class="dock2"><div class="kinds" id="kinds" role="group" aria-label="놓을 천체"></div></div>
   <div class="tag" id="tag" hidden></div>
   <dialog id="tasks" aria-labelledby="tasks-h"><h2 id="tasks-h">항해 과제</h2><ol id="task-list"></ol><p>거리는 천문단위, 질량은 태양을 1로 둔 실제 뉴턴 중력이에요. 크기만 보이도록 키웠고, 그래서 충돌은 실제보다 잦아요.</p><button type="button" id="tasks-x">접어 두기</button></dialog>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">나만의 태양계를 만들어요</b><span>아래에서 별이나 행성을 고르고 빈 곳을 누르면 궤도를 돌아요.</span><button type="button">행성 띄우기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">행성 궤도 시뮬레이터</p>

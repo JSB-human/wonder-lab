@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(#b-sonar, #b-book, #b-share, #b-mute) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/deep-sea/#app","name":"심해 잠수 스크롤","alternateName":["심해 잠수","마리아나 해구 잠수 시뮬레이터"],"description":"스크롤 1픽셀이 언제나 같은 깊이인 실제 비율 잠수. 햇빛이 사라지는 200m, 완전한 어둠의 1,000m, 타이타닉의 3,800m를 지나 마리아나 해구 바닥까지 탐조등 하나로 내려가요.","url":"https://lab.jsbean.art/deep-sea/","image":"https://lab.jsbean.art/og/deep-sea.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"심해 잠수 스크롤","item":"https://lab.jsbean.art/deep-sea/"}]}]}</script>
   <!-- /wl:ld -->
@@ -66,7 +69,7 @@
         <button class="key" id="b-auto" type="button" aria-pressed="false"><i></i>자동 잠수</button>
         <button class="key" id="b-book" type="button">기록 0/20</button>
         <button class="key" id="b-share" type="button">수심 공유</button>
-        <button class="key" id="b-mute" type="button">소리 켜짐</button>
+        <button class="key" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
       </div>
     </section>
   </main>
@@ -83,6 +86,9 @@
       <p>수심 수치는 2021년 이후 측정값(약 10,935m) 기준이며, 측정 방법에 따라 수십 m 차이가 나요. 생물 크기는 다 자란 개체의 보통 크기예요.</p>
     </details>
   </dialog>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">바닷속 가장 깊은 곳까지 내려가요</b><span>화면을 위로 밀어 올리면 내려가요. 깊이마다 다른 생물이 나와요.</span><button type="button">잠수하기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">마리아나 해구 잠수 시뮬레이터</p>

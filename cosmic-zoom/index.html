@@ -36,7 +36,7 @@
 <body class="k-stage">
   <canvas id="plate" class="k-fill" aria-hidden="true"></canvas>
   <canvas id="stage" class="k-fill" aria-label="크기 도감. 휠이나 위아래로 끌기, 두 손가락 벌리기로 크기를 오가요."></canvas>
-  <header class="top"><h1>우주 스케일 줌</h1><div class="top__btns"><button class="k-btn" id="b-list" type="button">차례</button><button class="k-btn" id="b-auto" type="button" aria-pressed="false">자동 여행</button><button class="k-btn" id="b-share" type="button">공유</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div></header>
+  <header class="top"><h1>우주 스케일 줌</h1><div class="top__btns"><button class="k-btn" id="b-list" type="button">차례</button><button class="k-btn" id="b-auto" type="button" aria-pressed="false">자동 여행</button><button class="k-btn" id="b-share" type="button">공유</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div></header>
   <article class="cap" id="cap" aria-live="polite">
     <p class="cap__no"><span id="c-no">그림 10</span><span id="c-era">일상 세계</span></p>
     <h2 id="c-name">사람</h2>
@@ -53,6 +53,9 @@
     <ol id="items"></ol>
     <p class="list__note">모든 그림은 실제 크기 비율대로 한 줄에 놓여 있어요. 색은 알아보기 쉽게 칠했고, 원자 이하의 모습은 이해를 돕는 그림이에요. 궤도 그림의 행성과 보이저 1호, 거리 그림의 별은 보이도록 크게 그렸어요. 블랙홀은 점선이 사건의 지평선이고, 그 둘레의 어두운 그림자는 휜 빛 때문에 더 크게 보여요. 지도 자료는 Natural Earth와 통계청 행정구역 경계를 단순화한 것이에요.</p>
   </dialog>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">양성자에서 우주 끝까지, 크기를 견줘 봐요</b><span>위로 밀면 점점 커지고, 아래로 당기면 점점 작아져요.</span><button type="button">떠나기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">우주 크기 비교</p>

@@ -35,7 +35,7 @@
 <body class="k-stage">
 <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="나무 인형 극장. 인형의 손, 팔꿈치, 무릎, 발, 머리를 끌어 움직여요. 키보드는 탭 대신 숫자 1부터 7로 부위를 고르고 화살표로 움직여요."></canvas>
   <header class="top"><h1>나무 인형 극장</h1><p id="say" aria-live="polite">손이나 발, 머리를 잡아 끌어 보세요. 놓은 자리를 줄이 붙잡아 줘요.</p></header>
-  <button class="k-btn mute" id="b-mute" type="button">소리 켜짐</button>
+  <button class="k-btn mute" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   <aside class="card" id="card" hidden aria-label="따라 할 자세"><canvas id="pose" role="img" aria-label="따라 할 자세 그림"></canvas><p id="pinfo" class="k-num"></p></aside>
   <nav class="foot" aria-label="인형과 놀이">
     <div class="seg" id="who" role="radiogroup" aria-label="인형 고르기"></div>
@@ -43,6 +43,9 @@
     <button class="k-btn" id="b-loop" type="button" aria-pressed="false">장단에 춤추기</button>
     <button class="k-btn k-btn--go" id="b-pose" type="button">자세 맞추기</button>
   </nav>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">줄에 매달린 나무 인형이에요</b><span>손이나 발, 머리를 잡고 끌어 보세요. 장단에 맞춰 춤도 춰요.</span><button type="button">인형 잡기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">줄인형 물리 놀이</p>

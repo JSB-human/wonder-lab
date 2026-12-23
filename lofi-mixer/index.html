@@ -28,15 +28,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Dongle:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(.acts) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/lofi-mixer/#app","name":"비 오는 밤의 방","alternateName":["빗소리 로파이 믹서"],"description":"창문을 열면 빗소리, 턴테이블을 돌리면 느린 음악, 고양이를 쓰다듬으면 고롱고롱. 방 안 물건을 만져 소리를 섞고 잠들기 타이머를 맞춰 보세요.","url":"https://lab.jsbean.art/lofi-mixer/","image":"https://lab.jsbean.art/og/lofi-mixer.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"비 오는 밤의 방","item":"https://lab.jsbean.art/lofi-mixer/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="비 오는 밤의 방. 물건을 누르면 소리가 켜지고 꺼지며, 위아래로 끌면 크기가 바뀌어요. 소리 목록 단추에서 글자로도 조절할 수 있어요."></canvas>
-  <header class="top"><div><h1>비 오는 밤의 방</h1><p id="say" role="status"></p></div><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
+  <header class="top"><div><h1>비 오는 밤의 방</h1><p id="say" role="status"></p></div><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></header>
   <nav class="bar" aria-label="방 다루기"><div class="k-strip" id="sets" role="group" aria-label="섞어 둔 방"></div><div class="acts"><button class="k-btn" id="b-disc" type="button">판 바꾸기</button><button class="k-btn" id="b-timer" type="button">잠들기 타이머</button><button class="k-btn" id="b-list" type="button" aria-expanded="false" aria-controls="list">소리 목록</button></div></nav>
   <section class="list" id="list" hidden aria-label="소리 목록"><div class="list__h"><h2>소리 목록</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div><div id="rows"></div><button class="k-btn" id="b-bg" type="button" aria-pressed="false">다른 화면에서도 계속 듣기</button><p class="fine">녹음 파일은 하나도 없어요. 음악도 빗소리도 지금 이 기기가 만들어 내는 소리예요. 음악은 매번 조금씩 다르게 흘러가요.</p></section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">비 오는 밤, 잠들거나 공부할 때 틀어 두는 방이에요</b><span>창문과 고양이, 주전자를 누르면 그 소리가 켜지고 꺼져요.</span><button type="button">불 켜기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">빗소리 로파이 믹서</p>

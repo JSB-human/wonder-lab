@@ -62,7 +62,7 @@
       <div class="set" id="set-idle">
         <button class="k-btn" type="button" id="b-blind" aria-pressed="false">눈 감고 그리기</button>
         <button class="k-btn" type="button" id="b-help">채점 방법</button>
-        <button class="k-btn" type="button" id="b-mute">소리 켜짐</button>
+        <button class="k-btn" type="button" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
       </div>
       <div class="set" id="set-done" hidden>
         <button class="k-btn k-btn--go" type="button" id="b-again">다시</button>
@@ -87,6 +87,9 @@
     <button class="k-btn" type="button" data-close>닫기</button>
   </dialog>
   <p class="k-sr" id="sr" aria-live="polite"></p>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">원을 얼마나 동그랗게 그릴 수 있나요?</b><span>손을 떼지 말고 칠판에 한 번에 그려 보세요. 점수를 매겨 드려요.</span><button type="button">그려 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">원 그리기 점수 게임</p>

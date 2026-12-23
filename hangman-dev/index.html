@@ -39,7 +39,7 @@
   <h1>고무 오리와 개발 낱말</h1>
   <p id="lead">막힐 땐 고무 오리에게 설명해 보세요. 틀리면 물이 빠져요.</p>
 </header>
-<div id="bar"><label class="k-sr" for="cat">갈래</label><select id="cat"></select><button class="k-btn" id="b-book"></button><button class="k-btn" id="b-mute"></button></div>
+<div id="bar"><label class="k-sr" for="cat">갈래</label><select id="cat"></select><button class="k-btn" id="b-book"></button><button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
 <section id="quiz">
   <p id="hint"></p>
   <div id="word" role="status" aria-live="polite"></div>
@@ -55,6 +55,9 @@
   <div class="sheet"><div class="top"><h2 id="bk-t"></h2><button class="k-btn" id="b-close">닫기</button></div><div id="list"></div></div>
 </section>
 <p class="k-sr" id="live" aria-live="assertive"></p>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">물이 다 빠지기 전에 낱말을 맞혀요</b><span>위의 뜻을 보고 영어 글자를 누르세요. 틀릴 때마다 물이 빠져요.</span><button type="button">맞혀 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">코딩 용어 행맨 게임</p>

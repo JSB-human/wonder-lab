@@ -56,11 +56,14 @@
     <button class="k-btn" id="b-ecl">다음 개기월식</button>
     <button class="k-btn" id="b-map">달 무늬</button>
     <button class="k-btn" id="b-save">사진 저장</button>
-    <button class="k-btn" id="b-mute"></button>
+    <button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   </nav>
   <canvas id="band" tabindex="0" role="slider" aria-label="날짜" aria-valuemin="0" aria-valuemax="30"></canvas>
 </footer>
 <p class="k-sr" id="live" aria-live="polite"></p>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">오늘 밤 달은 어떤 모양일까요?</b><span>아래 날짜를 밀면 달 모양과 바닷물 높이가 함께 바뀌어요.</span><button type="button">달 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">달 모양 달력</p>

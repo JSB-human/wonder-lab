@@ -51,9 +51,12 @@
     <label><b>방향 맞추기</b><span>이웃과 같은 쪽으로 난다</span><input id="s-ali" type="range" min="0" max="2.5" step="0.05" value="1"></label>
     <label><b>모이기</b><span>이웃의 가운데로 다가간다</span><input id="s-coh" type="range" min="0" max="2.5" step="0.05" value="1"></label>
     <label><b>해</b><span>노을에서 밤으로</span><input id="s-sun" type="range" min="0" max="1" step="0.01" value="0"></label>
-    <div class="k-row"><button class="k-btn" type="button" id="b-def">처음 값으로</button><button class="k-btn" type="button" id="b-mute">소리</button><button class="k-btn" type="button" id="rule-x">닫기</button></div>
+    <div class="k-row"><button class="k-btn" type="button" id="b-def">처음 값으로</button><button class="k-btn" type="button" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button><button class="k-btn" type="button" id="rule-x">닫기</button></div>
     <small>흩어지지 않도록 무리 전체를 물 위로 붙드는 약한 힘을 더했어요.</small>
   </section>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">노을 위를 나는 가창오리 5,000마리예요</b><span>하늘을 누르면 매가 덮치고, 무리가 갈라졌다가 다시 모여요.</span><button type="button">매 부르기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">새 떼 시뮬레이션</p>

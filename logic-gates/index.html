@@ -36,7 +36,7 @@
 <canvas id="cv" class="k-fill" tabindex="0" role="application" aria-label="배선판. 화살표로 단자를 고르고 엔터로 이어요. 숫자 키로 스위치를 켜고 꺼요. 지우기 키로 떼어 내요."></canvas>
 <header id="side">
   <h1>스위치와 전구</h1>
-  <div id="ctl"><label class="k-sr" for="lv">과제</label><select id="lv"></select><button class="k-btn" id="b-undo">되돌리기</button><button class="k-btn" id="b-clear">비우기</button><button class="k-btn" id="b-mute"></button></div>
+  <div id="ctl"><label class="k-sr" for="lv">과제</label><select id="lv"></select><button class="k-btn" id="b-undo">되돌리기</button><button class="k-btn" id="b-clear">비우기</button><button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
   <p id="task"></p>
   <table id="tab" aria-label="진리표"></table>
   <p id="sum" class="k-num"></p>
@@ -44,6 +44,9 @@
 <div id="tray" role="group" aria-label="부품 상자. 누르거나 끌어서 배선판에 놓아요"></div>
 <section id="done" hidden aria-live="polite"><h2 id="d-t"></h2><p id="d-p"></p><div class="k-row"><button class="k-btn k-btn--go" id="b-next">다음 과제</button><button class="k-btn" id="b-stay">더 만져 보기</button></div></section>
 <p class="k-sr" id="live" aria-live="polite"></p>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">전선을 이어 전구를 켜요</b><span>A 스위치의 동그라미에서 전구까지 손가락으로 끌어 이으세요.</span><button type="button">이어 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">논리회로 시뮬레이터</p>

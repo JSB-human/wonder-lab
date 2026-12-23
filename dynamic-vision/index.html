@@ -38,7 +38,7 @@
   <h1>지나가는 기차</h1>
   <p id="lead">노란 판의 번호를 읽어 보세요.</p>
 </header>
-<div id="hud"><p id="no" class="k-num"></p><p id="miss" role="img"></p><button class="k-btn" id="b-mute"></button></div>
+<div id="hud"><p id="no" class="k-num"></p><p id="miss" role="img"></p><button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
 <section id="panel">
   <div id="flap" role="status" aria-live="polite"></div>
   <button class="k-btn k-btn--go" id="b-go">첫 기차 부르기</button>
@@ -54,6 +54,9 @@
   </div>
 </section>
 <p class="k-sr" id="live" aria-live="polite"></p>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">달리는 기차의 번호를 읽을 수 있나요?</b><span>노란 판의 번호를 보고 아래 숫자를 누르세요. 점점 빨라져요.</span><button type="button">기차 기다리기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">동체시력 게임</p>

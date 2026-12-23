@@ -61,8 +61,11 @@
     <div class="pick" id="pick"></div>
     <h3 id="d-head"></h3>
     <div class="drawer" id="drawer"></div>
-    <div class="k-row"><button class="k-btn" id="mute" type="button"></button><button class="k-btn" id="b-share" type="button">공유하기</button><button class="k-btn" id="b-close" type="button">닫기</button></div>
+    <div class="k-row"><button class="k-btn" id="mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button><button class="k-btn" id="b-share" type="button">공유하기</button><button class="k-btn" id="b-close" type="button">닫기</button></div>
   </dialog>
+  <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">줄마다 1부터 6까지 한 번씩만 들어가요</b><span>빈칸을 누르고 아래 숫자를 고르세요. 맞히면 천이 물들어요.</span><button type="button">채워 보기</button></div>
+  <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">스도쿠 퍼즐 게임</p>

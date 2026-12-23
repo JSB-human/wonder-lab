@@ -12,7 +12,7 @@ h1 { font: 600 27px/1.25 Hahmlet, serif; letter-spacing: -.01em; }
 .k-row { justify-content: flex-end; }
 .sel { display: inline-flex; align-items: center; min-height: 44px; padding-left: 14px; border: 1px solid var(--k-line); background: var(--k-panel); font-size: 14px; } .sel span { color: var(--k-dim); }
 .sel select { min-height: 42px; padding: 0 10px; border: 0; background: transparent; font-weight: 700; } .sel option { background: #17100a; }
-.fine { display: grid; grid-template-columns: auto 260px; gap: 12px; align-items: center; font-size: 14px; } .fine input { height: 44px; width: 100%; accent-color: var(--k-accent); }
+.fine { display: grid; grid-template-columns: auto 260px; gap: 12px; align-items: center; font-size: 14px; } .fine input { height: 44px; width: 100%; accent-color: var(--k-accent); --k-range: var(--k-accent); }
 .path { position: fixed; left: 26px; bottom: 84px; width: 300px; background: rgba(12, 8, 5, .86); border-top: 1px solid var(--k-accent); pointer-events: none; }
 .path canvas { width: 100%; height: 150px; } .path p { padding: 2px 14px 13px; font-size: 14px; }
 @media (max-width: 720px) {
