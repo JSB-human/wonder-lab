@@ -72,7 +72,7 @@ async function main() {
 async function verify(site) {
   const files = readdirSync(site, { recursive: true, withFileTypes: true }).filter((d) => d.isFile())
     .map((d) => relative(site, join(d.parentPath, d.name)).split(sep).join('/'))
-    .filter((f) => f !== '404.html');
+    .filter((f) => f !== '404.html' && f !== '_headers');
   const bad = [];
   const queue = [...files];
   const check = async (f) => {

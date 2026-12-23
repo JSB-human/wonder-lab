@@ -22,12 +22,18 @@
   <meta name="twitter:title" content="토네이도 몰기 — 이상한 실험실">
   <meta name="twitter:description" content="밀밭 위의 토네이도를 끌고 다니며 조여 보세요. 가늘어질수록 빨라져 의자부터 트럭까지 차례로 떠올라요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/tornado-sim.png">
-  <!-- /wl:meta -->
+  <!-- /wl:meta -->
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+<!-- wl:preload (tools/preload.mjs가 생성) -->
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
+<link rel="modulepreload" href="../lib/kit.js">
+<!-- /wl:preload -->
 </head>
 <body class="k-stage">
 <canvas id="gl" class="k-fill" tabindex="0" aria-label="밀밭. 끌거나 화살표 키로 토네이도를 움직입니다."></canvas>

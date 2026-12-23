@@ -196,7 +196,7 @@ function render(dt, time) {
   ballM.forEach((m, i) => { const b = balls[i]; m.visible = !!b; if (b) { m.position.set(...b.p); m.rotation.x += b.v[2] * dt * 3; m.rotation.z -= b.v[0] * dt * 3; } }); ren.render(scene, cam);
   const fe = $('#force'); fe.hidden = !(grab && force > .4); if (!fe.hidden) { fe.innerHTML = `${force < 10 ? force.toFixed(1) : force.toFixed(0)} N <small>${force < 3 ? '느슨' : force < F.EA * F.limit * 1.6 ? '팽팽' : '곧 찢어짐'}</small>`; fe.style.transform = `translate(${clamp(ptr.x + 18, 8, view.w - 150)}px, ${clamp(ptr.y - 48, 8, view.h - 50)}px)`; }
 }
-view = fitCanvas(cv, { maxDpr: phone ? 1.75 : 1.75, onResize(w, hh, d) { view = { w, h: hh }; ren.setPixelRatio(d); ren.setSize(w, hh, false); free.t = $('.acts').getBoundingClientRect().bottom; free.b = $('.tools').getBoundingClientRect().top; } });
+view = fitCanvas(cv, { maxDpr: 1.75, adapt: true, onResize(w, hh, d) { view = { w, h: hh }; ren.setPixelRatio(d); ren.setSize(w, hh, false); free.t = $('.acts').getBoundingClientRect().bottom; free.b = $('.tools').getBoundingClientRect().top; } });
 
 /* ================= 손 ================= */
 const ptr = { x: 0, y: 0 }, v3 = new THREE.Vector3(), SX = new Float32Array(N * 3), ray = new THREE.Raycaster();

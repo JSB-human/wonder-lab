@@ -105,7 +105,7 @@ $('#b-list').onclick = () => { audio.ensure(); list($('#list').hidden); }; $('#b
 
 if (R3) {
   try { await Promise.race([document.fonts.load('700 58px "IBM Plex Sans KR"', '0123456789'), new Promise((r) => setTimeout(r, 1500))]); } catch { /* 기본 글꼴 */ }
-  build(); fitCanvas(cv, { onResize(w, h, dpr) { W = w; H = h; small = w < 760; R3.setPixelRatio(dpr); R3.setSize(w, h, false); cam.aspect = w / h; frame(); if (pre) drawLines(); } }); sv = fitCanvas(sc, { ctx: s2, onResize: () => setTimeout(paintSpin) });
+  build(); fitCanvas(cv, { adapt: true, onResize(w, h, dpr) { W = w; H = h; small = w < 760; R3.setPixelRatio(dpr); R3.setSize(w, h, false); cam.aspect = w / h; frame(); if (pre) drawLines(); } }); sv = fitCanvas(sc, { ctx: s2, onResize: () => setTimeout(paintSpin) });
   const first = TASKS.findIndex((_, i) => !mem.d.includes(i)); setup(first < 0 ? -1 : first); loop({ hz: 120, step, render, maxFrame: 0.05 });
   window.__lab = { TASKS, get bs() { return bs; }, get state() { return state; }, get aim() { return aim; }, set aim(v) { aim = v; predict(); }, set spin(v) { setSpin(...v); }, get power() { return power; }, get over() { return over; }, get mode() { return mode; }, get shots() { return shots; }, get hand() { return hand; }, get mem() { return mem; }, get pre() { return pre; }, setup, shoot, list, scr: (x, z) => { const q = new THREE.Vector3(x, R, z).project(cam); return { x: (q.x + 1) / 2 * W, y: (1 - q.y) / 2 * H }; }, sim: { ball, clone, strike, run } };
 }

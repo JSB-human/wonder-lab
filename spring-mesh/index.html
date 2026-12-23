@@ -28,6 +28,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@700&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+<!-- wl:preload (tools/preload.mjs가 생성) -->
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
+<link rel="modulepreload" href="../lib/kit.js">
+<!-- /wl:preload -->
 </head>
 <body class="k-stage">
 <canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="접시 위 푸딩. 끌면 늘어나고 톡 누르면 출렁입니다. 키보드는 화살표로 접시를 밀고 스페이스로 위에서 누릅니다."></canvas>

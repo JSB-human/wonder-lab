@@ -140,7 +140,8 @@
   ];
 
   /* ---------- formatting ---------- */
-  const nf = (n, d = 0) => n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const NF = {}; // 숫자 모양틀은 만드는 데 오래 걸려 자릿수마다 하나만 둔다
+  const nf = (n, d = 0) => (NF[d] ||= new Intl.NumberFormat('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d })).format(n);
 
   /** 큰 수: 1억 미만은 그대로, 그 이상은 억/조 단위 소수 4자리로 (계속 움직이도록) */
   function fmtNum(v, decimals = 0) {
@@ -317,10 +318,10 @@
     }
   }
 
-  /* reduced motion → 4번/초, 그 외 → 매 프레임 */
+  /* reduced motion → 4번/초, 그 외 → 20번/초 (숫자는 이보다 빨라도 읽히지 않고 배터리만 쓴다) */
   let lastPaint = 0;
   function frame(ts) {
-    if (!reduceMotion.matches || ts - lastPaint > 250) {
+    if (ts - lastPaint > (reduceMotion.matches ? 250 : 48)) {
       render();
       lastPaint = ts;
     }

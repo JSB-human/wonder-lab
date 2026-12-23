@@ -264,7 +264,7 @@ function makeStage() {
     cL.position.x = -(port ? 5.4 : 8.2); cR.position.x = -cL.position.x; key.position.x = 4;
     scene.fog.near = d + 6; scene.fog.far = d + 26;
   }
-  const view = fitCanvas(canvas, { maxDpr: 1.75, onResize: (w, h, dpr) => { vw = w; vh = h; R.setPixelRatio(dpr); R.setSize(w, h, false); comp.setPixelRatio(dpr); comp.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); frame(); } });
+  const view = fitCanvas(canvas, { maxDpr: 1.75, adapt: true, onResize: (w, h, dpr) => { vw = w; vh = h; R.setPixelRatio(dpr); R.setSize(w, h, false); comp.setPixelRatio(dpr); comp.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); frame(); } });
   void view;
 
   const carS = { z: 0, turn: 0, on: false };

@@ -1,0 +1,5 @@
+# 코드와 스타일은 열 때마다 바뀌었는지 확인한다(안 바뀌었으면 다시 받지 않는다). 배포 직후 새 화면에 옛 코드가 섞이지 않게.
+/*.js
+  Cache-Control: no-cache
+/*.css
+  Cache-Control: no-cache

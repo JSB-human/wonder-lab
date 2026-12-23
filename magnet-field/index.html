@@ -22,12 +22,18 @@
   <meta name="twitter:title" content="쇳가루 종이 — 이상한 실험실">
   <meta name="twitter:description" content="종이에 뿌린 쇳가루가 자석을 따라 늘어서고, 나침반 바늘을 목표 방향으로 맞춥니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/magnet-field.png">
-  <!-- /wl:meta -->
+  <!-- /wl:meta -->
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Dodum&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+<!-- wl:preload (tools/preload.mjs가 생성) -->
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
+<link rel="modulepreload" href="../lib/kit.js">
+<!-- /wl:preload -->
 </head>
 <body class="k-stage">
 <canvas id="paper" class="k-fill" aria-hidden="true"></canvas>

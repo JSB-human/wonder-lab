@@ -144,7 +144,7 @@ audio.bindMute($('#b-mute'));
 
 make();
 if (R3) {
-  build(); paintKind(); paintSeg(); fitCanvas(cv, { onResize(w1, h1, dpr) { W = w1; H = h1; small = w1 < 760; R3.setPixelRatio(dpr); R3.setSize(w1, h1, false); cam.aspect = w1 / h1; } });
+  build(); paintKind(); paintSeg(); fitCanvas(cv, { adapt: true, onResize(w1, h1, dpr) { W = w1; H = h1; small = w1 < 760; R3.setPixelRatio(dpr); R3.setSize(w1, h1, false); cam.aspect = w1 / h1; } });
   for (let i = 0; i < 90; i++) step(1 / HZ); const i = id(LAY - 1, 0, 0) * 3; poke({ x: x[i], y: x[i + 1], z: x[i + 2] + 2 }, { x: 0.8, y: 0.3, z: 0.2 }, 60);
   const lp = loop({ hz: HZ, step, render, maxFrame: 0.05 });
   window.__lab = { get x() { return x; }, id, LAY, KIND, shaker, plate, cher, lean, step, solved, get hold() { return hold; }, poke, setKind, lp, volume() { let s = 0, r = 0; for (let k = 0; k < tv.length; k++) { s += vol6(tets[k * 4] * 3, tets[k * 4 + 1] * 3, tets[k * 4 + 2] * 3, tets[k * 4 + 3] * 3, x); r += tv[k]; } return s / r; },

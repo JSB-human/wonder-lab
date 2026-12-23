@@ -109,7 +109,7 @@ const paintV = radio($('#views'), VIEWS.map((v) => v.name), () => vi, (i) => { v
 const paintSpan = radio($('#span'), SPANS.map((s) => `${s}초마다`), () => SPANS.indexOf(T), (i) => { setSpan(SPANS[i]); say(`${SPANS[i]}초 뒤에 다시 한 줄이 되도록 줄 길이를 바꿨어요.`); sayQ = 6; });
 audio.bindMute($('#b-mute'));
 if (R3) {
-  build(); fitCanvas(cv, { onResize(w, h, dpr) { W = w; H = h; small = w < 760; R3.setPixelRatio(dpr); R3.setSize(w, h, false); cam.aspect = w / h; } });
+  build(); fitCanvas(cv, { adapt: true, onResize(w, h, dpr) { W = w; H = h; small = w < 760; R3.setPixelRatio(dpr); R3.setSize(w, h, false); cam.aspect = w / h; } });
   if (small) { vi = -1; ty = yaw = 1.32; tp = pit = 0.4; } paintV(); paintSpan(); info(); t = T * 0.045; dist = 0; place(1); place(9); loop({ hz: 240, step, render });
   window.__lab = { get t() { return t; }, set t(v) { t = v; }, get T() { return T; }, get N0() { return N0; }, get len() { return len; }, get pull() { return pull; }, get amp() { return amp; }, get play() { return play; }, theta, period, game, near, lengths, pos: (n) => { P.copy(balls[n].position).project(cam); return { x: (P.x + 1) / 2 * W, y: (1 - P.y) / 2 * H }; }, grad, setPlay, info: () => R3.info.render };
 }

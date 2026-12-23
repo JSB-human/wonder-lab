@@ -636,3 +636,6 @@ body.is-preview .j-btn.is-active {
   }
 }
 h1.brand__name { margin: 0; line-height: inherit; }
+
+/* 내용이 채워지기 전에도 자리를 잡아 화면이 밀리지 않게 */
+#groups:empty { min-height: 150vh; }

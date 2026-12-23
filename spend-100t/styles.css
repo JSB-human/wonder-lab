@@ -1087,3 +1087,8 @@ button, input {
     background: var(--gold-soft);
   }
 }
+
+/* 내용이 채워지기 전에도 자리를 잡아 화면이 밀리지 않게 */
+#item-grid:empty { min-height: 150vh; }
+#scale-list:empty { min-height: 263px; }
+@media (max-width: 380px) { #scale-list:empty { min-height: 406px; } }
