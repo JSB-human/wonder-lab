@@ -241,7 +241,7 @@ const au = P.map(() => [1, 0, 0]);
 const labels = P.map((p, i) => { const b = document.createElement('button'); b.textContent = p.name; b.onclick = () => select(i); $('#labels').append(b); return b; });
 const halLabel = document.createElement('span'); halLabel.textContent = '핼리 혜성'; $('#labels').append(halLabel);
 
-const home = () => { const portrait = innerWidth < innerHeight; return new THREE.Vector3(0, portrait ? 190 : 92, portrait ? 235 : 168); };
+const home = () => { const portrait = innerWidth < innerHeight; return new THREE.Vector3(0, portrait ? 262 : 92, portrait ? 128 : 168); };
 camera.position.copy(home()).multiplyScalar(reduced() ? 1 : 1.9);
 function flyTo(offset, target, dur = 1.7) { fly = { t: 0, dur: reduced() ? 0.01 : dur, from: camera.position.clone().sub(controls.target), to: offset, a: controls.target.clone(), target }; controls.enabled = false; }
 

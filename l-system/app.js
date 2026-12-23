@@ -21,7 +21,7 @@ addEventListener('resize', resize);
 const toWorld = (x, y) => [(x - cam.x) / cam.s, (cam.y - y) / cam.s];
 
 /* ---------- 심기·한 해 ---------- */
-function plant(sp, seed, years) { S.sp = sp; S.seed = seed; tree = new Tree(sp, seed, S.par); tree.clock = S.clock; tree.nodes[0].t0 = S.clock; S.intro = years; S.next = S.clock + .5; S.season = .3; falling.length = fallen.length = 0; redoUI(); }
+function plant(sp, seed, years) { S.sp = sp; S.seed = seed; const grown = Math.max(0, years - 3); tree = grown ? Tree.replay(sp, seed, S.par, grown, []) : new Tree(sp, seed, S.par); tree.clock = S.clock; if (!grown) tree.nodes[0].t0 = S.clock; S.intro = years - grown; S.next = S.clock + .5; S.season = .3; falling.length = fallen.length = 0; redoUI(); }
 function newYear() { const b = tree.grow(S.clock); for (let i = 0; i < Math.min(4, b); i++) pluck(i * .11 + Math.random() * .05); return b; }
 const SCALE = [0, 2, 4, 7, 9]; let step = 0; // 가야금처럼 뜯는 소리
 function pluck(d = 0, g = .05) { if (!audio.ctx) return; step = clamp(step + Math.floor(Math.random() * 5) - 2, 0, 11); const f = 146.8 * 2 ** ((SCALE[step % 5] + 12 * Math.floor(step / 5)) / 12), at = audio.now + d; audio.tone({ freq: f * 1.015, slideTo: f, dur: 1.3, type: 'triangle', gain: g, attack: .002, at, send: .4 }); audio.tone({ freq: f * 2, dur: .5, gain: g * .3, attack: .002, at }); }

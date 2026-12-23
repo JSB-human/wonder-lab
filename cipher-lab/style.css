@@ -84,3 +84,8 @@ textarea, .out { width: 100%; font: 400 16px/1.6 var(--mono); padding: 10px 12px
 }
 /* 큰 모니터에서는 책상 위를 통째로 키운다 */
 @media (min-width: 1700px) and (min-height: 900px) { .top, .tabs, .desk { zoom: 1.28; } #wheel { width: min(100%, 560px, calc(78dvh - 250px)); } }
+/* 키가 보통이거나 작은 폰: 원판 양옆에 단추를 두어 사건과 원판이 한 화면에 들어오게 한다 */
+@media (max-width: 599px) and (max-height: 800px) {
+  .disc { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; } .disc .k-row { display: contents; } .disc .k-btn { grid-row: 1; padding: 6px 4px; font-size: 13px; line-height: 1.35; white-space: normal; word-break: keep-all; min-height: 64px; } #w-l { grid-column: 1; } #w-r { grid-column: 3; } #w-f { grid-column: 1 / -1; grid-row: 2; min-height: 40px; padding: 0 14px; }
+  #wheel { grid-column: 2; grid-row: 1; min-width: 0; width: clamp(196px, calc(100dvh - 498px), 228px); } .story { font-size: 14px; line-height: 1.5; } .folder { gap: 4px; padding: 10px 14px 8px; } .folder h2 { min-height: 44px; display: flex; align-items: center; padding-right: 100px; } .desk { gap: 10px; } .strip { padding: 3px 0; gap: 3px 12px; } .top { padding-top: 6px; }
+}

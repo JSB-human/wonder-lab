@@ -81,7 +81,7 @@ function finish(won) {
   setTimeout(() => { if (mode === 'end') card(t, s, acts, img); }, won ? 700 : 900);
 }
 function hud(all) {
-  $('#score').textContent = kind === 'sprint' && mode !== 'demo' ? mmss(time) : ko(G.score); $('#lines').textContent = kind === 'sprint' && mode !== 'demo' ? `${Math.min(GOAL, G.lines)}/${GOAL}` : G.lines; $('#level').textContent = G.level;
+  $('#score').textContent = kind === 'sprint' && mode !== 'demo' ? mmss(time) : ko(mode === 'demo' ? 0 : G.score); $('#lines').textContent = kind === 'sprint' && mode !== 'demo' ? `${Math.min(GOAL, G.lines)}/${GOAL}` : mode === 'demo' ? 0 : G.lines; $('#level').textContent = mode === 'demo' ? 1 : G.level;
   if (!all) return; $('#score').previousElementSibling.textContent = kind === 'sprint' && mode !== 'demo' ? '시간' : '점수';
   $('#l-best').textContent = kind === 'sprint' ? '가장 빠른 때' : '최고'; $('#best').textContent = kind === 'sprint' ? (saved.sprint ? mmss(saved.sprint) : '-') : ko(saved.score);
   $('#cloth-lbl').textContent = G.rows.length ? `지금까지 ${G.rows.length}줄` : '이은 줄이 여기 걸려요';

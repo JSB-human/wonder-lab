@@ -263,7 +263,10 @@ loop({
 });
 
 let port = null;
-function orient() { const p = innerWidth < 860 && innerHeight > innerWidth; if (p === port) return; port = p; [C, R] = p ? [25, 35] : [43, 29]; newMountain(); setMode(mode); }
+function orient() { // 칸 수를 지도 자리의 비율에 맞춘다. 미로 때문에 늘 홀수
+  const p = innerWidth < 860 && innerHeight > innerWidth, b = (document.querySelector('.panes .pane div')?.getBoundingClientRect()), a = b && b.width > 40 && b.height > 40 ? b.width / b.height : 0, r = p ? 33 : 27, want = clamp(Math.round(r * (a || (p ? .8 : 1.6)) / 2) * 2 + 1, p ? 21 : 33, 67);
+  if (p === port && (!a || Math.abs(want - C) < 9)) return; port = p; [C, R] = [want, r]; newMountain(); setMode(mode);
+}
 window.addEventListener('resize', orient); orient();
 document.fonts?.ready.then(() => baseCache.clear());
 window.__lab = { solve, get s() { return { mode, C, R, S, G, done, rank, runs: runs?.map((r) => ({ n: r.order.length, cost: r.cost, found: r.found })), mine: mine.length, walked: walked && { my: walked.my, best: walked.best.cost, pct: walked.pct }, rocks: cells.filter((v) => v === ROCK).length }; }, box() { const r = $('#bc').getBoundingClientRect(), b = bigMap.box(); return { x: r.left + b.ox, y: r.top + b.oy, u: b.u }; }, best: () => solve('dij').path };

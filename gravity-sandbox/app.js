@@ -57,9 +57,9 @@ const MAPS = {
   trojan() { const s = add(0, 0, 0, 0, 1), R0 = 1.7, j = circ(s, R0, 0, 1e-3), v = Math.sqrt(G / R0); s.v = -j.v * 1e-3; for (let i = 0; i < 420; i++) { const side = i % 2 ? 1 : -1, near = i < 300, t = near ? side * (Math.PI / 3 + (Math.random() - .5) * .75) : Math.random() * 6.283, r = R0 * (1 + (Math.random() - .5) * (near ? .035 : .6)), q = Math.sqrt(G / r); D.push({ x: Math.cos(t) * r, y: Math.sin(t) * r, u: -Math.sin(t) * q, v: Math.cos(t) * q, tint: near ? (side > 0 ? '#9c2f1c' : '#2f5a68') : '#7a6040', born: 0, src: 'ast' }); } return 2.1; },
   empty() { return 2.1; }
 };
-let span = 2;
-function openMap(n) { clear(); span = MAPS[n](); want.x = want.y = 0; fit(); cam.x = cam.y = 0; cam.s = want.s * .8; accel(B); paintTask(); }
-const fit = () => { want.s = Math.min((view.w - (phone ? 40 : 160)) / 2, (view.h - (view.w >= 600 && view.w <= 1000 && view.h <= 500 ? 150 : phone ? 330 : 190)) / 2) / span; };
+let span = 2, quiet = false;
+function openMap(n) { clear(); span = MAPS[n](); want.x = want.y = 0; fit(); cam.x = cam.y = 0; cam.s = want.s * .8; accel(B); if (n !== 'empty') { quiet = true; for (let i = 0; i < 90; i++) advance(.01); quiet = false; years = 0; for (const b of B) b.born = -1; } paintTask(); }
+const fit = () => { want.s = Math.min((view.w - (phone ? 40 : 160)) / 2, (view.h - (view.w >= 600 && view.w <= 1000 && view.h <= 500 ? 150 : phone ? 330 : 140)) / 2) / span; };
 
 /* ================= 과제 ================= */
 const st = window.WonderLab?.load?.()['gravity-sandbox'] || {}, won = new Set(st.voyages || []);
@@ -134,7 +134,7 @@ function trail(b) {
   for (let p = 0; p < P; p++) { const a = Math.floor(n * p / P), z = Math.min(n - 1, Math.floor(n * (p + 1) / P)); ctx.globalAlpha = .14 + .6 * (p + 1) / P; ctx.lineWidth = .8 + 1.5 * (p + 1) / P; ctx.beginPath(); ctx.moveTo(sx(T[a * 2]), sy(T[a * 2 + 1])); for (let i = a + 1; i <= z; i++) ctx.lineTo(sx(T[i * 2]), sy(T[i * 2 + 1])); ctx.stroke(); } ctx.globalAlpha = 1;
 }
 function body(b, time) {
-  const x = sx(b.x), y = sy(b.y), r = Math.max(b.r * cam.s, isStar(b) ? 9 : b.k.id === 'gas' ? 13 : phone ? 8 : 6 + b.r * 110); if (!b.sp) b.sp = sprite(b.k, b.tint, b.seed); const S = r * (isStar(b) && b.k.id !== 'hole' ? 3.3 : 2.35), age = clamp((years - b.born) * 12 + .3); ctx.save(); ctx.translate(x, y); if (b.stretch > .02) { const h = host(b.x, b.y, b); if (h) { const a = Math.atan2(-(h.y - b.y), h.x - b.x); ctx.rotate(a); ctx.scale(1 + b.stretch * .9, 1 - b.stretch * .35); ctx.rotate(-a); } } if (isStar(b) && !reduced()) ctx.rotate(Math.sin(time * .5 + b.seed) * .07 + (b.k.id === 'hole' ? -time * .7 : 0)); ctx.scale(age, age); ctx.drawImage(b.sp, -S / 2, -S / 2, S, S); ctx.restore();
+  const x = sx(b.x), y = sy(b.y), r = Math.max(b.r * cam.s, isStar(b) ? (phone ? 15 : 22) : b.k.id === 'gas' ? (phone ? 17 : 24) : phone ? 13 : 13 + b.r * 110); if (!b.sp) b.sp = sprite(b.k, b.tint, b.seed); const S = r * (isStar(b) && b.k.id !== 'hole' ? 3.3 : 2.35), age = clamp((years - b.born) * 12 + .3); ctx.save(); ctx.translate(x, y); if (b.stretch > .02) { const h = host(b.x, b.y, b); if (h) { const a = Math.atan2(-(h.y - b.y), h.x - b.x); ctx.rotate(a); ctx.scale(1 + b.stretch * .9, 1 - b.stretch * .35); ctx.rotate(-a); } } if (isStar(b) && !reduced()) ctx.rotate(Math.sin(time * .5 + b.seed) * .07 + (b.k.id === 'hole' ? -time * .7 : 0)); ctx.scale(age, age); ctx.drawImage(b.sp, -S / 2, -S / 2, S, S); ctx.restore();
   ctx.font = `400 ${phone ? 18 : 21}px "Nanum Pen Script", cursive`; ctx.textAlign = 'left'; ctx.fillStyle = INK; const L = isStar(b) ? r * 1.5 : r * .95; ctx.fillText(b.name, x + L + 3, y + L * .6 + 6);
   if (sel === b) { ctx.strokeStyle = '#9c2f1c'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(x, y, S * .5 + 7, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
 }
@@ -193,12 +193,12 @@ audio.bindMute($('#b-mute')); const short = () => { $('#b-mute').textContent = a
 const bell = (f, g = .06, at = 0, pan = 0) => { const t = audio.now + at; audio.tone({ freq: f, dur: 1.5, gain: g, send: .6, pan, at: t }); audio.tone({ freq: f * 2.76, dur: .4, gain: g * .25, send: .5, pan, at: t }); };
 const SCALE = [0, 2, 4, 7, 9];
 function chime(b) { // 한 바퀴를 돌 때마다 종이 울린다. 주기가 짧을수록 높은 음
-  const h = host(b.x, b.y, b); if (!h) return; const a = Math.atan2(b.y - h.y, b.x - h.x); if (b.hostId === h.id && b.lastA !== null && Math.abs(a - b.lastA) < 1 && b.lastA < 0 !== a < 0 && b.x > h.x) { const o = orbit(b, h); if (o && o.E < 0) { const n = clamp(Math.round(7 - 4 * Math.log2(o.T)), -4, 16); bell(262 * 2 ** (Math.floor(n / 5) + SCALE[((n % 5) + 5) % 5] / 12), .04, 0, clamp(b.x / 3, -1, 1)); } } b.lastA = a; b.hostId = h.id;
+  if (quiet) return; const h = host(b.x, b.y, b); if (!h) return; const a = Math.atan2(b.y - h.y, b.x - h.x); if (b.hostId === h.id && b.lastA !== null && Math.abs(a - b.lastA) < 1 && b.lastA < 0 !== a < 0 && b.x > h.x) { const o = orbit(b, h); if (o && o.E < 0) { const n = clamp(Math.round(7 - 4 * Math.log2(o.T)), -4, 16); bell(262 * 2 ** (Math.floor(n / 5) + SCALE[((n % 5) + 5) % 5] / 12), .04, 0, clamp(b.x / 3, -1, 1)); } } b.lastA = a; b.hostId = h.id;
 }
 
 /* ================= 반복 ================= */
 let tagT = 0;
-function advance(T) { kdk(B, T, .016, 900, (h) => { if (D.length) dustStep(h); return false; }); years += T; contact(); for (const b of B) { const n = b.trail.length; if (!n || Math.hypot(b.x - b.trail[n - 2], b.y - b.trail[n - 1]) * cam.s > 3) { b.trail.push(b.x, b.y); if (n > 560) b.trail.splice(0, 2); } b.stretch *= .9; chime(b); } if (D.length) D = D.filter((p) => !p.dead && p.x * p.x + p.y * p.y < 400 && (p.src !== 'burst' || years - p.born < 1.2)); const far = 30; for (let i = B.length - 1; i >= 0; i--) if (Math.hypot(B[i].x, B[i].y) > far) { if (sel === B[i]) pickBody(null); B.splice(i, 1); } tickTask(T); }
+function advance(T) { kdk(B, T, .016, 900, (h) => { if (D.length) dustStep(h); return false; }); years += T; contact(); for (const b of B) { const n = b.trail.length; if (!n || Math.hypot(b.x - b.trail[n - 2], b.y - b.trail[n - 1]) * cam.s > 3) { b.trail.push(b.x, b.y); if (n > 1100) b.trail.splice(0, 2); } b.stretch *= .9; chime(b); } if (D.length) D = D.filter((p) => !p.dead && p.x * p.x + p.y * p.y < 400 && (p.src !== 'burst' || years - p.born < 1.2)); const far = 30; for (let i = B.length - 1; i >= 0; i--) if (Math.hypot(B[i].x, B[i].y) > far) { if (sel === B[i]) pickBody(null); B.splice(i, 1); } tickTask(T); }
 loop({ hz: 60, maxFrame: .05, step(dt) { if (paused || $('#tasks').open) return; const slow = aim ? .22 : 1; advance(dt * YPS * (fast ? 3 : 1) * slow); }, render(_, dt, time) { if (aim) predict(); render(time, dt); if ((tagT += dt) > .1) { tagT = 0; paintTag(); $('#year').textContent = `${years.toFixed(1)}년째`; if (!task) paintTask(); } } });
 paintKinds(); openMap('solar');
 window.__lab = { get scale() { return cam.s; }, get origin() { return [sx(0), sy(0)]; }, add, advance, startTask, TASKS, openMap, energy, orbit, get B() { return B; }, get state() { return { n: B.length, dust: D.length, years, taskT, taskDone, won: [...won], stats: { ...stats }, screen: B.map((b) => [sx(b.x), sy(b.y)]) }; } };
