@@ -118,7 +118,8 @@ function artwork(t, w, h, pulse, kind) {
   x.globalCompositeOperation = 'source-over';
 }
 function burst(lane, kind) { if (reduced()) return; const L = geom(), n = kind === 'p' ? 12 : 6; for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI - Math.PI, s = 160 + Math.random() * 340; parts.push({ x: L.x + (lane + 0.5) * L.lw, y: L.hit, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 3 + Math.random() * 7, life: 0, c: i % 2 }); } }
-const geom = () => { const w = Math.min(view.w, 460), narrow = view.w <= 760; return { x: (view.w - w) / 2, w, lw: w / 4, hit: view.h - (narrow ? 150 : 120), narrow }; };
+const land = () => view.w >= 600 && view.w <= 1000 && view.h <= 500;
+const geom = () => { const w = Math.min(view.w, 460), narrow = view.w <= 760 || land(); return { x: (view.w - w) / 2, w, lw: w / 4, hit: view.h - (land() ? 92 : narrow ? 150 : 120), narrow }; };
 const lookahead = () => [1.5, 1.2, 0.95][diff];
 
 function draw(dt, time) {
@@ -135,7 +136,7 @@ function draw(dt, time) {
     x.fillStyle = INK; for (let i = 0; i <= 4; i++) x.fillRect(L.x + i * L.lw - 1, 0, i % 4 ? 1.5 : 3, h);
     // 판정선
     x.fillRect(L.x, L.hit - 2, L.w, 4);
-    for (let i = 0; i < 4; i++) { const c = i === 0 || i === 3 ? A : B; x.fillStyle = down[i] ? c : PAPER; x.strokeStyle = INK; x.lineWidth = 2.5; const py = L.hit + 18 + flash[i] * 3, ph = L.narrow ? 100 : 74; x.fillRect(L.x + i * L.lw + 7, py, L.lw - 14, ph); x.strokeRect(L.x + i * L.lw + 7, py, L.lw - 14, ph); if (!L.narrow) { x.fillStyle = down[i] && c === A ? '#fff' : INK; x.font = '30px "Black Han Sans"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('DFJK'[i], L.x + (i + 0.5) * L.lw, py + ph / 2 + 2); } }
+    for (let i = 0; i < 4; i++) { const c = i === 0 || i === 3 ? A : B; x.fillStyle = down[i] ? c : PAPER; x.strokeStyle = INK; x.lineWidth = 2.5; const py = L.hit + 18 + flash[i] * 3, ph = land() ? 66 : L.narrow ? 100 : 74; x.fillRect(L.x + i * L.lw + 7, py, L.lw - 14, ph); x.strokeRect(L.x + i * L.lw + 7, py, L.lw - 14, ph); if (!L.narrow) { x.fillStyle = down[i] && c === A ? '#fff' : INK; x.font = '30px "Black Han Sans"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('DFJK'[i], L.x + (i + 0.5) * L.lw, py + ph / 2 + 2); } }
     for (let i = G.notes.length - 1; i >= 0; i--) {
       const n = G.notes[i]; if (n.st === 1 || n.t > t + vis * 1.1 || n.t + n.hold < t - 0.35) continue; const c = n.lane === 0 || n.lane === 3 ? A : B, o = c === A ? B : A, nx = L.x + n.lane * L.lw + 6, nw = L.lw - 12, y = n.st === 2 ? L.hit : Y(n.t); x.globalAlpha = n.st === 3 ? 0.25 : 1;
       if (n.hold) { const top = Y(n.t + n.hold); x.fillStyle = PAPER; x.fillRect(nx + 8, top, nw - 16, y - top); x.fillStyle = n.st === 2 ? c : tone(c, 3, 8); x.fillRect(nx + 8, top, nw - 16, y - top); x.strokeStyle = c; x.lineWidth = 3; x.strokeRect(nx + 8, top, nw - 16, y - top); }
@@ -146,7 +147,8 @@ function draw(dt, time) {
     if (judge) { judge.t += dt; if (judge.t < 0.5) { const k = Math.min(1, judge.t / 0.07), txt = { p: '딱!', g: '좋아요', o: '아슬', m: '놓침' }[judge.kind]; x.save(); x.translate(L.x + L.w / 2, L.hit - 92); const s = lerp(1.35, 1, k); x.scale(s, s); x.globalAlpha = clamp((0.5 - judge.t) / 0.15); x.font = '44px "Black Han Sans"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 8; x.strokeStyle = PAPER; x.lineJoin = 'round'; x.strokeText(txt, 0, 0); x.fillStyle = judge.kind === 'p' ? B : judge.kind === 'm' ? '#6b6670' : A; x.fillText(txt, 0, 0); x.restore(); } }
     if (t < G.from) { const n = Math.ceil((G.from - t) / 0.55); if (n <= 3) { x.font = '120px "Black Han Sans"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = INK; x.fillText(n, w / 2, h * 0.4); } }
     x.fillStyle = INK; x.fillRect(L.x, 0, L.w * clamp(t / G.x.length), 5);
-  } else if (w <= 760) { x.globalAlpha = 0.9; x.fillStyle = PAPER; x.fillRect(0, h * 0.4, w, h); x.globalAlpha = 1; if (state === 'result') { x.globalAlpha = 0.8; x.fillRect(0, 0, w, h * 0.4); x.globalAlpha = 1; } }
+  } else if (land()) { x.globalAlpha = 0.86; x.fillStyle = PAPER; x.fillRect(0, 0, w, h); x.globalAlpha = 1; }
+  else if (w <= 760) { x.globalAlpha = 0.9; x.fillStyle = PAPER; x.fillRect(0, h * 0.4, w, h); x.globalAlpha = 1; if (state === 'result') { x.globalAlpha = 0.8; x.fillRect(0, 0, w, h * 0.4); x.globalAlpha = 1; } }
   x.restore(); x.globalAlpha = 1; x.drawImage(paper, 0, 0, w, h);
 }
 loop({ render(_, dt, time) { if (state === 'play') update(); draw(dt, time); } });

@@ -107,8 +107,8 @@ function wood(w, h, seed, base, dark) {
   x.putImageData(im, 0, 0); return c;
 }
 function layout() {
-  const small = W < 760, short = H < 720, bot = small ? (short ? 172 : 180) : 76, bw = Math.min(W - (small ? 10 : 340), small ? 440 : 760, (H - bot) * 1.05), pitch = bw * (small ? 0.935 : 0.88) / N, cx = W / 2;
-  const by = small ? Math.round(H * (short ? 0.25 : 0.31)) : Math.round(H * 0.31), bh = H - bot - by - 10;
+  const land = (W >= 600 && W <= 1000 && H <= 500), small = W < 760 && !land, short = H < 720, bot = small ? (short ? 172 : 180) : 76, bw = Math.min(W - (small ? 10 : 340), small ? 440 : 760, (H - bot) * (land ? 1.5 : 1.05)), pitch = bw * (small ? 0.935 : 0.88) / N, cx = W / 2;
+  const by = small || land ? Math.round(H * (short ? 0.25 : 0.31)) : Math.round(H * 0.31), bh = H - bot - by - 10;
   L = { small, bw, pitch, cx, by, bh, bridge: by + bh * 0.245, slit: by + 4, top: small ? 70 : 0, hole: { x: cx, y: by + bh * 0.112, r: Math.min(bw * 0.05, bh * 0.062) } };
   L.x = (n) => cx + (slotOf(n) - 8) * pitch; L.tip = (n) => { const u = Math.abs(slotOf(n) - 8) / 8; return by + bh * lerp(0.93, 0.62, u ** 0.92); };
   L.ppb = (L.slit - L.top) / (small ? 4 : 4.4); L.crank = { x: cx + bw / 2 + (small ? -34 : 76), y: small ? L.top + 44 + 34 : by + bh * 0.16, r: small ? 40 : 62 };
@@ -146,7 +146,7 @@ function tine(n) {
   const v = g.createLinearGradient(0, y0, 0, yy); v.addColorStop(0, 'rgba(30,24,16,.45)'); v.addColorStop(0.16, 'rgba(255,255,255,.12)'); v.addColorStop(0.3, 'rgba(40,34,26,.08)'); v.addColorStop(0.93, 'rgba(255,255,255,.0)'); v.addColorStop(1, 'rgba(255,255,255,.55)'); g.fillStyle = v; path(); g.fill();
   if (mode === 'follow' && !done && groups[idx]?.left.has(n)) { g.fillStyle = `rgba(255,150,40,${0.42 + 0.18 * Math.sin(T * 6)})`; path(); g.fill(); }
   if (p > 0.05) { g.fillStyle = `rgba(30,14,4,${p * 0.22})`; path(); g.fill(); }
-  g.textAlign = 'center'; g.fillStyle = '#2b2620'; const fs = L.small ? 13 : 16; g.font = `${fs}px "Gowun Dodum", sans-serif`; g.fillText(nm(n), x, y1 - w * 0.5 - 2); const oc = Math.floor(n / 7); for (let i = 0; i < oc; i++) { g.beginPath(); g.arc(x + (i - (oc - 1) / 2) * 5, y1 - w * 0.5 - fs - 4, 1.6, 0, 7); g.fill(); }
+  g.textAlign = 'center'; g.fillStyle = '#2b2620'; const fs = L.pitch < 27 ? 13 : 16; g.font = `${fs}px "Gowun Dodum", sans-serif`; g.fillText(nm(n), x, y1 - w * 0.5 - 2); const oc = Math.floor(n / 7); for (let i = 0; i < oc; i++) { g.beginPath(); g.arc(x + (i - (oc - 1) / 2) * 5, y1 - w * 0.5 - fs - 4, 1.6, 0, 7); g.fill(); }
   if (!L.small) { g.fillStyle = 'rgba(255,232,196,.85)'; g.font = '12px "Gowun Dodum", sans-serif'; g.fillText(KEYS[n].toUpperCase(), x, y1 + 20); }
 }
 function strip() { // 종이 악보

@@ -18,3 +18,8 @@ h1 { font: 400 29px/1.15 "Song Myung", serif; color: #8a1f1a; } #say { margin-to
 }
 /* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
 @media (min-width: 761px) and (max-width: 920px) { .foot { bottom: var(--k-dock); } }
+
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .top { left: 12px; right: auto; top: 10px; width: 176px; min-height: 0; padding: 10px 12px 11px; } h1 { font-size: 20px; line-height: 1.2; } #say { font-size: 13px; line-height: 1.45; margin-top: 4px; } .mute { right: 12px; top: 10px; padding: 0 12px; font-size: 13px; } .foot { left: auto; right: 12px; bottom: 8px; display: flex; gap: 6px; } .seg button { flex: none; min-height: 44px; padding: 0 11px; font-size: 13px; } .foot .k-btn { min-height: 46px; padding: 0 9px; font-size: 13px; } .card { right: 12px; top: 62px; width: 122px; padding: 6px; } #pose { height: 126px; } #pinfo { font-size: 13px; margin-top: 2px; }
+}

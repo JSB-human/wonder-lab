@@ -75,8 +75,9 @@ function press(text, color, px, seed) {
 function build() { sprites = {}; INK.forEach(([w], i) => INK.forEach(([, c], j) => { sprites[`${i}${j}`] = press(w, c, L.px, i * 4 + j + 1); })); drawBench(); }
 
 function layout() {
-  const mob = W <= 860;
-  if (mob) {
+  const mob = W <= 860 || (W >= 600 && W <= 1000 && H <= 500);
+  if (W >= 600 && W <= 1000 && H <= 500) { const x = 218, w = W - x - 14, sh = H - 8 - 64 - 84; L = { mob, x, w, sx: x, sy: 8, sw: w, sh, rx: x, rw: w, ry: 8 + sh + 42, rh: 76 }; }
+  else if (mob) {
     const top = 146, tins = (H <= 720 ? 60 : 74) * 2 + 10, bot = H - 68 - 34 - tins - 12, rule = H < 700 ? 92 : 124, sh = Math.max(150, bot - top - rule);
     L = { mob, x: 14, w: W - 28, sx: 14, sy: top, sw: W - 28, sh, rx: 14, rw: W - 28, ry: top + sh + rule * .5 + 2, rh: rule };
   } else { const x = 364, w = Math.min(W - x - 48, 980), ox = x + (W - x - 48 - w) / 2, tinsTop = H - 126, rule = 168, sh = tinsTop - rule - 34 - 18; L = { mob, x: ox, w, sx: ox, sy: 34, sw: w, sh, rx: ox, rw: w, ry: 34 + sh + rule * .52 + 4, rh: rule }; }

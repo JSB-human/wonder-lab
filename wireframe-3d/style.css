@@ -16,3 +16,7 @@ body.play .tag { display: none; }
   .bar { left: 8px; right: 8px; bottom: calc(var(--k-dock) - 2px); display: flex; flex-direction: column; align-items: stretch; gap: 6px; } .acts .k-btn { flex: 1; } #list { justify-content: flex-start; } .turn { justify-self: auto; } .turn span { white-space: nowrap; } .turn input { flex: 1; width: 100%; min-width: 0; } .meter { bottom: calc(var(--k-dock) + 104px); height: 36px; font-size: 13px; } .meter i { width: 110px; }
 }
 @media (max-width: 350px) { .tag { display: block; } .tag dl { justify-content: flex-start; flex-wrap: wrap; gap: 0 9px; } }
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .top { right: calc(46vw + 18px); } .tag { left: auto; right: 8px; width: 46vw; top: 8px; padding: 7px 11px; } .bar { left: auto; right: 8px; bottom: 8px; width: 46vw; } .meter { left: 27vw; bottom: 64px; padding: 0 9px; gap: 8px; } .meter i { width: 80px; } .turn { font-size: 13px; padding: 0 10px; } .tag dl { gap: 7px; } .tag dt { font-size: 12.5px; }
+}

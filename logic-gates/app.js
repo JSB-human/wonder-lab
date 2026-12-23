@@ -14,7 +14,7 @@ const size = (n) => { const k = mob ? 1 : 0; return n.type === 'sw' ? [[92, 76],
 const pos = (n) => [B.x + n.u * B.w, B.y + n.v * B.h];
 function ports(n) { const [x, y] = pos(n), [w, h] = size(n), out = [], q = n.type === 'sw' ? 0 : n.type === 'lamp' ? 1 : GATE[n.type].n; for (let i = 0; i < q; i++) { const o = i - (q - 1) / 2; out.push(mob ? { n, k: 'in', i, x: x + o * w * .52, y: y - h / 2 - 3 } : { n, k: 'in', i, x: x - w / 2 - 4, y: y + o * h * .5 }); } if (n.type !== 'lamp') out.push(mob ? { n, k: 'out', x, y: y + h / 2 + 3 } : { n, k: 'out', x: x + w / 2 + 4, y }); return out; }
 const allPorts = () => S.nodes.flatMap(ports);
-function layout() { mob = W <= 900; const short = H <= 700; if (mob) { const rows = L().in + (L().free ? 0 : L().out.length), top = (short ? 8 + 44 + 6 + 38 + 6 : 8 + 44 + 6 + 44 + 6 + 42 + 6) + rows * (short ? 19 : 22) + 8, bot = H - 68 - (short ? 56 : 64) - 14; B = { x: 10, y: top, w: W - 20, h: Math.max(180, bot - top) }; } else B = { x: 366, y: 34, w: W - 396, h: H - 34 - 130 }; paintBg(); $('#done').style.top = `${B.y + B.h / 2}px`; }
+function layout() { mob = W <= 900; const short = H <= 700; if (mob) { const rows = L().in + (L().free ? 0 : L().out.length), top = (short ? 8 + 44 + 6 + 38 + 6 : 8 + 44 + 6 + 44 + 6 + 42 + 6) + rows * (short ? 19 : 22) + 8, bot = H - 68 - (short ? 56 : 64) - 14; B = { x: 10, y: top, w: W - 20, h: Math.max(180, bot - top) }; } else B = { x: 366, y: 34, w: W - 396, h: H - 34 - 130 }; if (W >= 600 && W <= 1000 && H <= 500) B = { x: 270, y: 8, w: W - 280, h: H - 84 }; paintBg(); $('#done').style.top = `${B.y + B.h / 2}px`; }
 fitCanvas(cv, { ctx: g, onResize(w, h, d) { W = w; H = h; D = d; layout(); } });
 
 /* ---------- 과제 ---------- */

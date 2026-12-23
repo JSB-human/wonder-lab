@@ -120,7 +120,7 @@ const text = () => page.lines.map((l) => l.map((c) => c.ch).join('').replace(/[ 
 const cv = $('#stage'), g = cv.getContext('2d'); let W = 1, H = 1, L = null, back = null, ink = null, ix = null, row = 0, colF = 0, done = false, hold = 0, holding = false, keysHit = new Map(), bump = 0, sway = 0, shown = 0;
 const P = { pad: 0 };
 function layout() {
-  const small = W < 821, desk = $('#desk').getBoundingClientRect(), x0 = small ? 0 : W < 1081 ? 170 : 210, x1 = small ? W : W - 372, plat = small ? desk.top - 26 : H - Math.min(238, H * 0.3), top = small ? 46 : 26;
+  const land = (W >= 600 && W <= 1000 && H <= 500), small = W < 821 || land, desk = $('#desk').getBoundingClientRect(), x0 = small ? 0 : W < 1081 ? 170 : 210, x1 = land ? W - 312 : small ? W : W - 372, plat = land ? H - 72 : small ? desk.top - 26 : H - Math.min(238, H * 0.3), top = land ? 42 : small ? 46 : 26;
   L = { small, x0, x1, cx: (x0 + x1) / 2, plat, top, availW: (x1 - x0) * (small ? 0.94 : 0.86), availH: plat - top - (small ? 8 : 18) }; paintBack(); place();
 }
 function place() {

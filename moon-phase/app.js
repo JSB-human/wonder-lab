@@ -145,7 +145,7 @@ function boat(t) {
   c2.restore();
 }
 function drawBand() {
-  b2.clearRect(0, 0, BW, BH); const g = gap(), f = (S.ms - nine(S.ms)) / DAY, n = Math.ceil(BW / g / 2) + 1, y = W < 860 ? 24 : 36, R = W < 860 ? 12 : 14;
+  b2.clearRect(0, 0, BW, BH); const g = gap(), f = (S.ms - nine(S.ms)) / DAY, n = Math.ceil(BW / g / 2) + 1, y = BH < 100 ? 24 : 36, R = BH < 100 ? 12 : 14;
   b2.textAlign = 'center';
   for (let i = -n; i <= n; i++) {
     const ms = nine(S.ms) + i * DAY, x = BW / 2 + (i - f) * g, q = Math.abs(x - BW / 2), a = clamp(1.1 - q / (BW * .56)), I = info(ms), k = kst(ms), r = R * (1 + .42 * clamp(1 - q / g)), c = 1 - 2 * I.lit;
@@ -161,7 +161,8 @@ function drawBand() {
 /* ---------- 매 프레임 ---------- */
 function layout() {
   const ap = 384400 / cur.dist; // 가까울수록 크게 (실제 비율)
-  if (W < 860) { const short = H < 700; geo.hor = Math.round(H * (short ? .60 : .615)); geo.r = Math.min(W * .36, H * .19) * ap; geo.x = W / 2; geo.y = short ? H * .20 : 20 + W * .37 + 10; geo.kz = (H - 232 - geo.hor) / 9.2; }
+  if (W >= 600 && W <= 1000 && H <= 500) { geo.hor = Math.round(H * .52); geo.r = Math.min(H * .2, 90) * ap; geo.x = W * .68; geo.y = H * .25; geo.kz = Math.max(2, (H - 130 - geo.hor) / 9.2); }
+  else if (W < 860) { const short = H < 700; geo.hor = Math.round(H * (short ? .60 : .615)); geo.r = Math.min(W * .36, H * .19) * ap; geo.x = W / 2; geo.y = short ? H * .20 : 20 + W * .37 + 10; geo.kz = (H - 232 - geo.hor) / 9.2; }
   else { geo.hor = Math.round(H * .625); geo.r = Math.min(H * .262, W * .22) * ap; geo.x = W * .62; geo.y = H * .318; geo.kz = (H - 172 - geo.hor) / 9.4; }
 }
 function render(_, dt, t) {
@@ -196,7 +197,7 @@ function flat() {
 /* ---------- 저장 ---------- */
 $('#b-save').onclick = async () => {
   render(1, 0, performance.now() / 1000);
-  const o = document.createElement('canvas'), cut = Math.round((W < 860 ? H - 225 : H - 130) * dpr); o.width = cv.width; o.height = cut; const g = o.getContext('2d');
+  const o = document.createElement('canvas'), cut = Math.round(((W >= 600 && W <= 1000 && H <= 500) ? H - 130 : W < 860 ? H - 225 : H - 130) * dpr); o.width = cv.width; o.height = cut; const g = o.getContext('2d');
   if (scene) g.drawImage(cv, 0, 0); g.drawImage(over, 0, 0); g.scale(dpr, dpr); g.fillStyle = '#f1ead8'; const x = W < 860 ? 20 : 40;
   let y = W < 860 ? cut / dpr - 74 : H * .30; if (W < 860) { const gr = g.createLinearGradient(0, y - 50, 0, cut / dpr); gr.addColorStop(0, 'rgba(8,14,20,0)'); gr.addColorStop(1, 'rgba(8,14,20,.75)'); g.fillStyle = gr; g.fillRect(0, y - 50, W, 200); g.fillStyle = '#f1ead8'; }
   g.font = '400 16px "Hahmlet",serif'; g.fillText($('#date-t').textContent.replace(' 오늘', ''), x, y); g.font = `600 ${W < 860 ? 32 : 46}px "Hahmlet",serif`; g.fillText($('#name').textContent, x, y + (W < 860 ? 40 : 56));

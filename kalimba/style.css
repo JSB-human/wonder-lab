@@ -29,3 +29,8 @@ h1 { font: 700 27px/1.1 "Gaegu", sans-serif; }
 /* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
 @media (min-width: 761px) and (max-width: 1110px) { .foot { left: auto; right: 16px; transform: none; } }
 @media (min-width: 761px) and (max-width: 850px) { .foot { bottom: var(--k-dock); } }
+
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .top { inset: 8px 12px auto 14px; } h1 { font-size: 22px; } #say { font-size: 13px; line-height: 1.35; max-width: 13em; margin: 0; } .top .k-btn { padding: 0 11px; font-size: 13px; } .foot { left: 194px; right: 12px; bottom: 8px; transform: none; flex-direction: row; justify-content: flex-end; align-items: center; gap: 8px; } .seg button { flex: none; min-height: 44px; padding: 0 10px; font-size: 14px; } .seg { padding: 2px; } .acts { gap: 5px; } .acts .k-btn { min-height: 44px; padding: 0 9px; font-size: 13px; } .sheet { left: auto; right: 12px; top: 8px; bottom: auto; width: min(370px, 60vw); max-height: calc(100dvh - 16px); }
+}

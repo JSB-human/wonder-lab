@@ -19,3 +19,8 @@ h1 { font: 400 30px/1.1 "Black Han Sans", sans-serif; } #say { font-size: 16px; 
   .list { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: calc(100dvh - 40px); padding: 14px; }
 }
 @media (max-width: 360px) { h1 { font-size: 0; width: 0; } .btns { grid-column: 1 / -1; justify-self: stretch; } .btns .k-btn { flex: 1; } }
+
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .top { inset: 8px 12px auto 14px; display: flex; gap: 12px; } .ttl { display: block; min-width: 0; } h1 { font-size: 21px; line-height: 1.15; } #say { font-size: 13px; line-height: 1.35; margin: 1px 0 0; min-height: 0; } .btns { flex: none; gap: 5px; } .btns .k-btn { padding: 0 10px; font-size: 13px; } .hit { left: 194px; right: 12px; bottom: 6px; width: auto; gap: 8px; } #spin { width: 54px; height: 54px; } .pw { height: 48px; } .pw span { font-size: 14px; } .list { left: auto; right: 12px; top: 8px; bottom: auto; width: min(400px, 62vw); max-height: calc(100dvh - 16px); padding: 14px; }
+}

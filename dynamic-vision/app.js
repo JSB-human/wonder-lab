@@ -53,9 +53,11 @@ const cv = $('#cv'), cx = cv.getContext('2d'), off = (w, h) => { const c = docum
 fitCanvas(cv, { ctx: cx, onResize(w, h, d) { W = w; H = h; D = d; layout(); } });
 function layout() {
   const mob = W <= 900, panel = mob ? 68 + (H <= 700 ? 190 : 206) : 134, h = mob ? clamp(H * .165, 92, 150) : clamp(H * .25, 130, 230), rail = mob ? H - panel - (H <= 700 ? 40 : 96) : H - panel - 96;
+  if (W >= 600 && W <= 1000 && H <= 500) return layLand();
   G = { mob, h, L: h * 2.5, rail, edge: rail + (mob ? 24 : 34), hor: rail - h * (mob ? 1.35 : 1.18), panel }; cars = { head: carSprite('head'), car: carSprite('car'), tail: carSprite('tail') }; paintBg(); cat = { x: mob ? W - 58 : W - 170, y: G.edge + (mob ? 34 : 52), a: cat.a };
 }
 
+function layLand() { const h = clamp(H * .3, 84, 130), rail = H - 146; G = { mob: true, h, L: h * 2.5, rail, edge: rail + 22, hor: rail - h * 1.3, panel: 108 }; cars = { head: carSprite('head'), car: carSprite('car'), tail: carSprite('tail') }; paintBg(); cat = { x: W - 58, y: G.edge + 26, a: cat.a }; }
 function carSprite(kind) {
   const { h, L } = G, [c, g] = off(L, h * 1.12), gap = h * .045, w = L - gap * 2, top = h * .1, bot = h * .86, nose = h * .5; g.translate(gap, 0);
   const body = () => { g.beginPath(); if (kind === 'head') { g.moveTo(0, top + 8); g.quadraticCurveTo(0, top, 8, top); g.lineTo(w - nose, top); g.bezierCurveTo(w - nose * .35, top, w - 2, h * .42, w, bot - 14); g.quadraticCurveTo(w, bot, w - 14, bot); g.lineTo(0, bot); } else if (kind === 'tail') { g.moveTo(w, top + 8); g.quadraticCurveTo(w, top, w - 8, top); g.lineTo(nose, top); g.bezierCurveTo(nose * .35, top, 2, h * .42, 0, bot - 14); g.quadraticCurveTo(0, bot, 14, bot); g.lineTo(w, bot); } else g.roundRect(0, top, w, bot - top, [8, 8, 3, 3]); g.closePath(); };

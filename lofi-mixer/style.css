@@ -14,3 +14,9 @@ h1 { font: 700 46px/.8 "Dongle", sans-serif; letter-spacing: .01em; text-shadow:
   .bar { left: 8px; right: 8px; bottom: calc(var(--k-dock) - 2px); flex-direction: column; align-items: stretch; gap: 7px; } #sets { justify-content: safe center; } #sets .k-btn { padding: 0 13px; } .acts { gap: 6px; } .acts .k-btn { flex: 1; padding: 0 4px; font-size: 14px; }
   .list { left: 8px; right: 8px; bottom: 8px; width: auto; padding: 14px; }
 }
+
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .top { left: 14px; right: 12px; top: 8px; } h1 { font-size: 34px; } #say { font-size: 13px; margin-top: 2px; } .top .k-btn { padding: 0 12px; font-size: 13px; }
+  .bar { left: 194px; right: 12px; bottom: 8px; flex-direction: row; align-items: center; gap: 8px; } #sets { flex: 1; min-width: 0; justify-content: flex-start; } .acts { flex: none; gap: 5px; } .bar .k-btn, .acts .k-btn { flex: none; padding: 0 9px; font-size: 13px; } .list { left: auto; right: 12px; bottom: 8px; width: min(390px, 60vw); max-height: calc(100dvh - 16px); padding: 12px 16px; }
+}

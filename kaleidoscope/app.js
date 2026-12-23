@@ -106,7 +106,7 @@ function init2D() {
 }
 let R; if (S) { try { R = initGL(); } catch (e) { console.warn(e); } } if (!R) { if (S) location.replace('?nogl'); else R = init2D(); }
 cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); say('그림 장치가 잠시 끊겼습니다. 새로 고치면 돌아옵니다.'); });
-function layout(w, h, d) { const side = !matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1)').matches; if (side) { view.R = Math.min(h * 0.465, (w - 350) * 0.47); view.cx = (w - 300) / 2; view.cy = h * 0.5; } else { const top = 58, bot = $('.panel').getBoundingClientRect().top - 8; view.R = Math.min(w * 0.475, Math.max(90, (bot - top) / 2)); view.cx = w / 2; view.cy = top + Math.max(view.R, (bot - top) / 2); } Object.assign(view, { w, h, d }); }
+function layout(w, h, d) { const side = !matchMedia('(max-width: 760px) and (max-aspect-ratio: 3/2), (max-aspect-ratio: 1/1)').matches; if (side) { view.R = Math.min(h * 0.465, (w - 350) * 0.47); view.cx = (w - 300) / 2; view.cy = h * 0.5; } else { const top = 58, bot = $('.panel').getBoundingClientRect().top - 8; view.R = Math.min(w * 0.475, Math.max(90, (bot - top) / 2)); view.cx = w / 2; view.cy = top + Math.max(view.R, (bot - top) / 2); } Object.assign(view, { w, h, d }); }
 fitCanvas(cv, { maxDpr: 2, onResize: layout });
 const relayout = () => layout(view.w, view.h, view.d);
 

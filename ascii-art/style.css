@@ -30,3 +30,9 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } legend { padding: 0
 @media (max-width: 820px) and (max-height: 640px) { .slides label:last-child, #say { display: none; } .slides { grid-template-columns: 1fr; } .slides label { display: flex; align-items: center; gap: 10px; } .slides span { flex: none; gap: 8px; } .desk { gap: 6px; } .btns { display: flex; overflow-x: auto; scrollbar-width: none; gap: 6px; } .btns > * { flex: none; } .out { order: -1; } .btns .k-btn { padding: 0 13px; } }
 @media (max-width: 820px) { .btns { gap: 8px; } }
 @media (max-height: 560px) and (min-width: 821px) { .desk { max-height: calc(100dvh - 12px); overflow: auto; padding: 12px; gap: 8px; } }
+
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .top { left: 14px; right: 320px; top: 8px; width: auto; display: block; } h1 { font-size: 20px; white-space: nowrap; } #say { display: none; } .desk { left: auto; right: 12px; top: 8px; bottom: 8px; width: 296px; max-height: none; transform: none; overflow-y: auto; align-content: safe center; padding: 10px 12px; gap: 6px; } .tabs { padding: 2px; } fieldset legend { display: none; } .slot { min-height: 44px; }
+  .slides { grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px; } .slides label, .slides label:last-child { display: block; } .slides input { height: 26px; } .btns { display: grid; overflow: visible; gap: 6px; } .two, .out { flex-wrap: nowrap; gap: 5px; order: 0; } .btns .two .k-btn, .btns .out .k-btn { flex: 1 1 auto; padding: 0 3px; font-size: 13px; letter-spacing: -.03em; }
+}

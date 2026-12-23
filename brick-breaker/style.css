@@ -70,3 +70,11 @@ h1 { font-size: clamp(30px, 3.6vw, 50px); color: #8c2b1e; }
   .legend { grid-template-columns: 1fr; }
   .pages { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .side--l { left: 14px; right: auto; top: 10px; width: calc(var(--fx) - 26px); text-align: left; } h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: 24px; } .nums { display: flex; gap: 18px; margin-top: 14px; } .nums dt { font-size: 13px; } .nums dd { font-size: 26px; margin: 0; } .nums .best dd { font-size: 19px; line-height: 26px; }
+  .side--r { left: calc(var(--fx) + var(--fw) + 14px); right: 10px; top: 10px; display: block; } .page { font-size: 17px; gap: 8px; } .page b { width: 34px; height: 34px; font-size: 18px; } .lives { margin: 10px 0 12px; gap: 3px; height: 20px; } .lives svg { width: 18px; height: 18px; }
+  .acts { position: static; flex-direction: column; align-items: flex-start; gap: 6px; } .acts .k-btn { padding: 0 12px; font-size: 15px; } .powers { left: calc(var(--fx) + var(--fw) + 14px); right: auto; top: 196px; display: grid; gap: 5px; font-size: 14px; } .powers span { padding: 3px 9px 7px; }
+  .card { top: 50%; padding: 14px 16px; max-height: calc(100dvh - 12px); overflow: auto; } .card h2 { font-size: 25px; margin: 2px 0 4px; } .card__tag { font-size: 14px; } .card p { font-size: 14px; } .card .k-row { margin-top: 10px; } .sheet { padding: 8px 12px 8px 190px; } .sheet__in { max-height: calc(100dvh - 16px); margin: 0; padding: 14px 18px; } .pages { grid-template-columns: repeat(4, 1fr); }
+}

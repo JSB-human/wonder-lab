@@ -85,8 +85,9 @@ if (sh) {
     vec2 v=uv-.5; col*=1.-dot(v,v)*.6; col+=(h1(gl_FragCoord.xy)-.5)/255.*1.6; o=vec4(col,1.); }`);
 }
 const view = fitCanvas(cv, { ctx, maxDpr: 2, onResize(w, h, dpr) {
-  const phone = w <= 900;
+  const land = (w >= 600 && w <= 1000 && h <= 500), phone = w <= 900 && !land;
   if (phone) { const top = Math.max(112, $('.read').getBoundingClientRect().bottom + 6), bot = $('.desk').getBoundingClientRect().top - 12, s = Math.max(180, Math.min(w - 20, bot - top)); paper = { x: (w - s) / 2, y: top + Math.max(0, (bot - top - s) / 2), s }; }
+  else if (land) { const s = Math.min(h - 16, w - 350); paper = { x: (w - s) / 2, y: (h - s) / 2, s }; }
   else { const s = Math.min(h - 60, w - 640); paper = { x: Math.max(300, (w - s) / 2 + 24), y: (h - s) / 2, s }; }
   L = .5 / 2.13;
   if (sh) { const f = clamp(Math.round(paper.s * dpr), 256, 1500); if (!film || f !== FS) { for (const t of [film, half?.read, half?.write]) if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); } FS = f; film = sh.target(f, f); half = sh.pingpong(f >> 2, f >> 2); wipeFilm = true; } }

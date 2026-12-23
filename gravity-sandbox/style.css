@@ -34,3 +34,9 @@ h2 { font-size: 24px; font-weight: 800; } dialog > p { font-size: 14px; line-hei
   .dock2 { left: 20px; right: 20px; bottom: calc(var(--k-dock) + 12px); } .kinds button { flex: 1; width: auto; font-size: 13px; padding-bottom: 6px; } .kinds canvas { width: 36px; height: 36px; }
   dialog { padding: 20px; }
 }
+
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .head { left: 24px; top: 22px; padding: 7px 12px; display: flex; gap: 10px; align-items: baseline; } h1 { font-size: 18px; } .head p { font-size: 14px; } .acts { left: auto; right: 22px; top: 20px; } .acts button { flex: none; padding: 0 10px; font-size: 13px; } .task { left: 24px; right: auto; top: 68px; transform: none; width: auto; max-width: 200px; text-align: left; font-size: 20px; } .task b { font-size: 17px; }
+  .maps { right: 22px; top: 66px; max-height: calc(100dvh - 90px); overflow: auto; } .maps button { padding: 5px 12px; } .dock2 { left: auto; right: 22px; bottom: 20px; } .kinds button { flex: none; width: 66px; font-size: 13px; padding: 2px 0 4px; } .kinds canvas { width: 30px; height: 30px; margin: 1px 0; } dialog { padding: 14px 20px; max-height: calc(100dvh - 16px); }
+}

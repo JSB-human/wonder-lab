@@ -54,10 +54,10 @@ const sfx = {
 fitCanvas(cv, { onResize: layout });
 function layout(vw, vh, d) {
   dpr = d;
-  const mob = vw <= 860, dock = 70;
-  const top = mob ? 54 : 22, bot = mob ? dock + 54 : (vw - 620) / 2 < 372 ? dock + 2 : 22, side = mob ? 10 : 20;
-  const availH = vh - top - bot; let fw = Math.min(vw - side * 2, 620), fh = availH;
-  H = clamp(fh / fw * W, 610, 800); let s = Math.min(fw / W, fh / H); fw = W * s; fh = H * s;
+  const land = vw >= 600 && vw <= 1000 && vh <= 500, mob = vw <= 860 && !land, dock = 70;
+  const top = land ? 8 : mob ? 54 : 22, bot = land ? 8 : mob ? dock + 54 : (vw - 620) / 2 < 372 ? dock + 2 : 22, side = mob ? 10 : 20;
+  const availH = vh - top - bot; let fw = Math.min(vw - (land ? 372 : side * 2), 620), fh = availH;
+  H = clamp(fh / fw * W, land ? 540 : 610, 800); let s = Math.min(fw / W, fh / H); fw = W * s; fh = H * s;
   F = { x: (vw - fw) / 2, y: top + (mob ? 0 : (availH - fh) / 2), w: fw, h: fh, s };
   for (const [k, v] of [['fx', F.x], ['fy', F.y], ['fw', F.w], ['fh', F.h]]) document.documentElement.style.setProperty(`--${k}`, v + 'px');
   setScale(Math.min(3, s * d)); pad.y = H - 46;

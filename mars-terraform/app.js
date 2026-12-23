@@ -61,7 +61,7 @@ const sc = { air: 0, lvl: -1.7, ice: 1, frost: 0.4, cloud: 0 };
 const cc = $('#cups'), g = cc.getContext('2d'); let W = 1, H = 1; fitCanvas(cc, { ctx: g, onResize: (w, h) => { W = w; H = h; } });
 const NAME = { ice: '얼음', water: '물', boil: '끓어 사라짐', vapor: '바로 수증기' };
 function drawCups(dt, time) {
-  g.clearRect(0, 0, W, H); const sm = W < 560, cw = sm ? Math.min(66, W * 0.17) : 104, ch = Math.min(cw * 1.12, H * 0.34), gap = sm ? W / 3.15 : 172, y = H - (sm ? 46 : 122), cx = W / 2; const calm = reduced(), ty = y - cw * 0.13, sh = g.createLinearGradient(0, ty, 0, H); // 컵을 올려 둔 현무암 판
+  g.clearRect(0, 0, W, H); const sm = W < 560, cw = sm ? Math.min(66, W * 0.17) : 104, ch = Math.min(cw * 1.12, H * 0.34), gap = sm ? W / 3.15 : 172, y = H - (innerWidth >= 600 && innerWidth <= 1000 && innerHeight <= 500 ? 102 : sm ? 46 : 122), cx = W / 2; const calm = reduced(), ty = y - cw * 0.13, sh = g.createLinearGradient(0, ty, 0, H); // 컵을 올려 둔 현무암 판
   sh.addColorStop(0, '#8a5a43'); sh.addColorStop(0.05, '#6b4230'); sh.addColorStop(0.3, '#4c2c20'); sh.addColorStop(1, '#371d14'); g.fillStyle = sh; g.beginPath(); g.moveTo(0, H); for (let k = 0; k <= 40; k++) g.lineTo(W * k / 40, ty + Math.sin(k * 1.7) * 2.2 + Math.sin(k * 4.1) * 1.4); g.lineTo(W, H); g.fill(); g.fillStyle = 'rgba(255,220,190,.10)'; for (let k = 0; k < 150; k++) g.fillRect(k * 73.7 % W, ty + 8 + k * 31.3 % (H - ty), 2, 1.4);
   cups.forEach((c, i) => {
     const x = cx + (i - 1) * gap, s = c.s; c.t += dt; c.mix.ice = damp(c.mix.ice, s === 'ice' || s === 'vapor' ? 1 : 0, 4, dt); if (s === 'boil' || s === 'vapor') { c.fill -= dt * (s === 'boil' ? 0.16 : 0.1); if (c.fill < 0.02) c.fill = c.t > 0.5 ? 1 : c.fill; } else c.fill = damp(c.fill, 1, 3, dt);

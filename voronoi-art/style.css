@@ -22,3 +22,10 @@ h1 { font: 400 34px/1.15 "Song Myung", serif; } #hint { margin-top: 10px; font-s
   .foot { left: 14px; right: 14px; bottom: var(--k-dock); gap: 0; } .day { grid-template-columns: 108px 1fr; font-size: 14px; width: 100%; padding: 0; background: none; }
 }
 @media (max-height: 700px) and (max-width: 860px) { #hint { display: none; } .designs { top: 38px; } }
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  body::after { content: none; } header { left: 14px; top: 8px; right: auto; } h1 { font-size: 22px; } #hint { display: none; }
+  .designs { left: 14px; right: auto; top: 42px; padding: 0; display: grid; gap: 0; overflow: visible; } .designs button { min-height: 44px; font-size: 16px; padding: 0 10px 0 0; }
+  .tools { left: auto; right: 10px; top: 8px; bottom: auto; width: 176px; } .seg { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; } .seg button { min-height: 44px; padding: 0 4px; font-size: 16px; } .glass { display: grid; grid-template-columns: repeat(4, 44px); margin-top: 2px; } .glass button { width: 44px; height: 42px; padding: 5px; } .glass i { max-width: none; margin: 0; }
+  .foot { left: 206px; right: 10px; bottom: 6px; gap: 2px; } .day { grid-template-columns: 104px 1fr; width: 100%; font-size: 14px; padding: 0; background: none; } .k-btn { padding: 0 10px; font-size: 13px; }
+}

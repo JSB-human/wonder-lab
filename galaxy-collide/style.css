@@ -22,3 +22,10 @@ body.is-pos { --k-ink: #f4ead4; --k-dim: #cfc4ad; --k-panel: rgba(16, 15, 22, .8
 @media (max-width: 350px) { .ctl .k-btn { font-size: 13px; } .ctl__a, .ctl__b { gap: 4px; } }
 /* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
 @media (min-width: 721px) and (max-width: 960px) { .ctl { bottom: var(--k-dock); } }
+
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .top { left: 14px; right: 336px; top: 10px; max-width: none; } h1 { font-size: 21px; } #msg { font-size: 13px; line-height: 1.45; margin-top: 2px; } #b-mute { right: 12px; top: 10px; padding: 0 12px; font-size: 13px; }
+  .cards { left: auto; right: 12px; top: auto; bottom: 126px; width: 310px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; } .card { grid-template-rows: 44px auto; padding: 3px 3px 0; font-size: 13px; } .card canvas { height: 44px; } .card span { padding: 3px 0 4px; text-align: center; white-space: nowrap; }
+  .ctl { left: auto; right: 12px; bottom: 10px; width: 310px; gap: 6px; justify-items: stretch; } .ctl__a { gap: 4px; } .ctl .k-btn { flex: 1 1 auto; min-width: 0; padding: 0 3px; font-size: 13px; white-space: nowrap; } .ctl__b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr); gap: 4px; } .ctl__b .k-btn { flex-direction: column; gap: 0; height: 58px; } .ctl__b label { width: auto; min-width: 0; height: 58px; padding: 5px 7px 0; font-size: 13px; } .ctl__b label span { white-space: nowrap; letter-spacing: -.04em; } .ctl i { margin: 0; }
+}

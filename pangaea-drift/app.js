@@ -72,7 +72,7 @@ const ago = (t) => { if (t < 0.5) return '지금'; const m = Math.round(t), u = 
 
 /* ---------- 그리기 ---------- */
 const gc = $('#globe'), oc = $('#over'), o = oc.getContext('2d'); let W = 1, H = 1, G = { x: 0, y: 0, r: 1 };
-fitCanvas(oc, { ctx: o, onResize: (w, h) => { W = w; H = h; const sm = w <= 860; if (sm) { const top = h < 700 ? 122 : 158, bot = h - 68 - 252, r = Math.min(w * 0.47, Math.max(70, (bot - top) / 2)); G = { x: w / 2, y: Math.max(top + r, (top + bot) / 2), r }; } else { const r = Math.min((w - 380) * 0.49, (h - 190) * 0.5); G = { x: 372 + (w - 400) / 2, y: 84 + r, r }; } } });
+fitCanvas(oc, { ctx: o, onResize: (w, h) => { W = w; H = h; const sm = w <= 860; if (sm) { const top = h < 700 ? 122 : 158, bot = h - 68 - 252, r = Math.min(w * 0.47, Math.max(70, (bot - top) / 2)); G = { x: w / 2, y: Math.max(top + r, (top + bot) / 2), r }; } else { const r = Math.min((w - 380) * 0.49, (h - 190) * 0.5); G = { x: 372 + (w - 400) / 2, y: 84 + r, r }; } if (w >= 600 && w <= 1000 && h <= 500) { const x0 = 238, x1 = w - 124, r = Math.min((x1 - x0) * 0.49, (h - 84) * 0.5); G = { x: (x0 + x1) / 2, y: 8 + r, r }; } } });
 const gv = fitCanvas(gc, { maxDpr: 1.5 });
 let gl = null, prog, tSdf, tId; try { gl = shader(gc); } catch { gl = null; }
 const TINT = { 101: '#b9694a', 102: '#c9b48e', 201: '#8d9a4e', 301: '#d2b266', 304: '#d2b266', 401: '#ccab63', 501: '#c0637a', 503: '#d99a4a', 505: '#cbaa66', 525: '#cfae62', 601: '#d3a45c', 602: '#cda05c', 603: '#c79f62', 604: '#c4a463', 606: '#cca262', 701: '#dd9c3c', 702: '#d08a3a', 801: '#b8512f', 802: '#dfe2da', 813: '#8c9a72' };

@@ -66,3 +66,11 @@ dialog::backdrop { background: rgba(8, 1, 0, .82); }
   #diff { padding: 18px; } #diff-list li { grid-template-columns: 108px 1fr 52px; font-size: 13px; }
 }
 @media (max-width: 900px) and (max-height: 700px) { .desk .sub { grid-row: 1; } .set { gap: 6px; } .set h2 { margin-bottom: 2px; } .set .note { display: none; } .set .k-btn { min-height: 36px; } }
+
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .read { --side: calc((100vw - min(100dvh - 16px, 100vw - 350px)) / 2 - 24px); left: 14px; right: auto; top: 10px; width: var(--side); min-width: 0; display: block; } h1 { font-size: 19px; } .read p { font-size: 13px; margin-top: 3px; line-height: 1.45; } .clock { margin-top: 8px; font-size: 40px; } .read .verdict { font-size: 13px; line-height: 1.45; min-height: 0; margin-top: 6px; }
+  .desk { left: auto; right: 12px; bottom: 12px; width: calc((100vw - min(100dvh - 16px, 100vw - 350px)) / 2 - 24px); max-width: 210px; gap: 6px; } .desk .row { grid-auto-flow: row; grid-auto-columns: auto; gap: 6px; } .desk .sub { grid-row: auto; } .desk .k-btn { padding: 0 6px; font-size: 14px; } .line { display: none; }
+  .set { left: auto; right: 10px; bottom: 8px; width: 340px; max-height: calc(100dvh - 16px); overflow: auto; padding: 12px 14px; gap: 7px; } .set .k-btn { padding: 0 9px; font-size: 13px; } .set .note { display: none; }
+  #print { padding: 8px; } #photo { height: calc(100dvh - 92px); margin-bottom: 8px; } #map[open] { grid-template-columns: auto minmax(0, 270px); gap: 16px; padding: 12px; } .map__pic { width: min(80dvh, 45vw); margin: 0; } .map__txt { gap: 7px; } .map__txt p { font-size: 13px; line-height: 1.45; } .map__txt .pick { min-height: 3em; }
+}

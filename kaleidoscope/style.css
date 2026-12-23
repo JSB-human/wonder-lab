@@ -16,7 +16,7 @@ h1 { font: 700 27px/1.2 "Gowun Batang", serif; } h2 { font: 700 15px/1.2 "Gowun 
 #draw-set { display: none; } .is-draw #draw-set { display: grid; }
 .acts { display: flex; flex-wrap: wrap; gap: 6px; } .acts .k-btn--go { flex: 1 0 100%; min-height: 50px; font-size: 16px; } .acts .k-btn { flex: 1 1 auto; } .acts [hidden] { display: none; }
 .k-btn[aria-pressed="true"]:not(.k-btn--go) { background: #ddceb3; color: var(--k-ink); border-color: #a08a6b; }
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px) and (max-aspect-ratio: 3/2), (max-aspect-ratio: 1/1) {
   .head { top: 8px; left: 14px; right: 12px; } h1 { font-size: 22px; }
   .panel { top: auto; transform: none; left: 14px; right: 14px; width: auto; bottom: calc(var(--k-dock) + 4px); gap: 6px; }
   #msg { min-height: 0; font-size: 15px; justify-content: center; text-align: center; } .set { grid-template-columns: 46px 1fr; align-items: center; gap: 4px; }
@@ -25,3 +25,8 @@ h1 { font: 700 27px/1.2 "Gowun Batang", serif; } h2 { font: 700 15px/1.2 "Gowun 
 }
 @media (max-width: 760px) and (max-height: 700px) { #msg { display: none; } .acts .k-btn--go { flex: 1 1 auto; } }
 .panel { pointer-events: none; } .panel > :not(#msg) { pointer-events: auto; }
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .head { top: 8px; left: 14px; right: 12px; } h1 { font-size: 21px; } #msg { display: none; } .panel { right: 12px; top: 58px; transform: none; width: 290px; gap: 5px; } .set { grid-template-columns: 38px 1fr; align-items: center; gap: 4px; } h2 { font-size: 14px; } .opt { flex-wrap: nowrap; gap: 0; } .opt button { flex: 1 0 auto; padding: 0 4px; font-size: 14px; } #pal button { min-width: 0; } .opt--c { overflow-x: auto; scrollbar-width: none; } .opt--c button { flex: 0 0 44px; padding: 0; }
+  .acts { gap: 5px; margin-top: 3px; } .acts .k-btn { padding: 0 6px; font-size: 13px; } .acts .k-btn--go { min-height: 44px; font-size: 15px; }
+}

@@ -30,7 +30,7 @@ precision highp float;in vec3 c;flat in float big;out vec4 o;void main(){vec2 q=
 const view = fitCanvas(cv, { maxDpr: 2, onResize: (w, h) => { W = w; H = h; if (!gl) return; if (!P) init(); const G = gl.gl; if (T) for (const t of Object.values(T)) { G.deleteTexture(t.tex); G.deleteFramebuffer(t.fb); } const o = { f: gl.float }; T = { s: gl.target(cv.width, cv.height, o), a: gl.target(cv.width >> 1, cv.height >> 1, o), b: gl.target(cv.width >> 1, cv.height >> 1, o) }; } }), oview = fitCanvas(oc, { ctx: g });
 const axes = () => { const { yaw: a, pitch: b } = cam, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b); return [[ca, sa, 0], [-sa * cb, ca * cb, sb]]; }; // 화면 오른쪽, 위쪽
 // 세로 화면은 폭에, 가로 화면은 높이에 맞춘다. 조작부를 피해 가운데를 조금 옮긴다.
-const px = () => Math.min(H * 0.9, W * 1.12) / 2 / cam.z, mid = () => (W < 721 ? [W / 2, H * 0.4] : [W * 0.47, H * 0.5]);
+const px = () => Math.min(H * 0.9, ((W >= 600 && W <= 1000 && H <= 500) ? W - 320 : W) * 1.12) / 2 / cam.z, mid = () => ((W >= 600 && W <= 1000 && H <= 500) ? [(W - 320) / 2 + 10, H * 0.56] : W < 721 ? [W / 2, H * 0.4] : [W * 0.47, H * 0.5]);
 const toScr = (p) => { const [r, u] = axes(), s = px(), [x, y] = mid(), q = p.map((v, i) => v - cam.c[i]); return [x + (q[0] * r[0] + q[1] * r[1] + q[2] * r[2]) * s, y - (q[0] * u[0] + q[1] * u[1] + q[2] * u[2]) * s]; };
 const toWorld = (x, y) => { const [r, u] = axes(), s = px(), [mx, my] = mid(), a = (x - mx) / s, b = (my - y) / s; return r.map((v, i) => v * a + u[i] * b); };
 function drawGL() {
@@ -81,9 +81,9 @@ function pen(t, x, y, c, s = 22, al = 'left') { g.font = `${s}px "Nanum Pen Scri
 function drawOv() {
   g.clearRect(0, 0, W, H); const red = set.pos ? '#ff9c7d' : '#a33121', ink = set.pos ? '#efe4cc' : '#23263a', s = px();
   // 축척: 5만 광년 단위
-  const u = [0.5, 1, 2, 4, 8].find((v) => v * s > 58) || 8, bx = W < 721 ? 18 : 32, by = W < 721 ? H - 298 : H - 96; g.strokeStyle = ink; g.lineWidth = 1.4; g.beginPath(); g.moveTo(bx, by - 5); g.lineTo(bx, by); g.lineTo(bx + u * s, by); g.lineTo(bx + u * s, by - 5); g.stroke(); pen(man(u), bx + 4, by + 21, ink, 21);
+  const u = [0.5, 1, 2, 4, 8].find((v) => v * s > 58) || 8, small = W < 721 && !(W >= 600 && W <= 1000 && H <= 500), bx = small ? 18 : 32, by = small ? H - 298 : H - 96; g.strokeStyle = ink; g.lineWidth = 1.4; g.beginPath(); g.moveTo(bx, by - 5); g.lineTo(bx, by); g.lineTo(bx + u * s, by); g.lineTo(bx + u * s, by - 5); g.stroke(); pen(man(u), bx + 4, by + 21, ink, 21);
   if (sim.on && !aim) { const q = meas; pen(sim.t < sim.tn + 0.05 && sim.near > 0.01 && !passed ? '다가가는 중' : `가장 가까웠던 때에서 ${years(sim.t - sim.tn)} 뒤`, bx + 4, by - (W < 721 ? 12 : 34), ink, 21); if (q && tailMax >= 1.5 && W >= 721) pen(`꼬리 ${man(tailMax)}`, bx + 4, by - 58, red, 23);
-    for (const [i, n] of [[0, '큰 은하'], [1, '작은 은하']]) { const [x, y] = toScr(sim.M[i]); if (q && q.sep * s < 40 && i) continue; if (W < 721 && (y > by - 24 || y - 62 < $('#msg').getBoundingClientRect().bottom)) continue; g.strokeStyle = red; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x + 15, y - 15); g.lineTo(x + 34, y - 36); g.stroke(); pen(q && q.sep * s < 40 ? '두 중심' : n, x + 37, y - 38, red, 21); } }
+    for (const [i, n] of [[0, '큰 은하'], [1, '작은 은하']]) { const [x, y] = toScr(sim.M[i]); if (q && q.sep * s < 40 && i) continue; if (small && (y > by - 24 || y - 62 < $('#msg').getBoundingClientRect().bottom)) continue; g.strokeStyle = red; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x + 15, y - 15); g.lineTo(x + 34, y - 36); g.stroke(); pen(q && q.sep * s < 40 ? '두 중심' : n, x + 37, y - 38, red, 21); } }
   if (aim) {
     const [ax, ay] = toScr(aim.pos), v = aim.vel, tip = toScr(aim.pos.map((p, i) => p + v[i] * 1.25)), pv = aim.pv; g.setLineDash([5, 6]); g.strokeStyle = red; g.lineWidth = 1.7; g.beginPath(); for (const p of pv.pts) g.lineTo(...toScr(p)); g.stroke(); g.setLineDash([]);
     const R = Math.sqrt(set.m) * 0.9 * s; g.lineWidth = 1.6; g.strokeStyle = ink; for (const k of [1, 0.6, 0.25]) { g.beginPath(); g.ellipse(ax, ay, R * k, R * k * 0.8, 0, 0, 7); g.stroke(); }

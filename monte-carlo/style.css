@@ -16,3 +16,9 @@ header { padding: 34px 0 0 38px; } h1 { font-size: 36px; font-weight: 800; line-
 }
 @media (max-width: 860px) and (max-height: 700px) { #plot { height: 84px; } #msg { font-size: 13px; } }
 h1 { line-height: 1.3; }
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .room { grid-template-columns: min(400px, 48vw) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); column-gap: 8px; } .tray { grid-column: 2; grid-row: 1 / 4; }
+  header { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); } .read { padding: 8px 0 0 14px; } .est { min-height: 34px; } .est strong { font-size: 27px; } #plot { flex: none; height: 82px; }
+  .ctl { align-self: end; padding: 4px 0 64px 12px; gap: 5px; } .k-row .k-btn { font-size: 13px; padding: 0 3px; min-height: 42px; }
+}

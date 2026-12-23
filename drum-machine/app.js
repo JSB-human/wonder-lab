@@ -232,7 +232,7 @@ loop({ render() {
   // 소리 파형
   if (an) { an.getFloatTimeDomainData(wavBuf); g.strokeStyle = INKC; g.lineWidth = 1.4; g.beginPath(); const a = w - (small ? 86 : 190), b = w - 10; for (let i = 0; i <= 80; i++) g.lineTo(lerp(a, b, i / 80), top / 2 - clamp(wavBuf[i * 10] * 1.6, -1, 1) * (top / 2 - 4)); g.stroke(); }
   g.fillStyle = 'rgba(32,48,28,.55)'; g.fillRect(6, top - 3, w - 12, 1);
-  const p = st.pat[st.cur], live = playing && now && now.pat === st.cur ? now.pos : -1; g.font = `${small ? 12 : 14}px "Do Hyeon", sans-serif`;
+  const p = st.pat[st.cur], live = playing && now && now.pat === st.cur ? now.pos : -1; g.font = `${Math.min(small ? 12 : 14, Math.max(9, ch * 0.98))}px "Do Hyeon", sans-serif`;
   if (live >= 0) { g.fillStyle = 'rgba(32,48,28,.2)'; g.fillRect(x0 + live * cw, top, cw, ch * 8); }
   TR.forEach((t, k) => {
     const y = top + k * ch; if (k === st.sel) { g.fillStyle = INKC; g.fillRect(4, y + 1, x0 - 9, ch - 2); g.fillStyle = '#c3d0a4'; } else g.fillStyle = INKC; g.fillText(t.name, 8, y + ch / 2 + 5);

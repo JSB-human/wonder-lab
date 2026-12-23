@@ -25,8 +25,9 @@ const sfx = {
 /* ═════ 자리 잡기 ═════ */
 fitCanvas(cv, { ctx, onResize: layout });
 function layout(w, h, d) {
-  [vw, vh, dpr] = [w, h, d]; mob = w <= 860;
-  if (mob) {
+  [vw, vh, dpr] = [w, h, d]; const land = w >= 600 && w <= 1000 && h <= 500; mob = w <= 860 || land;
+  if (land) { B.c = Math.floor((h - 14) / 20); B.w = B.c * 10; B.h = B.c * 20; B.x = Math.round((w - B.w) / 2); B.y = Math.round((h - B.h) / 2); Object.assign(Q, { hx: 14, hy: 94, c: 11, n: 3, across: true, nx: B.x + B.w + 18, ny: 32 }); C.w = 0; }
+  else if (mob) {
     const pad = h <= 640 ? 44 : 52, top = 104, bot2 = 68 + pad + 14; B.c = Math.floor(Math.min((h - top - bot2) / 20, (w - 24) / 10)); B.w = B.c * 10; B.h = B.c * 20; B.x = Math.round((w - B.w) / 2); B.y = Math.round(top + (h - top - bot2 - B.h) / 2);
     Object.assign(Q, { hx: 12, hy: 24, c: 10, n: 3, across: true, nx: w - 12 - 3 * 36, ny: 24 }); C.w = 0;
   } else {

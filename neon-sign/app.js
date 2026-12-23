@@ -20,6 +20,7 @@ const chars = () => [...S.t], colorAt = (i) => S.c[i] ?? S.c.at(-1) ?? 0;
 const cv = $('#stage'); let W = 1, H = 1, view = null, L = null, G = [], tw = 8, meters = 0, sel = -1, power = true, dirty = true;
 function layout() {
   const small = W <= 1000, box = $('#box').getBoundingClientRect(), gy = small ? Math.max(box.top - Math.min(76, H * 0.09), H * 0.44) : H * 0.8, tk = $('#ticket'), top = small ? (tk.hidden ? 84 : tk.offsetTop + tk.offsetHeight + 16) : 96, bottom = gy - (small ? 58 : 84), aw = small ? W * 0.86 : Math.min(W * 0.62, 860);
+  if (W >= 600 && W <= 1000 && H <= 500) { const w = box.left, g2 = H * 0.8; L = { small, gy: g2, top: 78, bottom: g2 - 34, cx: w / 2, cy: (44 + g2) / 2, aw: w * 0.86, ah: g2 - 112 }; build(); paintWall(); return; }
   L = { small, gy, top, bottom, cx: small ? W / 2 : W * 0.52, cy: (top + bottom) / 2, aw, ah: bottom - top }; build(); paintWall();
 }
 const gapOf = 0.2;

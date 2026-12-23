@@ -32,3 +32,10 @@ header { position: fixed; left: 42px; top: 32px; pointer-events: none; } h1 { fo
 @media (max-width: 350px) { #lead { font-size: 14px; letter-spacing: -.02em; } .ticket .k-btn { padding: 0 11px; } .ticket { padding: 18px 12px 14px 38px; } }
 /* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
 @media (min-width: 901px) and (max-width: 1290px) { #panel { left: 16px; right: 16px; bottom: var(--k-dock); } }
+
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  header { left: 14px; top: 6px; } h1 { font-size: 27px; } #lead { font-size: 13px; margin-top: 0; } #hud { left: auto; right: 12px; top: 8px; font-size: 18px; gap: 12px; }
+  #panel { left: 194px; right: 12px; bottom: 8px; flex-wrap: nowrap; gap: 8px; } #flap { padding: 6px; gap: 3px; flex: none; } #flap span { width: 28px; height: 44px; font-size: 32px; } #b-go { flex: 1 1 70px; min-width: 70px; height: 95px; padding: 0 6px; font-size: 18px; line-height: 1.2; white-space: normal; } #keys { flex: 1 1 250px; max-width: 330px; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } #keys button { height: 44px; padding: 0; font-size: 22px; } #keys .w { font-size: 15px; }
+  #res { padding: 8px 12px 8px 190px; } .ticket { padding: 14px 18px 14px 44px; } .ticket h2 { font-size: 44px; margin: 2px 0 4px; } .ticket p { font-size: 14px; } .ticket .fine { margin: 4px 0 8px; }
+}

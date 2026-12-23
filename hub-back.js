@@ -179,15 +179,6 @@
   .wl-back--fav.is-on{color:#fbbf24;border-color:rgba(251,191,36,.55);background:rgba(45,35,10,.9)}
   @media (max-width:360px){.wl-dock{left:8px;gap:4px}.wl-back{padding:0 9px}.wl-back--icon{width:36px;padding:0;justify-content:center}}
   @media (max-height:500px) and (orientation:landscape){.wl-back:not(.wl-back--icon){padding:0 14px}.wl-back>span:not([aria-hidden]),.wl-back--rand,.wl-back--fav{display:none}}
-  .wl-turn{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;gap:22px;padding:16px;background:rgba(20,20,19,.9);color:#fffdf9;font:600 16px/1.5 "Pretendard","Noto Sans KR",system-ui,sans-serif;text-align:left}
-  .wl-turn i{flex:none;width:38px;height:66px;border:3px solid #fffdf9;border-radius:9px;animation:wl-turn 2.4s ease-in-out infinite}
-  .wl-turn b{display:block;font-size:20px}
-  .wl-turn button{margin-top:12px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,253,249,.5);background:none;color:inherit;font:inherit;cursor:pointer}
-  .wl-turn button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-  @keyframes wl-turn{0%,25%{transform:rotate(-90deg)}65%,100%{transform:none}}
-  @media (max-height:500px) and (orientation:landscape) and (pointer:coarse){.wl-turn:not([hidden]){display:flex}}
-  @media (min-width:761px){.wl-turn--small.wl-turn--small{display:none!important}}
-  @media (prefers-reduced-motion: reduce){.wl-turn i{animation:none}}
   .wl-note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10000;box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:18px;border-radius:16px;background:#fffdf9;color:#141413;border:1px solid #c2baa8;box-shadow:0 20px 50px rgba(0,0,0,.4);font:500 15px/1.55 "Pretendard","Noto Sans KR",system-ui,sans-serif;text-align:left}
   .wl-note b{display:block;margin-bottom:4px;font-size:17px;line-height:1.35}
   .wl-note div{display:flex;gap:8px;margin-top:14px}
@@ -465,20 +456,6 @@
   window.WonderLab = { slug, share, toast, copyText, record, load, SLUGS };
 
   touchVisit();
-  // 조작판이 세로 화면에 맞춰진 작품: 가로로 눕히면 돌려 달라고 알리고, 원하면 그대로 본다
-  const UPRIGHT = '2048-neon ascii-art@ audio-illusions aurora-wind brick-breaker chaos-pendulum chladni-art cloud-maker color-blind drum-machine dynamic-vision galaxy-collide gravity-sandbox hangman-dev kaleidoscope kalimba@ lofi-mixer logic-gates mars-terraform monte-carlo moon-phase n-back neon-sign pangaea-drift pendulum-wave pitch-trainer pixel-flip pool-physics@ quake-waves ragdoll-play@ rhythm-tap snake-neon stroop-rush sundial-3d tetris-neon theremin-lab tornado-sim volcano-sim voronoi-art wave-lab weather-globe wireframe-3d'.split(' '); // @는 가로 760px 이하의 작은 폰에서만
-  function mountTurn() {
-    let seen = false; try { seen = !!sessionStorage.getItem('wl-turn'); } catch { /* 저장이 막힌 브라우저 */ }
-    const small = UPRIGHT.includes(slug + '@');
-    if (seen || !(small || UPRIGHT.includes(slug))) return;
-    const el = document.createElement('div');
-    el.className = small ? 'wl-turn wl-turn--small' : 'wl-turn';
-    el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '화면 돌리기 안내');
-    el.innerHTML = '<i aria-hidden="true"></i><div><b>휴대폰을 세로로 돌려 주세요.</b>이 실험은 세로 화면에 맞춰져 있어요.<br><button type="button">그대로 볼게요</button></div>';
-    for (const t of ['pointerdown', 'touchstart', 'mousedown', 'click']) el.addEventListener(t, (e) => e.stopPropagation());
-    el.querySelector('button').onclick = () => { el.hidden = true; try { sessionStorage.setItem('wl-turn', '1'); } catch { /* 위와 같음 */ } };
-    document.body.appendChild(el);
-  }
 
   /* ---------- 그림 장치(WebGL) 안내 ---------- */
   // 휴대폰은 메모리가 모자라면 다른 앱을 보는 사이 그림 장치를 끊는다. 까만 화면으로 두지 않고 다시 여는 길을 준다
@@ -503,7 +480,7 @@
     showNote('이 브라우저에서는 그림이 안 보여요', '이 실험은 3D 그래픽(WebGL 2)이 필요해요. 브라우저 설정에서 하드웨어 가속을 켜거나, 다른 브라우저로 열어 주세요.', '다른 실험 찾기', () => document.querySelector('.wl-dock [aria-label="다른 실험 찾기 열기"]')?.click());
   }
 
-  const mount = () => { mountBack(); mountTurn(); checkGL(); if (slug && SELF) { const r = document.createElement('script'); r.src = new URL('lib/records.js', SELF).href; r.async = true; document.head.appendChild(r); } };
+  const mount = () => { mountBack(); checkGL(); if (slug && SELF) { const r = document.createElement('script'); r.src = new URL('lib/records.js', SELF).href; r.async = true; document.head.appendChild(r); } };
   if (document.body) mount();
   else document.addEventListener('DOMContentLoaded', mount);
 })();

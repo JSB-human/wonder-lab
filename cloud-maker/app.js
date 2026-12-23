@@ -135,7 +135,7 @@ function paintNow() { for (const k in els) els[k].className = st.kind === k ? 'i
 
 /* ---------- 화면 ---------- */
 let sea = null; const seed = rng(9), trees = Array.from({ length: 46 }, () => [seed(), seed(), seed(), seed()]).sort((a, b) => a[1] - b[1]), S1 = () => gy / vTop, wx = (px) => (px - W / 2) / S1() + DW / 2;
-fitCanvas(cv, { ctx: g, onResize: (w, h) => { const o = W; W = w; H = h; gy = w < 961 ? h - 68 - (document.querySelector('.pad').offsetHeight || 220) - (h < 720 ? 24 : 46) : h * 0.745; if (gl && pr && Math.abs(o - w) > 40) { build(); start(); } } });
+fitCanvas(cv, { ctx: g, onResize: (w, h) => { const o = W; W = w; H = h; gy = w >= 600 && w <= 1000 && h <= 500 ? h * 0.8 : w < 961 ? h - 68 - (document.querySelector('.pad').offsetHeight || 220) - (h < 720 ? 24 : 46) : h * 0.745; if (gl && pr && Math.abs(o - w) > 40) { build(); start(); } } });
 function gsize() { const d = Math.min(devicePixelRatio || 1, 1.5) * q; cvG.width = Math.round(W * d); cvG.height = Math.round(H * d); gsz = W * 1e4 + H + d; }
 function render(_, dtf) {
   wall += dtf; if (!gl) return; const d = Math.min(devicePixelRatio || 1, 1.5) * q; if (gsz !== W * 1e4 + H + d) gsize(); if (!reduced() || heat.on || relB > 0 || wall - last < 12) sim(); relB -= dtf; mT -= dtf; if (mT < 0) { mT = 0.25; measure(0.25); }

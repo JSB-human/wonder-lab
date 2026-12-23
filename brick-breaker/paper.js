@@ -188,7 +188,7 @@ export function board(vw, vh, f, dpr) {
   texture(x, vw, vh, 1);
   const g = x.createRadialGradient(vw * .4, vh * .2, 80, vw * .5, vh * .5, Math.max(vw, vh) * .8);
   g.addColorStop(0, 'rgba(255,244,214,.3)'); g.addColorStop(1, 'rgba(90,50,20,.24)'); x.fillStyle = g; x.fillRect(0, 0, vw, vh);
-  if (vw > 860) { // 가장자리 바느질
+  if (vw > 860 && vh > 500) { // 가장자리 바느질
     x.strokeStyle = 'rgba(140,43,30,.5)'; x.lineWidth = 2; x.setLineDash([11, 8]); x.strokeRect(14, 14, vw - 28, vh - 28); x.setLineDash([]);
   }
   // 창을 뚫고 단면을 남긴다

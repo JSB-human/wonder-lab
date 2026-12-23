@@ -21,3 +21,8 @@ h1 { font: 400 36px/1.15 var(--gu); } #ctl { display: grid; grid-template-column
 }
 @media (max-width: 900px) and (max-height: 700px) { h1 { display: none; } #ctl { grid-template-columns: 1fr auto auto auto; } #b-mute { position: static; } #task { font-size: 13px; line-height: 1.4; min-height: 2.8em; } #tab td { height: 17px; } #tray { height: 56px; } }
 @media (max-width: 350px) { #ctl { gap: 4px; } #ctl .k-btn { padding: 0 6px; font-size: 13px; } #lv { font-size: 13px; padding: 0 2px; } }
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  #side { left: 10px; right: auto; width: 250px; top: 8px; gap: 6px; } h1 { display: none; } #ctl { grid-template-columns: repeat(3, 1fr); gap: 5px; } #ctl .k-btn { padding: 0 4px; font-size: 13px; } #lv { grid-column: 1 / -1; min-height: 44px; } #b-mute { position: static; }
+  #task { font-size: 13px; min-height: 0; } #tab td { height: 18px; } #tray { left: 270px; right: 10px; bottom: 8px; height: 56px; } #done { left: calc(50% + 130px); }
+}

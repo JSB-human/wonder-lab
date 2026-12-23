@@ -25,3 +25,8 @@ h1 { font: 400 20px var(--serif); color: var(--k-accent); }
   .core { left: 12px; right: 12px; bottom: var(--k-dock); } .core p { text-align: left; line-height: 1.4; margin-top: 4px; } .core canvas { height: 76px; }
 }
 @media (max-width: 860px) and (max-height: 700px) { .when { font-size: 24px; } .cap { font-size: 14px; } }
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .say { left: 14px; right: auto; top: 8px; width: 216px; } h1 { font-size: 15px; } .when { font-size: 25px; margin-top: 0; } .cap { font-size: 14px; line-height: 1.45; margin-top: 3px; } .pin, .fossil { position: static; margin-top: 7px; font-size: 13px; } .pin { padding-left: 9px; } .fossil { display: block; } .fossil[hidden] { display: none; } .say:has(.fossil:not([hidden])) .cap { display: none; }
+  .tools { left: auto; right: 10px; top: 10px; bottom: auto; width: 104px; flex-direction: column; } .tools .k-btn { flex: none; } .core { left: 206px; right: 10px; bottom: 5px; } .core canvas { height: 46px; } .core p { font-size: 12.5px; line-height: 1.2; margin-top: 2px; white-space: nowrap; letter-spacing: -.02em; }
+}

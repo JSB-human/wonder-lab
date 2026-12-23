@@ -77,3 +77,12 @@ h1 { font-size: 27px; }
 @media (max-width: 480px) { .opts { grid-template-columns: 1fr; } .lines button { font-size: 18px; min-height: 48px; } }
 /* app.js layout()과 같은 식. 스크립트가 오기 전에도 자리가 같아 화면이 밀리지 않는다 */
 @media (max-width: 900px), (max-aspect-ratio: 11/10) { :root { --bs: min(100vw - 14px, 100dvh - 324px); --by: 86px; --bx: calc((100vw - var(--bs)) / 2); --rest: calc(100dvh - 158px - var(--bs)); --pc: clamp(44px, (var(--rest) - 14px) / 3, 64px); --pt: max(8px, (var(--rest) - var(--pc) * 3) / 2); } }
+
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .sign { left: 10px; right: auto; top: 8px; width: calc(var(--bx) - 20px); max-width: 230px; padding: 9px 10px 10px; display: block; border-bottom-width: 6px; } .sign__line { gap: 8px; } .sign__line b { width: 28px; height: 28px; border-width: 4px; font-size: 15px; } h1 { font-size: 18px; } .route { margin: 9px 0 0; flex-wrap: nowrap; } .route li { flex: 1; min-width: 0; } .next { display: block; min-height: 0; margin-top: 6px; font-size: 13px; line-height: 1.35; }
+  .tally { left: 14px; right: auto; top: auto; bottom: 74px; display: flex; gap: 18px; text-align: left; color: #f6efdc; } .tally p, .tally p + p { display: block; margin: 0; } .tally span { font-size: 13px; color: #c3c5dd; } .tally b { font-size: 30px; } .tally p + p b { font-size: 21px; line-height: 31px; }
+  .acts { left: calc(var(--bx) + var(--bs) + 12px); right: 10px; top: 10px; justify-content: flex-start; gap: 6px; pointer-events: auto; } .acts .k-btn { padding: 0 10px; font-size: 15px; } .pad { display: grid; left: calc((var(--bx) + var(--bs) + 100vw) / 2); top: auto; bottom: 22px; width: calc(var(--pc, 56px) * 3); height: calc(var(--pc, 56px) * 3); }
+  .pad { grid-template: repeat(3, 1fr) / repeat(3, 1fr); transform: translateX(-50%); } .pad button { border: 0; background: rgba(244, 241, 232, .94); border-radius: 10px; display: grid; place-items: center; touch-action: none; padding: 0; } .pad button:nth-child(1) { grid-area: 1 / 2; } .pad button:nth-child(2) { grid-area: 2 / 1; } .pad button:nth-child(3) { grid-area: 2 / 3; } .pad button:nth-child(4) { grid-area: 3 / 2; } .pad button:active, .pad button.hit { background: #f2bd5c; } .pad svg { width: 24px; fill: #20222c; }
+  .card { padding: 14px 16px 16px; } .card h2 { font-size: 26px; margin: 2px 0 4px; } .card p { font-size: 14px; } .card .k-row { margin-top: 10px; } .sheet { padding: 8px 12px 8px 190px; } .sheet__in { padding: 14px 18px; } .lines { margin: 8px 0; }
+}

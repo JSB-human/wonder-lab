@@ -59,7 +59,7 @@ const MAPS = {
 };
 let span = 2;
 function openMap(n) { clear(); span = MAPS[n](); want.x = want.y = 0; fit(); cam.x = cam.y = 0; cam.s = want.s * .8; accel(B); paintTask(); }
-const fit = () => { want.s = Math.min((view.w - (phone ? 40 : 160)) / 2, (view.h - (phone ? 330 : 190)) / 2) / span; };
+const fit = () => { want.s = Math.min((view.w - (phone ? 40 : 160)) / 2, (view.h - (view.w >= 600 && view.w <= 1000 && view.h <= 500 ? 150 : phone ? 330 : 190)) / 2) / span; };
 
 /* ================= 과제 ================= */
 const st = window.WonderLab?.load?.()['gravity-sandbox'] || {}, won = new Set(st.voyages || []);
@@ -83,7 +83,7 @@ function paintTask() { const el = $('#task'), h = !task ? (years < 3 ? '빈 곳�
 function paintTasks() { $('#task-list').innerHTML = TASKS.map((t, i) => `<li class="${won.has(t.id) ? 'done' : ''}"><b>${t.name}</b><span>${t.text}</span><button type="button" data-i="${i}">시작</button></li>`).join(''); }
 
 /* ================= 손그림 ================= */
-const cv = $('#c'), ctx = cv.getContext('2d'); let phone = innerWidth <= 900, paper = null;
+const cv = $('#c'), ctx = cv.getContext('2d'); let phone = innerWidth <= 900 || (innerWidth <= 1000 && innerHeight <= 500), paper = null;
 const INK = '#3b2614';
 function wobble(g, x, y, r, seed, amp = .03, n = 40) { g.beginPath(); for (let i = 0; i <= n; i++) { const a = i / n * 6.2832, q = r * (1 + amp * (Math.sin(a * 3 + seed) * .5 + Math.sin(a * 5 + seed * 2.3) * .35 + Math.sin(a * 9 + seed) * .15)); g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); }
 function sprite(k, tint, seed, S = 128) { // 펜 선과 물감 한 겹
@@ -116,7 +116,7 @@ function makePaper(w, h, d) {
   return c;
 }
 let view = { w: innerWidth, h: innerHeight, dpr: 1 };
-view = fitCanvas(cv, { ctx, maxDpr: 2, onResize(w, h, d) { phone = w <= 900; if (view.w !== w || view.h !== h) view = { w, h, dpr: d }; paper = makePaper(w, h, Math.min(d, 1.5)); fit(); } });
+view = fitCanvas(cv, { ctx, maxDpr: 2, onResize(w, h, d) { phone = w <= 900 || (w <= 1000 && h <= 500); if (view.w !== w || view.h !== h) view = { w, h, dpr: d }; paper = makePaper(w, h, Math.min(d, 1.5)); fit(); } });
 document.fonts?.ready.then(() => { paper = makePaper(view.w, view.h, Math.min(view.dpr, 1.5)); });
 const cyOff = () => (phone ? 4 : 18), sx = (x) => view.w / 2 + (x - cam.x) * cam.s, sy = (y) => view.h / 2 + cyOff() - (y - cam.y) * cam.s;
 const wx = (x) => (x - view.w / 2) / cam.s + cam.x, wy = (y) => -(y - view.h / 2 - cyOff()) / cam.s + cam.y;

@@ -19,3 +19,10 @@ h1 { font: 800 34px/1.15 "Nanum Myeongjo", serif; } #msg { margin-top: 7px; max-
 @media (max-width: 370px) { .mix small { display: none; } .note { font-size: 13px; letter-spacing: -.08em; white-space: nowrap; } }
 @media (max-width: 720px) { #msg { padding: 5px 9px 6px; margin-left: -9px; border-radius: 4px; background: rgba(243, 233, 208, .86); } }
 @media (max-width: 720px) and (max-height: 700px) { .mix small { display: none; } .mix { gap: 3px 14px; } }
+
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .top { padding: 10px 12px 0 14px; } h1 { font-size: 23px; } #msg { margin: 1px 0 0 -8px; padding: 3px 8px 4px; background: rgba(247, 239, 217, .86); font-size: 13px; line-height: 1.4; max-width: calc(100vw - 340px); } .top .k-btn { padding: 0 12px; font-size: 13px; }
+  .plates { left: 194px; right: 316px; top: auto; bottom: 12px; grid-template-columns: repeat(6, minmax(0, 1fr)); } .plates li { grid-template-columns: 1fr; min-height: 36px; padding: 2px; font-size: 0; justify-items: center; } .plates canvas { width: 100%; max-width: 34px; height: 28px; }
+  .mix { left: auto; right: 12px; bottom: 10px; width: 290px; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 12px; outline: 0; } .mix > * { grid-column: 1 / -1; } .mix__r { min-height: 40px; font-size: 14px; } .mix label { font-size: 13px; } .mix small, .note { display: none; } .mix input { height: 26px; } .row { gap: 6px; } .row .k-btn { min-height: 44px; padding: 0 4px; font-size: 13px; } #b-push { min-height: 48px; font-size: 15px; }
+}

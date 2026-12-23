@@ -41,3 +41,11 @@ h1 { font-size: 46px; } .lead { margin-top: 12px; font-size: 16px; color: var(--
 :root { --t: min(100dvh - 96px, 100vw - 640px, 640px); }
 @media (max-width: 1100px), (max-aspect-ratio: 11/10) { :root { --t: min(100vw - 20px, 100dvh - 332px, 620px); } }
 @media (max-width: 1100px) and (max-height: 700px), (max-aspect-ratio: 11/10) and (max-height: 700px) { :root { --t: min(100vw - 20px, 100dvh - 258px, 620px); } }
+
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .room { grid-template-columns: 170px var(--t) minmax(0, 1fr); align-content: center; justify-content: stretch; column-gap: 12px; padding: 0 12px 0 14px; height: calc(100dvh - 12px); } .head { padding: 0; align-self: start; } h1 { position: static; font-size: 23px; } .lead { display: block; margin-top: 5px; font-size: 13px; line-height: 1.4; }
+  .nums { display: flex; justify-content: flex-start; gap: 14px; margin-top: 10px; } .nums span { font-size: 13px; white-space: nowrap; } .nums b { font-size: 26px; } .nums p:last-child b { font-size: 20px; line-height: 26px; } .bar { height: 8px; margin-bottom: 6px; }
+  .found { display: block; height: auto; min-height: 62px; font-size: 14px; line-height: 1.4; } .found i { width: 34px; height: 22px; margin-top: 3px; } .acts { grid-template-columns: minmax(0, 190px); gap: 6px; } .acts .k-btn { font-size: 13px; padding: 0 6px; } .note { display: none; }
+  .card { padding: 8px 10px 8px 190px; } .card__in { padding: 12px 18px; } .card h2 { font-size: 26px; } #wheel { width: 130px; height: 130px; } .wheel { margin: 4px 0; } .strip { margin: 8px 0; height: 24px; }
+}

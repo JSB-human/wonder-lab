@@ -47,7 +47,8 @@ function splash(u, a) { const c = Math.floor(clamp(u, .02, .98) * N); for (let i
 function bubble() { S.bubbles.push({ x: .13 + Math.random() * .74, y: 0, r: (3 + Math.random() ** 2 * 13) * clamp(T.px / 110, .5, 1), v: 60 + Math.random() * 80, p: Math.random() * 7, up: 0, life: 1.4 + Math.random() * 2.4 }); if (S.bubbles.length > 170) S.bubbles.shift(); }
 fitCanvas(cv, { ctx: cx, onResize(w, h, d) { W = w; H = h; D = d; layout(); } });
 function layout() {
-  const mob = W <= 900; if (mob) { const desk = W <= 350 ? 236 : 214, top = 214, bot = H - 68 - desk - 26, h = Math.max(70, bot - top), w = Math.min(W - 64, 420, h * 2.3); T = { mob, x: (W - w) / 2 - 8, y: bot - h, w, h, floor: bot + 16 }; }
+  const land = (W >= 600 && W <= 1000 && H <= 500), mob = W <= 900 || land; if (land) { const pan = Math.min(390, W * .54), h = Math.min(H * .4, (W - pan - 60) * .62), w = Math.min(W - pan - 50, h * 2.1), floor = H - 74; T = { mob, x: 12 + (W - pan - 24 - w) / 2, y: floor - 16 - h, w, h, floor }; }
+  else if (mob) { const desk = W <= 350 ? 236 : 214, top = 214, bot = H - 68 - desk - 26, h = Math.max(70, bot - top), w = Math.min(W - 64, 420, h * 2.3); T = { mob, x: (W - w) / 2 - 8, y: bot - h, w, h, floor: bot + 16 }; }
   else { const w = Math.min(W - 740, 620), h = Math.min(H * .37, w * .62); T = { mob, x: 66, y: H - 116 - h, w, h, floor: H - 84 }; }
   T.px = Math.max(56, T.w * .24); T.k = Math.min(.82, 1 - (T.px / 118 * 74) / T.h); const R = rng(8), c = document.createElement('canvas'); c.width = W * D; c.height = H * D; const g = c.getContext('2d'); g.scale(D, D); wall = c;
   const s = mob ? 34 : 54, base = '#c98f88'; g.fillStyle = base; g.fillRect(0, 0, W, H); const trim = Math.round((T.floor - (mob ? 0 : 0)) / s) * s, off = T.floor % s;

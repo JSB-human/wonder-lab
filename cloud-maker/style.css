@@ -14,3 +14,8 @@ h1 { display: inline-block; font: 400 34px/1.1 "Jua", sans-serif; color: #fffdf3
   .pad { left: 8px; right: 8px; grid-template-columns: minmax(0, 1fr); padding: 9px 12px 11px; gap: 6px; border-radius: 16px; } .now { font-size: 17px; min-height: 22px; } .now small { font-size: 13px; margin-left: 5px; } .kinds { grid-template-columns: repeat(3, 1fr); gap: 4px; } .kinds li { padding: 3px 0 4px; } .sl { gap: 12px; } .sl label { font-size: 13px; letter-spacing: -.04em; } .sl input { height: 32px; } .row .k-btn { flex: 1; } .note { margin: 0; }
 }
 @media (max-width: 370px) { .sl span { flex-direction: column; } .now small { display: block; margin: 0; } #msg { font-size: 13px; } }
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .top { padding: 10px 12px; } h1 { font-size: 24px; } #msg { max-width: calc(54vw - 40px); font-size: 13px; padding: 4px 10px; margin-top: 3px; } .top .k-btn { font-size: 13px; padding: 0 10px; }
+  .pad { left: auto; right: 8px; bottom: 8px; width: min(360px, 46vw); grid-template-columns: minmax(0, 1fr); padding: 8px 12px 10px; gap: 6px; border-radius: 16px; } .now { font-size: 16px; min-height: 21px; } .now small { font-size: 12.5px; margin-left: 5px; } .kinds { grid-template-columns: repeat(3, 1fr); gap: 4px; } .kinds li { padding: 3px 0 4px; } .sl { gap: 10px; } .sl label { font-size: 13px; letter-spacing: -.04em; } .sl span { flex-wrap: wrap; } .row .k-btn { flex: 1; } .note { display: none; }
+}

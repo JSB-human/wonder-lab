@@ -77,8 +77,9 @@ let W = 0, H = 0, D = 1, C = null; const room = $('#room'), rx = room.getContext
 let fronts = [], herbs = [];
 function cell(i) { const { gx, gy, cw, ch, gap } = C; return [gx + (i % 3) * (cw + gap), gy + Math.floor(i / 3) * (ch + gap), cw, ch]; }
 function layout() {
-  const mob = W <= 860;
-  if (mob) { const top = 98, bot = Math.max(top + 120, H - 68 - (H <= 700 ? 176 : 182)), w = Math.min(W - 20, 520, (bot - top) * 1.35), h = Math.min(bot - top, w * 1.12); C = { mob, x: (W - w) / 2, y: top + (bot - top - h) / 2, w, h }; }
+  const mob = W <= 860 || (W >= 600 && W <= 1000 && H <= 500);
+  if (W >= 600 && W <= 1000 && H <= 500) { const h = H - 20, w = Math.min(W - 306, h * 1.35); C = { mob, x: 294 + (W - 306 - w) / 2, y: 10, w, h }; }
+  else if (mob) { const top = 98, bot = Math.max(top + 120, H - 68 - (H <= 700 ? 176 : 182)), w = Math.min(W - 20, 520, (bot - top) * 1.35), h = Math.min(bot - top, w * 1.12); C = { mob, x: (W - w) / 2, y: top + (bot - top - h) / 2, w, h }; }
   else { const x = 386, w = Math.min(W - x - 56, 860), h = Math.min(H - 118, w * .84); C = { mob, x: x + (W - x - 56 - w) * .35, y: 44 + (H - 118 - h) * .4, w, h }; }
   const p = mob ? 13 : 24, gap = mob ? 7 : 12; Object.assign(C, { p, gap, gx: C.x + p, gy: C.y + p + (mob ? 4 : 12), cw: (C.w - p * 2 - gap * 2) / 3, ch: (C.h - p * 2 - (mob ? 8 : 24) - gap * 2) / 3 });
   fronts = Array.from({ length: 9 }, (_, i) => makeFront(C.cw, C.ch, 40 + i)); herbs = HERB.map((_, i) => makeHerb(i, C.cw * .86, C.ch * .56)); drawRoom();

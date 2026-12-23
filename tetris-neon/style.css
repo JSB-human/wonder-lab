@@ -45,3 +45,10 @@ h1 { font-size: 46px; letter-spacing: -.02em; }
 @media (min-width: 861px) and (max-height: 720px) { .say { display: none; } h1 { font-size: 38px; margin-bottom: 14px; } .nums { gap: 8px 12px; } }
 /* app.js layout()과 같은 식. 스크립트가 오기 전에도 자리가 같아 화면이 밀리지 않는다 */
 @media (max-width: 860px) { :root { --cell: min((100dvh - 238px) / 20, (100vw - 24px) / 10); --bw: calc(var(--cell) * 10); --bh: calc(var(--cell) * 20); --bx: calc((100vw - var(--bw)) / 2); --by: calc(104px + (100dvh - 238px - var(--bh)) / 2); --hx: 12px; --hy: 24px; --nx: calc(100vw - 120px); } }
+
+/* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .left { left: 14px; right: auto; top: 8px; width: auto; } .nums { display: flex; justify-content: flex-start; gap: 18px; } .nums dt { font-size: 13px; line-height: 1.2; } .nums dd, .nums div:first-child dd { font-size: 23px; } .nums .opt, h1, .say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lbl--hold { left: 14px; top: 70px; } .lbl--next { left: var(--nx); right: auto; top: 10px; } .lbl--cloth { display: none; } .tools { left: 14px; right: auto; top: 158px; width: calc(var(--bx) - 28px); justify-content: flex-start; flex-wrap: wrap; gap: 4px 6px; } .tools .k-btn { padding: 0 9px; font-size: 13px; }
+  .pad { position: fixed; display: grid; left: calc(var(--bx) + var(--bw) + 16px); right: 12px; bottom: 12px; grid-template: 62px 62px / repeat(6, 1fr); gap: 8px; } .pad .k-btn { grid-column: span 2; min-height: 0; height: 62px; padding: 0; } .pad .k-btn:nth-child(n+4) { grid-column: span 3; } .card { top: 50%; max-height: calc(100dvh - 12px); padding: 14px 18px; } .card h2 { font-size: 24px; } .card p { margin-top: 4px; font-size: 14px; } .card .k-row { margin-top: 10px; }
+}
