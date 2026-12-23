@@ -95,6 +95,12 @@ async function verify(site) {
   if (missing !== 404) bad.push(`없는 주소의 응답이 404가 아니라 ${missing}`);
   const live = await status(`${LIVE_URL}/`);
   if (live !== 200) bad.push(`${LIVE_URL} 응답 ${live}`);
+  // Cloudflare 설정이 _headers의 캐시 규칙을 덮어쓰면 배포 직후 옛 코드가 섞인다
+  for (const f of ['lib/kit.js', 'styles.css']) {
+    const res = await fetch(`${LIVE_URL}/${f}`, { signal: AbortSignal.timeout(10000) }), cc = res.headers.get('cache-control') || '';
+    if (!cc.includes('no-cache')) bad.push(`${f}: 캐시 규칙이 안 들어요 (${cc})`);
+    if (!Buffer.from(await res.arrayBuffer()).equals(readFileSync(join(site, f)))) bad.push(`${f}: 실제 주소가 아직 옛 파일을 줘요`);
+  }
 
   if (bad.length) fail(`올렸지만 확인에서 ${bad.length}건이 달라요.\n  ${bad.slice(0, 10).join('\n  ')}`);
   console.log(`확인 완료: 파일 ${files.length}개가 원본과 같고 ${LIVE_URL} 이 열려요.`);
