@@ -69,3 +69,5 @@ body.quiz .lamp .hint { display: none; }
   .count b { font-size: 24px; }
 }
 nav.k-strip { position: relative; }
+/* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
+@media (min-width: 861px) and (max-width: 940px) { footer { bottom: var(--k-dock); } }

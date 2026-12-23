@@ -31,7 +31,7 @@
 </head>
 <body class="k-stage">
   <main class="room">
-    <header><h1>곡식으로 재는 파이</h1><p id="msg" aria-live="polite"></p></header>
+    <header><h1>곡식으로 재는 파이</h1><p id="msg" aria-live="polite">정사각형에 곡식을 고르게 뿌리면 원 안에 드는 비율이 π/4예요. 안에 든 알의 비율에 4를 곱하면 원주율이 나와요.</p></header>
     <section class="tray"><canvas id="cloth" tabindex="0" role="button" aria-label="보자기. 누르면 백 알을 뿌립니다."></canvas></section>
     <section class="read">
       <div class="est"><strong id="n-est">–</strong><span id="n-sub"></span></div>
@@ -39,9 +39,9 @@
       <label class="guess" for="r-g" hidden><span>눈대중</span><input id="r-g" type="range" min="5" max="80" step="1" value="35"><output id="o-g" for="r-g"></output></label>
     </section>
     <section class="ctl">
-      <div class="k-row modes" id="modes" role="group" aria-label="재는 방법"></div>
-      <div class="k-row sow" id="sow"></div>
-      <div class="k-row more"><button class="k-btn" id="b-many" type="button">스무 번 되풀이</button><button class="k-btn" id="b-clear" type="button">쓸어 담기</button><button class="k-btn" id="b-mute" type="button"></button></div>
+      <div data-pre class="k-row modes" id="modes" role="group" aria-label="재는 방법"><button type="button" class="k-btn" aria-pressed="true">원</button><button type="button" class="k-btn" aria-pressed="false">바늘</button><button type="button" class="k-btn" aria-pressed="false">눈대중 대결</button></div>
+      <div data-pre class="k-row sow" id="sow"><button type="button" class="k-btn">콩 10알</button><button type="button" class="k-btn k-btn--go">쌀 100알</button><button type="button" class="k-btn">좁쌀 1만 알</button></div>
+      <div class="k-row more"><button class="k-btn" id="b-many" type="button">스무 번 되풀이</button><button class="k-btn" id="b-clear" type="button">쓸어 담기</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div>
     </section>
   </main>
   <script src="../hub-back.js"></script>

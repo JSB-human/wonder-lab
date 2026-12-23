@@ -28,3 +28,6 @@ body.playing .intro { display: none; }
 body.playing.touch .wl-dock { display: none; }
 body.over .intro { display: none; }
 .sheet .k-btn { padding: 0 13px; }
+/* app.js layout()과 같은 식. 스크립트가 오기 전에도 자리가 같아 화면이 밀리지 않는다 */
+.paper { width: min(300px, 100% - 40px); top: calc(100% - 214px); }
+@media (max-width: 760px) and (min-height: 520px) { .paper { top: calc(100% - 248px); } }

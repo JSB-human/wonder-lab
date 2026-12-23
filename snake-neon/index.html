@@ -33,8 +33,8 @@
 <body class="k-stage">
 <canvas id="cv" class="k-fill" aria-label="밤 골목 지도. 전철을 상하좌우로 몰아 손님을 태우세요."></canvas>
   <header class="sign" id="sign">
-    <div class="sign__line"><b id="ln-no">1</b><h1 id="ln-name"></h1></div>
-    <ol class="route" id="route" role="img"></ol>
+    <div class="sign__line"><b id="ln-no">1</b><h1 id="ln-name">감나무 골목</h1></div>
+    <ol class="route" id="route" role="img"><li class="now"></li><li class=""></li><li class=""></li><li class=""></li><li class=""></li><li class=""></li><li class=" end"></li></ol>
     <p class="next" id="next"></p>
   </header>
   <div class="tally">
@@ -43,7 +43,7 @@
   </div>
   <div class="acts">
     <button class="k-btn" id="b-lines">노선도</button>
-    <button class="k-btn" id="b-mute"></button>
+    <button class="k-btn" id="b-mute">소리 켜짐</button>
   </div>
   <div class="pad" id="pad">
     <button data-d="0,-1" aria-label="위로"><svg viewBox="0 0 24 24"><path d="M12 5 20 17H4z"/></svg></button>
@@ -69,7 +69,7 @@
       <button class="k-btn k-btn--go" id="b-close">닫기</button>
     </div>
   </div>
-  <p class="k-sr" id="live" aria-live="polite"></p>
+  <p class="k-sr" id="live" aria-live="polite">감나무 골목. 방향을 정하면 출발합니다.</p>
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

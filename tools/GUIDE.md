@@ -97,3 +97,9 @@
 
 ### 기준 작품
 - **solar-system** (3D 오러리), **domino-chain** (3D 물리 도미노), **rhythm-tap** (작곡된 곡 3개와 채보) — 따로 진행 중.
+
+## 여는 순간과 태블릿 (2026-12-23)
+- 첫 화면의 글과 버튼은 HTML에 넣는다. `node tools/prefill.mjs <slug>` 가 스크립트가 채우는 빈 칸을 옮겨 준다. `data-pre` 칸은 kit.js 가 비운 뒤 작품 코드가 다시 채운다.
+- 크기를 스크립트로 정하면(`--t` 등) 같은 식을 CSS 기본값으로도 둔다. 아니면 열릴 때 화면이 밀린다.
+- three.js 를 EffectComposer 로 그리면 `setRenderTarget(composer.readBuffer)` 상태에서 `compileAsync` 한다. 아니면 첫 프레임에 셰이더를 다시 만든다.
+- `node tools/cover.mjs` 는 덮이거나 잘린 버튼을, `node tools/cold.mjs <slug>` 는 첫 방문 때 굳는 시간을 잰다.

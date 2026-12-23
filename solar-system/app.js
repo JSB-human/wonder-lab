@@ -306,9 +306,10 @@ const boxes = [], scrub = $('#scrub');
 const view = { x: 0, y: 0 };
 let lastReal = -1, uiAcc = 1;
 P.forEach((p, i) => { au[i] = posOf(p, days); place(au[i], p.group.position); });
-wire();
+wire(); $('#date').textContent = fmt.format(new Date(J2000 + days * DAY));
 // 행성 무늬 셰이더를 미리 준비한 뒤 시작한다 (화면이 멈추지 않게)
-await renderer.compileAsync(scene, camera);
+// 실제로 그리는 곳(composer의 버퍼)을 겨눈 채 준비해야 같은 셰이더가 만들어진다. 아니면 첫 프레임에 다시 만들며 몇 초 굳는다
+renderer.setRenderTarget(composer.readBuffer); const warm = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); document.body.classList.add('warming'); await warm; document.body.classList.remove('warming');
 flyTo(home(), () => tmp2.set(0, 0, 0), 2.6);
 document.body.classList.add('ready');
 loop({

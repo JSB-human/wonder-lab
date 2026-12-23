@@ -47,16 +47,16 @@
   <main class="board" id="board" aria-label="안내판">
     <canvas id="flaps" aria-hidden="true"></canvas>
     <div class="rows" id="rows"></div>
-    <p class="say" id="say" aria-live="polite"></p>
+    <p class="say" id="say" aria-live="polite">가만히 화면만 보고 있어도 몸은 쉬지 않아요.</p>
     <p class="k-sr" id="stay-sr" role="timer" aria-live="off"></p>
   </main>
 
   <section class="ticket" id="ticket" aria-labelledby="t-name">
     <button class="ticket__x" type="button" id="t-close" aria-label="승차권 닫기"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-    <div class="ticket__l"><small id="t-dest">내 몸행</small><h2 id="t-name"></h2><p class="ticket__v"><b id="t-val"></b> <span id="t-unit"></span></p><p class="ticket__c" id="t-cmp"></p></div>
-    <div class="ticket__r"><p id="t-rate"></p><p id="t-note"></p>
+    <div class="ticket__l"><small id="t-dest">내 몸행</small><h2 id="t-name">내 심장이 뛴 횟수</h2><p class="ticket__v"><b id="t-val"></b> <span id="t-unit">번</span></p><p class="ticket__c" id="t-cmp"></p></div>
+    <div class="ticket__r"><p id="t-rate">분당 70번</p><p id="t-note">분당 박동 수를 바꾸면 바로 다시 계산해요.</p>
       <div class="bpm" id="bpm" role="group" aria-label="내 심박수"><button type="button" data-bpm="-5" aria-label="분당 5회 줄이기">−</button><b id="bpm-val" aria-live="polite">분당 70회</b><button type="button" data-bpm="5" aria-label="분당 5회 늘리기">+</button></div>
-      <button class="link" type="button" id="t-src"></button></div>
+      <button class="link" type="button" id="t-src">출처: MedlinePlus</button></div>
   </section>
 
   <nav class="deck">

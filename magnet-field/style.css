@@ -19,3 +19,5 @@ dialog { width: min(470px, calc(100vw - 24px)); max-height: 86dvh; overflow: aut
   .acts { left: 8px; right: 8px; top: calc(48px + env(safe-area-inset-top, 0px)); } .acts button { flex: 1; padding: 0 2px; font-size: 14px; }
   .box { left: 8px; right: 8px; bottom: var(--k-dock); } .box button { flex: 1; width: auto; height: 56px; } #b-free { right: 8px; left: 8px; bottom: calc(var(--k-dock) + 8px); }
 }
+/* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
+@media (min-width: 761px) and (max-width: 830px) { .box { bottom: var(--k-dock); } }

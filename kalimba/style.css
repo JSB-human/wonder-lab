@@ -26,3 +26,6 @@ h1 { font: 700 27px/1.1 "Gaegu", sans-serif; }
   .seg button { flex: 1; padding: 0 6px; } .acts { justify-content: center; } .acts .k-btn { min-height: 42px; padding: 0 12px; }
   .sheet { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: calc(100dvh - 60px); }
 }
+/* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
+@media (min-width: 761px) and (max-width: 1110px) { .foot { left: auto; right: 16px; transform: none; } }
+@media (min-width: 761px) and (max-width: 850px) { .foot { bottom: var(--k-dock); } }

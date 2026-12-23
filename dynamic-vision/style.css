@@ -30,3 +30,5 @@ header { position: fixed; left: 42px; top: 32px; pointer-events: none; } h1 { fo
 #b-go:disabled { opacity: 1; background: #22292b; color: #fdf6e2; }
 #hud .k-btn { font: 700 15px var(--k-font); }
 @media (max-width: 350px) { #lead { font-size: 14px; letter-spacing: -.02em; } .ticket .k-btn { padding: 0 11px; } .ticket { padding: 18px 12px 14px 38px; } }
+/* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
+@media (min-width: 901px) and (max-width: 1290px) { #panel { left: 16px; right: 16px; bottom: var(--k-dock); } }

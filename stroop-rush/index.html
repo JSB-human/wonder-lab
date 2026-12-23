@@ -35,12 +35,12 @@
 <canvas id="cv" class="k-fill" role="img" aria-label="인쇄대. 종이에 색 이름이 찍혀 나오고, 아래 자에 반응 시간이 표시됩니다."></canvas>
 <header>
   <h1>잉크와 활자</h1>
-  <p id="lead"></p>
+  <p id="lead">글자의 뜻은 잊고, <b>찍힌 잉크 색</b>을 고르세요.</p>
 </header>
 <aside>
   <button class="k-btn" id="b-task">뜻 고르기로 바꾸기</button>
   <button class="k-btn" id="b-new">새 종이</button>
-  <button class="k-btn" id="b-mute"></button>
+  <button class="k-btn" id="b-mute">소리 켜짐</button>
 </aside>
 <section id="res" hidden aria-live="polite">
   <p class="big" id="r-big"></p>
@@ -48,7 +48,7 @@
   <p class="cmp" id="r-cmp"></p>
   <div class="k-row"><button class="k-btn k-btn--go" id="b-again">다시 찍기</button><button class="k-btn" id="b-save">교정쇄 저장</button><button class="k-btn" id="b-share">결과 보내기</button></div>
 </section>
-<div id="tins" role="group" aria-label="잉크 이름 고르기"></div>
+<div data-pre id="tins" role="group" aria-label="잉크 이름 고르기"><button class="tin" type="button" aria-label="빨강"><span>빨강</span><small aria-hidden="true">1</small></button><button class="tin" type="button" aria-label="파랑"><span>파랑</span><small aria-hidden="true">2</small></button><button class="tin" type="button" aria-label="노랑"><span>노랑</span><small aria-hidden="true">3</small></button><button class="tin" type="button" aria-label="검정"><span>검정</span><small aria-hidden="true">4</small></button></div>
 <p id="note"><span class="wide">화면과 입력 장치의 </span>지연이 함께 재어져요. 검사가 아니라 놀이예요.</p>
 <p class="k-sr" id="live" aria-live="polite"></p>
 <script src="../hub-back.js"></script>

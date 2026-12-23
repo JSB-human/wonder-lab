@@ -16,3 +16,5 @@ h1 { font: 400 29px/1.15 "Song Myung", serif; color: #8a1f1a; } #say { margin-to
   .foot { left: 8px; right: 8px; bottom: var(--k-dock); display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px; } .seg { grid-column: 1 / -1; } .seg button { flex: 1; min-height: 44px; } .foot .k-btn { min-height: 46px; padding: 0 9px; font-size: 14px; }
   .card { right: 8px; top: 122px; width: 112px; padding: 6px; } #pose { height: 116px; } #pinfo { font-size: 13px; margin-top: 2px; }
 }
+/* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
+@media (min-width: 761px) and (max-width: 920px) { .foot { bottom: var(--k-dock); } }

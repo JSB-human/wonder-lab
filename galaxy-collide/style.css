@@ -20,3 +20,5 @@ body.is-pos { --k-ink: #f4ead4; --k-dim: #cfc4ad; --k-panel: rgba(16, 15, 22, .8
   .ctl { left: 14px; right: 14px; bottom: var(--k-dock); gap: 6px; justify-items: stretch; } .ctl .k-btn { padding: 0 4px; font-size: 14px; flex: 1 1 auto; min-width: 0; } .ctl__b { display: grid; grid-template-columns: 1fr 1fr 1fr; } .ctl__b .k-btn { flex-direction: column; gap: 0; height: 58px; font-size: 13px; white-space: nowrap; } .ctl__b label { width: auto; min-width: 0; height: 58px; padding: 5px 8px 0; font-size: 13px; } .ctl i { margin: 0; }
 }
 @media (max-width: 350px) { .ctl .k-btn { font-size: 13px; } .ctl__a, .ctl__b { gap: 4px; } }
+/* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
+@media (min-width: 721px) and (max-width: 960px) { .ctl { bottom: var(--k-dock); } }

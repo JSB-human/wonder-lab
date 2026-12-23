@@ -50,3 +50,6 @@ h1 { font: 400 26px/1.1 "Song Myung", serif; letter-spacing: .02em; }
   .tools__undo { min-height: 56px; padding: 0 9px; font-size: 13px; }
   .sheet { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: calc(100dvh - 70px); z-index: 10001; }
 }
+/* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
+@media (min-width: 761px) and (max-width: 1210px) { .tools { left: auto; right: 16px; transform: none; } }
+@media (min-width: 761px) and (max-width: 880px) { .tools { bottom: var(--k-dock); } .hint { bottom: calc(var(--k-dock) + 76px); } }

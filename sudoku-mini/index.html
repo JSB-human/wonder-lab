@@ -35,14 +35,14 @@
   <main class="room">
     <header class="head">
       <h1>조각보 스도쿠</h1>
-      <p class="lead" id="lead"></p>
-      <p class="clock"><span id="clock" class="k-num">0:00</span><small id="left"></small></p>
+      <p class="lead" id="lead">가로줄, 세로줄, 같은 빛깔 천마다 1부터 6까지 한 번씩 들어가요.</p>
+      <p class="clock"><span id="clock" class="k-num">0:00</span><small id="left">18칸 남음</small></p>
     </header>
     <div class="hang" id="hang">
       <div class="cloth" id="cloth"><canvas id="fab" aria-hidden="true"></canvas><div class="grid" id="grid" role="grid" aria-label="스도쿠 판"></div></div>
     </div>
     <section class="side">
-      <div class="say" aria-live="polite"><p id="say"></p><button class="k-btn k-btn--go" id="b-step" type="button" hidden></button></div>
+      <div class="say" aria-live="polite"><p id="say">6×6 성긴 판이에요. 빈 칸을 고르고 숫자를 누르세요.</p><button class="k-btn k-btn--go" id="b-step" type="button" hidden></button></div>
       <div class="pad" id="pad" role="group" aria-label="숫자 넣기"></div>
       <div class="acts">
         <button class="k-btn" id="b-memo" type="button" aria-pressed="false">메모</button>

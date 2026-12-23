@@ -65,3 +65,7 @@ h1 { font: 800 42px/1.24 var(--num); letter-spacing: -.03em; word-break: keep-al
   .room { grid-template: "hang head" auto "hang side" minmax(0, 1fr) / minmax(0, auto) minmax(0, 1fr); max-width: none; padding: 6px 12px; gap: 4px 18px; align-items: start; } .hang { width: calc(100dvh - 24px); margin-left: 0; } .side { overflow: auto; max-height: 100%; } .cloth { margin-top: 0; }
 }
 @media (min-width: 560px) and (max-height: 480px) { .wl-dock { left: auto !important; right: 12px; } }
+/* app.js layout()과 같은 식. 스크립트가 오기 전에도 자리가 같아 화면이 밀리지 않는다 */
+@media (max-width: 960px) and (orientation: portrait) { .hang { container-type: size; } .cloth { width: min(95.5cqw, 87cqh); height: min(95.5cqw, 87cqh); } }
+/* 스크립트가 채우기 전에도 자리를 지켜 화면이 밀리지 않게 */
+@media (max-width: 960px) { .pad:empty { min-height: 100px; } }

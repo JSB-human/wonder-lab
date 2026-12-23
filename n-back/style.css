@@ -34,3 +34,5 @@ h1 { font: 400 54px/1.1 var(--myung); } #lead { margin-top: 14px; font-size: 17p
 @media (max-width: 860px) and (max-height: 700px) { .same { min-height: 70px; } .paper h2 { font-size: 24px; } .paper { padding: 14px 14px 10px; } .paper p { font-size: 14px; margin: 5px 0; } #rows { margin: 6px 0 2px; gap: 4px; } .line { gap: 1px; } .line svg { width: 23px; height: 23px; } #rows h3 { font-size: 16px; margin: 0; } .paper .fine { margin-top: 6px; } }
 @media (max-width: 350px) { #set { grid-template-columns: 1.5fr 1fr; } .step output { font-size: 20px; } .paper .k-btn { padding: 0 10px; } .paper .k-row { gap: 5px; } }
 @media (max-width: 400px) { .step { grid-template-columns: 42px 1fr 42px; } .step output { font-size: 19px; white-space: nowrap; } }
+/* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
+@media (min-width: 861px) and (max-height: 640px) { #set { top: calc(100dvh - 292px); } }

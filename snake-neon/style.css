@@ -75,3 +75,5 @@ h1 { font-size: 27px; }
   .pad svg { width: 24px; fill: #20222c; }
 }
 @media (max-width: 480px) { .opts { grid-template-columns: 1fr; } .lines button { font-size: 18px; min-height: 48px; } }
+/* app.js layout()과 같은 식. 스크립트가 오기 전에도 자리가 같아 화면이 밀리지 않는다 */
+@media (max-width: 900px), (max-aspect-ratio: 11/10) { :root { --bs: min(100vw - 14px, 100dvh - 324px); --by: 86px; --bx: calc((100vw - var(--bs)) / 2); --rest: calc(100dvh - 158px - var(--bs)); --pc: clamp(44px, (var(--rest) - 14px) / 3, 64px); --pt: max(8px, (var(--rest) - var(--pc) * 3) / 2); } }

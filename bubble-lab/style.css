@@ -29,3 +29,5 @@ h1 { font: 400 32px/1.15 "Jua", sans-serif; color: #fffdf2; text-shadow: 0 1px 3
   .note { left: 8px; right: 8px; bottom: 8px; width: auto; max-height: calc(100dvh - 60px); }
 }
 .k-btn[aria-pressed="true"] { background: #fdfbf0; color: #26352a; border-color: #b9c4a6; }
+/* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
+@media (min-width: 761px) and (max-width: 970px) { .tray { bottom: var(--k-dock); } }

@@ -30,7 +30,7 @@ function place() {
   const W = innerWidth, H = innerHeight, low = H < 501 && W >= 600, phone = W <= 700, deck = $('.deck').getBoundingClientRect(); let x, y, w, h;
   if (low) { roofH = 40; x = 12; w = W - 24; y = 42; h = H - 42 - 58; hor = H - 62; }
   else if (phone) { roofH = 48; x = 8; w = W - 16; y = 52; h = deck.top - y - (H > 700 ? 48 : 7); hor = deck.top - (H > 700 ? 24 : 0); }
-  else { roofH = 60; x = Math.max(24, W / 2 - 560); w = W - x * 2; y = 66; h = Math.min(560, H - 66 - 226); hor = Math.min(H - 146, y + h + 86); Object.assign(ticket.style, { left: `${x}px`, width: `${Math.min(620, w * 0.6)}px`, top: `${y + h + 18}px`, bottom: 'auto' }); }
+  else { roofH = 60; x = Math.max(24, W / 2 - 560); w = W - x * 2; y = 66; h = Math.min(560, H - 66 - (W < 1820 ? 248 : 226)); hor = Math.min(H - 146, y + h + 86); Object.assign(ticket.style, { left: `${x}px`, width: `${Math.min(620, w * 0.6)}px`, top: `${y + h + 18}px`, bottom: 'auto' }); }
   Object.assign(boardEl.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
   bulb = { x, y: y + h + 1, w };
   const bw = phone ? 5 : 7, iw = Math.round(w - bw * 2), ih = Math.round(h - bw * 2), dpr = Math.min(devicePixelRatio || 1, 2), key = `${iw}|${ih}|${dpr}|${W}|${H}`; if (key === size) return; size = key;

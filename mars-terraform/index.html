@@ -36,19 +36,19 @@
     <canvas id="cups" role="img" aria-label="적도, 중위도, 극에 놓은 물컵 세 개"></canvas>
     <header>
       <h1>화성에 물 한 컵</h1>
-      <p id="say" aria-live="polite"></p>
+      <p id="say" aria-live="polite">지금의 화성이에요. 공기가 지구의 0.6%뿐이라 물은 1°C도 되기 전에 끓어요. 컵 속 물이 고이게 해 보세요.</p>
     </header>
   </section>
   <section class="desk">
-    <dl class="nums"><div><dt>기압</dt><dd id="n-p"></dd></div><div><dt>적도 기온</dt><dd id="n-t"></dd></div><div><dt>물이 끓는 온도</dt><dd id="n-b"></dd></div></dl>
+    <dl class="nums"><div><dt>기압</dt><dd id="n-p">6.4hPa</dd></div><div><dt>적도 기온</dt><dd id="n-t">−35°C</dd></div><div><dt>물이 끓는 온도</dt><dd id="n-b">0.5°C</dd></div></dl>
     <canvas id="dia" tabindex="0" role="application" aria-label="물의 상태 그림. 가로는 온도, 세로는 기압. 끌거나 화살표 키로 화성을 옮깁니다."></canvas>
     <h2>화성에 있다고 알려진 이산화탄소 <span>가장 많게 잡은 값</span></h2>
-    <div class="real" id="real"></div>
+    <div data-pre class="real" id="real"><button type="button" class="k-btn" aria-label="극관의 드라이아이스, 지구 기압의 0.6퍼센트" aria-pressed="false"><span>극관</span><small>+0.6%</small></button><button type="button" class="k-btn" aria-label="흙에 붙은 CO₂, 지구 기압의 4.0퍼센트" aria-pressed="false"><span>흙</span><small>+4%</small></button><button type="button" class="k-btn" aria-label="얕은 탄산염 광물, 지구 기압의 5.0퍼센트" aria-pressed="false"><span>광물</span><small>+5%</small></button><button type="button" class="k-btn" aria-label="물 얼음 속 CO₂, 지구 기압의 5.0퍼센트" aria-pressed="false"><span>얼음 속</span><small>+5%</small></button></div>
     <h2>상상으로 더하기 <span>지금 기술로는 할 수 없어요</span></h2>
     <label class="rng"><span>밖에서 가져온 공기</span><input id="r-air" type="range" min="0" max="100" value="0"><output id="o-air"></output></label>
     <label class="rng"><span>온실가스와 거울</span><input id="r-heat" type="range" min="0" max="60" value="0"><output id="o-heat"></output></label>
-    <ol class="finds" id="finds" aria-label="발견"></ol>
-    <div class="foot"><p><span class="long">한 해 평균 기온만 어림한 식(주브린·매케이 1993)이에요. 낮밤 차이와 산소는 빠졌고, 풍경은 그려 낸 분지예요.</span><span class="short">평균 기온만 어림한 값이고, 풍경은 그림이에요.</span></p><button class="k-btn" id="b-reset" type="button">지금 화성으로</button><button class="k-btn" id="b-mute" type="button"></button></div>
+    <ol class="finds" id="finds" aria-label="발견"><li class="">찬물이 끓는 모습 보기</li><li class="">알려진 이산화탄소 다 모으기</li><li class="">몸속 물이 끓지 않는 기압 넘기</li><li class="">적도에 물이 고이게 하기</li><li class="">극까지 물이 고이게 하기</li></ol>
+    <div class="foot"><p><span class="long">한 해 평균 기온만 어림한 식(주브린·매케이 1993)이에요. 낮밤 차이와 산소는 빠졌고, 풍경은 그려 낸 분지예요.</span><span class="short">평균 기온만 어림한 값이고, 풍경은 그림이에요.</span></p><button class="k-btn" id="b-reset" type="button">지금 화성으로</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div>
   </section>
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>

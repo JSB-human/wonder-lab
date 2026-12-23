@@ -52,3 +52,5 @@ h1 { font: 400 26px/36px var(--sign); height: 36px; white-space: nowrap; overflo
   .top { height: 40px; } .top .key { min-height: 36px; } h1 { font-size: 20px; } .say { font-size: 15px; } .deck { bottom: 6px; right: 12px; } .dests button { min-height: 40px; min-width: 58px; padding: 0 8px; font-size: 18px; } .jumps button { min-height: 36px; padding: 0 9px; font-size: 13px; }
   .rows button[aria-pressed="true"]:not(.is-open) { box-shadow: none; } .ticket { display: none; } .ticket.is-open { display: grid; left: 50% !important; top: auto !important; bottom: 56px; width: min(620px, 96vw) !important; transform: translateX(-50%); } .ticket__x { display: grid; }
 }
+/* 스크립트가 채우기 전에도 자리를 지켜 화면이 밀리지 않게 */
+.board:not([style]) { visibility: hidden; }

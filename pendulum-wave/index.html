@@ -40,9 +40,9 @@
   <button class="k-btn mute" id="b-mute" type="button">소리 켜짐</button>
   <div class="views" id="views" role="radiogroup" aria-label="보는 자리"></div>
   <section class="deck" aria-label="시간과 조건">
-    <div class="time"><button class="k-btn play" id="b-play" type="button">멈추기</button><div class="rail"><input id="t" type="range" min="0" max="1000" value="0" aria-label="지난 시간"><div class="ticks" id="ticks"></div></div><output id="tv" class="k-num"></output></div>
-    <div class="opts"><div class="seg" id="span" role="radiogroup" aria-label="다시 한 줄이 되는 시간"></div><button class="k-btn" id="b-moon" type="button" aria-pressed="false">달에서 보기</button><button class="k-btn k-btn--go" id="b-game" type="button">순간 잡기</button></div>
-    <p class="info k-num" id="info"></p>
+    <div class="time"><button class="k-btn play" id="b-play" type="button">멈추기</button><div class="rail"><input id="t" type="range" min="0" max="1000" value="0" aria-label="지난 시간"><div class="ticks" id="ticks"><span style="left: 0%;">출발</span><span style="left: 25%;">4</span><span style="left: 33.3333%;">3</span><span style="left: 50%;">2갈래</span><span style="left: 100%;">한 줄</span></div></div><output id="tv" class="k-num"></output></div>
+    <div class="opts"><div data-pre class="seg" id="span" role="radiogroup" aria-label="다시 한 줄이 되는 시간"><button type="button" role="radio" aria-checked="false" tabindex="-1">30초마다</button><button type="button" role="radio" aria-checked="true" tabindex="0">60초마다</button><button type="button" role="radio" aria-checked="false" tabindex="-1">90초마다</button></div><button class="k-btn" id="b-moon" type="button" aria-pressed="false">달에서 보기</button><button class="k-btn k-btn--go" id="b-game" type="button">순간 잡기</button></div>
+    <p class="info k-num" id="info">줄 길이 34.4cm부터 21.2cm까지. 60초 동안 51번, 52번 … 65번 흔들려요.</p>
   </section>
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
