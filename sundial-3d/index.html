@@ -36,8 +36,8 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/sundial-3d/#app","name":"앙부일구","alternateName":["해시계 시뮬레이터"],"description":"솥처럼 오목한 조선의 해시계에 햇빛을 비춰 그림자로 시각과 절기를 읽어 보세요. 해의 위치와 균시차를 실제로 계산해요.","url":"https://lab.jsbean.art/sundial-3d/","image":"https://lab.jsbean.art/og/sundial-3d.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"앙부일구","item":"https://lab.jsbean.art/sundial-3d/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
-  <canvas id="dial" tabindex="0" role="application" aria-label="앙부일구. 끌면 둘러보고, 화살표 키로 시각과 날짜를 옮겨요."></canvas>
+<body class="k-stage" data-tap="stone">
+  <canvas id="dial" tabindex="0" role="application" aria-label="앙부일구. 솥 안을 문지르면 그림자가 따라오고, 바깥을 끌면 둘러봐요. 화살표 키로 시각과 날짜를 옮겨요."></canvas><canvas id="sky" aria-hidden="true"></canvas><p id="tip" aria-live="polite"></p>
   <section class="paper">
     <header><h1>앙부일구</h1><p>바늘 끝 그림자로 시각과 절기를 읽는 해시계</p></header>
     <div class="read">
@@ -57,16 +57,16 @@
     <div class="k-row btns"><button class="k-btn k-btn--go" id="b-day" type="button">하루 돌리기</button><button class="k-btn" id="b-now" type="button">지금으로</button><button class="k-btn" id="b-quiz" type="button" aria-pressed="false">그림자 읽기</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
   </section>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">그림자로 시간을 읽는 조선 해시계예요</b><span>막대를 밀면 해가 움직이고, 바늘 그림자가 지금 시각을 가리켜요.</span><button type="button">해 움직이기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">해를 끌면 그림자가 움직이는 조선 해시계예요</b><span>하늘의 해를 끌거나 솥 안을 문질러 보세요. 그림자 끝이 손을 따라와요.</span><button type="button">해 움직이기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">해시계 시뮬레이터</p>
-    <p>날짜와 시각을 바꾸며 오목한 솥 안에서 바늘 그림자가 움직이는 길을 따라가요. 서울, 제주, 런던, 시드니 등 여섯 곳으로 옮길 수 있고, 그림자만 보고 시각과 절기를 맞히는 문제도 다섯 개 있어요.</p>
+    <p>하늘의 해를 끌거나 오목한 솥 안을 문지르면 바늘 그림자가 손을 따라 움직이고, 해가 뜨고 지는 대로 하늘빛이 바뀌어요. 날짜를 옮기면 마당에 꽃잎, 단풍, 눈이 쌓여요. 서울, 제주, 런던, 시드니 등 여섯 곳으로 옮길 수 있고, 그림자만 보고 시각과 절기를 맞히는 문제도 다섯 개 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>세로줄은 시각, 가로줄 열세 개는 24절기를 나타내요. 해가 높은 여름에는 그림자가 아래쪽에, 낮은 겨울에는 위쪽에 떨어져 계절까지 읽을 수 있어요. 해시계는 그 자리의 해를 따르기 때문에 손목시계와 어긋나요. 서울은 표준시 기준 경선보다 서쪽이라 약 32분 늦고, 여기에 철마다 달라지는 균시차가 더해져요.</p>
     <h2>조작</h2>
-    <p>시각과 날짜 막대를 밀거나 ‘하루 돌리기’를 누르고, 화면을 끌면 둘러볼 수 있어요. 키보드 ←→는 5분씩, ↑↓는 하루씩 옮겨요.</p>
+    <p>솥 안이나 하늘을 문지르면 시각이, 날짜 막대를 밀면 절기가 바뀌어요. 솥 바깥을 끌면 둘러볼 수 있고, ‘하루 돌리기’는 해 뜰 때부터 질 때까지 돌려요. 키보드 ←→는 5분씩, ↑↓는 하루씩 옮겨요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../moon-phase/">달과 바다</a></li><li><a href="../solar-system/">태양계 실시간 오러리</a></li><li><a href="../while-here/">당신이 이 페이지를 연 동안</a></li></ul>
   </div>

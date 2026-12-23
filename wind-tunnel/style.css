@@ -13,7 +13,7 @@ h1 { font: 400 46px/1 var(--disp); color: var(--k-accent); letter-spacing: -.02e
 .acts { gap: 6px; } .acts .k-btn, .shapes .k-btn { padding: 0 13px; } .shapes { gap: 6px; }
 @media (max-width: 1080px) and (min-width: 861px) { .ctl { grid-template-columns: minmax(0, 1fr); } .rngs { grid-row: auto; width: 100%; } }
 @media (max-width: 860px) {
-  header { grid-template-columns: 1fr; gap: 5px; padding: 10px 14px 8px; } h1 { font-size: 27px; } #msg { font-size: 14px; line-height: 1.45; height: 4.35em; } .nums { gap: 22px; } .nums dd { font-size: 20px; } .nums div { display: grid; }
+  header { grid-template-columns: 1fr; gap: 5px; padding: 10px 14px 8px; } h1 { font-size: 27px; } #msg { font-size: 14px; line-height: 1.45; height: 2.9em; text-wrap: balance; } .nums { gap: 22px; } .nums dd { font-size: 20px; } .nums div { display: grid; }
   .ctl { grid-template-columns: minmax(0, 1fr); padding: 8px 12px var(--k-dock); gap: 4px; } .rngs { grid-row: auto; width: auto; } .rng { min-height: 34px; } .acts { flex-wrap: nowrap; gap: 4px; } .acts .k-btn { flex: 1 1 auto; padding: 0 3px; font-size: 13px; letter-spacing: -.02em; }
 }
 .tun { position: relative; } .note { position: absolute; right: 0; bottom: 0; padding: 5px 12px; background: var(--k-bg); color: var(--k-dim); font-size: 13px; pointer-events: none; letter-spacing: -.02em; }
@@ -27,3 +27,5 @@ h1 { font: 400 46px/1 var(--disp); color: var(--k-accent); letter-spacing: -.02e
 @media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
   #msg { height: 4.2em; } h1 { font-size: 20px; white-space: nowrap; } .nums { gap: 10px; align-items: end; } .nums dt { font-size: 12px; line-height: 1.2; } .nums div:last-child dt { white-space: normal; width: 66px; } .nums dd { font-size: 16px; min-width: 46px; }
 }
+.tun canvas.leaves { position: absolute; inset: 0; pointer-events: none; }
+@media (max-width: 860px) and (max-height: 700px) { header { padding: 8px 14px 6px; gap: 3px; } }

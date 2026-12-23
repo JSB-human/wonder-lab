@@ -10,14 +10,42 @@ export function trace(items) {
   for (const l of items) if (l.kind === 'laser') for (const c of l.c) q.push([l.x, l.y, l.d, c, 1, 0]);
   for (let guard = 0; q.length && guard < 900; guard++) {
     const [x0, y0, d, c, p, s0] = q.shift(); let x = x0, y = y0, hit = null, n = 0; for (;;) { x += DX[d]; y += DY[d]; n++; if (x < 0 || y < 0 || x >= N || y >= N) break; hit = at.get(y * N + x); if (hit) break; }
-    const s1 = s0 + n * (d % 2 ? Math.SQRT2 : 1); segs.push({ s0, s1, x0, y0, x1: x, y1: y, d, c, p, end: hit?.kind || 'out' }); if (!hit) continue; const go = (dd, pp) => { if (pp > .015) q.push([x, y, dd, c, pp, s1]); };
+    const s1 = s0 + n * (d % 2 ? Math.SQRT2 : 1); segs.push({ s0, s1, x0, y0, x1: x, y1: y, d, c, p, end: hit?.kind || 'out', hit }); if (!hit) continue; const go = (dd, pp) => { if (pp > .015) q.push([x, y, dd, c, pp, s1]); };
     if (hit.kind === 'target') { const g = got.get(hit) || { r: 0, g: 0, b: 0 }; g[c] += p; got.set(hit, g); }
     else if (hit.kind === 'mirror') { if (!flat(hit.m, d)) go(reflect(hit.m, d), p); }
     else if (hit.kind === 'split') { if (!flat(hit.m, d)) { go(reflect(hit.m, d), p / 2); go(d, p / 2); } }
     else if (hit.kind === 'dich') { if (!flat(hit.m, d)) go(hit.c === c ? reflect(hit.m, d) : d, p); }
   }
-  const targets = items.filter((t) => t.kind === 'target').map((t) => { const g = got.get(t) || { r: 0, g: 0, b: 0 }, has = [...t.c].map((c) => g[c]), extra = RGB.filter((c) => !t.c.includes(c) && g[c] > .01); return { t, g, level: Math.min(...has), ok: has.every((v) => v >= t.need - 1e-6) && !extra.length, extra }; });
+  return judge(items, segs, got);
+}
+function judge(items, segs, got) {
+  const targets = items.filter((t) => t.kind === 'target').map((t) => {
+    const g = got.get(t) || { r: 0, g: 0, b: 0 }; if (t.any) { const v = Math.max(g.r, g.g, g.b); return { t, g, level: v, ok: v >= t.need, extra: [] }; } // 자유 실험대의 꽃은 아무 빛에나 핀다
+    const has = [...t.c].map((c) => g[c]), extra = RGB.filter((c) => !t.c.includes(c) && g[c] > .01); return { t, g, level: Math.min(...has), ok: has.every((v) => v >= t.need - 1e-6) && !extra.length, extra };
+  });
   return { segs, targets, ok: targets.length > 0 && targets.every((t) => t.ok) };
+}
+
+/** 거울이 도는 중이거나 손에 들려 있을 때 보여 줄 빛. 각도와 자리가 소수여도 반사 법칙(2·면 - 들어온 방향)대로 따라간다.
+ *  부품이 칸 가운데에 22.5도 단위로 멈춰 있으면 trace와 같다. stop은 빛을 막는 손가락. */
+export function sweep(items, stop = null) {
+  const segs = [], got = new Map(), q = [];
+  for (const l of items) if (l.kind === 'laser') for (const c of l.c) q.push([l.x, l.y, (l.ad ?? l.d) * Math.PI / 4, c, 1, 0, l]);
+  for (let guard = 0; q.length && guard < 500; guard++) {
+    const [x0, y0, a, c, p, s0, from] = q.shift(), dx = Math.cos(a), dy = Math.sin(a); let best = Infinity, hit = null, end = 'out', phi = 0;
+    for (const [o, v] of [[x0, dx], [y0, dy]]) if (Math.abs(v) > 1e-9) best = Math.min(best, ((v > 0 ? N : -1) - o) / v);
+    for (const e of items) {
+      if (e === from) continue; const rx = e.x - x0, ry = e.y - y0, t = rx * dx + ry * dy, off = Math.abs(rx * dy - ry * dx);
+      if (e.m !== undefined) {
+        const f = (e.am ?? e.m) * Math.PI / 8, mx = Math.cos(f), my = Math.sin(f), k = dx * my - dy * mx; if (Math.abs(k) < .06) { if (off < .1 && t - .4 > .01 && t - .4 < best) { best = t - .4; hit = e; end = 'edge'; } continue; }
+        const d = (rx * my - ry * mx) / k, s = (dx * d - rx) * mx + (dy * d - ry) * my; if (d > .01 && d < best && Math.abs(s) <= .46) { best = d; hit = e; end = e.kind; phi = f; }
+      } else { const r = e.kind === 'target' ? .34 : .4; if (off < r && t > 0) { const d = e.kind === 'target' ? t : t - Math.sqrt(r * r - off * off); if (d > .01 && d < best) { best = d; hit = e; end = e.kind; } } }
+    }
+    if (stop) { const rx = stop.x - x0, ry = stop.y - y0, t = rx * dx + ry * dy, off = Math.abs(rx * dy - ry * dx); if (off < .3 && t > .1 && t - .1 < best) { best = t - .1; hit = null; end = 'finger'; } }
+    const x1 = x0 + dx * best, y1 = y0 + dy * best, s1 = s0 + best; segs.push({ s0, s1, x0, y0, x1, y1, c, p, end, hit }); if (!hit) continue; const go = (b, pp) => { if (pp > .015) q.push([x1, y1, b, c, pp, s1, hit]); }, back = 2 * phi - a;
+    if (end === 'target') { const g = got.get(hit) || { r: 0, g: 0, b: 0 }; g[c] += p; got.set(hit, g); } else if (end === 'mirror') go(back, p); else if (end === 'split') { go(back, p / 2); go(a, p / 2); } else if (end === 'dich') go(hit.c === c ? back : a, p);
+  }
+  return judge(items, segs, got);
 }
 
 /** 빛을 따라가며 부품을 놓아 만든 뒤 부품을 거둔다. 그래서 언제나 답이 하나는 있다. */

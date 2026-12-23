@@ -35,12 +35,13 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/monte-carlo/#app","name":"곡식으로 재는 파이","alternateName":["몬테카를로 원주율 계산"],"description":"보자기에 곡식을 뿌려 원주율과 넓이를 재어 보세요. 알이 백 배로 늘어야 오차가 십분의 일이 되는 것을 그래프로 봐요.","url":"https://lab.jsbean.art/monte-carlo/","image":"https://lab.jsbean.art/og/monte-carlo.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"곡식으로 재는 파이","item":"https://lab.jsbean.art/monte-carlo/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="wood">
   <main class="room">
     <header><h1>곡식으로 재는 파이</h1><p id="msg" aria-live="polite">정사각형에 곡식을 고르게 뿌리면 원 안에 드는 비율이 π/4예요. 안에 든 알의 비율에 4를 곱하면 원주율이 나와요.</p></header>
     <section class="tray"><canvas id="cloth" tabindex="0" role="button" aria-label="보자기. 누르면 백 알을 뿌려요."></canvas></section>
     <section class="read">
       <div class="est"><strong id="n-est">–</strong><span id="n-sub"></span></div>
+      <div class="near" id="near" aria-hidden="true"><i></i></div>
       <canvas id="plot" role="img" aria-label="뿌린 수에 따른 오차 그래프"></canvas>
       <label class="guess" for="r-g" hidden><span>눈대중</span><input id="r-g" type="range" min="5" max="80" step="1" value="35"><output id="o-g" for="r-g"></output></label>
     </section>
@@ -51,16 +52,16 @@
     </section>
   </main>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">쌀알을 뿌리기만 해도 3.14를 구할 수 있어요</b><span>보자기에 뿌리고 동그라미 안에 든 쌀을 세면 원주율에 가까워져요.</span><button type="button">뿌려 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">쌀알을 뿌리기만 해도 3.14가 나와요</b><span>보자기를 문지르면 쌀이 우수수 쏟아져요. 아래 구슬이 가운데 금에 오면 3.14예요.</span><button type="button">뿌려 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">몬테카를로 원주율 계산</p>
-    <p>보자기에 콩, 쌀, 좁쌀을 뿌려 원 안에 든 비율로 원주율을 구해요. 줄 위에 바늘을 던져 구하는 방법도 있고, 울퉁불퉁한 모양의 넓이를 눈대중으로 맞혀 쌀 300알과 다섯 번 겨루는 놀이도 있어요.</p>
+    <p>보자기에 콩, 쌀, 좁쌀을 뿌려 원 안에 든 비율로 원주율을 구해요. 원 안에 멈춘 알은 붉게 물들고, 값이 3.14에 들면 금실이 원을 한 바퀴 돌아요. 줄 위에 바늘을 던져 구하는 방법도 있고, 울퉁불퉁한 모양의 넓이를 눈대중으로 맞혀 쌀 300알과 다섯 번 겨루는 놀이도 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>정사각형에 꼭 맞는 원의 넓이는 정사각형의 π/4라서, 고르게 뿌린 알이 원에 드는 비율도 그만큼에 가까워져요. 오차는 대체로 뿌린 수의 제곱근에 반비례해요. 열 배 정확해지려면 백 배를 뿌려야 하고, ‘스무 번 되풀이’를 누르면 이 규칙이 그래프에 드러나요. 바늘 방법은 뷔퐁이 1777년에 낸 문제예요.</p>
     <h2>조작</h2>
-    <p>버튼으로 10번, 100번, 1만 번씩 뿌려요. 보자기를 누르거나 Enter, 스페이스를 치면 100번이에요. 백만 번까지 쌓을 수 있고 ‘쓸어 담기’로 처음부터 다시 해요.</p>
+    <p>보자기를 누르면 그 손에서 100알이 흩어지고, 문지르면 이어서 쏟아져요. 멈추는 자리는 언제나 고르게 정해져서 어디에서 뿌려도 셈은 같아요. 버튼으로 10번, 100번, 1만 번씩 뿌리고, 키보드는 Enter나 스페이스예요. 백만 번까지 쌓을 수 있고 ‘쓸어 담기’로 처음부터 다시 해요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../monty-hall/">몬티 홀 확률 역설</a></li><li><a href="../spin-wheel/">공정한 돌림판</a></li><li><a href="../perfect-circle/">완벽한 원 그리기</a></li></ul>
   </div>

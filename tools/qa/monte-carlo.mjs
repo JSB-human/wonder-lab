@@ -1,7 +1,12 @@
-export async function play({ page, check, shot }) {
+export async function play({ page, check, shot }) { // 처음 370알은 저절로 260 + 콩 10 + 누르기 100
   const get = (f, a) => page.evaluate(f, a), idle = () => page.waitForFunction(() => !__lab.busy, null, { timeout: 15000 });
-  check(await get(() => __lab.S.n === 260), '첫 화면에 곡식');
+  await idle(); check(await get(() => __lab.S.n === 260), '첫 화면에 곡식');
   await page.click('#sow button:nth-child(1)'); await page.waitForTimeout(250); await shot('fall'); await idle(); await page.click('#cloth'); await idle(); check(await get(() => __lab.S.n === 370), '누르면 뿌리기');
+  // 문지르면 손을 따라 이어서 쏟아진다. 보자기를 쳐서 알이 튀어도 셈은 그대로다
+  { const b = await page.locator('#cloth').boundingBox(), at = (x, y) => [b.x + b.width * x, b.y + b.height * y]; await page.mouse.move(...at(.3, .5)); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(...at(.3 + i * .05, .5)); await page.waitForTimeout(60); } await shot('rub'); await page.mouse.up(); await idle(); check(await get(() => __lab.S.n > 520), `문질러 뿌리기 ${await get(() => __lab.S.n)}`); }
+  // 3.14에 들면 금실이 돌고, 벗어나 있으면 돌지 않는다
+  check(await get(() => { const S = __lab.S, keep = [S.n, S.hit, S.lv]; S.lv = 0; S.n = 1000; S.hit = 700; __lab.judge(); const a = S.lv; S.hit = 785; __lab.judge(); const b = S.lv; [S.n, S.hit, S.lv] = keep; return a === 0 && b === 1; }), '3.14 판정'); await page.waitForTimeout(500); await shot('pi');
+  await page.click('#b-clear'); await page.waitForTimeout(500); check(await get(() => __lab.S.n === 0), '쓸어 담기'); await page.click('#sow button:nth-child(2)'); await idle(); await page.click('#sow button:nth-child(2)'); await idle(); await page.click('#sow button:nth-child(2)'); await idle(); for (let i = 0; i < 7; i++) { await page.click('#sow button:nth-child(1)'); await idle(); }
   for (let i = 0; i < 3; i++) { await page.click('#sow button:nth-child(3)'); await idle(); }
   const c = await get(() => ({ n: __lab.S.n, est: 4 * __lab.S.hit / __lab.S.n, s: __lab.sigma(__lab.S.n) })); console.log('  circle', JSON.stringify(c)); check(c.n === 30370 && Math.abs(c.est - Math.PI) < 4.5 * c.s, '원주율');
   await page.click('#b-many'); await idle(); const r = await get(() => ({ rms: __lab.S.rms, th: [__lab.sigma(1000), __lab.sigma(100000)] })); console.log('  20runs', JSON.stringify(r)); check(r.rms.every((v, i) => v / r.th[i] > 0.4 && v / r.th[i] < 1.8), '되풀이 오차가 1/√N'); await page.waitForTimeout(150); await shot('many');

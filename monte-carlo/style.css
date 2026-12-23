@@ -4,14 +4,16 @@
 }
 .room { height: 100dvh; display: grid; grid-template-columns: 420px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 20px; }
 header { padding: 34px 0 0 38px; } h1 { font-size: 36px; font-weight: 800; line-height: 1.15; letter-spacing: -.045em; } #msg { margin-top: 12px; font-size: 16px; line-height: 1.6; min-height: 4.8em; word-break: keep-all; text-wrap: pretty; }
-.tray { grid-column: 2; grid-row: 1 / 4; min-height: 0; } canvas { width: 100%; height: 100%; } #cloth { cursor: pointer; touch-action: manipulation; outline-offset: -8px; }
-.read { padding-left: 38px; min-height: 0; display: flex; flex-direction: column; } .est { display: grid; margin-bottom: 8px; } .est strong { font-size: 52px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--k-accent); } .est span { font-size: 14px; color: var(--k-dim); }
+.tray { grid-column: 2; grid-row: 1 / 4; min-height: 0; } canvas { width: 100%; height: 100%; } #cloth { cursor: pointer; touch-action: none; outline-offset: -8px; }
+.read { padding-left: 38px; min-height: 0; display: flex; flex-direction: column; } .est { display: grid; margin-bottom: 8px; } .est strong { font-size: 52px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: #b89a7c; } .est strong b { font-weight: 800; color: var(--k-accent); }
+/* 가운데 금이 파이. 바늘이 가까이 올수록 값이 맞아 간다 */
+.near { container-type: inline-size; position: relative; height: 26px; margin: 0 0 8px; border-radius: 13px; background: linear-gradient(90deg, #ecdcb8, #f8edd0 38%, #ffe08a 50%, #f8edd0 62%, #ecdcb8); box-shadow: inset 0 1px 3px rgba(110, 66, 10, .4); overflow: hidden; } .near::before { content: ""; position: absolute; left: calc(50% - 7px); width: 14px; top: 0; bottom: 0; background: #1d5a47; opacity: .28; } .near i { position: absolute; left: calc(50% - 8px); top: 3px; width: 16px; height: 20px; border-radius: 9px; background: radial-gradient(circle at 35% 30%, #e06a5c, #7a2226 75%); box-shadow: 0 1px 3px rgba(60, 10, 10, .6); } .near.is-in { box-shadow: inset 0 0 0 2px #e7a91c, 0 0 14px rgba(255, 196, 40, .8); } .est span { font-size: 14px; color: var(--k-dim); }
 #plot { min-height: 0; flex: 1 1 0; }
 .guess { align-self: stretch; display: grid; grid-template-columns: auto 1fr 52px; gap: 14px; align-items: center; min-height: 56px; font-size: 17px; } .guess[hidden] { display: none; } .guess output { font-weight: 800; text-align: right; }
 .ctl { padding: 10px 0 86px 38px; display: grid; gap: 8px; } .k-row { gap: 6px; flex-wrap: nowrap; } .k-row .k-btn { flex: 1 1 0; padding: 0 6px; white-space: nowrap; }
 @media (max-width: 860px) {
-  .room { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; } header { padding: 10px 16px 0; } h1 { font-size: 23px; } #msg { margin-top: 3px; font-size: 14px; line-height: 1.45; min-height: 2.9em; }
-  .tray { grid-column: 1; grid-row: auto; } .read { padding: 0 16px; } .est strong { font-size: 30px; } .est { display: flex; align-items: baseline; gap: 10px; min-height: 36px; margin: 0; white-space: nowrap; } .est span { font-size: 13px; } #plot { flex: none; height: 128px; } .guess { min-height: 40px; }
+  .room { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; } header { padding: 10px 16px 0; } h1 { font-size: 23px; } #msg { margin-top: 3px; text-wrap: balance; font-size: 14px; line-height: 1.45; min-height: 2.9em; }
+  .tray { grid-column: 1; grid-row: auto; } .read { padding: 0 16px; } .est strong { font-size: 40px; } .near { height: 24px; margin-bottom: 4px; } .near i { height: 18px; } .est { display: flex; align-items: baseline; gap: 10px; min-height: 46px; margin: 0; white-space: nowrap; } .est span { font-size: 13px; } #plot { flex: none; height: 128px; } .guess { min-height: 40px; }
   .ctl { padding: 4px 12px var(--k-dock); gap: 5px; } .k-row .k-btn { font-size: 14px; letter-spacing: -.03em; }
 }
 @media (max-width: 860px) and (max-height: 700px) { #plot { height: 84px; } #msg { font-size: 13px; } }

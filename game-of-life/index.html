@@ -30,13 +30,13 @@
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
   <!-- wl:fold (tools/phone.mjs가 생성) -->
-  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(.chart, .tools, .read, #more) { display: none !important; } body:not(.k-more) .scope { width: min(calc(100vw - 40px), calc(100dvh - 290px)); } }</style>
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(.chart, .tools, .read, #more) { display: none !important; } }</style>
   <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/game-of-life/#app","name":"생명 게임 관찰실","alternateName":["콘웨이 생명 게임"],"description":"현미경 속 배양접시에 세포 무리를 떨어뜨리고, 네 가지 규칙만으로 번식하고 움직이는 모습을 관찰해요. 시간을 되감고 도감을 채워 보세요.","url":"https://lab.jsbean.art/game-of-life/","image":"https://lab.jsbean.art/og/game-of-life.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"생명 게임 관찰실","item":"https://lab.jsbean.art/game-of-life/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="glass">
   <div class="rig">
     <header class="head">
       <h1>생명 게임 관찰실</h1>
@@ -45,7 +45,7 @@
 
     <section class="scope" id="scope">
       <canvas id="gl" tabindex="0" aria-label="배양접시. 스페이스로 시간을 멈추고, 엔터로 가운데에 표본을 떨어뜨려요"></canvas>
-      <canvas id="ov" aria-hidden="true"></canvas>
+      <canvas id="ov" aria-hidden="true"></canvas><div class="find"><div id="trail" aria-hidden="true"></div><p id="goal" aria-live="polite"></p></div>
     </section>
 
     <section class="slides" aria-label="표본 고르기"><h2>표본</h2><div class="k-strip" id="slides"></div><p id="about"></p></section>
@@ -73,16 +73,16 @@
   </div>
 
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">규칙 하나로 살아 움직이는 세포예요</b><span>이웃이 2~3개면 살고, 아니면 사라져요. 아래 표본을 골라 떨어뜨려 보세요.</span><button type="button">들여다보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">문지른 자리에서 세포가 태어나 스스로 자라요</b><span>접시를 문질러 세포를 뿌려 보세요. 블록이나 벌집이 저절로 생기면 도감이 채워져요.</span><button type="button">뿌려 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">콘웨이 생명 게임</p>
-    <p>배양접시에 세포 무리를 떨어뜨리고 세대가 지나며 무엇이 남는지 지켜봐요. 글라이더 총, 펄서, 도토리 같은 표본 열한 가지가 있고, 블록이나 벌집처럼 이름난 모양이 나타날 때마다 열두 칸짜리 도감이 채워져요.</p>
+    <p>검은 접시를 문질러 빛나는 세포를 뿌리고 무엇이 남는지 지켜봐요. 태어난 자리의 높이가 소리가 되고, 더 바뀌지 않게 되면 남은 무리를 하나씩 울리며 세어 줘요. 글라이더 총, 펄서, 도토리 같은 표본 열한 가지가 있고, 블록이나 벌집처럼 이름난 모양이 나타날 때마다 열두 칸짜리 도감이 채워져요.</p>
     <h2>원리와 규칙</h2>
     <p>칸마다 이웃 여덟 칸만 살펴요. 산 이웃이 셋이면 태어나고, 산 세포는 이웃이 둘이나 셋일 때만 살아남아요. 이 단순한 규칙을 되풀이하는 것만으로 깜빡이는 무늬와 걸어가는 무늬가 나와요. 하이라이프, 낮과 밤, 씨앗으로 규칙을 바꾸면 같은 표본도 전혀 다르게 자라요.</p>
     <h2>조작</h2>
-    <p>스포이트로 표본을 떨어뜨리고 바늘로 칸을 직접 그려요. 스페이스로 멈추고 좌우 화살표로 한 세대씩 넘겨요. 인구 그래프를 끌면 시간을 되감고, 휠이나 두 손가락으로 확대해요.</p>
+    <p>누르거나 문지르면 고른 표본이 떨어져요. 글라이더와 우주선은 문지른 쪽으로 날아가요. 바늘로는 칸을 직접 그려요. 스페이스로 멈추고 좌우 화살표로 한 세대씩 넘겨요. 인구 그래프를 끌면 시간을 되감고, 휠이나 두 손가락으로 확대해요. 손을 떼고 두면 끝이 보이도록 조금씩 빨라져요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../boids-flock/">가창오리 군무</a></li><li><a href="../mandelbrot/">끝없는 해안선</a></li><li><a href="../l-system/">먹으로 키우는 나무</a></li></ul>
   </div>

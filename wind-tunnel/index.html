@@ -36,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/wind-tunnel/#app","name":"소용돌이 풍동","alternateName":["풍동 시뮬레이터"],"description":"물체를 고르거나 직접 그려 바람 앞에 세워 보세요. 격자 볼츠만 방정식을 풀어 카르만 소용돌이와 항력을 실제로 계산해요.","url":"https://lab.jsbean.art/wind-tunnel/","image":"https://lab.jsbean.art/og/wind-tunnel.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"소용돌이 풍동","item":"https://lab.jsbean.art/wind-tunnel/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="paper">
   <main class="sheet">
     <header>
       <h1>소용돌이 풍동</h1>
@@ -54,16 +54,16 @@
     </section>
   </main>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">바람이 물건을 지나면 소용돌이가 생겨요</b><span>화면을 문지르면 그 자리에 물건이 그려져요. 아래에서 다른 모양을 골라도 돼요.</span><button type="button">바람 불기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">바람 속 물건을 잡고 흔들면 소용돌이가 따라와요</b><span>동그라미를 잡아 흔들어 보세요. 빈 곳을 누르면 그 자리에 새 물건이 생겨요.</span><button type="button">바람 불기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">풍동 시뮬레이터</p>
-    <p>원기둥, 네모, 날개 같은 물체를 바람 앞에 세우거나 화면에 직접 그려요. 뒤로 떨어지는 소용돌이와 함께 항력, 양력 계수가 나와요. ‘저항 줄이기’에서는 판의 앞뒤에 살을 붙여 저항을 낮춰요.</p>
+    <p>원기둥, 네모, 날개 같은 물체를 바람 앞에 세우고 손으로 잡아 흔들거나, 빈 곳에 직접 그려요. 뒤로 떨어지는 소용돌이에 나뭇잎이 휩쓸려 돌고, 항력과 양력 계수도 나와요. ‘저항 줄이기’에서는 판의 앞뒤에 살을 붙여 저항을 낮춰요.</p>
     <h2>원리와 규칙</h2>
     <p>바람이 어느 정도 세지면 물체 뒤에서 소용돌이가 위아래로 번갈아 떨어져요. 이것이 카르만 소용돌이이고, 전깃줄이 바람에 우는 까닭이기도 해요. 뒤가 뭉툭하면 소용돌이가 커져 저항이 늘고, 뒤로 갈수록 가늘면 줄어요. 평면 위의 느린 흐름만 풀고 통로도 좁아서, 저항은 트인 곳보다 크게 나와요.</p>
     <h2>조작</h2>
-    <p>화면을 끌면 물체가 그려지고 ‘지우개’로 지워요. 레이놀즈 수와 기울기는 막대로 바꾸고, 키보드 ←→로도 기울일 수 있어요. ‘압력 보기’와 ‘바람 소리’도 켤 수 있어요.</p>
+    <p>물체를 잡아 끌면 바람을 밀며 움직이고, 화면 밖으로 끌어내면 사라져요. 빈 곳을 누르거나 끌면 물체가 그려지고 ‘지우개’로 지워요. 레이놀즈 수와 기울기는 막대로 바꾸고, 키보드 ←→로도 기울일 수 있어요. ‘압력 보기’와 ‘바람 소리’도 켜고 끌 수 있어요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../fluid-ink/">물결통</a></li><li><a href="../tornado-sim/">토네이도 몰기</a></li><li><a href="../magnet-field/">쇳가루 종이</a></li></ul>
   </div>

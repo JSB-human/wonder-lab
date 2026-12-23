@@ -32,24 +32,24 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/laser-mirrors/#app","name":"광학 실험대","alternateName":["레이저 거울 반사 퍼즐"],"description":"어두운 실험실의 광학대에 거울, 반투명거울, 색 거울을 끼워 빛을 센서까지 보내는 퍼즐. 반사 법칙대로 움직이는 스무 판과 자유 실험대가 있어요.","url":"https://lab.jsbean.art/laser-mirrors/","image":"https://lab.jsbean.art/og/laser-mirrors.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"광학 실험대","item":"https://lab.jsbean.art/laser-mirrors/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="metal">
   <canvas class="k-fill" id="cv" tabindex="0" role="application" aria-label="광학대. 화살표로 구멍을 고르고 엔터로 부품을 끼우거나 빼며 Q와 E로 돌려요"></canvas>
   <header class="head"><h1>광학 실험대</h1><button type="button" class="where" id="b-list"><small id="w-no"></small><b id="w-name"></b></button></header>
   <section class="foot"><p class="say" id="say" aria-live="polite"></p>
-    <div class="acts"><button class="k-btn" type="button" id="b-ccw">왼쪽으로 돌리기</button><button class="k-btn" type="button" id="b-hint">하나 놓아 보기</button><button class="k-btn" type="button" id="b-re">처음부터</button><button class="k-btn" type="button" id="b-png" hidden>사진 저장</button><button class="k-btn" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
+    <div class="acts"><button class="k-btn" type="button" id="b-ccw">왼쪽으로 돌리기</button><button class="k-btn k-btn--go" type="button" id="b-next" hidden>다음 실험</button><button class="k-btn" type="button" id="b-hint">하나 놓아 보기</button><button class="k-btn" type="button" id="b-re">처음부터</button><button class="k-btn" type="button" id="b-png" hidden>사진 저장</button><button class="k-btn" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
     <p class="fine">빛의 세기만 계산해요. 간섭과 거울에서 잃는 빛은 뺐어요.</p></section>
   <dialog class="sheet" id="sheet"><h2 id="s-title"></h2><p id="s-body"></p><div class="k-row" id="s-acts"></div><ol class="list" id="list"></ol></dialog>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">거울로 빛을 꺾어 센서에 맞혀요</b><span>거울을 누르면 돌아가요. 빛이 센서에 닿으면 성공이에요.</span><button type="button">빛 꺾기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">거울로 빛을 꺾어 유리꽃을 피워요</b><span>거울을 누르면 빛이 휙 돌아가요. 빛이 꽃에 닿으면 피어나요.</span><button type="button">빛 꺾기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">레이저 거울 반사 퍼즐</p>
-    <p>광학대의 구멍에 거울을 끼우고 돌려서 레이저를 센서까지 보내요. 거울 하나로 시작해 빛을 반으로 나누고 색깔별로 가르는 판까지 스무 판이 있고, 목표 없이 노는 자유 실험대도 있어요.</p>
+    <p>광학대의 구멍에 거울을 끼우고 돌려서 레이저를 유리꽃까지 보내요. 빛이 닿은 꽃은 활짝 피며 방 안에 제 빛깔을 흩뿌려요. 거울 하나로 시작해 빛을 반으로 나누고 색깔별로 가르는 판까지 스무 판이 있고, 목표 없이 노는 자유 실험대도 있어요.</p>
     <h2>원리와 규칙</h2>
-    <p>거울을 22.5도 돌리면 반사된 빛은 두 배인 45도만큼 꺾여요. 반투명거울은 빛의 절반을 통과시키고 절반을 반사하며, 색 거울은 제 색만 반사하고 나머지는 보내요. 센서는 필요한 색이 충분히 들어와야 켜지고 다른 색이 섞이면 꺼져요. 판마다 주어진 부품을 모두 써야 풀려요. 간섭과 거울에서 잃는 빛은 뺐어요.</p>
+    <p>거울을 22.5도 돌리면 반사된 빛은 두 배인 45도만큼 꺾여요. 반투명거울은 빛의 절반을 통과시키고 절반을 반사하며, 색 거울은 제 색만 반사하고 나머지는 보내요. 유리꽃은 필요한 색이 충분히 들어와야 피고 다른 색이 섞이면 피지 않아요. 판마다 주어진 부품을 모두 써야 풀려요. 간섭과 거울에서 잃는 빛은 뺐어요.</p>
     <h2>조작</h2>
-    <p>부품은 끌어서 끼우고, 누르면 돌아가요. 마우스는 오른쪽 버튼이나 휠로 반대로도 돌려요. 키보드는 화살표로 칸을 고르고 Enter로 끼우거나 빼며 Q와 E로 돌려요. 막히면 하나 놓아 보기를 눌러요.</p>
+    <p>부품은 끌어서 끼우고, 누르면 돌아가요. 자리가 고정된 황동 거울은 끌면 빛이 손을 따라와요. 빈 곳을 문지르면 안개가 피고, 빛줄기를 지나가면 하프처럼 소리가 나요. 마우스는 오른쪽 버튼이나 휠로 반대로도 돌려요. 키보드는 화살표로 칸을 고르고 Enter로 끼우거나 빼며 Q와 E로 돌려요. 막히면 하나 놓아 보기를 눌러요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../logic-gates/">스위치와 전구</a></li><li><a href="../magnet-field/">쇳가루 종이</a></li><li><a href="../voronoi-art/">햇빛이 그리는 창</a></li></ul>
   </div>
