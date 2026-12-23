@@ -33,7 +33,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/color-blind/#app","name":"다른 색 하나","alternateName":["다른 색 찾기 게임"],"description":"물감 가게의 견본 사이에서 다르게 섞인 색 하나를 찾아요. 60초가 지나면 어느 색상대에서 오래 걸렸는지 색상환으로 보여 줘요.","url":"https://lab.jsbean.art/color-blind/","image":"https://lab.jsbean.art/og/color-blind.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"다른 색 하나","item":"https://lab.jsbean.art/color-blind/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="glass">
 <canvas id="shop" class="k-fill" aria-hidden="true"></canvas>
   <main class="room">
     <header class="head">
@@ -48,16 +48,15 @@
       <p class="note">화면과 밝기에 따라 난이도가 달라져요. 색각 검사가 아니에요.</p>
     </aside>
   </main>
-  <div class="ribbon" id="ribbon" aria-hidden="true"></div>
   <section class="card" id="card" hidden>
     <div class="card__in">
       <p id="c-tag"></p>
       <h2 id="c-title"></h2>
       <p class="goal" id="c-goal" hidden></p>
+      <canvas id="print" role="img" aria-label="이번 판에 찾은 색이 물 위에 번진 마블링 그림"></canvas>
       <div class="wheel"><canvas id="wheel" role="img"></canvas><div class="pair" id="pair"></div></div>
       <p id="c-body"></p>
-      <div class="strip" id="strip"></div>
-      <div class="k-row"><button class="k-btn k-btn--go" id="b-again">다시 고르기</button><button class="k-btn" id="b-save">색 띠 저장</button><button class="k-btn" id="b-share">도전장 보내기</button></div>
+      <div class="k-row"><button class="k-btn k-btn--go" id="b-again">다시 고르기</button><button class="k-btn" id="b-save">그림 저장</button><button class="k-btn" id="b-share">도전장 보내기</button></div>
     </div>
   </section>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
@@ -66,11 +65,11 @@
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">다른 색 찾기 게임</p>
-    <p>똑같아 보이는 물감 견본 가운데 하나만 섞인 다른 색을 60초 동안 찾아내요. 끝나면 어느 색상대에서 오래 걸렸는지 색상환으로 보여 주고, 찾은 색을 띠 그림으로 저장할 수 있어요.</p>
+    <p>똑같아 보이는 물감 접시 가운데 하나만 섞인 다른 색을 60초 동안 찾아내요. 찾을 때마다 그 두 색이 뒤편 물 위에 번져서 마블링 무늬가 돼요. 끝나면 어느 색상대에서 오래 걸렸는지 색상환으로 보여 주고, 내가 찾은 색으로 만들어진 무늬를 그림으로 저장할 수 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>처음에는 네 장이지만 네 번 맞힐 때마다 한 줄씩 늘어 마흔아홉 장까지 커지고, 두 색의 차이도 점점 줄어들어요. 색 차이는 사람이 느끼는 정도에 가깝게 만든 OKLab이라는 색 좌표로 맞췄어요. 여덟 색상대가 고르게 나오도록 섞어 내요. 화면과 주변 밝기에 따라 난이도가 달라지며 색각 검사가 아니에요.</p>
     <h2>조작</h2>
-    <p>다른 색을 누르면 돼요. 첫 장을 고르는 순간 시간이 흐르고 틀리면 3초가 줄어요. 키보드는 화살표로 견본을 옮겨 다니고 엔터로 골라요. ‘한 번 틀리면 끝’ 방식과 한 번 쓰는 힌트도 있어요.</p>
+    <p>다른 색을 누르면 돼요. 첫 접시를 고르는 순간 시간이 흐르고 틀리면 3초가 줄어요. 접시 밖의 물을 누르거나 문지르면 무늬가 휘저어져요. 키보드는 화살표로 접시를 옮겨 다니고 엔터로 골라요. ‘한 번 틀리면 끝’ 방식과 한 번 쓰는 힌트도 있어요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../stroop-rush/">잉크와 활자</a></li><li><a href="../illusions/">착시 연감</a></li><li><a href="../peripheral-test/">눈가의 불빛</a></li></ul>
   </div>

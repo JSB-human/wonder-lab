@@ -33,7 +33,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/2048-neon/#app","name":"도자기 2048","alternateName":["2048 퍼즐 게임"],"description":"유약이 다른 도자기 타일을 밀어 합치는 2048. 숫자가 커질수록 낮고 깊은 소리가 나고, 매일 같은 판에 도전할 수 있어요.","url":"https://lab.jsbean.art/2048-neon/","image":"https://lab.jsbean.art/og/2048-neon.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"도자기 2048","item":"https://lab.jsbean.art/2048-neon/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="wood">
 <div class="light" aria-hidden="true"></div>
   <main class="room">
     <header class="head">
@@ -43,9 +43,10 @@
         <div><dt>점수</dt><dd class="k-num" id="score">0</dd></div>
         <div><dt>최고</dt><dd class="k-num" id="best">0</dd></div>
       </dl>
+      <canvas class="pot" id="pot" aria-hidden="true"></canvas>
     </header>
-    <div class="tray" id="tray"><div class="board" id="board" role="img"></div><canvas id="fx" aria-hidden="true"></canvas>
-      <div class="card" id="card" hidden><h2 id="c-title"></h2><p id="c-body"></p><div class="k-row" id="c-acts"></div></div>
+    <div class="tray" id="tray"><div class="board" id="board" role="img"><div class="fire" id="fire"></div></div><canvas id="fx" aria-hidden="true"></canvas>
+      <div class="card" id="card" hidden><canvas class="line" id="line" aria-hidden="true" hidden></canvas><h2 id="c-title"></h2><p id="c-body"></p><div class="k-row" id="c-acts"></div></div>
     </div>
     <section class="tools">
       <div class="modes" role="group" aria-label="판 고르기">
@@ -68,11 +69,11 @@
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">2048 퍼즐 게임</p>
-    <p>4×4 판을 밀어 숫자가 같은 그릇끼리 포개요. 백자 2에서 시작해 청자, 진사, 흑유를 거쳐 금채를 입힌 2048까지 굽는 것이 목표이고, 그 뒤에도 4096까지 이어 갈 수 있어요.</p>
+    <p>4×4 가마 판을 밀어 숫자가 같은 그릇끼리 포개요. 백자 2에서 시작해 청자, 진사, 흑유를 거쳐 금채를 입힌 2048까지 굽는 것이 목표이고, 그 뒤에도 4096까지 이어 갈 수 있어요. 이어서 합칠수록 가마 불이 세지고, 처음 나온 그릇은 불 속에서 떠올라 한 바퀴 돌아요.</p>
     <h2>원리와 규칙</h2>
     <p>한 번 밀 때마다 빈칸 하나에 새 타일이 놓이는데, 열에 아홉은 2이고 나머지는 4예요. 합쳐진 타일은 그 수에서 다시 합쳐지지 않아요. 가장 큰 수를 한 구석에 두고 큰 순서대로 늘어놓으면 판이 덜 막혀요. ‘오늘의 판’은 날짜로 타일 순서를 정해서 같은 날에는 모두 같은 조건으로 겨뤄요.</p>
     <h2>조작</h2>
-    <p>터치나 마우스로 판을 밀거나 방향키, W·A·S·D를 눌러요. 되돌리기는 한 판에 세 번이고 Ctrl+Z로도 돼요. ‘어디로 밀까’를 누르면 추천 방향이 화살표로 나와요.</p>
+    <p>터치나 마우스로 판을 밀거나 방향키, W·A·S·D를 눌러요. 그릇을 톡 치면 저마다 다른 높이로 울려요. 되돌리기는 한 판에 세 번이고 Ctrl+Z로도 돼요. ‘어디로 밀까’를 누르면 추천 방향이 화살표로 나와요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../hanoi-tower/">떡집 하노이의 탑</a></li><li><a href="../sudoku-mini/">조각보 스도쿠</a></li><li><a href="../tetris-neon/">모시 조각보</a></li></ul>
   </div>

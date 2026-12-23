@@ -8,6 +8,7 @@ body { background: linear-gradient(118deg, #fffdf5 0%, #f6efe1 42%, #e2d8c8 100%
   background: repeating-linear-gradient(90deg, #a3907a 0 9px, transparent 9px 150px), repeating-linear-gradient(0deg, #a3907a 0 9px, transparent 9px 118px);
   transform: skewY(-13deg) skewX(-20deg); filter: blur(5px); -webkit-mask: linear-gradient(105deg, #000, transparent 46%); mask: linear-gradient(105deg, #000, transparent 46%); mix-blend-mode: multiply; opacity: .2; }
 #cast { position: fixed; left: 0; top: 0; pointer-events: none; mix-blend-mode: multiply; filter: blur(9px) saturate(1.25); opacity: .5; transform-origin: 0 0; }
+#air { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
 .room { position: relative; height: 100dvh; display: grid; grid-template: "head hang side" 100% / minmax(218px, 1fr) minmax(0, auto) minmax(258px, 1fr); gap: 0 38px; max-width: 1420px; margin: 0 auto; padding: 0 26px; align-items: center; }
 .head { grid-area: head; align-self: start; padding-top: 74px; }
 h1 { font: 800 42px/1.24 var(--num); letter-spacing: -.03em; word-break: keep-all; }
@@ -21,7 +22,7 @@ h1 { font: 800 42px/1.24 var(--num); letter-spacing: -.03em; word-break: keep-al
 #fab { position: absolute; left: -7%; top: -7%; width: 114%; height: 114%; filter: drop-shadow(0 2px 2px rgba(70, 45, 40, .28)) drop-shadow(0 12px 18px rgba(70, 45, 40, .18)); }
 .grid { position: absolute; inset: 0; display: grid; grid-template: repeat(var(--n), 1fr) / repeat(var(--n), 1fr); }
 .grid [role=row] { display: contents; }
-.c { position: relative; padding: 0; border: 0; min-width: 0; min-height: 0; background: none; cursor: pointer; display: grid; place-items: center; touch-action: manipulation; font: 800 calc(var(--s) / var(--n) * .6)/1 var(--num); color: #2b2937; user-select: none; -webkit-user-select: none; }
+.c { position: relative; padding: 0; border: 0; min-width: 0; min-height: 0; background: none; cursor: pointer; display: grid; place-items: center; touch-action: none; font: 800 calc(var(--s) / var(--n) * .6)/1 var(--num); color: #2b2937; user-select: none; -webkit-user-select: none; }
 .c b { font-weight: inherit; padding: .06em .1em; background: repeating-linear-gradient(-32deg, #26232f 0 1.3px, #4c4759 1.3px 2.3px); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .55)); }
 .c.mine b { background-image: repeating-linear-gradient(-32deg, #8c1f38 0 1.3px, #bd4a5e 1.3px 2.3px); }
 .c.bad b { background-image: repeating-linear-gradient(-32deg, #d11b1b 0 1.3px, #8d0909 1.3px 2.3px); }
@@ -32,6 +33,12 @@ h1 { font: 800 42px/1.24 var(--num); letter-spacing: -.03em; word-break: keep-al
 .c.cut::before { background: repeating-linear-gradient(45deg, rgba(166, 58, 75, .34) 0 2px, transparent 2px 8px); }
 .c.sel::before { content: ""; position: absolute; inset: 2px; background: rgba(255, 255, 250, .86); box-shadow: 0 0 0 3px #a63a4b, 0 4px 12px rgba(90, 30, 40, .35); z-index: 0; }
 .c.sel { z-index: 2; } .c > * { position: relative; } .c:focus-visible { outline: 3px solid #1e4f6e; outline-offset: 1px; z-index: 3; }
+/* 빈 칸은 아직 물들지 않은 천. 숫자를 수놓으면 가운데부터 빛깔이 번진다 */
+@property --dye { syntax: "<percentage>"; inherits: false; initial-value: 130%; }
+.c.void { background: rgba(255, 253, 247, .56); } .c.pop { animation: dye .55s ease-out; } @keyframes dye { from { --dye: 0%; background: radial-gradient(circle, transparent var(--dye), rgba(255, 253, 247, .6) calc(var(--dye) + 16%)); } to { --dye: 120%; background: radial-gradient(circle, transparent var(--dye), rgba(255, 253, 247, .6) calc(var(--dye) + 16%)); } }
+.c.mine:not(.void, .bad)::after { content: ""; position: absolute; inset: 9%; border: 2px dashed rgba(255, 255, 250, .82); border-radius: 3px; pointer-events: none; }
+.grid { touch-action: none; } .grid.is-done .c { cursor: default; } .grid.is-done .c b { opacity: 0; transition: opacity .8s; } .grid.is-done .c::after { opacity: 0; transition: opacity .8s; }
+.cloth.is-away #fab, .cloth.is-away .grid { visibility: hidden; }
 .memo { position: absolute !important; inset: 6%; display: grid; grid-template-columns: repeat(var(--bw), 1fr); font: 700 calc(var(--s) / var(--n) * .235)/1 var(--num); color: #46313e; place-items: center; }
 .c.pop b { animation: sew .32s ease-out; } @keyframes sew { from { transform: scale(1.5) rotate(-7deg); opacity: 0; } }
 

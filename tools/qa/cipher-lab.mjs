@@ -1,7 +1,7 @@
 export async function play({ page, check, mobile, shot }) {
   const s = () => page.evaluate(() => window.__lab.s);
   const box = await page.locator('#wheel').boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2, R = box.width * 0.28;
-  if (!mobile) { await page.mouse.move(cx, cy - R); await page.mouse.down(); for (let i = 1; i <= 12; i++) { const a = -Math.PI / 2 + ((7 * 2 * Math.PI) / 26) * (i / 12); await page.mouse.move(cx + Math.cos(a) * R, cy + Math.sin(a) * R); } await page.mouse.up(); check((await s()).k === 7, `원판 끌기 (${(await s()).k})`); }
+  if (!mobile) { await page.mouse.move(cx, cy - R); await page.mouse.down(); for (let i = 1; i <= 12; i++) { const a = -Math.PI / 2 + ((7 * 2 * Math.PI) / 26) * (i / 12); await page.mouse.move(cx + Math.cos(a) * R, cy + Math.sin(a) * R); } await page.waitForTimeout(140); await page.mouse.up(); check((await s()).k === 7, `원판 끌기 (${(await s()).k})`); }
   else for (let i = 0; i < 7; i++) await page.click('#w-r');
   await page.waitForFunction(() => window.__lab.s.right); await page.waitForTimeout(450); await shot('one');
   await page.click('#acts .k-btn--go'); check((await s()).view === 1, '2호로 이동'); await page.click('#acts .k-btn--go'); await page.waitForTimeout(1600); check((await s()).playing, '모스 재생'); await shot('two');

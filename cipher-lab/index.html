@@ -33,7 +33,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/cipher-lab/#app","name":"비밀 암호 해독기","alternateName":["암호 풀기 게임"],"description":"냉전 시대 감청실 책상에서 원판을 돌리고 전건을 두드려 다섯 개의 암호를 풀어요. 한글 모스, 카이사르, 거울 암호, 2진수 변환 도구도 들어 있어요.","url":"https://lab.jsbean.art/cipher-lab/","image":"https://lab.jsbean.art/og/cipher-lab.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"비밀 암호 해독기","item":"https://lab.jsbean.art/cipher-lab/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body>
+<body data-tap="paper">
   <div class="lamp-light" aria-hidden="true"></div>
   <svg class="prop" viewBox="0 0 330 300" aria-hidden="true"><ellipse cx="190" cy="170" rx="128" ry="126" fill="#cfc6b2"/><ellipse cx="190" cy="168" rx="120" ry="118" fill="#f1ead8"/><ellipse cx="190" cy="168" rx="78" ry="76" fill="#d9cfb9"/><path d="M118 120c-52-22-86 4-74 34s52 30 76 10" fill="none" stroke="#e9e0cb" stroke-width="17"/><circle cx="190" cy="164" r="70" fill="#efe7d3"/><circle cx="190" cy="164" r="59" fill="#2a1409"/><path d="M146 140a50 50 0 0 1 60-24" fill="none" stroke="#7b4a2a" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg>
   <header class="top">
@@ -46,7 +46,8 @@
     <section class="folder" id="folder">
       <p class="file" id="file">가상 사건 1호  1962년 12월</p>
       <h2 id="title">다리 위의 전문</h2>
-      <p class="story" id="story">새벽 두 시, 요원 제비의 전문이 잡혔어요. 제비는 알파벳을 몇 칸씩 밀어 적어요. 안쪽 원판을 돌려 아래 줄이 말이 되는 자리를 찾으세요.</p>
+      <p class="story" id="story">새벽 두 시, 요원 제비의 전문이 잡혔어요.
+원판을 돌려 말이 되는 자리를 찾으세요.</p>
       <div class="strip" id="strip"><span class="word"><span class="cell flip"><i>T</i><b>T</b></span><span class="cell flip"><i>L</i><b>L</b></span><span class="cell flip"><i>L</i><b>L</b></span><span class="cell flip"><i>A</i><b>A</b></span></span><span class="word"><span class="cell flip"><i>H</i><b>H</b></span><span class="cell flip"><i>A</i><b>A</b></span></span><span class="word"><span class="cell flip"><i>A</i><b>A</b></span><span class="cell flip"><i>O</i><b>O</b></span><span class="cell flip"><i>L</i><b>L</b></span></span><span class="word"><span class="cell flip"><i>I</i><b>I</b></span><span class="cell flip"><i>Y</i><b>Y</b></span><span class="cell flip"><i>P</i><b>P</b></span><span class="cell flip"><i>K</i><b>K</b></span><span class="cell flip"><i>N</i><b>N</b></span><span class="cell flip"><i>L</i><b>L</b></span></span></div>
       <form class="answer" id="answer" hidden>
         <label for="ans">해독한 말</label>
@@ -80,8 +81,12 @@
 
     <section class="bench" id="bench" aria-label="해독 기구">
       <div class="disc" id="disc" hidden>
-        <svg id="wheel" viewBox="-210 -210 420 420" role="slider" tabindex="0" aria-label="암호 원판 안쪽 고리" aria-valuemin="0" aria-valuemax="25"></svg>
-        <div class="k-row"><button class="k-btn" type="button" id="w-l">왼쪽으로 한 칸</button><button class="k-btn" type="button" id="w-r">오른쪽으로 한 칸</button><button class="k-btn" type="button" id="w-f" hidden>안쪽 원판 뒤집기</button></div>
+        <div class="rotor">
+          <svg id="wheel" viewBox="-210 -210 420 420" role="slider" tabindex="0" aria-label="암호 원판 안쪽 고리" aria-valuemin="0" aria-valuemax="25"></svg>
+          <svg id="inner" viewBox="-210 -210 420 420" aria-hidden="true"></svg>
+          <svg id="sight" viewBox="-210 -210 420 420" aria-hidden="true"></svg>
+        </div>
+        <div class="k-row"><button class="k-btn" type="button" id="w-l" aria-label="왼쪽으로 한 칸"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg><span>왼쪽으로 한 칸</span></button><button class="k-btn" type="button" id="w-r" aria-label="오른쪽으로 한 칸"><span>오른쪽으로 한 칸</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button><button class="k-btn" type="button" id="w-f" hidden>안쪽 원판 뒤집기</button></div>
       </div>
       <div class="punch" id="punch" hidden></div>
       <div class="radio" id="radio" hidden>
@@ -105,7 +110,7 @@
     <h2>원리와 규칙</h2>
     <p>카이사르 암호는 알파벳을 몇 칸씩 밀어 적는 방식이라 바꿀 수 있는 경우가 25가지뿐이에요. 그래서 하나씩 맞춰 보면 풀려요. 영어라면 세 글자 낱말이 THE인지부터 의심해 볼 만해요. 거울 암호는 A와 Z, B와 Y처럼 순서를 뒤집어 짝짓고, 천공 테이프는 뚫린 자리의 수를 더해 몇 번째 글자인지 읽는 2진수예요.</p>
     <h2>조작</h2>
-    <p>원판은 끌어서 돌리거나 화살표 키, 한 칸씩 돌리는 단추를 써요. 모스 전건은 짧게 누르면 점, 길게 누르면 선이고 스페이스나 엔터로도 쳐요. 막히면 사건마다 있는 힌트를 봐요.</p>
+    <p>원판은 끌어서 돌려요. 휙 놓으면 조금 더 돌고, 글자를 누르면 그 글자가 맨 위로 와요. 화살표 키와 한 칸씩 돌리는 단추도 있어요. 모스 전건은 짧게 누르면 점, 길게 누르면 선이고 스페이스나 엔터로도 쳐요. 천공 테이프는 줄을 누르면 뚫린 자리의 수가 떠올라요. 막히면 사건마다 있는 힌트를 봐요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../password-crack/">비밀번호 해킹 측정기</a></li><li><a href="../hangman-dev/">고무 오리와 개발 낱말</a></li><li><a href="../logic-gates/">스위치와 전구</a></li></ul>
   </div>

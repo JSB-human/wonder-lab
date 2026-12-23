@@ -35,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/hanoi-tower/#app","name":"떡집 하노이의 탑","alternateName":["하노이탑 게임"],"description":"갓 찐 떡을 한 단씩 옮겨 손님상에 쌓는 하노이의 탑. 옆 상으로만 옮기기, 상 네 개 등 주문 열두 장을 가장 적은 횟수로 끝내 보세요.","url":"https://lab.jsbean.art/hanoi-tower/","image":"https://lab.jsbean.art/og/hanoi-tower.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"떡집 하노이의 탑","item":"https://lab.jsbean.art/hanoi-tower/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="wood">
   <canvas class="k-fill" id="cv" tabindex="0" role="application" aria-label="떡 옮기기. 숫자 키로 상을 골라 떡을 들고 놓아요"></canvas>
   <header class="head"><h1>떡집 하노이의 탑</h1><p class="lead" id="rule"></p></header>
   <aside class="ticket"><button type="button" id="b-list"><small id="o-no"></small><b id="o-name"></b><span>주문 고르기</span></button>
@@ -46,12 +46,12 @@
   </section>
   <dialog class="sheet" id="sheet"><h2 id="s-title"></h2><p id="s-body"></p><div class="orders" id="orders"></div><div class="k-row" id="s-acts"></div></dialog>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">시루떡을 빨간 접시로 모두 옮겨요</b><span>맨 위 떡만 하나씩 옮길 수 있고, 작은 떡 위에 큰 떡은 못 올려요.</span><button type="button">옮겨 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">시루떡을 호랑이 손님상으로 모두 옮겨요</b><span>맨 위 떡만 하나씩 옮길 수 있고, 작은 떡 위에 큰 떡은 못 올려요.</span><button type="button">옮겨 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">하노이탑 게임</p>
-    <p>크기가 다른 떡을 한 단씩 옮겨 붉은 손님상에 다시 쌓아요. 세 단부터 일곱 단까지 주문이 열두 장 있고, 옆 상으로만 옮기기, 상 네 개, 이미 흩어진 떡 같은 변형도 섞여 있어요.</p>
+    <p>크기가 다른 떡을 한 단씩 옮겨 호랑이 손님의 붉은 상에 다시 쌓아요. 상이 높아질수록 호랑이가 목을 빼고, 다 쌓으면 한 입 베어 먹어요. 세 단부터 일곱 단까지 주문이 열두 장 있고, 옆 상으로만 옮기기, 상 네 개, 이미 흩어진 떡 같은 변형도 섞여 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>큰 떡은 작은 떡 위에 올릴 수 없어요. 그래서 맨 아래 떡을 옮기려면 위의 떡을 모두 다른 상으로 치워야 하고, 그 일은 한 단 적은 같은 문제예요. 상이 셋이면 한 단 늘 때마다 최소 횟수가 두 배에 하나를 더한 값이 되어 세 단은 7번, 일곱 단은 127번이에요. 상이 넷이면 훨씬 줄어요.</p>
     <h2>조작</h2>

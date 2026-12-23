@@ -1,7 +1,7 @@
 // 도자기 타일을 화소 단위로 굽는다: 높이 지도 → 법선 → 창문 반사, 유약은 파인 곳에 고이고 모서리에서 얇아진다.
 import { rng, clamp, lerp } from '../lib/kit.js';
 export const S = 232;
-const h = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
+export const hexOf = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
 /* thin: 모서리에서 비치는 색, base, deep: 고인 색, ink: 숫자 */
 export const GLAZES = [
   { v: 2, name: '백자', say: '맑은 유약을 입힌 흰 그릇', thin: '#efe6d6', base: '#f4f1ea', deep: '#dfe5e4', ink: '#2f5a94' },
@@ -19,12 +19,12 @@ export const GLAZES = [
 ];
 const pick = (v) => GLAZES[Math.min(GLAZES.length, Math.log2(v)) - 1];
 export const glazeOf = pick;
-function noise(seed) {
+export function noise(seed) {
   const R = rng(seed), T = Float32Array.from({ length: 4096 }, R), g = (x, y) => T[(y & 63) * 64 + (x & 63)];
   const n = (x, y) => { const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, p = u * u * (3 - 2 * u), q = v * v * (3 - 2 * v); return lerp(lerp(g(a, b), g(a + 1, b), p), lerp(g(a, b + 1), g(a + 1, b + 1), p), q); };
   return { n, f: (x, y) => n(x, y) * .55 + n(x * 2.1 + 9, y * 2.1) * .3 + n(x * 4.3, y * 4.3 + 5) * .15 };
 }
-function cells(seed, k) { // 가까운 두 점까지의 거리 차 → 금, 가장 가까운 거리 → 결정
+export function cells(seed, k) { // 가까운 두 점까지의 거리 차 → 금, 가장 가까운 거리 → 결정
   const R = rng(seed), P = Array.from({ length: k * k }, (_, i) => [(i % k + .1 + R() * .8) / k, (Math.floor(i / k) + .1 + R() * .8) / k, R()]);
   return (x, y) => { let a = 9, b = 9, w = null; const cx = Math.floor(x * k), cy = Math.floor(y * k); for (let j = cy - 1; j <= cy + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) { if (i < 0 || j < 0 || i >= k || j >= k) continue; const p = P[j * k + i], d = Math.hypot(p[0] - x, p[1] - y); if (d < a) { b = a; a = d; w = p; } else if (d < b) b = d; } return [a, b - a, w]; };
 }
@@ -41,7 +41,7 @@ export function tile(v) {
     const qx = Math.abs(i + .5 - S / 2) - (S / 2 - rad), qy = Math.abs(j + .5 - S / 2) - (S / 2 - rad), d = -(Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad), k = j * S + i, e = clamp(d / 25);
     D[k] = d; H[k] = Math.sqrt(1 - (1 - e) ** 2) * 15 - Math.exp(-(((d - 31) / 5) ** 2)) * 1.1 - soft[k] * 2.7 + N.f(i / 38, j / 38) * 2.6;
   }
-  const im = x.createImageData(S, S), C = Object.fromEntries(['thin', 'base', 'deep', 'ink', 'brush', 'drip', 'mott', 'spot', 'crystal', 'seam'].filter((k) => G[k]).map((k) => [k, h(G[k])])), crack = G.crack && cells(5, 9), crys = G.crystal && cells(12, 4), seam = G.seam && cells(3, 3), c = [0, 0, 0], mix = (b, t) => { for (let q = 0; q < 3; q++) c[q] += (b[q] - c[q]) * t; };
+  const im = x.createImageData(S, S), C = Object.fromEntries(['thin', 'base', 'deep', 'ink', 'brush', 'drip', 'mott', 'spot', 'crystal', 'seam'].filter((k) => G[k]).map((k) => [k, hexOf(G[k])])), crack = G.crack && cells(5, 9), crys = G.crystal && cells(12, 4), seam = G.seam && cells(3, 3), c = [0, 0, 0], mix = (b, t) => { for (let q = 0; q < 3; q++) c[q] += (b[q] - c[q]) * t; };
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
     const k = j * S + i, d = D[k], u = i / S, w = j / S; if (d <= 0) continue;
     const at = (a, b) => H[clamp(b, 0, S - 1) * S + clamp(a, 0, S - 1)], nx0 = at(i - 1, j) - at(i + 1, j), ny0 = at(i, j - 1) - at(i, j + 1), L = Math.hypot(nx0, ny0, 2.6), nx = nx0 / L, ny = ny0 / L, nz = 2.6 / L, f = N.f(u * 5, w * 5);
@@ -64,4 +64,4 @@ export function tile(v) {
   }
   x.putImageData(im, 0, 0); const o = { url: cv.toDataURL(), cv }; cache.set(v, o); return o;
 }
-export function wood() { const c = document.createElement('canvas'), n = 520; c.width = c.height = n; const x = c.getContext('2d'), im = x.createImageData(n, n), N = noise(77), A = h('#8d5b33'), B = h('#b98250'), D = h('#5c361c'); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = i / n, v = j / n, w = N.f(u * 2.4, v * 5) * 1.6, r = Math.sin((v * 8 + w * 3) * 6.28) * .5 + .5, fi = N.n(u * 9, v * 210), k = (j * n + i) * 4, e = Math.min(i, j, n - 1 - i, n - 1 - j), ed = e < 9 ? 1.18 - (i + j) / (4 * n) : 1; for (let q = 0; q < 3; q++) im.data[k + q] = clamp((lerp(lerp(A[q], B[q], r), D[q], fi * .42)) * (1.08 - (u + v) * .1) * ed, 0, 255); im.data[k + 3] = 255; } x.putImageData(im, 0, 0); return c.toDataURL('image/jpeg', .9); }
+export function wood() { const c = document.createElement('canvas'), n = 520; c.width = c.height = n; const x = c.getContext('2d'), im = x.createImageData(n, n), N = noise(77), A = hexOf('#8d5b33'), B = hexOf('#b98250'), D = hexOf('#5c361c'); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = i / n, v = j / n, w = N.f(u * 2.4, v * 5) * 1.6, r = Math.sin((v * 8 + w * 3) * 6.28) * .5 + .5, fi = N.n(u * 9, v * 210), k = (j * n + i) * 4, e = Math.min(i, j, n - 1 - i, n - 1 - j), ed = e < 9 ? 1.18 - (i + j) / (4 * n) : 1; for (let q = 0; q < 3; q++) im.data[k + q] = clamp((lerp(lerp(A[q], B[q], r), D[q], fi * .42)) * (1.08 - (u + v) * .1) * ed, 0, 255); im.data[k + 3] = 255; } x.putImageData(im, 0, 0); return c.toDataURL('image/jpeg', .9); }
