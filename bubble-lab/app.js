@@ -241,7 +241,7 @@ else {
   initGL(); let tm = 0;
   view = fitCanvas(cv, { onResize(w, h, dpr) { W = w; H = h; VH = w < 700 ? 58 : 56; px = h / VH; freeT(FBO); FBO = S.target(Math.round(w * dpr), Math.round(h * dpr)); if (!bgT) paint(); else { clearTimeout(tm); tm = setTimeout(paint, 200); } } });
   fitCanvas(tv, { ctx: g2 });
-  const k = VH * W / H / 2; wand.tx = wand.x = k * 0.28; wand.ty = wand.y = -VH * 0.27; touched = false;
+  const k = VH * W / H / 2; wand.tx = wand.x = k * ((W >= 600 && W <= 1000 && H <= 500) ? -0.08 : 0.28); wand.ty = wand.y = -VH * 0.27; touched = false;
   const start = [[0.18, 0.12, 6, 7.6, 760], [-0.42, -0.06, 12, 4.6, 620], [0.62, -0.02, 20, 4.2, 900], [-0.12, 0.27, 38, 4.4, 480], [0.5, 0.31, 30, 3.4, 700], [-0.66, -0.22, 24, 2.7, 560], [-0.2, -0.24, 10, 2.2, 820], [0.36, -0.13, 46, 3, 380], [0.02, -0.08, 70, 3.2, 640]];
   for (const [x, y, z, r, d] of start) add({ x: x * k * (W < 700 ? 1.25 : 1) / scale(z), y: y * VH / scale(z), z, r, d, tau: 24, age: 1, a: 0.04 });
   const lp = loop({ hz: 120, step: (dt) => { keyMove(dt); step(dt); }, render });

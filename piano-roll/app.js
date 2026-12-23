@@ -51,7 +51,7 @@ function toggle(n, t) { if (t < 0 || t >= R.len) return; snap(); const i = R.not
 /* ---------- 그림 ---------- */
 const cv = $('#stage'), g = cv.getContext('2d'); let W = 1, H = 1, L = null, back = null, view = null, T = 0; const yOf = (t) => L.bar - (t - pos) * L.sh;
 function layout() {
-  const small = W <= 900, bar = $('.bar').getBoundingClientRect(), kb = small ? bar.top - 8 : Math.min(bar.top - 14, H - 70), kh = small ? clamp(H * 0.13, 74, 118) : clamp(H * 0.165, 96, 140), whites = small && !run ? 15 : 29, w = small ? W - 12 : Math.min(W - 120, 1160), ww = w / whites, x0 = (W - w) / 2, top = small ? $('.top').getBoundingClientRect().bottom + 20 : 70;
+  const land = (W >= 600 && W <= 1000 && H <= 500), small = W <= 900 || land, bar = $('.bar').getBoundingClientRect(), kb = land ? H - 68 : small ? bar.top - 8 : Math.min(bar.top - 14, H - 70), kh = small ? clamp(H * 0.13, 74, 118) : clamp(H * 0.165, 96, 140), whites = small && !run ? 15 : 29, w = land ? W - 196 : small ? W - 12 : Math.min(W - 120, 1160), ww = w / whites, x0 = land ? 6 : (W - w) / 2, top = small ? $('.top').getBoundingClientRect().bottom + 20 : 70;
   L = { small, kb, kh, ky: kb - kh, whites, w, ww, x0, top, bar: kb - kh - (small ? 30 : 38), sh: small ? 22 : 24 }; L.first = whites === 15 ? view0 : 0; L.sh = clamp((L.bar - top) / (small ? 17 : 18), 17, 27);
   L.x = (n) => L.x0 + (wi(n) - L.first + (isB(n) ? 0 : 0.5)) * L.ww; L.hw = Math.min(L.ww * 0.5, 17); if (paintBack.k !== `${W},${H},${L.top},${L.bar}`) { paintBack.k = `${W},${H},${L.top},${L.bar}`; paintBack(); }
 }

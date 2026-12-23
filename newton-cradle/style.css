@@ -25,3 +25,8 @@ h1 { font: 700 30px/1.25 "Hahmlet", serif; letter-spacing: -.02em; } #say { font
 @media (max-width: 360px) { .ctl > .k-btn { font-size: 13px; padding: 0 2px; } .cnt .k-btn { width: 40px; } .cnt output { min-width: 50px; } }
 /* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
 @media (min-width: 861px) and (max-width: 1000px) { .ctl { bottom: var(--k-dock); } }
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  #gl { width: calc(100% - 250px); } .top { inset: 10px 262px auto 14px; } h1 { font-size: 22px; } #say { font-size: 14px; max-width: 20em; margin-top: 2px; } .top .k-btn { padding: 0 12px; font-size: 13px; } .read { left: 14px; right: auto; top: auto; bottom: 74px; font-size: 13px; text-align: left; }
+  .ctl { left: auto; right: 0; bottom: 0; top: 0; width: 250px; padding: 12px; display: grid; grid-template-columns: 1fr; align-content: end; gap: 7px; background: #1d1510; border-left: 1px solid var(--k-line); } .seg { grid-column: auto; } .seg button { flex: 1; padding: 0 2px; font-size: 14px; } .cnt { justify-content: space-between; }
+  .quiz { left: auto; right: 10px; top: 10px; width: 230px; padding: 12px 14px; gap: 7px; max-height: calc(100dvh - 134px); overflow: auto; z-index: 1; } .quiz__q { font-size: 16px; line-height: 1.4; } .quiz__a { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); } .quiz__a button { font-size: 14px; padding: 6px 8px; min-height: 44px; text-align: center; } .quiz__a button.go { grid-column: 1 / -1; } .quiz:not([hidden]) ~ .ctl :is(.seg, .cnt) { display: none; }
+}

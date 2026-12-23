@@ -22,3 +22,8 @@ header { position: fixed; left: 40px; top: 30px; pointer-events: none; width: 34
 }
 @media (max-width: 1000px) and (max-height: 700px) { #b-spin { min-height: 50px; font-size: 26px; } #lead { display: none; } #out { font-size: 25px; } }
 @media (max-width: 350px) { .r { grid-template-columns: 8px minmax(0, 1fr) 44px 38px 44px 44px; } h1 { font-size: 28px; } .top .k-btn { padding: 0 10px; } }
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  header { left: 14px; top: 10px; width: 190px; } h1 { font-size: 30px; line-height: 1.1; } #lead { display: block; font-size: 13px; line-height: 1.45; margin-top: 6px; }
+  #acts { left: auto; right: 12px; bottom: 12px; width: 176px; grid-template-columns: 1fr; } #b-spin { grid-column: auto; min-height: 62px; } #b-mute { position: static; }
+  #edit.open { left: auto; right: 0; top: 0; width: min(420px, 64vw); max-height: 100dvh; padding: 12px; } #fair { padding: 8px; z-index: 10001; } .sheet { max-height: calc(100dvh - 16px); padding: 14px 18px; }
+}

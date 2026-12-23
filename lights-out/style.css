@@ -42,3 +42,7 @@ h1 { font-size: 40px; font-weight: 800; margin: 4px 0 16px; }
   .card { bottom: calc(var(--k-dock) + 2px); padding: 12px 14px 14px; } .card h2 { font-size: 22px; } .stars svg { width: 30px; height: 30px; } .card .k-row { margin-top: 10px; }
 }
 @media (max-width: 360px) { .tools { left: 6px; right: 6px; gap: 4px; } .tools .k-btn { padding: 0 3px; font-size: 13px; letter-spacing: -.06em; white-space: nowrap; min-width: 0; } h1 { font-size: 18px; } .count { gap: 6px; font-size: 12px; } .count b { font-size: 16px; } }
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .head { left: 14px; right: auto; top: 10px; width: 184px; } h1 { font-size: 22px; } .how { font-size: 13px; line-height: 1.45; margin-top: 4px; } .count { position: static; display: grid; gap: 0; margin-top: 8px; font-size: 14px; } .count b { font-size: 21px; }
+  .tools { left: auto; right: 12px; top: 12px; bottom: auto; width: 152px; display: grid; gap: 7px; } .card { bottom: 10px; }
+}

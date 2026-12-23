@@ -11,3 +11,8 @@ header, .num, #gauge { background: var(--k-panel); border: 1px solid rgba(240, 1
   header, .num { padding: 8px 12px 9px; } header { left: 12px; top: 12px; width: auto; } h1 { font-size: 19px; } #hint { position: fixed; left: 118px; right: 14px; bottom: calc(var(--k-dock) + 126px); font-size: 13px; line-height: 1.5; padding: 8px 12px; background: var(--k-panel); border-radius: 4px; transition: opacity .6s; } .used #hint { opacity: 0; } .depth { right: 12px; top: 12px; width: 176px; } #zoom b { font-size: 24px; } #zoom { font-size: 14px; } #like { font-size: 12.5px; } #gauge { height: 180px; width: 58px; margin-top: 6px; }
   #julia { width: 92px; height: 92px; left: 14px; bottom: calc(var(--k-dock) + 112px); border-width: 4px; } #julia span { padding-bottom: 8px; } .bar { left: 14px; right: 14px; bottom: var(--k-dock); justify-items: start; gap: 6px; }
 }
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  header { left: 12px; top: 10px; width: auto; max-width: calc(100vw - 230px); padding: 7px 12px 8px; } h1 { font-size: 19px; } #hint { position: static; padding: 0; margin-top: 2px; font-size: 13px; line-height: 1.45; background: none; border: 0; box-shadow: none; } .used #hint { display: none; }
+  .num { padding: 7px 12px 8px; } .depth { right: 12px; top: 10px; width: 190px; } #zoom b { font-size: 22px; } #zoom { font-size: 14px; } #like { font-size: 12.5px; line-height: 1.4; margin-top: 2px; } #gauge { height: 146px; width: 54px; margin-top: 6px; }
+  #julia { left: 14px; bottom: 72px; width: 88px; height: 88px; } #julia span { padding-bottom: 7px; } .bar { left: 202px; right: 12px; bottom: 10px; justify-items: end; gap: 6px; } .bar .k-btn { padding: 0 12px; font-size: 13px; }
+}

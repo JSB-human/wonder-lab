@@ -31,3 +31,8 @@ h1 { font: 400 32px/1.15 "Jua", sans-serif; color: #fffdf2; text-shadow: 0 1px 3
 .k-btn[aria-pressed="true"] { background: #fdfbf0; color: #26352a; border-color: #b9c4a6; }
 /* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
 @media (min-width: 761px) and (max-width: 970px) { .tray { bottom: var(--k-dock); } }
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .top { inset: 10px 12px auto; } h1 { font-size: 23px; } #say { font-size: 13px; line-height: 1.4; max-width: 24em; } .top .k-btn { padding: 0 12px; font-size: 13px; }
+  .tray { left: auto; right: 10px; bottom: 10px; width: 246px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; } .mix { grid-column: auto; } .mix button { flex: 1; padding: 0 3px; font-size: 13px; letter-spacing: -.03em; } .wind { min-height: 44px; } .wind input { width: 100%; min-width: 0; } .tray > .k-btn { min-height: 44px; }
+  .note { left: auto; right: 8px; bottom: 8px; width: min(390px, 58vw); max-height: calc(100dvh - 16px); }
+}

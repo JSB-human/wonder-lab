@@ -11,10 +11,10 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), 
 const COL = { plum: [hex('#93a35c'), hex('#5e7743'), [hex('#c99a3a'), hex('#b8742c')]], maple: [hex('#a3ad58'), hex('#64803f'), [hex('#c8371f'), hex('#dd7a24')]], willow: [hex('#aebb57'), hex('#7a9347'), [hex('#c9a83e'), hex('#b28a35')]], pine: [hex('#4d6646'), hex('#3a5340'), [hex('#4d5f3f'), hex('#5c6540')]] }, PETAL = [hex('#fbeceb'), hex('#eaa7ac')], ROUGE = hex('#c2475a');
 
 /* ---------- 화면 맞춤 ---------- */
-function resize() { W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ink?.resize(cv.width, cv.height); fit(1); }
+function resize() { W = cv.clientWidth; H = cv.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ink?.resize(cv.width, cv.height); fit(1); }
 const potS = () => (W < 860 ? .60 : .66);
 function fit(k) {
-  const m = W < 860, bottom = $('.desk').offsetTop - (m ? 0 : 6), top = m ? 84 : 34, P = 176 * potS(); let hi = 200, lo = -140, wide = 140; for (const n of tree?.nodes || []) { hi = Math.max(hi, n.ry); wide = Math.max(wide, n.rx); lo = Math.min(lo, n.rx); }
+  const m = W < 860, bottom = (innerWidth >= 600 && innerWidth <= 1000 && innerHeight <= 500) ? H - 70 : $('.desk').offsetTop - (m ? 0 : 6), top = (innerWidth >= 600 && innerWidth <= 1000 && innerHeight <= 500) ? 40 : m ? 84 : 34, P = 176 * potS(); let hi = 200, lo = -140, wide = 140; for (const n of tree?.nodes || []) { hi = Math.max(hi, n.ry); wide = Math.max(wide, n.rx); lo = Math.min(lo, n.rx); }
   const s = clamp(Math.min((bottom - top) / (hi + 26 + P), (W - (m ? 16 : 220)) / (wide - lo + 40)), .35, m ? 1.1 : 1.5), ground = bottom - P * s; cam.s = lerp(cam.s, s, k); { const x = W / 2 - (wide + lo) / 2 * s; cam.x = lerp(cam.x || x, x, k); } cam.y = lerp(cam.y || ground, ground, k);
 }
 addEventListener('resize', resize);

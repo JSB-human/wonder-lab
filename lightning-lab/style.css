@@ -8,3 +8,8 @@ h1 { font: 400 34px/1.15 "Do Hyeon", sans-serif; } #msg { margin-top: 5px; max-w
 .log { width: 430px; padding: 10px 14px 8px; background: var(--k-panel); border-radius: 6px; font-size: 14px; } .log canvas { width: 100%; height: 74px; } .log p { color: var(--k-dim); }
 .rod { padding: 8px 14px; background: var(--k-panel); border-radius: 6px; font-size: 14px; } .rod input { display: block; width: 280px; height: 34px; accent-color: var(--k-accent); }
 @media (max-width: 720px) { .top { padding: 13px 14px 40px; } h1 { font-size: 26px; } #msg { font-size: 15px; } .top .k-btn { font-size: 13px; padding: 0 10px; } .bar { left: 14px; right: 14px; bottom: var(--k-dock); justify-items: stretch; } .row .k-btn { flex: 1; min-width: 0; padding: 0 8px; } #b-go { flex: 1.5; font-size: 17px; } .log, .rod { width: auto; padding: 8px 12px; } .rod input { width: 100%; } .clock { bottom: 250px; font-size: 64px; } }
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  #gl, #ov { width: calc(100% - 252px); } .top { right: 252px; padding: 10px 12px 30px; } h1 { font-size: 23px; } #msg { font-size: 14px; margin-top: 2px; } .top .k-btn { font-size: 13px; padding: 0 10px; }
+  .clock { left: calc(50% - 126px); bottom: 70px; font-size: 56px; }
+  .bar { left: auto; right: 0; top: 0; bottom: 0; width: 252px; padding: 12px; align-content: end; justify-items: stretch; background: #242931; border-left: 1px solid var(--k-line); } .log, .rod { width: auto; padding: 8px 10px; font-size: 13px; } .rod input { width: 100%; } .row { flex-direction: column-reverse; } .row .k-btn { flex: none; min-width: 0; min-height: 50px; }
+}

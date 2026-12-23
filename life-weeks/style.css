@@ -66,3 +66,4 @@ fieldset { border: 0; padding: 0; margin: 18px 0; } legend, .field span { font: 
 @media print { @page { size: A4; margin: 0; } html, body { height: auto !important; overflow: visible !important; background: #fff !important; } body > *:not(#print) { display: none !important; } #print { display: block !important; width: 100%; height: auto; } }
 /* 키보드로 왔을 때만 보이는 초점 테 */
 .lay--in:focus-visible { outline: 3px dashed #1f6fb2; outline-offset: -7px; }
+@media (min-width: 600px) and (max-width: 780px) and (max-height: 500px) { .tools { flex-direction: row; left: 204px; gap: 6px; } .pens { gap: 0; } .pen { width: 28px; } .pen i { left: 5px; } .pen--rub i { left: 1px; } .pen[aria-checked="true"]::after { left: 9px; } .btns { gap: 3px; } .btns .k-btn { padding: 0 5px; letter-spacing: -.04em; } }

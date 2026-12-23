@@ -27,3 +27,6 @@
 @media (max-width: 340px) { .side span { padding: 3px 6px; font-size: 15px; } }
 @media (max-height: 600px) { .card { top: auto; bottom: calc(var(--k-dock) + 2px); transform: none; padding: 10px 14px; max-height: calc(100dvh - 84px); } .card h1 { font-size: 26px; } .card p { font-size: 14px; margin-top: 2px; } .foes button { padding: 6px 10px; } .foes { margin-top: 8px; } }
 @media (max-height: 600px) { .foes em { display: none; } .foes button { min-height: 44px; } }
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .board { top: 10px; } .rally { top: 72px; } .tools { left: auto; right: 10px; top: 10px; justify-content: flex-end; } .card { left: 12px; top: 10px; bottom: auto; padding: 10px 14px; max-height: calc(100dvh - 82px); } .card h1 { font-size: 24px; } .card p { font-size: 13px; line-height: 1.4; } .foes { gap: 5px; margin-top: 6px; } .foes button { padding: 3px 10px; } .foes b { font-size: 19px; } .foes span { font-size: 13px; }
+}

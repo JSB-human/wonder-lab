@@ -354,7 +354,7 @@ loop({
     } else { follow.subVectors(goal, controls.target); camera.position.add(follow); controls.target.copy(goal); controls.update(); }
     // 정보가 가리지 않도록 행성을 화면 빈 쪽으로 옮긴다
     const w = innerWidth, h = innerHeight, narrow = w <= 760, off = sel >= 0 ? 1 : 0;
-    view.x = damp(view.x, off * (narrow ? 0 : 0.12), 4, dt); view.y = damp(view.y, off * (narrow ? 0.17 : 0), 4, dt);
+    view.x = damp(view.x, off * ((w >= 600 && w <= 1000 && h <= 500) ? 0.2 : narrow ? 0 : 0.12), 4, dt); view.y = damp(view.y, off * (narrow && !(w >= 600 && w <= 1000 && h <= 500) ? 0.17 : 0), 4, dt);
     camera.setViewOffset(w, h, view.x * w, view.y * h, w, h);
 
     paintLabels(w, h);

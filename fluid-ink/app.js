@@ -177,7 +177,7 @@ top.addEventListener('pointermove', (e) => { const c = cellAt(e); if (!hand) { t
 const lift = () => { hand = null; }; top.addEventListener('pointerup', lift); top.addEventListener('pointercancel', lift);
 top.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] }[e.key]; const t = cork || src.find((s) => !s.line); if (d && t) { e.preventDefault(); t.x = clamp(t.x + d[0], 14, W - 14); t.y = clamp(t.y + d[1], 14, H - 14); computeTheory(); } else if (e.key === ' ') { e.preventDefault(); audio.ensure(); plop(W * (.3 + Math.random() * .4), H * (.3 + Math.random() * .4), 2); } });
 const view = fitCanvas(cv, { maxDpr: 2, onResize(w, h) {
-  const phone = w <= 720, panel = $('.panel').getBoundingClientRect(); tank = phone ? { x: 12, y: 100, w: w - 24, h: panel.top - 112 } : { x: 32, y: 74, w: w - 64, h: panel.top - 74 - 22 }; tank.h = Math.max(160, tank.h);
+  const phone = w <= 720, panel = $('.panel').getBoundingClientRect(); tank = (w >= 600 && w <= 1000 && h <= 500) ? { x: 14, y: 52, w: w - 28 - 254, h: h - 52 - 74 } : phone ? { x: 12, y: 100, w: w - 24, h: panel.top - 112 } : { x: 32, y: 74, w: w - 64, h: panel.top - 74 - 22 }; tank.h = Math.max(160, tank.h);
   const cell = phone ? 1.62 : Math.sqrt(tank.w * tank.h / 205000); const nw = Math.round(tank.w / cell), nh = Math.round(tank.h / cell);
   if (nw === W && nh === H) return; W = nw; H = nh; sim?.free(); eng?.free(); sim = pair(W, H, f32 ? mk32 : target); eng = pair(Math.max(W, H), 1, target); engBuf = new Float32Array(Math.max(W, H) * 4); med.width = W; med.height = H; if (medTex) gl.deleteTexture(medTex); medTex = null; reset(true);
 } });

@@ -22,3 +22,10 @@ h1 { font: 600 27px/1.25 Hahmlet, serif; letter-spacing: -.01em; }
   .mode { left: 14px; right: 14px; bottom: var(--k-dock); } .mode .k-btn { flex: 1; } .fine { width: 100%; grid-template-columns: auto 1fr; }
   .path { left: 14px; bottom: auto; top: 118px; width: 214px; } .path canvas { height: 106px; } .path p { font-size: 13px; padding: 0 10px 10px; }
 }
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  #gl, #ov { width: calc(100% - 252px); }
+  .top { right: 252px; padding: 9px 12px 20px; } h1 { font-size: 21px; } #msg { font-size: 13px; margin-top: 2px; } .top .k-btn { font-size: 13px; padding: 0 11px; }
+  .look, .aim { left: auto; right: 0; top: 0; bottom: 0; width: 252px; padding: 12px 12px 64px; gap: 9px; align-content: center; justify-items: stretch; text-align: left; background: #0d0906; border-left: 1px solid var(--k-line); }
+  .look .k-row { gap: 6px; } .look .k-btn { flex: 1; } .sel { flex: 1 1 100%; padding-left: 10px; } .sel span { display: none; } .sel select { width: 100%; } .fine { grid-template-columns: 1fr; gap: 0; width: 100%; } .aim .k-btn { flex: 1; }
+  .mode { left: auto; right: 12px; bottom: 10px; width: 228px; } .mode .k-btn { flex: 1; } .path { left: 12px; top: auto; bottom: 72px; width: 196px; } .path canvas { height: 92px; }
+}

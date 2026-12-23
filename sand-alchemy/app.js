@@ -605,14 +605,15 @@ if (sh) {
 }
 
 function layout(w, h) {
-  const phone = w <= 720, top = phone ? 96 : 74;
+  const land = w >= 600 && w <= 1000 && h <= 500, phone = w <= 720 || land, top = land ? 52 : phone ? 96 : 74;
   const shelfTop = $('.shelf').getBoundingClientRect().top, brushTop = phone ? $('.jar').getBoundingClientRect().top : $('#jars').getBoundingClientRect().top;
   const bottom = Math.min(shelfTop, brushTop) - (phone ? 12 : 30), qH = phone ? 44 : 50;
   tank = { x: phone ? 12 : Math.max(36, w * .05), y: top + qH, w: 0, h: 0 }; tank.w = w - tank.x * 2; tank.h = Math.max(120, bottom - tank.y);
   if (!phone && tank.w > tank.h * 2.05) { tank.w = tank.h * 2.05; tank.x = (w - tank.w) / 2; }
+  if (land) { tank.w = w - 238; tank.h = Math.max(120, h - tank.y - 74); }
   const cellPx = Math.sqrt(tank.w * tank.h / (phone ? 36000 : 60000));
   const nw = Math.max(80, Math.round(tank.w / cellPx / 2) * 2), nh = Math.max(60, Math.round(tank.h / cellPx / 2) * 2);
-  $('#quest').style.cssText = `left:${w / 2}px;top:${tank.y - qH + 1}px`; $('#found').style.cssText = `left:${w / 2}px;top:${tank.y + 18}px`;
+  const mid = land ? tank.x + tank.w / 2 : w / 2; $('#quest').style.cssText = `left:${mid}px;top:${tank.y - qH + 1}px`; $('#found').style.cssText = `left:${mid}px;top:${tank.y + 18}px`;
   if (nw !== W || nh !== H) {
     allocate(nw, nh);
     if (sh) {

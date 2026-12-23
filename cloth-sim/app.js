@@ -2,7 +2,7 @@
 import * as THREE from '../lib/three.js';
 import { $, $$, clamp, lerp, damp, loop, fitCanvas, pointIn, audio, reduced, haptic, rng } from '../lib/kit.js';
 
-const phone = innerWidth <= 720 || innerHeight > innerWidth * 1.2, SUB = 8, DT = 1 / 60, h = DT / SUB;
+const land = (innerWidth >= 600 && innerWidth <= 1000 && innerHeight <= 500), phone = innerWidth <= 720 || land || innerHeight > innerWidth * 1.2, SUB = 8, DT = 1 / 60, h = DT / SUB;
 const CW = phone ? 1.72 : 2.5, CH = phone ? 2.0 : 1.62, W = phone ? 42 : 64, H = Math.round(CH / CW * (W - 1)) + 1, L0 = CW / (W - 1), N = W * H, LINE_Y = phone ? 2.62 : 2.34;
 /* areal kg/㎡, EA 실 한 올의 뻣뻣함(N), bend 클수록 흐늘거림, limit 끊어지는 늘어남, slip 집게가 놓치는 늘어남, rip 찢는 소리 높이 */
 const FAB = {
@@ -196,7 +196,7 @@ function render(dt, time) {
   ballM.forEach((m, i) => { const b = balls[i]; m.visible = !!b; if (b) { m.position.set(...b.p); m.rotation.x += b.v[2] * dt * 3; m.rotation.z -= b.v[0] * dt * 3; } }); ren.render(scene, cam);
   const fe = $('#force'); fe.hidden = !(grab && force > .4); if (!fe.hidden) { fe.innerHTML = `${force < 10 ? force.toFixed(1) : force.toFixed(0)} N <small>${force < 3 ? '느슨' : force < F.EA * F.limit * 1.6 ? '팽팽' : '곧 찢어짐'}</small>`; fe.style.transform = `translate(${clamp(ptr.x + 18, 8, view.w - 150)}px, ${clamp(ptr.y - 48, 8, view.h - 50)}px)`; }
 }
-view = fitCanvas(cv, { maxDpr: 1.75, adapt: true, onResize(w, hh, d) { view = { w, h: hh }; ren.setPixelRatio(d); ren.setSize(w, hh, false); free.t = $('.acts').getBoundingClientRect().bottom; free.b = $('.tools').getBoundingClientRect().top; } });
+view = fitCanvas(cv, { maxDpr: 1.75, adapt: true, onResize(w, hh, d) { view = { w, h: hh }; ren.setPixelRatio(d); ren.setSize(w, hh, false); const lo = (innerWidth >= 600 && innerWidth <= 1000 && innerHeight <= 500); free.t = $(lo ? '.label' : '.acts').getBoundingClientRect().bottom; free.b = lo ? hh - 12 : $('.tools').getBoundingClientRect().top; } });
 
 /* ================= 손 ================= */
 const ptr = { x: 0, y: 0 }, v3 = new THREE.Vector3(), SX = new Float32Array(N * 3), ray = new THREE.Raycaster();

@@ -25,3 +25,9 @@ dialog { width: min(440px, calc(100vw - 28px)); max-height: 84dvh; overflow: aut
   .acts { left: 10px; right: 10px; top: calc(80px + env(safe-area-inset-top, 0px)); } .acts button { flex: 1; padding: 0 2px; font-size: 14px; }
   .tools { left: 10px; right: 10px; bottom: var(--k-dock); display: grid; grid-template-columns: 1fr 104px; gap: 8px 12px; padding: 9px 11px; } .sw { justify-content: space-between; gap: 5px; } .sw button { flex: 1; width: auto; } .sw i { height: 36px; } .wind { width: auto; } .modes { grid-column: 1 / -1; } .modes button { flex: 1; height: 44px; min-width: 0; }
 }
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  #c { width: calc(100% - 256px); }
+  .label { left: 0; right: 256px; width: auto; height: auto; padding: 8px 14px 7px; display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; align-items: baseline; } h1 { font-size: 19px; } #care { font-size: 12px; margin: 0; } #note { grid-column: 1 / -1; font-size: 13px; line-height: 1.35; min-height: 0; margin: 0; }
+  .acts { left: auto; right: 8px; top: 8px; width: 240px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; } .acts button { padding: 0 4px; font-size: 14px; min-height: 42px; }
+  .tools { left: auto; right: 8px; bottom: 8px; width: 240px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 9px 10px; } .sw { gap: 5px; } .sw button { flex: 1; width: auto; min-width: 0; } .sw i { height: 34px; } .wind { width: auto; } .wind input { height: 28px; } .modes { grid-column: auto; } .modes button { flex: 1; min-width: 0; height: 44px; padding: 0 2px; font-size: 14px; }
+}

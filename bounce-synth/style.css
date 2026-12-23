@@ -53,3 +53,7 @@ h1 { font: 400 26px/1.1 "Song Myung", serif; letter-spacing: .02em; }
 /* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
 @media (min-width: 761px) and (max-width: 1210px) { .tools { left: auto; right: 16px; transform: none; } }
 @media (min-width: 761px) and (max-width: 880px) { .tools { bottom: var(--k-dock); } .hint { bottom: calc(var(--k-dock) + 76px); } }
+@media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
+  .tools { left: 200px; right: 10px; bottom: 8px; transform: none; gap: 6px; } .tools .k-strip { flex: 1; gap: 5px; } .tool { width: auto; flex: 1 1 0; min-width: 46px; min-height: 54px; padding: 5px 2px; } .tool canvas { width: 42px; } .tools__undo { min-height: 54px; padding: 0 8px; font-size: 13px; } .hint { bottom: 72px; font-size: 14px; }
+  .sheet { left: auto; right: 8px; top: 8px; bottom: 8px; width: min(380px, 60vw); max-height: none; z-index: 10001; }
+}
