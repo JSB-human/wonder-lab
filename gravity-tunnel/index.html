@@ -25,7 +25,7 @@
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400..800&family=Noto+Sans+KR:wght@400..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400..800&family=Noto+Sans+KR:wght@400..700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
 <!-- wl:preload (tools/preload.mjs가 생성) -->
@@ -41,13 +41,13 @@
   <canvas id="cv" class="k-fill" tabindex="0" aria-label="반으로 가른 지구. 두 도시를 잇는 터널과 캡슐 두 대가 보입니다. 끌어서 돌려 봅니다."></canvas>
   <canvas id="ov" class="k-fill" aria-hidden="true"></canvas>
   <header><h1>중력 터널</h1><p>지구를 뚫고 떨어지면 몇 분 만에 반대편일까</p></header>
-  <div class="tools k-strip"><button class="k-btn" id="b-pick" type="button" aria-pressed="false">지구본에서 고르기</button><button class="k-btn" id="b-follow" type="button" aria-pressed="false">따라가기</button><button class="k-btn" id="b-more" type="button">계산 자세히</button><button class="k-btn" id="b-mute" type="button"></button></div>
+  <div class="tools k-strip"><button class="k-btn" id="b-pick" type="button" aria-pressed="false">지구본에서 고르기</button><button class="k-btn" id="b-follow" type="button" aria-pressed="false">따라가기</button><button class="k-btn" id="b-more" type="button">계산 자세히</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div>
 
   <aside class="side">
     <div class="ticket" id="ticket">
       <p class="ticket__top"><b>중력 철도 승차권</b><span>편도 · 연료 0</span></p>
-      <div class="route"><label><span>출발</span><select id="sel-from" aria-label="출발 도시"></select></label><button type="button" id="b-swap" aria-label="출발지와 도착지 바꾸기">⇄</button><label><span>도착</span><select id="sel-to" aria-label="도착 지점"></select></label></div>
-      <dl class="info"><div><dt>터널 길이</dt><dd id="i-len"></dd></div><div><dt>가장 깊은 곳</dt><dd id="i-dep"></dd></div></dl>
+      <div class="route"><label><span>출발</span><select id="sel-from" aria-label="출발 도시"><option value="seoul">서울</option></select></label><button type="button" id="b-swap" aria-label="출발지와 도착지 바꾸기">⇄</button><label><span>도착</span><select id="sel-to" aria-label="도착 지점"><option value="anti">지구 정반대편</option></select></label></div>
+      <dl class="info"><div><dt>터널 길이</dt><dd id="i-len">12,742 km</dd></div><div><dt>가장 깊은 곳</dt><dd id="i-dep">6,371 km</dd></div></dl>
       <div class="stubs"><div class="stub p"><span><i></i>실제 지구</span><b id="st-p">도착하면 찍힘</b></div><div class="stub u"><span><i></i>고른 지구</span><b id="st-u">도착하면 찍힘</b></div></div>
     </div>
     <div class="desk">
@@ -57,7 +57,7 @@
     </div>
   </aside>
 
-  <p class="status" id="status" role="status"></p>
+  <p class="status" id="status" role="status">레버를 당기면 두 캡슐이 동시에 뛰어듭니다. 어느 쪽이 먼저 닿을까요?</p>
   <div class="time"><div class="plot"><canvas id="plot" aria-hidden="true"></canvas><input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="시간 옮기기"></div>
     <div class="ctl"><div class="seg" id="speed" role="group" aria-label="시간 빠르기"><button type="button" data-sp="60" aria-pressed="false">60배</button><button type="button" data-sp="200" aria-pressed="true">200배</button><button type="button" data-sp="600" aria-pressed="false">600배</button></div><button class="k-btn" id="b-fric" type="button" aria-pressed="false">마찰 넣기</button></div></div>
 

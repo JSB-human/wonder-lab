@@ -1,7 +1,7 @@
 :root {
   --k-bg: #2a1c13; --k-ink: #f5e8cd; --k-dim: #d8c39d; --k-line: #6e4c2f; --k-panel: #ecdcb8; --k-accent: #b23e2c; --k-on-accent: #fff4e2; --k-radius: 6px;
   --k-font: "Gowun Batang", "Noto Serif KR", serif; --wood: "Song Myung", "Gowun Batang", serif; --pw: 424px;
-  --hanji: #f1e4c6;
+  --hanji: #f1e4c6; --sh: 100dvh; /* 솥 칸 높이. kitchen.js layout()과 같은 식이라 스크립트를 기다리지 않고 자리를 잡는다 */
 }
 body { word-break: keep-all; }
 .lay { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; } .lay--fx { z-index: 3; }
@@ -71,7 +71,7 @@ h1 { font: 400 33px/1.05 var(--wood); letter-spacing: .02em; }
 
 @media (min-width: 761px) and (min-height: 501px) { .tabs { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; } .tabs button { padding: 0 4px; min-height: 38px; } }
 @media (max-width: 1180px) and (min-width: 761px) { :root { --pw: min(40vw, 400px); } .tags { left: 236px; } .tag { width: 38px; } .tag:nth-child(n+7) { display: none; } .tag button { width: 38px; } .tag canvas { width: 32px; height: 32px; } .tag::before { left: 18px; } .sign { left: 14px; } .sign h1 { font-size: 27px; } .acts { left: 12px; bottom: 72px; } .note { bottom: 122px; } .marks { display: none; } }
-@media (max-width: 760px) {
+@media (max-width: 760px) { :root { --sh: clamp(256px, 45dvh, 430px); }
   .top { width: 100%; } .note { left: 50%; max-width: calc(100% - 20px); } .sign { left: 8px; top: max(8px, env(safe-area-inset-top)); padding: 5px 11px 4px; border-width: 2px; display: flex; align-items: baseline; gap: 8px; } h1 { font-size: 21px; } .sign p { font-size: 13px; } .sign b { font-size: 15px; }
   .tags { display: none; } .acts { left: auto; right: 8px; top: max(8px, env(safe-area-inset-top)); bottom: auto; gap: 5px; } .acts .k-btn { min-height: 38px; padding: 0 9px; font-size: 13px; }
   .note { bottom: auto; top: calc(var(--sh) - 46px); font-size: 14px; padding: 5px 12px 6px; }
@@ -82,7 +82,7 @@ h1 { font: 400 33px/1.05 var(--wood); letter-spacing: .02em; }
 @media (max-width: 760px) and (max-height: 720px) { .goals { grid-template-columns: 1fr 1fr; } .goals li { font-size: 16px; gap: 5px; min-height: 58px; } .goals small { display: none; } .goals canvas, .goals i { width: 34px; height: 34px; } .big { font-size: 40px; } .page p { font-size: 14px; } .page .k-row { margin-top: 8px; } .page .k-btn { padding: 0 10px; } }
 @media (max-width: 340px) { .sign p { font-size: 0; } .sign { gap: 5px; padding: 5px 8px; } h1 { font-size: 18px; } .acts .k-btn { padding: 0 7px; } }
 @media (max-height: 500px) and (min-width: 600px) {
-  :root { --pw: 47vw; } .tags { display: none; } .sign { top: 8px; left: 10px; padding: 4px 10px; display: flex; gap: 8px; align-items: baseline; } .sign h1 { font-size: 20px; } .soban { top: 6px; bottom: 6px; right: 6px; padding: 7px; } .acts { left: auto; right: calc(var(--pw) + 8px); bottom: 14px; gap: 5px; } .acts .k-btn { padding: 0 10px; font-size: 13px; } .note { bottom: 64px; font-size: 13px; padding: 4px 12px; }
+  :root { --pw: 47vw; --sh: 100dvh; } .tags { display: none; } .sign { top: 8px; left: 10px; padding: 4px 10px; display: flex; gap: 8px; align-items: baseline; } .sign h1 { font-size: 20px; } .soban { top: 6px; bottom: 6px; right: 6px; padding: 7px; } .acts { left: auto; right: calc(var(--pw) + 8px); bottom: 14px; gap: 5px; } .acts .k-btn { padding: 0 10px; font-size: 13px; } .note { bottom: 64px; font-size: 13px; padding: 4px 12px; }
   .out { width: 350px; display: flex; gap: 10px; text-align: left; padding: 12px; align-items: center; } .out__pic { min-height: 0; } .out__pic canvas { width: 116px; height: 116px; } .out__t { flex: 1; } .out h2 { font-size: 25px; } .out__d { font-size: 13px; line-height: 1.35; margin: 3px 0 6px; } .out .k-btn { min-height: 36px; } .seal { width: 40px; font-size: 14px; left: 8px; top: 8px; }
   .page { padding: 8px 16px; } .page h3 { font-size: 19px; } .slot span { font-size: 13px; } .foot { min-height: 56px; } .info { max-height: 50px; font-size: 13px; } .goals { grid-template-columns: 1fr 1fr; gap: 0 8px; } .goals li { min-height: 38px; font-size: 16px; } .goals canvas, .goals i { width: 32px; height: 32px; } .page p { margin-top: 4px; font-size: 14px; } .big { font-size: 32px; } .page .k-row { margin-top: 6px; }
 }
