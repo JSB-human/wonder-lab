@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/life-weeks/#app","name":"내 인생을 점으로 보면","alternateName":["인생 노트","주 단위 인생 달력"],"description":"생년월일을 넣으면 지나온 주와 남은 주가 한 칸씩 펼쳐집니다. 2025년 생명표 기대여명, 입학·수능 같은 한국의 인생 단계, 남은 주말·보름달·설날까지 근거와 함께 보여 줘요.","url":"https://lab.jsbean.art/life-weeks/","image":"https://lab.jsbean.art/og/life-weeks.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"내 인생을 점으로 보면","item":"https://lab.jsbean.art/life-weeks/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas id="desk" class="lay" aria-hidden="true"></canvas>
@@ -110,6 +113,18 @@
     </section>
   </dialog>
   <img id="print" alt="" hidden>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">주 단위 인생 달력</p>
+    <p>태어난 날을 적으면 지나온 주가 공책 칸에 색연필로 칠해집니다. 한 주를 골라 메모를 남기거나 여행, 직장 같은 시기를 다섯 가지 색으로 직접 칠하고, 입학이나 정년 같은 이정표를 겹쳐 볼 수 있습니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>한 줄이 만 나이 한 살이고, 생일부터 이레씩 끊어 52칸을 만듭니다. 남는 하루 이틀은 마지막 칸에 넣습니다. 공책의 기본 길이는 2025년 생명표의 기대여명으로 정하는데, 지금 나이까지 살아온 사람들의 평균이라 0세 기대수명보다 길게 나옵니다. 평균일 뿐 한 사람의 수명을 맞히는 값은 아닙니다.</p>
+    <h2>조작</h2>
+    <p>연필을 고르고 칸을 누르면 메모, 색연필을 고르고 끌면 색칠입니다. 키보드는 화살표로 칸을 옮기고 Enter로 엽니다. 적은 내용은 이 브라우저에만 남습니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../while-here/">당신이 이 페이지를 연 동안</a></li><li><a href="../moon-phase/">달과 바다</a></li><li><a href="../cosmic-zoom/">우주 스케일 무한 줌</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400..800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/illusions/#app","name":"착시 연감","alternateName":["착시 현상 그림 모음"],"description":"폭포 소용돌이, 벤햄의 팽이, 보색 잔상, 체커 그림자, 회전하는 뱀, 스트룹 테스트 등 17가지 착시 현상을 모바일과 데스크톱에서 직접 체험하는 시각 실험실입니다.","url":"https://lab.jsbean.art/illusions/","image":"https://lab.jsbean.art/og/illusions.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"착시 연감","item":"https://lab.jsbean.art/illusions/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas id="desk" class="k-fill" aria-hidden="true"></canvas>
@@ -63,6 +66,18 @@
   <div class="tool holes" id="holes" tabindex="0" role="group" aria-label="구멍 뚫린 종이. 끌어서 도판 위에 올리면 두 구멍 속 색을 읽습니다."><canvas></canvas><b class="k-num" id="h-val">구멍 종이</b></div>
   <dialog class="paper" id="d-list" aria-labelledby="l-t"><header><h2 id="l-t">차례</h2><span id="l-n"></span><button class="k-btn" type="button" data-shut>닫기</button></header><ol id="items"></ol><p class="fine">모든 도판은 사진 없이 화면에서 계산해 그립니다. 증거는 같은 그림에서 주변만 걷어 내 보여 줍니다. 움직임을 줄이도록 설정한 기기에서는 멈춘 채로 열립니다.</p></dialog>
   <dialog class="paper paper--text" id="d-why" aria-labelledby="w-t"><header><h2 id="w-t">해설</h2><button class="k-btn" type="button" data-shut>닫기</button></header><div id="w-body"></div></dialog>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">착시 현상 그림 모음</p>
+    <p>체커 그림자, 카페 벽, 회전하는 뱀, 폭포 착시 같은 도판 열일곱 장을 넘겨 봅니다. 보이는 대로 답한 뒤 증거 보기를 누르면 주변만 걷어 내어 눈이 어떻게 속았는지 드러납니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>눈은 밝기와 길이를 자로 재듯 읽지 않고 주변과 견주어 짐작합니다. 그래서 똑같은 회색도 그림자 속에 있으면 더 밝아 보이고, 같은 막대도 모이는 선 사이에서는 길이가 달라 보입니다. 마지막 도판은 뮐러-라이어 등 다섯 착시에서 내가 얼마나 어긋났는지를 퍼센트로 잽니다. 원인이 아직 논쟁 중인 착시는 해설에 그렇게 적었습니다.</p>
+    <h2>조작</h2>
+    <p>종이를 옆으로 밀거나 좌우 화살표로 넘깁니다. 자와 구멍 뚫린 종이를 끌어다 대면 각도와 색을 직접 잴 수 있습니다. 깜빡이거나 도는 그림이 불편하면 멈춤을 누르면 됩니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../audio-illusions/">소리 미술관</a></li><li><a href="../color-blind/">다른 색 하나</a></li><li><a href="../stroop-rush/">잉크와 활자</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js" defer></script>
   <script type="module" src="app.js"></script>
 </body>

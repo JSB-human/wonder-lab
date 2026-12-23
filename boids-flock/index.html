@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>가창오리 군무 — 이상한 실험실</title>
+  <title>가창오리 군무: 새 떼 시뮬레이션 — 이상한 실험실</title>
   <meta name="description" content="노을 진 물 위의 가창오리 떼에 매를 불러 무리가 갈라지고 다시 모이는 모습을 봅니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="가창오리 군무 — 이상한 실험실">
+  <meta property="og:title" content="가창오리 군무: 새 떼 시뮬레이션 — 이상한 실험실">
   <meta property="og:description" content="노을 진 물 위의 가창오리 떼에 매를 불러 무리가 갈라지고 다시 모이는 모습을 봅니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/boids-flock.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/boids-flock/">
   <link rel="canonical" href="https://lab.jsbean.art/boids-flock/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="가창오리 군무 — 이상한 실험실">
+  <meta name="twitter:title" content="가창오리 군무: 새 떼 시뮬레이션 — 이상한 실험실">
   <meta name="twitter:description" content="노을 진 물 위의 가창오리 떼에 매를 불러 무리가 갈라지고 다시 모이는 모습을 봅니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/boids-flock.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Song+Myung&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/boids-flock/#app","name":"가창오리 군무","alternateName":["새 떼 시뮬레이션"],"description":"노을 진 물 위의 가창오리 떼에 매를 불러 무리가 갈라지고 다시 모이는 모습을 봅니다.","url":"https://lab.jsbean.art/boids-flock/","image":"https://lab.jsbean.art/og/boids-flock.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"가창오리 군무","item":"https://lab.jsbean.art/boids-flock/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
 <canvas id="c" class="k-fill" tabindex="0" role="application" aria-label="해질녘 물 위를 나는 새 떼. 하늘을 누르면 매가 덮칩니다. 화살표로 자리를 옮기고 스페이스를 누르고 있어도 됩니다."></canvas>
@@ -51,6 +54,18 @@
     <div class="k-row"><button class="k-btn" type="button" id="b-def">처음 값으로</button><button class="k-btn" type="button" id="b-mute">소리</button><button class="k-btn" type="button" id="rule-x">닫기</button></div>
     <small>흩어지지 않도록 무리 전체를 물 위로 붙드는 약한 힘을 더했습니다.</small>
   </section>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">새 떼 시뮬레이션</p>
+    <p>해 질 녘 물 위를 나는 가창오리 떼에 매를 불러 봅니다. 무리는 길을 터 주듯 갈라졌다가 다시 뭉칩니다. 몇 갈래로 나뉘었는지, 몇 초 만에 하나가 되었는지 화면에 나오고, 떼를 물에 앉혔다 날릴 수도 있습니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>무리를 지휘하는 새는 없습니다. 저마다 가까운 이웃만 보고 너무 붙으면 비켜나고, 같은 쪽으로 날고, 이웃의 가운데로 다가갑니다. 이 세 규칙만으로 떼 전체가 한 덩어리처럼 출렁입니다. ‘모이기’를 0으로 내리거나 ‘거리 두기’를 키워 보면 각 규칙이 하는 일이 드러납니다. 떼가 화면을 벗어나지 않도록 붙드는 약한 힘은 따로 더했습니다.</p>
+    <h2>조작</h2>
+    <p>하늘을 누르면 매가 덮치고, ‘이끌기’로 바꾸면 누르고 끄는 대로 떼가 따라옵니다. 키보드는 화살표로 자리를 옮기고 스페이스를 누릅니다. 세 규칙의 세기와 해의 높이는 ‘세 규칙’에서 조절합니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../coral-reef/">살아 있는 산호초</a></li><li><a href="../game-of-life/">생명 게임 관찰실</a></li><li><a href="../fluid-ink/">물결통</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

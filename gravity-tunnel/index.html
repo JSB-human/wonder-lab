@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400..800&family=Noto+Sans+KR:wght@400..700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/gravity-tunnel/#app","name":"지구 반대편 중력 터널","alternateName":["중력 터널","지구 관통 터널 시뮬레이터"],"description":"서울에서 지구 반대편, 부산, 도쿄, 뉴욕까지 곧은 터널을 뚫고 중력만으로 떨어집니다. 밀도가 균일한 지구에서는 어느 터널이든 약 42분, 실제 지구(PREM 밀도 모델)에서는 중심을 지나는 터널이 약 38분입니다. 수치 적분으로 직접 계산합니다.","url":"https://lab.jsbean.art/gravity-tunnel/","image":"https://lab.jsbean.art/og/gravity-tunnel.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"지구 반대편 중력 터널","item":"https://lab.jsbean.art/gravity-tunnel/"}]}]}</script>
+  <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/kit.js">
@@ -92,6 +95,18 @@
         </div>
       </div>
   </aside>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">지구 관통 터널 시뮬레이터</p>
+    <p>서울에서 뉴욕이나 지구 정반대편까지 곧은 터널을 뚫고 캡슐을 떨어뜨립니다. 밀도가 고른 지구와 실제 지구, 두 가지로 계산한 캡슐이 동시에 출발해 어느 쪽이 먼저 닿는지 겨룹니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>내려갈 때 얻은 속도로 반대편까지 올라가므로 연료가 필요 없습니다. 밀도가 고르다면 터널이 짧든 길든 편도 약 42분으로 같은데, 길수록 가파르게 떨어져 더 빨라지기 때문입니다. 실제 지구는 중심이 무거워서 한가운데를 지나는 터널이 약 38분으로 더 빠릅니다. 자전과 공기, 열은 빼고 계산합니다.</p>
+    <h2>조작</h2>
+    <p>출발과 도착 도시를 고르고 레버를 누르거나 당기면 출발합니다. 지구는 끌어서 돌리고, 속도 그래프를 끌면 시간을 옮깁니다. 시간은 60배, 200배, 600배로 흐르며 마찰도 넣을 수 있습니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../deep-sea/">심해 잠수 스크롤</a></li><li><a href="../asteroid/">소행성 충돌 시뮬레이터</a></li><li><a href="../gravity-sandbox/">중력 항해도</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

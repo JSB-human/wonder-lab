@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>손때 묻은 드럼 머신 — 16스텝 비트 — 이상한 실험실</title>
+  <title>손때 묻은 드럼 머신: 16칸 비트 만들기 — 이상한 실험실</title>
   <meta name="description" content="열여섯 칸을 눌러 비트를 만드는 드럼 머신. 스윙과 강세, 패턴 네 개 연결, 음색 노브, 링크와 WAV 저장까지.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="손때 묻은 드럼 머신 — 16스텝 비트 — 이상한 실험실">
+  <meta property="og:title" content="손때 묻은 드럼 머신: 16칸 비트 만들기 — 이상한 실험실">
   <meta property="og:description" content="열여섯 칸을 눌러 비트를 만드는 드럼 머신. 스윙과 강세, 패턴 네 개 연결, 음색 노브, 링크와 WAV 저장까지.">
   <meta property="og:image" content="https://lab.jsbean.art/og/drum-machine.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/drum-machine/">
   <link rel="canonical" href="https://lab.jsbean.art/drum-machine/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="손때 묻은 드럼 머신 — 16스텝 비트 — 이상한 실험실">
+  <meta name="twitter:title" content="손때 묻은 드럼 머신: 16칸 비트 만들기 — 이상한 실험실">
   <meta name="twitter:description" content="열여섯 칸을 눌러 비트를 만드는 드럼 머신. 스윙과 강세, 패턴 네 개 연결, 음색 노브, 링크와 WAV 저장까지.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/drum-machine.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Nanum+Pen+Script&family=Gothic+A1:wght@500;700&family=IBM+Plex+Mono:wght@600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/drum-machine/#app","name":"리듬박스 16","alternateName":["온라인 드럼 머신"],"description":"열여섯 칸을 눌러 비트를 만드는 드럼 머신. 스윙과 강세, 패턴 네 개 연결, 음색 노브, 링크와 WAV 저장까지.","url":"https://lab.jsbean.art/drum-machine/","image":"https://lab.jsbean.art/og/drum-machine.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"리듬박스 16","item":"https://lab.jsbean.art/drum-machine/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <main class="desk">
@@ -69,6 +72,18 @@
     <div id="beat-list"></div>
     <button class="mini" id="b-shut" type="button">닫기</button>
   </dialog>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">온라인 드럼 머신</p>
+    <p>열여섯 칸에 불을 켜서 한 마디짜리 비트를 짭니다. 킥, 스네어, 하이햇, 베이스 등 악기 여덟 가지를 쓰고, 완성한 비트는 링크로 보내거나 WAV 파일로 저장합니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>한 마디를 16등분하고 칸마다 칠지 말지를 정하는 스텝 시퀀서입니다. 스윙을 올리면 짝수 번째 칸이 조금씩 늦게 울려 반듯하던 박자가 출렁입니다. 소리는 녹음한 음원이 아니라 브라우저가 합성한 것이라 음높이와 길이, 크기를 노브로 바꿀 수 있습니다. 패턴 네 개를 여덟 마디까지 이어 붙입니다.</p>
+    <h2>조작</h2>
+    <p>칸을 누를 때마다 보통, 강하게, 꺼짐으로 바뀌고 베이스 칸은 위아래로 끌어 음을 고릅니다. 키보드 Q부터 I까지는 악기 소리, 스페이스는 재생입니다. 막막하면 비트 고르기에서 시작해도 됩니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../rhythm-tap/">네 줄 리듬</a></li><li><a href="../piano-roll/">자동피아노 두루마리</a></li><li><a href="../lofi-mixer/">비 오는 밤의 방</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

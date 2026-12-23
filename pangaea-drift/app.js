@@ -66,8 +66,8 @@ const FOS = [
 $('#fossil').innerHTML = FOS.map((f) => `<li><i style="background:${f.col}"></i><span><b>${f.name}</b> <em>${f.note}</em></span></li>`).join('');
 
 /* 시대: 색은 국제층서위원회 표의 색, 경계는 백만 년 */
-const ERA = [['트라이아스기', 250, 201.4, '#8f4a9a'], ['쥐라기', 201.4, 143.1, '#3aa9bd'], ['백악기', 143.1, 66, '#84b95c'], ['고제3기', 66, 23, '#e79a5c'], ['신제3기', 23, 0, '#ecd44e']];
-const CAP = [[240, '모든 대륙이 하나로 모인 판게아예요. 서울이 있는 땅은 지구 뒤편, 바다 건너 떨어진 조각이었어요.'], [215, '공룡이 처음 나타날 무렵이에요. 걸어서 남극까지 갈 수 있던 때였어요.'], [185, '북아메리카와 아프리카 사이에서 큰 화산 활동이 일어나고, 판게아가 갈라지기 시작해요.'], [150, '틈으로 바닷물이 들어와 대서양이 태어나요.'], [118, '남쪽 덩어리 곤드와나도 갈라져요. 인도가 떨어져 나옵니다.'], [88, '남아메리카와 아프리카가 헤어져 남대서양이 열려요.'], [68, '인도가 혼자 북쪽으로 빠르게 올라가요.'], [58, '큰 소행성이 떨어진 무렵(6,600만 년 전)이에요. 새를 뺀 공룡이 사라져요.'], [38, '인도가 아시아에 다가와 부딪히고, 히말라야가 솟기 시작해요.'], [12, '남극이 외따로 남아 얼음에 덮여요. 아라비아는 아프리카에서 떨어지며 홍해를 열어요.'], [0.6, '우리가 아는 지도와 거의 같아졌어요.'], [-1, '지금의 지구예요. 대륙은 오늘도 한 해에 몇 cm씩 움직여요.']];
+const ERA = [['트라이아스기', 250, 201.4, '#8f4a9a'], ['쥐라기', 201.4, 143.1, '#3aa9bd'], ['백악기', 143.1, 66, '#84b95c'], ['고제3기', 66, 23, '#e79a5c'], ['신제3기', 23, 2.58, '#ecd44e'], ['제4기', 2.58, 0, '#f6ef9a']];
+const CAP = [[240, '거의 모든 대륙이 하나로 모인 판게아예요. 서울이 있는 땅은 지구 뒤편, 바다 건너 떨어진 조각이었어요.'], [215, '공룡이 처음 나타날 무렵이에요. 걸어서 남극까지 갈 수 있던 때였어요.'], [185, '북아메리카와 아프리카 사이에서 큰 화산 활동이 일어나고, 판게아가 갈라지기 시작해요.'], [150, '틈으로 바닷물이 들어와 대서양이 태어나요.'], [118, '남쪽 덩어리 곤드와나도 갈라져요. 인도가 떨어져 나옵니다.'], [88, '남아메리카와 아프리카가 헤어져 남대서양이 열려요.'], [68, '인도가 혼자 북쪽으로 빠르게 올라가요.'], [58, '큰 소행성이 떨어진 무렵(6,600만 년 전)이에요. 새를 뺀 공룡이 사라져요.'], [38, '인도가 아시아에 다가와 부딪히고, 히말라야가 솟기 시작해요.'], [12, '남극이 외따로 남아 얼음에 덮여요. 아라비아는 아프리카에서 떨어지며 홍해를 열어요.'], [0.6, '우리가 아는 지도와 거의 같아졌어요.'], [-1, '지금의 지구예요. 대륙은 오늘도 한 해에 몇 cm씩 움직여요.']];
 const ago = (t) => { if (t < 0.5) return '지금'; const m = Math.round(t), u = Math.floor(m / 100), r = m % 100; return `${u ? `${u}억 ` : ''}${r ? `${(r * 100).toLocaleString('ko-KR')}만 ` : ''}년 전`; };
 
 /* ---------- 그리기 ---------- */
@@ -143,7 +143,7 @@ cc.addEventListener('pointerdown', (e) => { audio.ensure(); quitPuzzle(); setPla
 cc.addEventListener('keydown', (e) => { const d = { ArrowLeft: 2, ArrowDown: 2, ArrowRight: -2, ArrowUp: -2, PageDown: 20, PageUp: -20, Home: 999, End: -999 }[e.key]; if (!d) return; e.preventDefault(); quitPuzzle(); setPlay(false); setT(S.t + d); });
 let shown = '';
 function text() {
-  if (S.puz) return; const w = ago(S.t), era = ERA.find(([, , b]) => S.t >= b) || ERA[4]; if ($('#when').textContent !== w) $('#when').textContent = w;
+  if (S.puz) return; const w = ago(S.t), era = ERA.find(([, , b]) => S.t >= b) || ERA[ERA.length - 1]; if ($('#when').textContent !== w) $('#when').textContent = w;
   const c = gl ? CAP.find(([a]) => S.t >= a)[1] : $('#cap').textContent; if (shown !== c) { shown = c; $('#cap').textContent = c; }
   if (S.pin) { const f = (v, now) => { const [lo, la] = ll(v), n = now ? Math.abs(la).toFixed(1) : Math.round(Math.abs(la)); return +n ? `${la > 0 ? '북위' : '남위'} ${n}°` : '적도'; }; $('#pin').textContent = S.t < 0.5 ? `${S.pin.name}은 지금 ${f(S.pin.q, true)}에 있어요. 다른 땅을 누르면 핀을 옮겨요.` : `${S.pin.name}이 있는 땅은 이때 ${f(rot(P[S.pin.i], S.pin.q))}쯤. 지금은 ${f(S.pin.q, true)}예요.`; }
   cc.setAttribute('aria-valuenow', -Math.round(S.t)); cc.setAttribute('aria-valuetext', `${w}, ${era[0]}`);

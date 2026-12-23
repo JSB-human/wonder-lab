@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>백구 달린다 — 이상한 실험실</title>
+  <title>백구 달린다: 강아지 점프 달리기 게임 — 이상한 실험실</title>
   <meta name="description" content="시골길을 달리는 흰 개 백구의 사계절. 장독을 뛰어넘고 빨래 밑을 지나 할머니 댁까지 달려요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="백구 달린다 — 이상한 실험실">
+  <meta property="og:title" content="백구 달린다: 강아지 점프 달리기 게임 — 이상한 실험실">
   <meta property="og:description" content="시골길을 달리는 흰 개 백구의 사계절. 장독을 뛰어넘고 빨래 밑을 지나 할머니 댁까지 달려요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/dino-jump.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/dino-jump/">
   <link rel="canonical" href="https://lab.jsbean.art/dino-jump/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="백구 달린다 — 이상한 실험실">
+  <meta name="twitter:title" content="백구 달린다: 강아지 점프 달리기 게임 — 이상한 실험실">
   <meta name="twitter:description" content="시골길을 달리는 흰 개 백구의 사계절. 장독을 뛰어넘고 빨래 밑을 지나 할머니 댁까지 달려요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/dino-jump.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/dino-jump/#app","name":"백구 달린다","alternateName":["강아지 점프 달리기 게임"],"description":"시골길을 달리는 흰 개 백구의 사계절. 장독을 뛰어넘고 빨래 밑을 지나 할머니 댁까지 달려요.","url":"https://lab.jsbean.art/dino-jump/","image":"https://lab.jsbean.art/og/dino-jump.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"백구 달린다","item":"https://lab.jsbean.art/dino-jump/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas id="cv" class="k-fill" aria-label="시골길. 누르면 뛰고, 왼쪽을 누르거나 아래로 밀면 몸을 낮춥니다."></canvas>
@@ -43,6 +46,18 @@
     <div class="k-row" id="c-acts"></div>
   </section>
   <p class="k-sr" id="live" aria-live="polite"></p>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">강아지 점프 달리기 게임</p>
+    <p>흰 개 백구가 시골길을 쉬지 않고 달려요. 장독과 돌담은 뛰어넘고 빨랫줄 밑은 몸을 낮춰 지나며, 계절마다 300m씩 이어지는 길 끝 1,200m의 할머니 댁까지 가면 돼요.</p>
+    <h2>원리와 규칙</h2>
+    <p>길은 달리는 동안 무작위로 만들어져 매번 달라요. 처음에는 장독만 나오다가 닭, 개울, 참새 떼, 경운기가 차례로 섞이고 속도도 조금씩 올라가요. 뼈다귀 열두 개를 모으면 4초 남짓 신바람이 나서 장애물을 들이받고 개울도 그냥 건너요. 돌담과 평상 위에는 올라설 수 있으니 꼭 넘지 않아도 돼요.</p>
+    <h2>조작</h2>
+    <p>스페이스, ↑, W로 뛰고 ↓나 S로 몸을 낮춰요. 터치는 화면 오른쪽이 점프, 왼쪽이 숙이기예요. 길게 누르면 더 높이 뛰고, 공중에서 한 번 더 뛸 수 있어요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../flappy-cyber/">낙서장 비행</a></li><li><a href="../whack-mole/">두더지네 텃밭</a></li><li><a href="../snake-neon/">막차 스네이크</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

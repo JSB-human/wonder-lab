@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>쇳가루 종이 — 이상한 실험실</title>
+  <title>쇳가루 종이: 자기장 시뮬레이터 — 이상한 실험실</title>
   <meta name="description" content="종이에 뿌린 쇳가루가 자석을 따라 늘어서고, 나침반 바늘을 목표 방향으로 맞춥니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="쇳가루 종이 — 이상한 실험실">
+  <meta property="og:title" content="쇳가루 종이: 자기장 시뮬레이터 — 이상한 실험실">
   <meta property="og:description" content="종이에 뿌린 쇳가루가 자석을 따라 늘어서고, 나침반 바늘을 목표 방향으로 맞춥니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/magnet-field.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/magnet-field/">
   <link rel="canonical" href="https://lab.jsbean.art/magnet-field/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="쇳가루 종이 — 이상한 실험실">
+  <meta name="twitter:title" content="쇳가루 종이: 자기장 시뮬레이터 — 이상한 실험실">
   <meta name="twitter:description" content="종이에 뿌린 쇳가루가 자석을 따라 늘어서고, 나침반 바늘을 목표 방향으로 맞춥니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/magnet-field.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Dodum&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/magnet-field/#app","name":"쇳가루 종이","alternateName":["자기장 시뮬레이터"],"description":"종이에 뿌린 쇳가루가 자석을 따라 늘어서고, 나침반 바늘을 목표 방향으로 맞춥니다.","url":"https://lab.jsbean.art/magnet-field/","image":"https://lab.jsbean.art/og/magnet-field.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"쇳가루 종이","item":"https://lab.jsbean.art/magnet-field/"}]}]}</script>
+  <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
@@ -45,6 +48,18 @@
   <button type="button" id="b-free" hidden>과제 그만하기</button>
   <div class="tag" id="tag" hidden><button type="button" id="t-flip">뒤집기</button><button type="button" id="t-del">치우기</button></div>
   <dialog id="tasks" aria-labelledby="tasks-h"><h2 id="tasks-h">나침반 과제</h2><ol id="list"></ol><p>나침반마다 붉은 화살표가 있습니다. 자석을 옮기고 돌려 바늘의 붉은 끝을 모두 맞추면 됩니다. 멀리 두면 지구 자기장이 바늘을 북쪽으로 당깁니다.</p><p>자극을 점으로 나눠 계산한 근사이고, 자석끼리 당기는 힘은 뺐습니다. 도선은 종이를 꿰뚫는 500 A 다발입니다.</p><button type="button" id="tasks-x">닫기</button></dialog>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">자기장 시뮬레이터</p>
+    <p>쇳가루를 뿌린 종이에 막대자석, 말굽자석, 전류 도선, 나침반을 올리고 옮겨 봅니다. 나침반 과제 다섯 개에서는 자석의 자리와 방향을 바꿔 바늘을 모두 정해진 쪽으로 돌려놓습니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>쇳가루는 자기장 속에서 작은 자석이 되어 자기장 방향으로 눕고 서로 이어져 줄을 이룹니다. 자석 가까이에서는 힘이 마찰을 이겨 무늬가 뚜렷하고, 멀리서는 흐트러진 채 남습니다. 여기서는 자극을 여러 점으로 나눠 지구 자기장과 더하는 근사로 계산하며, 자석끼리 당기는 힘은 넣지 않았습니다.</p>
+    <h2>조작</h2>
+    <p>자석을 끌어 옮기고 손잡이나 휠, 두 손가락으로 돌립니다. 빈 종이를 두드리면 쇳가루가 다시 줄을 맞춥니다. 키보드는 N으로 고르고 화살표로 옮기고 [ ]로 돌립니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../laser-mirrors/">광학 실험대</a></li><li><a href="../aurora-wind/">오늘 밤 오로라</a></li><li><a href="../fluid-ink/">물결통</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

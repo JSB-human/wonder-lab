@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>모시 조각보 — 이상한 실험실</title>
+  <title>모시 조각보: 테트리스형 블록 게임 — 이상한 실험실</title>
   <meta name="description" content="떨어지는 모시 조각을 돌려 맞추면 한 줄씩 바느질됩니다. 이은 줄은 햇빛에 비치는 조각보가 돼요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="모시 조각보 — 이상한 실험실">
+  <meta property="og:title" content="모시 조각보: 테트리스형 블록 게임 — 이상한 실험실">
   <meta property="og:description" content="떨어지는 모시 조각을 돌려 맞추면 한 줄씩 바느질됩니다. 이은 줄은 햇빛에 비치는 조각보가 돼요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/tetris-neon.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/tetris-neon/">
   <link rel="canonical" href="https://lab.jsbean.art/tetris-neon/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="모시 조각보 — 이상한 실험실">
+  <meta name="twitter:title" content="모시 조각보: 테트리스형 블록 게임 — 이상한 실험실">
   <meta name="twitter:description" content="떨어지는 모시 조각을 돌려 맞추면 한 줄씩 바느질됩니다. 이은 줄은 햇빛에 비치는 조각보가 돼요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/tetris-neon.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Grandiflora+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/tetris-neon/#app","name":"모시 조각보","alternateName":["테트리스형 블록 게임"],"description":"떨어지는 모시 조각을 돌려 맞추면 한 줄씩 바느질됩니다. 이은 줄은 햇빛에 비치는 조각보가 돼요.","url":"https://lab.jsbean.art/tetris-neon/","image":"https://lab.jsbean.art/og/tetris-neon.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"모시 조각보","item":"https://lab.jsbean.art/tetris-neon/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas id="cv" class="k-fill" aria-label="조각을 맞추는 판. 좌우로 끌면 옮기고, 두드리면 돌리고, 아래로 튕기면 바로 놓습니다."></canvas>
@@ -63,6 +66,18 @@
     <div class="k-row" id="c-acts"><button class="k-btn k-btn--go">이어 짓기</button><button class="k-btn">마흔 줄 빨리 잇기</button></div>
   </section>
   <p class="k-sr" id="live" aria-live="polite"></p>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">테트리스형 블록 게임</p>
+    <p>가로 10칸, 세로 20칸 판에 일곱 가지 조각을 쌓아 가로줄을 채워요. 오래 버티는 ‘이어 짓기’와 40줄까지 걸린 시간을 재는 ‘마흔 줄 빨리 잇기’가 있어요. 지운 줄은 모여서 조각보 그림이 돼요.</p>
+    <h2>원리와 규칙</h2>
+    <p>조각은 일곱 가지를 한 벌씩 섞어 나눠 주기 때문에 같은 조각만 계속 나오지는 않아요. 한쪽 끝을 한 칸 비워 두고 긴 조각으로 네 줄을 한꺼번에 지우면 점수가 커요. 쓰기 애매한 조각은 맡겨 두었다가 꺼내세요. 열 줄마다 떨어지는 속도가 빨라져요.</p>
+    <h2>조작</h2>
+    <p>키보드는 ←→ 이동, ↑ 돌리기, ↓ 빨리 내리기, Space 바로 놓기, C 맡기기, P 멈춤이에요. 터치로는 끌어서 옮기고 톡 눌러 돌리며, 아래로 튕기면 놓고 위로 튕기면 맡겨요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../2048-neon/">도자기 2048</a></li><li><a href="../brick-breaker/">색종이 벽돌깨기</a></li><li><a href="../sudoku-mini/">조각보 스도쿠</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

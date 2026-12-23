@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>조각보 스도쿠 — 이상한 실험실</title>
+  <title>조각보 스도쿠: 4×4·6×6·9×9 퍼즐 — 이상한 실험실</title>
   <meta name="description" content="모시 조각을 이어 붙인 보자기에 숫자를 수놓는 스도쿠. 4×4, 6×6, 9×9 판과 왜 그 숫자인지 설명하는 힌트가 있습니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="조각보 스도쿠 — 이상한 실험실">
+  <meta property="og:title" content="조각보 스도쿠: 4×4·6×6·9×9 퍼즐 — 이상한 실험실">
   <meta property="og:description" content="모시 조각을 이어 붙인 보자기에 숫자를 수놓는 스도쿠. 4×4, 6×6, 9×9 판과 왜 그 숫자인지 설명하는 힌트가 있습니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/sudoku-mini.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/sudoku-mini/">
   <link rel="canonical" href="https://lab.jsbean.art/sudoku-mini/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="조각보 스도쿠 — 이상한 실험실">
+  <meta name="twitter:title" content="조각보 스도쿠: 4×4·6×6·9×9 퍼즐 — 이상한 실험실">
   <meta name="twitter:description" content="모시 조각을 이어 붙인 보자기에 숫자를 수놓는 스도쿠. 4×4, 6×6, 9×9 판과 왜 그 숫자인지 설명하는 힌트가 있습니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/sudoku-mini.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/sudoku-mini/#app","name":"조각보 스도쿠","alternateName":["스도쿠 퍼즐 게임"],"description":"모시 조각을 이어 붙인 보자기에 숫자를 수놓는 스도쿠. 4×4, 6×6, 9×9 판과 왜 그 숫자인지 설명하는 힌트가 있습니다.","url":"https://lab.jsbean.art/sudoku-mini/","image":"https://lab.jsbean.art/og/sudoku-mini.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"조각보 스도쿠","item":"https://lab.jsbean.art/sudoku-mini/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <div class="sun" aria-hidden="true"></div>
@@ -60,6 +63,18 @@
     <div class="drawer" id="drawer"></div>
     <div class="k-row"><button class="k-btn" id="mute" type="button"></button><button class="k-btn" id="b-share" type="button">공유하기</button><button class="k-btn" id="b-close" type="button">닫기</button></div>
   </dialog>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">스도쿠 퍼즐 게임</p>
+    <p>4×4, 6×6, 9×9 가운데 크기를 고르고 빈칸을 채워요. 숫자가 많이 놓인 성긴 판과 적게 놓인 촘촘한 판이 있어요. 다 풀면 숫자마다 다른 천 조각이 이어져 보자기 한 장이 돼요.</p>
+    <h2>원리와 규칙</h2>
+    <p>가로줄, 세로줄, 굵은 선으로 묶인 상자 안에 같은 숫자가 두 번 나오면 안 돼요. 판을 만들 때 숫자를 지울 때마다 논리만으로 끝까지 풀리는지 확인해서, 찍지 않아도 되고 답도 하나뿐이에요. 막히면 들어갈 수 있는 숫자가 하나만 남은 칸부터 찾아보세요.</p>
+    <h2>조작</h2>
+    <p>칸을 누르고 숫자판을 눌러요. 키보드는 화살표로 옮기고 숫자로 채우며 M은 메모, H는 까닭까지 알려 주는 힌트, Ctrl+Z는 되돌리기예요. 풀던 판은 브라우저에 남아요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../minesweeper/">꽃게 갯벌</a></li><li><a href="../2048-neon/">도자기 2048</a></li><li><a href="../hanoi-tower/">떡집 하노이의 탑</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

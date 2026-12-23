@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>접시 위 푸딩 — 이상한 실험실</title>
+  <title>접시 위 푸딩: 푸딩 물리 시뮬레이터 — 이상한 실험실</title>
   <meta name="description" content="푸딩과 젤리, 도토리묵을 손가락으로 찌르고 잡아당겨 보세요. 접시를 흔들어 가장 크게 출렁이는 박자도 찾아봅니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="접시 위 푸딩 — 이상한 실험실">
+  <meta property="og:title" content="접시 위 푸딩: 푸딩 물리 시뮬레이터 — 이상한 실험실">
   <meta property="og:description" content="푸딩과 젤리, 도토리묵을 손가락으로 찌르고 잡아당겨 보세요. 접시를 흔들어 가장 크게 출렁이는 박자도 찾아봅니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/spring-mesh.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/spring-mesh/">
   <link rel="canonical" href="https://lab.jsbean.art/spring-mesh/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="접시 위 푸딩 — 이상한 실험실">
+  <meta name="twitter:title" content="접시 위 푸딩: 푸딩 물리 시뮬레이터 — 이상한 실험실">
   <meta name="twitter:description" content="푸딩과 젤리, 도토리묵을 손가락으로 찌르고 잡아당겨 보세요. 접시를 흔들어 가장 크게 출렁이는 박자도 찾아봅니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/spring-mesh.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@700&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/spring-mesh/#app","name":"접시 위 푸딩","alternateName":["푸딩 물리 시뮬레이터"],"description":"푸딩과 젤리, 도토리묵을 손가락으로 찌르고 잡아당겨 보세요. 접시를 흔들어 가장 크게 출렁이는 박자도 찾아봅니다.","url":"https://lab.jsbean.art/spring-mesh/","image":"https://lab.jsbean.art/og/spring-mesh.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"접시 위 푸딩","item":"https://lab.jsbean.art/spring-mesh/"}]}]}</script>
+  <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
@@ -46,6 +49,18 @@
     <p class="fine">단단함은 실제 음식을 잰 값이 아니라 손맛에 맞춘 값이에요.</p>
   </section>
   <nav class="foot" aria-label="디저트와 흔들기"><div class="seg" id="kind" role="radiogroup" aria-label="접시에 담을 것"></div><button class="k-btn" id="b-shake" type="button" aria-pressed="false">접시 흔들기</button></nav>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">푸딩 물리 시뮬레이터</p>
+    <p>푸딩, 젤리, 도토리묵 가운데 하나를 접시에 담고 찌르거나 당겨요. 접시를 1초에 몇 번 흔들지 바꾸면서 가장 크게 출렁이는 박자도 찾아요. 세 음식의 답이 모두 달라요.</p>
+    <h2>원리와 규칙</h2>
+    <p>물체마다 저절로 흔들리는 빠르기가 있고, 그 박자에 맞춰 밀면 흔들림이 쌓여 커져요. 이것을 공명이라고 해요. 화면 속 음식은 점 343개를 용수철처럼 잇고 부피가 유지되게 계산한 모형이에요. 단단한 정도는 실제 음식을 잰 값이 아니라 느낌에 맞춘 값이에요.</p>
+    <h2>조작</h2>
+    <p>톡 누르면 찌르고, 잡아서 끌면 늘어나요. 접시를 끌거나 ‘접시 흔들기’를 켜서 흔들어요. 키보드에서는 화살표로 접시를 밀고 Space로 위에서 눌러요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../bubble-lab/">마당 비눗방울</a></li><li><a href="../ragdoll-play/">나무 인형 극장</a></li><li><a href="../cloth-sim/">옥상 빨래</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

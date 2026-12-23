@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>첫눈 제설차 — 이상한 실험실</title>
+  <title>첫눈 제설차: 한붓그리기 게임 — 이상한 실험실</title>
   <meta name="description" content="눈 덮인 마을의 모든 길을 한 번씩만 지나 치우는 한붓그리기. 외길과 왕복길이 섞인 마을 열여덟 곳, 날마다 바뀌는 오늘의 마을이 있습니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="첫눈 제설차 — 이상한 실험실">
+  <meta property="og:title" content="첫눈 제설차: 한붓그리기 게임 — 이상한 실험실">
   <meta property="og:description" content="눈 덮인 마을의 모든 길을 한 번씩만 지나 치우는 한붓그리기. 외길과 왕복길이 섞인 마을 열여덟 곳, 날마다 바뀌는 오늘의 마을이 있습니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/one-line.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/one-line/">
   <link rel="canonical" href="https://lab.jsbean.art/one-line/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="첫눈 제설차 — 이상한 실험실">
+  <meta name="twitter:title" content="첫눈 제설차: 한붓그리기 게임 — 이상한 실험실">
   <meta name="twitter:description" content="눈 덮인 마을의 모든 길을 한 번씩만 지나 치우는 한붓그리기. 외길과 왕복길이 섞인 마을 열여덟 곳, 날마다 바뀌는 오늘의 마을이 있습니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/one-line.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Sunflower:wght@500;700&family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/one-line/#app","name":"첫눈 제설차","alternateName":["한붓그리기 게임"],"description":"눈 덮인 마을의 모든 길을 한 번씩만 지나 치우는 한붓그리기. 외길과 왕복길이 섞인 마을 열여덟 곳, 날마다 바뀌는 오늘의 마을이 있습니다.","url":"https://lab.jsbean.art/one-line/","image":"https://lab.jsbean.art/og/one-line.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"첫눈 제설차","item":"https://lab.jsbean.art/one-line/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas class="k-fill" id="cv" tabindex="0" role="application" aria-label="눈 덮인 마을. 화살표로 갈 길을 고르고, 출발 전에는 스페이스로 출발할 교차로를 바꿉니다"></canvas>
@@ -37,6 +40,18 @@
     <div class="acts"><button class="k-btn" type="button" id="b-undo">되돌리기</button><button class="k-btn" type="button" id="b-re">처음부터</button><button class="k-btn" type="button" id="b-hint">길 묻기</button><button class="k-btn" type="button" id="b-odd" aria-pressed="false">홀수 교차로</button><button class="k-btn" type="button" id="mute"></button></div>
   </section>
   <dialog class="sheet" id="sheet"><h2 id="s-title"></h2><p id="s-body"></p><div class="k-row" id="s-acts"></div><div class="maps" id="maps"></div></dialog>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">한붓그리기 게임</p>
+    <p>제설차를 몰아 마을의 모든 길을 한 번씩만 지나가요. 마을은 열여덟 곳이고, 뒤로 가면 한쪽으로만 갈 수 있는 길과 두 번 치워야 하는 나란한 길이 섞여요. 오늘의 마을은 날마다 새로 만들어져요.</p>
+    <h2>원리와 규칙</h2>
+    <p>교차로를 지나가면 들어온 길과 나간 길이 짝을 이뤄요. 그래서 길이 홀수 개 모인 교차로는 출발점이나 도착점이어야 하고, 그런 곳이 둘이면 그중 하나에서 떠나야 해요. 하나도 없으면 떠난 자리로 돌아와요. 새로 만드는 마을은 한 번에 걸어간 자취를 길로 삼아서 반드시 답이 있어요.</p>
+    <h2>조작</h2>
+    <p>출발할 교차로를 누른 다음 길을 따라 끌거나 이웃 교차로를 눌러요. 키보드는 스페이스로 출발점을 바꾸고 화살표로 가며, Backspace로 되돌려요. ‘홀수 교차로’는 실마리를 표시해요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../maze-runner/">아침 정원 미로</a></li><li><a href="../lights-out/">불 끄는 아파트</a></li><li><a href="../hanoi-tower/">떡집 하노이의 탑</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

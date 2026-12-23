@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>지나가는 기차 — 이상한 실험실</title>
+<title>지나가는 기차: 동체시력 게임 — 이상한 실험실</title>
 <meta name="description" content="노란 판의 번호를 읽어 보세요. 맞힐 때마다 다음 기차가 조금 더 빨리 지나갑니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="지나가는 기차 — 이상한 실험실">
+  <meta property="og:title" content="지나가는 기차: 동체시력 게임 — 이상한 실험실">
   <meta property="og:description" content="노란 판의 번호를 읽어 보세요. 맞힐 때마다 다음 기차가 조금 더 빨리 지나갑니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/dynamic-vision.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/dynamic-vision/">
   <link rel="canonical" href="https://lab.jsbean.art/dynamic-vision/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="지나가는 기차 — 이상한 실험실">
+  <meta name="twitter:title" content="지나가는 기차: 동체시력 게임 — 이상한 실험실">
   <meta name="twitter:description" content="노란 판의 번호를 읽어 보세요. 맞힐 때마다 다음 기차가 조금 더 빨리 지나갑니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/dynamic-vision.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@500..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../lib/kit.css">
 <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/dynamic-vision/#app","name":"지나가는 기차","alternateName":["동체시력 게임"],"description":"노란 판의 번호를 읽어 보세요. 맞힐 때마다 다음 기차가 조금 더 빨리 지나갑니다.","url":"https://lab.jsbean.art/dynamic-vision/","image":"https://lab.jsbean.art/og/dynamic-vision.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"지나가는 기차","item":"https://lab.jsbean.art/dynamic-vision/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
 <canvas id="cv" class="k-fill" role="img" aria-label="들판을 지나는 기차와 작은 간이역"></canvas>
@@ -51,6 +54,18 @@
   </div>
 </section>
 <p class="k-sr" id="live" aria-live="polite"></p>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">동체시력 게임</p>
+    <p>간이역 앞을 지나가는 기차에서 노란 판에 적힌 번호를 읽고 입력해요. 맞히면 다음 기차가 더 빨리 지나가고, 세 번 놓치면 끝나면서 가장 빨랐던 기차의 기록을 알려 줘요.</p>
+    <h2>원리와 규칙</h2>
+    <p>번호판은 첫 기차에서 1.9초 만에 화면을 가로지르고, 맞힐 때마다 그 시간이 약 15%씩 짧아져요. 다섯 번째부터는 다른 번호판이 섞이고 열 번째부터는 번호가 네 자리예요. 움직이는 글자는 눈이 같은 빠르기로 따라가야 또렷해지니, 기차가 오는 쪽을 미리 보고 따라가 보세요. 시력 검사는 아니에요.</p>
+    <h2>조작</h2>
+    <p>첫 기차 부르기를 누르고, 기차가 지나간 뒤 화면의 숫자판이나 키보드 숫자 키로 번호를 넣어요. 잘못 눌렀으면 지움이나 백스페이스로 고치고, 자릿수를 다 채우면 바로 채점돼요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../peripheral-test/">눈가의 불빛</a></li><li><a href="../human-benchmark/">체력장</a></li><li><a href="../whack-mole/">두더지네 텃밭</a></li></ul>
+  </div>
+  <!-- /wl:story -->
 <script src="../hub-back.js"></script>
 <script type="module" src="app.js"></script>
 </body>

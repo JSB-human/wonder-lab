@@ -43,7 +43,7 @@ function start() { audio.ensure(); reset(); G.mode = 'ready'; $('#card').hidden 
 function demo() { reset(); G.mode = 'demo'; }
 function card(t, b, acts) { $('#c-title').textContent = t; $('#c-body').textContent = b; $('#c-acts').replaceChildren(...acts.map(([s, f, go]) => { const e = document.createElement('button'); e.className = 'k-btn' + (go ? ' k-btn--go' : ''); e.textContent = s; e.onclick = f; return e; })); $('#card').hidden = false; }
 const intro = () => card('낙서장 비행', '한 번 누르면 한 번 떠올라요.\n낙서 사이로 비행기를 날려 보세요.', [['날리기', start, 1]]);
-function pause() { if (G.mode === 'pause') { G.mode = G.was; $('#card').hidden = true; $('#b-pause').textContent = '멈춤'; return; } if (!['play', 'ready'].includes(G.mode)) return; G.was = G.mode; G.mode = 'pause'; $('#b-pause').textContent = '계속'; card('쉬는 시간', '별 스티커를 한 장에 세 개 넘게 모으면\n부딪혀도 한 번은 테이프로 붙여 줍니다.', [['계속 날기', pause, 1], ['처음부터', () => { $('#b-pause').textContent = '멈춤'; start(); }]]); }
+function pause() { if (G.mode === 'pause') { G.mode = G.was; $('#card').hidden = true; $('#b-pause').textContent = '멈춤'; return; } if (!['play', 'ready'].includes(G.mode)) return; G.was = G.mode; G.mode = 'pause'; $('#b-pause').textContent = '계속'; card('쉬는 시간', '별 스티커를 한 장에 세 개 이상 모으면\n부딪혀도 한 번은 테이프로 붙여 줍니다.', [['계속 날기', pause, 1], ['처음부터', () => { $('#b-pause').textContent = '멈춤'; start(); }]]); }
 
 /* ═════ 날기 ═════ */
 const GRAV = 1320, LIFT = -392;

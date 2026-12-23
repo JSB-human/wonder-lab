@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>화산 단면도 — 이상한 실험실</title>
+  <title>화산 단면도: 화산 폭발 시뮬레이터 — 이상한 실험실</title>
   <meta name="description" content="마그마의 끈적임과 가스 양을 정해 밀어 올리면 여섯 가지 방식으로 분화하고, 터질 때마다 산에 새 층이 쌓입니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="화산 단면도 — 이상한 실험실">
+  <meta property="og:title" content="화산 단면도: 화산 폭발 시뮬레이터 — 이상한 실험실">
   <meta property="og:description" content="마그마의 끈적임과 가스 양을 정해 밀어 올리면 여섯 가지 방식으로 분화하고, 터질 때마다 산에 새 층이 쌓입니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/volcano-sim.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/volcano-sim/">
   <link rel="canonical" href="https://lab.jsbean.art/volcano-sim/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="화산 단면도 — 이상한 실험실">
+  <meta name="twitter:title" content="화산 단면도: 화산 폭발 시뮬레이터 — 이상한 실험실">
   <meta name="twitter:description" content="마그마의 끈적임과 가스 양을 정해 밀어 올리면 여섯 가지 방식으로 분화하고, 터질 때마다 산에 새 층이 쌓입니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/volcano-sim.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Nanum+Gothic:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/volcano-sim/#app","name":"화산 단면도","alternateName":["화산 폭발 시뮬레이터"],"description":"마그마의 끈적임과 가스 양을 정해 밀어 올리면 여섯 가지 방식으로 분화하고, 터질 때마다 산에 새 층이 쌓입니다.","url":"https://lab.jsbean.art/volcano-sim/","image":"https://lab.jsbean.art/og/volcano-sim.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"화산 단면도","item":"https://lab.jsbean.art/volcano-sim/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
 <canvas id="cv" class="k-fill" tabindex="0" aria-label="화산섬의 단면. 누르고 있으면 마그마가 차오릅니다. 스페이스를 누르고 있어도 됩니다."></canvas>
@@ -41,6 +44,18 @@
     <p class="note">분화 종류의 경계와 온도·점도는 단순한 어림값이에요.</p>
     <button class="k-btn k-btn--go" id="b-push" type="button">꾹 눌러 밀어 올리기</button>
   </section>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">화산 폭발 시뮬레이터</p>
+    <p>이산화규소와 물의 양을 정해 마그마를 만들고, 압력을 밀어 올려 터뜨려요. 조합에 따라 하와이식부터 플리니식, 용암돔, 수성 분화까지 여섯 가지 모습이 나와요. 분출할 때마다 산에 새 층이 남아요.</p>
+    <h2>원리와 규칙</h2>
+    <p>마그마에 이산화규소가 많으면 끈끈해져서 가스가 빠져나가기 어려워요. 묽으면 용암이 흘러내리고, 끈끈하면서 물이 많으면 압력이 쌓였다가 크게 터져요. 바닷물이 닿으면 물이 순식간에 끓으며 폭발을 키워요. 여섯 방식의 경계와 온도, 끈끈함은 단순하게 어림했고, 화면에서는 산의 높낮이를 과장하고 자라는 시간을 앞당겼어요.</p>
+    <h2>조작</h2>
+    <p>막대 두 개로 마그마를 정하고 ‘꾹 눌러 밀어 올리기’나 그림을 길게 눌러요. 키보드는 Space나 Enter를 누르고 있으면 돼요. ‘새 섬’을 누르면 처음부터 쌓아요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../quake-waves/">진앙을 찾아서</a></li><li><a href="../mars-terraform/">화성에 물 한 컵</a></li><li><a href="../asteroid/">소행성 충돌 시뮬레이터</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

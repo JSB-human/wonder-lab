@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>불 끄는 아파트 — 이상한 실험실</title>
+  <title>불 끄는 아파트: 라이츠 아웃 퍼즐 — 이상한 실험실</title>
   <meta name="description" content="창문을 누르면 옆집과 위아래 집 불도 함께 바뀝니다. 스물다섯 채의 불을 모두 끄고 밤하늘의 별을 켜는 퍼즐.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="불 끄는 아파트 — 이상한 실험실">
+  <meta property="og:title" content="불 끄는 아파트: 라이츠 아웃 퍼즐 — 이상한 실험실">
   <meta property="og:description" content="창문을 누르면 옆집과 위아래 집 불도 함께 바뀝니다. 스물다섯 채의 불을 모두 끄고 밤하늘의 별을 켜는 퍼즐.">
   <meta property="og:image" content="https://lab.jsbean.art/og/lights-out.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/lights-out/">
   <link rel="canonical" href="https://lab.jsbean.art/lights-out/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="불 끄는 아파트 — 이상한 실험실">
+  <meta name="twitter:title" content="불 끄는 아파트: 라이츠 아웃 퍼즐 — 이상한 실험실">
   <meta name="twitter:description" content="창문을 누르면 옆집과 위아래 집 불도 함께 바뀝니다. 스물다섯 채의 불을 모두 끄고 밤하늘의 별을 켜는 퍼즐.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/lights-out.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Hahmlet:wght@600..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/lights-out/#app","name":"불 끄는 아파트","alternateName":["라이츠 아웃 퍼즐"],"description":"창문을 누르면 옆집과 위아래 집 불도 함께 바뀝니다. 스물다섯 채의 불을 모두 끄고 밤하늘의 별을 켜는 퍼즐.","url":"https://lab.jsbean.art/lights-out/","image":"https://lab.jsbean.art/og/lights-out.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"불 끄는 아파트","item":"https://lab.jsbean.art/lights-out/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
 <canvas id="cv" class="k-fill" aria-hidden="true"></canvas>
@@ -61,6 +64,18 @@
     </div>
   </div>
   <p class="k-sr" id="live" aria-live="polite"></p>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">라이츠 아웃 퍼즐</p>
+    <p>불 켜진 창을 눌러 아파트 전체를 재웁니다. 한 집을 누르면 위아래와 양옆 집까지 켜짐과 꺼짐이 뒤집힙니다. 모양이 다른 건물 다섯 채에 밤이 다섯씩 있고, 4×4부터 6×6까지 무작위 판도 있습니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>같은 창을 두 번 누르면 제자리로 돌아오고 누르는 순서는 결과에 영향이 없습니다. 그러니 창마다 누를지 말지만 정하면 됩니다. 모두 꺼진 상태에서 몇 곳을 눌러 문제를 만들기 때문에 못 푸는 판은 없습니다. 화면의 최소 횟수는 연립방정식의 풀이를 모두 견줘 찾은 값이고, 도움 없이 그만큼에 끝내면 별 세 개입니다.</p>
+    <h2>조작</h2>
+    <p>창을 누르거나 터치합니다. 키보드는 화살표로 창을 옮겨 Enter로 누르고, Esc로 동네 지도를 엽니다. ‘한 번 물리기’와 ‘한 칸 알려 주기’도 있습니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../logic-gates/">스위치와 전구</a></li><li><a href="../hanoi-tower/">떡집 하노이의 탑</a></li><li><a href="../one-line/">첫눈 제설차</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

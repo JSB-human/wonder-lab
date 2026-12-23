@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>아침 정원 미로 — 이상한 실험실</title>
+  <title>아침 정원 미로: 미로 찾기 게임 — 이상한 실험실</title>
   <meta name="description" content="안개 낀 생울타리 정원에서 숨은 토끼를 찾아 문까지 데려가는 미로. 전망대에 오르고 지도를 채우며, 내 걸음을 가장 짧은 길과 견줘 봅니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="아침 정원 미로 — 이상한 실험실">
+  <meta property="og:title" content="아침 정원 미로: 미로 찾기 게임 — 이상한 실험실">
   <meta property="og:description" content="안개 낀 생울타리 정원에서 숨은 토끼를 찾아 문까지 데려가는 미로. 전망대에 오르고 지도를 채우며, 내 걸음을 가장 짧은 길과 견줘 봅니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/maze-runner.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/maze-runner/">
   <link rel="canonical" href="https://lab.jsbean.art/maze-runner/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="아침 정원 미로 — 이상한 실험실">
+  <meta name="twitter:title" content="아침 정원 미로: 미로 찾기 게임 — 이상한 실험실">
   <meta name="twitter:description" content="안개 낀 생울타리 정원에서 숨은 토끼를 찾아 문까지 데려가는 미로. 전망대에 오르고 지도를 채우며, 내 걸음을 가장 짧은 길과 견줘 봅니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/maze-runner.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Yeon+Sung&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/maze-runner/#app","name":"아침 정원 미로","alternateName":["미로 찾기 게임"],"description":"안개 낀 생울타리 정원에서 숨은 토끼를 찾아 문까지 데려가는 미로. 전망대에 오르고 지도를 채우며, 내 걸음을 가장 짧은 길과 견줘 봅니다.","url":"https://lab.jsbean.art/maze-runner/","image":"https://lab.jsbean.art/og/maze-runner.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"아침 정원 미로","item":"https://lab.jsbean.art/maze-runner/"}]}]}</script>
+  <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
@@ -42,6 +45,18 @@
   <figure class="map" id="map"><canvas id="mc" role="img" aria-label="지나온 길을 그린 지도"></canvas><figcaption id="steps" class="k-num"></figcaption></figure>
   <section class="foot"><p class="say" id="say" aria-live="polite"></p><div class="acts"><button class="k-btn" type="button" id="b-help">나비 따라가기</button><button class="k-btn" type="button" id="b-re">처음부터</button><button class="k-btn" type="button" id="mute"></button></div></section>
   <dialog class="sheet" id="sheet"><h2 id="s-title"></h2><p id="s-body"></p><div class="k-row" id="s-acts"></div><div class="list" id="list"></div></dialog>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">미로 찾기 게임</p>
+    <p>안개가 낀 정원 미로를 걸으며 숨은 토끼를 모두 찾아 흰 문으로 데려가요. 정원은 열 곳이고 뒤로 갈수록 넓어져 토끼가 다섯 마리까지 늘어요. 날짜마다 달라지는 오늘의 정원도 따로 있어요.</p>
+    <h2>원리와 규칙</h2>
+    <p>미로는 칸을 하나씩 이어 모든 칸이 통하게 만들고, 큰 정원에는 울타리를 몇 군데 더 터서 돌아가는 길을 내요. 끝나면 내 걸음을 가장 짧은 길과 겹쳐 보여 줘요. 이 길은 토끼를 데려오는 순서를 전부 견줘 구한 거예요. 2번 정원부터는 전망대가 있어 둘레를 지도에 옮겨 줘요.</p>
+    <h2>조작</h2>
+    <p>화살표나 WASD로 걷거나, 가고 싶은 길을 눌러요. 터치 화면에서는 아무 데나 대고 끌면 그쪽으로 걸어요. 막히면 ‘나비 따라가기’가 앞길을 조금 보여 줘요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../pathfinder/">겨울 산 길찾기</a></li><li><a href="../raycast-3d/">밤의 고택</a></li><li><a href="../one-line/">첫눈 제설차</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

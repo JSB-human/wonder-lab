@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>여름밤 개구리 — 이상한 실험실</title>
+  <title>여름밤 개구리: 벌레 잡는 슈팅 게임 — 이상한 실험실</title>
   <meta name="description" content="줄지어 내려오는 모기떼를 긴 혀로 낚아채는 여름밤 연못. 저녁 여덟 시부터 동틀 때까지 버텨 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="여름밤 개구리 — 이상한 실험실">
+  <meta property="og:title" content="여름밤 개구리: 벌레 잡는 슈팅 게임 — 이상한 실험실">
   <meta property="og:description" content="줄지어 내려오는 모기떼를 긴 혀로 낚아채는 여름밤 연못. 저녁 여덟 시부터 동틀 때까지 버텨 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/space-invaders.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/space-invaders/">
   <link rel="canonical" href="https://lab.jsbean.art/space-invaders/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="여름밤 개구리 — 이상한 실험실">
+  <meta name="twitter:title" content="여름밤 개구리: 벌레 잡는 슈팅 게임 — 이상한 실험실">
   <meta name="twitter:description" content="줄지어 내려오는 모기떼를 긴 혀로 낚아채는 여름밤 연못. 저녁 여덟 시부터 동틀 때까지 버텨 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/space-invaders.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/space-invaders/#app","name":"여름밤 개구리","alternateName":["벌레 잡는 슈팅 게임"],"description":"줄지어 내려오는 모기떼를 긴 혀로 낚아채는 여름밤 연못. 저녁 여덟 시부터 동틀 때까지 버텨 보세요.","url":"https://lab.jsbean.art/space-invaders/","image":"https://lab.jsbean.art/og/space-invaders.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"여름밤 개구리","item":"https://lab.jsbean.art/space-invaders/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas id="cv" class="k-fill" aria-label="여름밤 연못. 좌우로 움직여 혀로 모기를 잡으세요."></canvas>
@@ -43,6 +46,18 @@
     <div class="k-row" id="c-acts"></div>
   </section>
   <p class="k-sr" id="live" aria-live="polite"></p>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">벌레 잡는 슈팅 게임</p>
+    <p>연못의 개구리가 되어 줄지어 내려오는 모기와 나방, 풍뎅이를 혀로 잡아요. 저녁 여덟 시부터 새벽 네 시까지 다섯 무리를 막아 내면, 동틀 녘에 커다란 달나방이 나타나요.</p>
+    <h2>원리와 규칙</h2>
+    <p>스페이스 인베이더처럼 무리가 좌우로 오가며 내려오고, 남은 벌레가 적을수록 빨라져요. 빗나가지 않고 이어 잡으면 점수가 5배까지 오르니 서두르기보다 확실히 맞히는 편이 이득이에요. 연잎은 날아오는 것을 막아 주지만 맞을 때마다 구멍이 나요. 노란 반딧불을 먹으면 혀가 벌레를 꿰뚫고, 분홍 반딧불은 연잎을 되살려요.</p>
+    <h2>조작</h2>
+    <p>마우스나 ←→ 키로 움직이고, 클릭하거나 스페이스를 누르면 혀를 내밀어요. 휴대폰에서는 좌우로 끌기만 하면 벌레 아래에서 혀가 저절로 나가요. P나 Esc로 잠시 멈출 수 있어요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../brick-breaker/">색종이 벽돌깨기</a></li><li><a href="../flappy-cyber/">낙서장 비행</a></li><li><a href="../whack-mole/">두더지네 텃밭</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

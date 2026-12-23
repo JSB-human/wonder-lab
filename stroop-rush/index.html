@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>잉크와 활자 — 이상한 실험실</title>
+<title>잉크와 활자: 스트룹 효과 게임 — 이상한 실험실</title>
 <meta name="description" content="글자의 뜻 말고 찍힌 잉크 색을 고르세요. 뜻이 색을 붙잡은 시간이 자 위에 드러나요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="잉크와 활자 — 이상한 실험실">
+  <meta property="og:title" content="잉크와 활자: 스트룹 효과 게임 — 이상한 실험실">
   <meta property="og:description" content="글자의 뜻 말고 찍힌 잉크 색을 고르세요. 뜻이 색을 붙잡은 시간이 자 위에 드러나요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/stroop-rush.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/stroop-rush/">
   <link rel="canonical" href="https://lab.jsbean.art/stroop-rush/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="잉크와 활자 — 이상한 실험실">
+  <meta name="twitter:title" content="잉크와 활자: 스트룹 효과 게임 — 이상한 실험실">
   <meta name="twitter:description" content="글자의 뜻 말고 찍힌 잉크 색을 고르세요. 뜻이 색을 붙잡은 시간이 자 위에 드러나요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/stroop-rush.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../lib/kit.css">
 <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/stroop-rush/#app","name":"잉크와 활자","alternateName":["스트룹 효과 게임"],"description":"글자의 뜻 말고 찍힌 잉크 색을 고르세요. 뜻이 색을 붙잡은 시간이 자 위에 드러나요.","url":"https://lab.jsbean.art/stroop-rush/","image":"https://lab.jsbean.art/og/stroop-rush.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"잉크와 활자","item":"https://lab.jsbean.art/stroop-rush/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
 <canvas id="bench" class="k-fill" aria-hidden="true"></canvas>
@@ -51,6 +54,18 @@
 <div data-pre id="tins" role="group" aria-label="잉크 이름 고르기"><button class="tin" type="button" aria-label="빨강"><span>빨강</span><small aria-hidden="true">1</small></button><button class="tin" type="button" aria-label="파랑"><span>파랑</span><small aria-hidden="true">2</small></button><button class="tin" type="button" aria-label="노랑"><span>노랑</span><small aria-hidden="true">3</small></button><button class="tin" type="button" aria-label="검정"><span>검정</span><small aria-hidden="true">4</small></button></div>
 <p id="note"><span class="wide">화면과 입력 장치의 </span>지연이 함께 재어져요. 검사가 아니라 놀이예요.</p>
 <p class="k-sr" id="live" aria-live="polite"></p>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">스트룹 효과 게임</p>
+    <p>‘빨강’이라는 글자가 파란 잉크로 찍혀 있을 때 파랑을 골라야 해요. 연습 한 장 뒤에 24장이 나오고, 뜻과 색이 같은 장과 다른 장의 반응 시간을 견주어 줘요. 거꾸로 뜻을 고르는 방식으로도 바꿀 수 있어요.</p>
+    <h2>원리와 규칙</h2>
+    <p>글을 읽는 데 익숙하면 뜻이 먼저 떠올라 색을 말하는 일을 방해해요. 심리학에서 스트룹 효과라고 부르는 현상이에요. 절반은 뜻과 색이 같고 절반은 다르게 섞고, 두 묶음의 가운뎃값 차이를 보여 줘요. 화면과 입력의 지연도 섞이니 검사가 아니라 놀이로 봐 주세요.</p>
+    <h2>조작</h2>
+    <p>잉크 통 네 개 중 맞는 색을 누르거나 키보드 1~4를 눌러요. 빨리 누르는 것만큼 정확도도 필요해서, 80%를 넘지 못하면 시간 차이를 알려 주지 않아요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../color-blind/">다른 색 하나</a></li><li><a href="../n-back/">약방 서랍</a></li><li><a href="../typing-rain/">비 오는 날의 타자기</a></li></ul>
+  </div>
+  <!-- /wl:story -->
 <script src="../hub-back.js"></script>
 <script type="module" src="app.js"></script>
 </body>

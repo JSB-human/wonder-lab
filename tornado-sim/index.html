@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>토네이도 몰기 — 이상한 실험실</title>
+  <title>토네이도 몰기: 토네이도 시뮬레이터 — 이상한 실험실</title>
   <meta name="description" content="밀밭 위의 토네이도를 끌고 다니며 조여 보세요. 가늘어질수록 빨라져 의자부터 트럭까지 차례로 떠올라요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="토네이도 몰기 — 이상한 실험실">
+  <meta property="og:title" content="토네이도 몰기: 토네이도 시뮬레이터 — 이상한 실험실">
   <meta property="og:description" content="밀밭 위의 토네이도를 끌고 다니며 조여 보세요. 가늘어질수록 빨라져 의자부터 트럭까지 차례로 떠올라요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/tornado-sim.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/tornado-sim/">
   <link rel="canonical" href="https://lab.jsbean.art/tornado-sim/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="토네이도 몰기 — 이상한 실험실">
+  <meta name="twitter:title" content="토네이도 몰기: 토네이도 시뮬레이터 — 이상한 실험실">
   <meta name="twitter:description" content="밀밭 위의 토네이도를 끌고 다니며 조여 보세요. 가늘어질수록 빨라져 의자부터 트럭까지 차례로 떠올라요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/tornado-sim.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/tornado-sim/#app","name":"토네이도 몰기","alternateName":["토네이도 시뮬레이터"],"description":"밀밭 위의 토네이도를 끌고 다니며 조여 보세요. 가늘어질수록 빨라져 의자부터 트럭까지 차례로 떠올라요.","url":"https://lab.jsbean.art/tornado-sim/","image":"https://lab.jsbean.art/og/tornado-sim.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"토네이도 몰기","item":"https://lab.jsbean.art/tornado-sim/"}]}]}</script>
+  <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
@@ -45,6 +48,18 @@
     <p class="note">위로 부는 바람은 도는 바람의 약 0.62배로 어림했어요.</p>
     <div class="btns"><button class="k-btn" id="b-follow" type="button" aria-pressed="false">따라 날기</button><button class="k-btn" id="b-reset" type="button">들판 되돌리기</button></div>
   </section>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">토네이도 시뮬레이터</p>
+    <p>밀밭에서 토네이도를 끌고 다니며 의자, 드럼통, 트럭 같은 물건을 날려요. 굵기를 조이면 바람이 빨라지고, 버티던 물건도 하나씩 떠올라요. 가장 멀리 날아간 거리가 기록돼요.</p>
+    <h2>원리와 규칙</h2>
+    <p>피겨 선수가 팔을 모으면 빨리 돌듯이, 도는 공기도 좁게 모이면 빨라져요. 이 모형은 가장 센 바람과 반지름의 곱을 일정하게 두어, 반지름이 약 40m에서 11m로 줄면 바람은 초속 30m에서 105m쯤으로 세져요. 물건은 위로 부는 바람이 무게를 이길 때 떠요. 위로 부는 바람과 물건의 값은 어림한 것이에요.</p>
+    <h2>조작</h2>
+    <p>들판을 끌거나 화살표 키로 옮기고, 막대를 ‘가늘고 빠르게’ 쪽으로 밀어 조여요. ‘따라 날기’를 켜면 떠오른 물건을 뒤쫓으며 보여 주고, ‘들판 되돌리기’는 처음으로 돌려요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../wind-tunnel/">소용돌이 풍동</a></li><li><a href="../lightning-lab/">번개와 천둥 사이</a></li><li><a href="../cloud-maker/">뭉게구름 공작소</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

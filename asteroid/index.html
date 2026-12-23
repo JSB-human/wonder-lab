@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400..700&family=Noto+Sans+KR:wght@400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/asteroid/#app","name":"소행성 충돌 시뮬레이터","alternateName":["서울에 소행성이 떨어진다면"],"description":"지름·재질·속도·각도를 정해 수도권 실제 축척 지도 위에 소행성을 떨어뜨립니다. 대기 중 폭발 고도, 분화구, 열복사·폭풍 반경, 지진 규모를 Collins·Melosh·Marcus(2005) 충돌 효과 모델로 계산합니다.","url":"https://lab.jsbean.art/asteroid/","image":"https://lab.jsbean.art/og/asteroid.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"소행성 충돌 시뮬레이터","item":"https://lab.jsbean.art/asteroid/"}]}]}</script>
+  <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
@@ -110,6 +113,18 @@
       </div>
   </aside>
   <p id="nogl" hidden>이 브라우저에서는 3D 모형을 띄울 수 없어 숫자로만 보여 드려요. 조건을 바꾸고 ‘계산 자세히’를 눌러 주세요.</p>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">소행성 충돌 시뮬레이터</p>
+    <p>소행성의 지름, 속도, 각도, 재질을 정하고 서울이나 다른 곳에 떨어뜨려 봅니다. 공중에서 터지는지, 분화구가 얼마나 파이는지, 유리창이 어디까지 깨지는지 지도에 고리로 나타납니다. 첼랴빈스크나 칙술루브 같은 조건도 골라 쓸 수 있습니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>수치는 콜린스, 멜로시, 마커스가 2005년에 낸 충돌 효과 논문의 식으로 구한 추정치입니다. 작은 돌은 공기 압력에 부서져 하늘에서 터지고, 큰 돌은 속도를 거의 잃지 않고 땅까지 옵니다. 빛은 곧바로 보여도 충격파는 한참 뒤에 닿는데, 깃발을 세운 곳에서 그 시간을 알려 줍니다. 쓰나미, 기후 영향, 인명 피해는 계산에 없습니다.</p>
+    <h2>조작</h2>
+    <p>땅을 누르면 떨어질 곳이, 돌을 끌면 각도가, 깃발을 끌면 듣는 자리가 바뀝니다. 빈 곳을 끌어 돌려 보고 휠이나 두 손가락으로 확대합니다. 키보드는 방향키로 옮기고 엔터로 떨어뜨립니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../gravity-tunnel/">지구 반대편 중력 터널</a></li><li><a href="../volcano-sim/">화산 단면도</a></li><li><a href="../solar-system/">태양계 실시간 오러리</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

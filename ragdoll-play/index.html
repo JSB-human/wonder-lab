@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>나무 인형 극장 — 이상한 실험실</title>
+  <title>나무 인형 극장: 줄인형 물리 놀이 — 이상한 실험실</title>
   <meta name="description" content="줄에 매달린 나무 인형의 손발을 끌어 자세를 잡고, 장구 장단에 맞춰 움직임을 겹쳐 춤을 만들어 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="나무 인형 극장 — 이상한 실험실">
+  <meta property="og:title" content="나무 인형 극장: 줄인형 물리 놀이 — 이상한 실험실">
   <meta property="og:description" content="줄에 매달린 나무 인형의 손발을 끌어 자세를 잡고, 장구 장단에 맞춰 움직임을 겹쳐 춤을 만들어 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/ragdoll-play.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/ragdoll-play/">
   <link rel="canonical" href="https://lab.jsbean.art/ragdoll-play/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="나무 인형 극장 — 이상한 실험실">
+  <meta name="twitter:title" content="나무 인형 극장: 줄인형 물리 놀이 — 이상한 실험실">
   <meta name="twitter:description" content="줄에 매달린 나무 인형의 손발을 끌어 자세를 잡고, 장구 장단에 맞춰 움직임을 겹쳐 춤을 만들어 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/ragdoll-play.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/ragdoll-play/#app","name":"나무 인형 극장","alternateName":["줄인형 물리 놀이"],"description":"줄에 매달린 나무 인형의 손발을 끌어 자세를 잡고, 장구 장단에 맞춰 움직임을 겹쳐 춤을 만들어 보세요.","url":"https://lab.jsbean.art/ragdoll-play/","image":"https://lab.jsbean.art/og/ragdoll-play.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"나무 인형 극장","item":"https://lab.jsbean.art/ragdoll-play/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
 <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="나무 인형 극장. 인형의 손, 팔꿈치, 무릎, 발, 머리를 끌어 움직입니다. 키보드는 탭 대신 숫자 1부터 7로 부위를 고르고 화살표로 움직입니다."></canvas>
@@ -40,6 +43,18 @@
     <button class="k-btn" id="b-loop" type="button" aria-pressed="false">장단에 춤추기</button>
     <button class="k-btn k-btn--go" id="b-pose" type="button">자세 맞추기</button>
   </nav>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">줄인형 물리 놀이</p>
+    <p>도령, 색동이, 장사 가운데 하나를 골라 줄에 매달린 나무 인형을 움직여요. 손발을 끌어 춤을 붙이거나, 그림에 나온 자세 다섯 개를 얼마나 빨리 따라 하는지 겨룰 수 있어요.</p>
+    <h2>원리와 규칙</h2>
+    <p>인형의 몸은 길이가 변하지 않는 뼈로 이어져 있고, 머리와 손발을 줄이 붙들어요. 그래서 손 하나만 끌어도 팔꿈치와 어깨가 따라오고, 줄을 놓으면 중력에 그대로 주저앉아요. ‘장단에 춤추기’를 켠 동안 손발을 끌면 그 움직임이 여덟 박마다 되풀이돼요. 한 군데씩 겹쳐 가면 춤 하나가 완성돼요.</p>
+    <h2>조작</h2>
+    <p>머리, 손, 팔꿈치, 무릎, 발, 허리를 잡아 끌고, 놓으면 그 자리에 매달려 있어요. ‘줄 놓기’를 누르면 쓰러지고 다시 누르면 일어나요. 키보드는 숫자 1~7로 잡을 곳을 고르고 화살표로 움직여요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../cloth-sim/">옥상 빨래</a></li><li><a href="../spring-mesh/">접시 위 푸딩</a></li><li><a href="../pixel-flip/">종이 플립북</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

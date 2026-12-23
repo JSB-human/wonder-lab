@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>종이 플립북 — 이상한 실험실</title>
+  <title>종이 플립북: 플립북 애니메이션 만들기 — 이상한 실험실</title>
   <meta name="description" content="색연필로 한 장씩 그리고 엄지로 촤르륵 넘기면 그림이 움직여요. 움직이는 그림(GIF)으로 저장하거나, 인쇄해서 진짜 플립북으로 묶을 수 있어요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="종이 플립북 — 이상한 실험실">
+  <meta property="og:title" content="종이 플립북: 플립북 애니메이션 만들기 — 이상한 실험실">
   <meta property="og:description" content="색연필로 한 장씩 그리고 엄지로 촤르륵 넘기면 그림이 움직여요. 움직이는 그림(GIF)으로 저장하거나, 인쇄해서 진짜 플립북으로 묶을 수 있어요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/pixel-flip.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/pixel-flip/">
   <link rel="canonical" href="https://lab.jsbean.art/pixel-flip/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="종이 플립북 — 이상한 실험실">
+  <meta name="twitter:title" content="종이 플립북: 플립북 애니메이션 만들기 — 이상한 실험실">
   <meta name="twitter:description" content="색연필로 한 장씩 그리고 엄지로 촤르륵 넘기면 그림이 움직여요. 움직이는 그림(GIF)으로 저장하거나, 인쇄해서 진짜 플립북으로 묶을 수 있어요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/pixel-flip.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Jua&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/pixel-flip/#app","name":"종이 플립북","alternateName":["플립북 애니메이션 만들기"],"description":"색연필로 한 장씩 그리고 엄지로 촤르륵 넘기면 그림이 움직여요. 움직이는 그림(GIF)으로 저장하거나, 인쇄해서 진짜 플립북으로 묶을 수 있어요.","url":"https://lab.jsbean.art/pixel-flip/","image":"https://lab.jsbean.art/og/pixel-flip.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"종이 플립북","item":"https://lab.jsbean.art/pixel-flip/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="플립북 종이. 끌어서 그립니다. 스페이스로 넘기고, 왼쪽 오른쪽 화살표로 한 장씩 옮깁니다."></canvas>
@@ -52,6 +55,18 @@
     <div class="k-row"><button class="k-btn" id="b-gif" type="button">움직이는 그림(GIF)</button><button class="k-btn" id="b-print" type="button">인쇄해서 묶을 종이</button></div>
     <p class="fine">인쇄용 종이는 A4 비율이에요. 번호대로 오려 위쪽을 집게로 묶으면 진짜로 넘길 수 있어요.</p>
   </section>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">플립북 애니메이션 만들기</p>
+    <p>종이에 색연필로 한 장씩 그린 뒤 차르륵 넘겨 움직이는 그림을 만들어요. 튀는 공, 걷는 사람, 피는 꽃, 헤엄치는 물고기 책을 먼저 넘겨 볼 수 있고, 내 책은 60장까지 이어 그릴 수 있어요.</p>
+    <h2>원리와 규칙</h2>
+    <p>조금씩 다른 그림이 빠르게 바뀌면 우리 눈에는 이어진 움직임으로 보여요. 그림 사이 간격이 넓으면 빠르게, 좁으면 느리게 느껴지니 공이 떨어질수록 간격을 벌려 보세요. ‘베끼기’로 앞 장을 옮긴 뒤 달라질 곳만 고치면 손이 덜 가요. 인쇄용 종이로 저장해 번호대로 자르고 집으면 진짜 플립북이 돼요.</p>
+    <h2>조작</h2>
+    <p>종이 위를 끌면 그려지고, 책 아래쪽 가장자리를 쓸면 손으로 넘기듯 장이 넘어가요. 스페이스로 차르륵 넘기고 ←→ 키로 한 장씩 옮기며, Ctrl+Z로 되돌려요. GIF로도 저장할 수 있어요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../pixel-art/">픽셀 공작실</a></li><li><a href="../flappy-cyber/">낙서장 비행</a></li><li><a href="../ragdoll-play/">나무 인형 극장</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

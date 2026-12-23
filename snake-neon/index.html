@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>막차 스네이크 — 이상한 실험실</title>
+  <title>막차 스네이크: 꼬리 늘리기 게임 — 이상한 실험실</title>
   <meta name="description" content="밤 골목을 누비는 뱀 모양 전철. 손님을 태울 때마다 칸이 늘고, 노선 다섯 개를 지나면 순환선이 열립니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="막차 스네이크 — 이상한 실험실">
+  <meta property="og:title" content="막차 스네이크: 꼬리 늘리기 게임 — 이상한 실험실">
   <meta property="og:description" content="밤 골목을 누비는 뱀 모양 전철. 손님을 태울 때마다 칸이 늘고, 노선 다섯 개를 지나면 순환선이 열립니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/snake-neon.png">
   <meta property="og:image:width" content="1200">
@@ -19,21 +19,25 @@
   <meta property="og:url" content="https://lab.jsbean.art/snake-neon/">
   <link rel="canonical" href="https://lab.jsbean.art/snake-neon/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="막차 스네이크 — 이상한 실험실">
+  <meta name="twitter:title" content="막차 스네이크: 꼬리 늘리기 게임 — 이상한 실험실">
   <meta name="twitter:description" content="밤 골목을 누비는 뱀 모양 전철. 손님을 태울 때마다 칸이 늘고, 노선 다섯 개를 지나면 순환선이 열립니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/snake-neon.png">
   <!-- /wl:meta -->
-
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/snake-neon/#app","name":"막차 스네이크","alternateName":["스네이크 게임"],"description":"밤 골목을 누비는 뱀 모양 전철. 손님을 태울 때마다 칸이 늘고, 노선 다섯 개를 지나면 순환선이 열립니다.","url":"https://lab.jsbean.art/snake-neon/","image":"https://lab.jsbean.art/og/snake-neon.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"막차 스네이크","item":"https://lab.jsbean.art/snake-neon/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
 <canvas id="cv" class="k-fill" aria-label="밤 골목 지도. 전철을 상하좌우로 몰아 손님을 태우세요."></canvas>
+  <h1 class="k-sr">막차 스네이크</h1>
   <header class="sign" id="sign">
-    <div class="sign__line"><b id="ln-no">1</b><h1 id="ln-name">감나무 골목</h1></div>
+    <div class="sign__line"><b id="ln-no">1</b><p id="ln-name">감나무 골목</p></div>
     <ol class="route" id="route" role="img"><li class="now"></li><li class=""></li><li class=""></li><li class=""></li><li class=""></li><li class=""></li><li class=" end"></li></ol>
     <p class="next" id="next"></p>
   </header>
@@ -70,6 +74,18 @@
     </div>
   </div>
   <p class="k-sr" id="live" aria-live="polite">감나무 골목. 방향을 정하면 출발합니다.</p>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">스네이크 게임</p>
+    <p>밤 골목을 도는 막차를 몰고 손님을 태워요. 한 명 태울 때마다 칸이 하나씩 늘어나고, 정해진 수를 채우면 차고지가 열려 다음 노선으로 넘어가요. 노선 다섯 개를 마치면 끝없이 도는 순환선이 나와요.</p>
+    <h2>원리와 규칙</h2>
+    <p>규칙은 꼬리가 길어지는 스네이크 그대로라서, 내 꼬리나 건물에 부딪히면 끝나요. 손님을 태울수록 열차가 길고 빨라지니 뒤로 갈수록 돌아 나올 자리를 먼저 봐 두어야 해요. 쉬지 않고 잇달아 태우면 덤 점수가 붙고, 잠깐 나타나는 금빛 손님은 30점이에요. 어렵다면 빠르기를 ‘느긋’으로 낮추고 동네 끝을 반대편으로 통과하게 바꿔 보세요.</p>
+    <h2>조작</h2>
+    <p>방향키나 WASD로 방향을 바꾸고, 휴대폰에서는 화면을 밀거나 화살표 버튼을 눌러요. 손을 떼지 않고 이어서 밀어도 돼요. Esc나 P를 누르면 노선과 빠르기를 고르는 창이 열려요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../tetris-neon/">모시 조각보</a></li><li><a href="../dino-jump/">백구 달린다</a></li><li><a href="../maze-runner/">아침 정원 미로</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

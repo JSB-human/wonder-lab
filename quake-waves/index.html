@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>진앙을 찾아서 — 이상한 실험실</title>
+  <title>진앙을 찾아서: 지진 진앙 찾기 — 이상한 실험실</title>
   <meta name="description" content="지진 기록 세 장에서 P파와 S파를 짚어 거리를 재고, 지도 위 세 원이 만나는 곳에서 진앙을 찾아보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="진앙을 찾아서 — 이상한 실험실">
+  <meta property="og:title" content="진앙을 찾아서: 지진 진앙 찾기 — 이상한 실험실">
   <meta property="og:description" content="지진 기록 세 장에서 P파와 S파를 짚어 거리를 재고, 지도 위 세 원이 만나는 곳에서 진앙을 찾아보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/quake-waves.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/quake-waves/">
   <link rel="canonical" href="https://lab.jsbean.art/quake-waves/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="진앙을 찾아서 — 이상한 실험실">
+  <meta name="twitter:title" content="진앙을 찾아서: 지진 진앙 찾기 — 이상한 실험실">
   <meta name="twitter:description" content="지진 기록 세 장에서 P파와 S파를 짚어 거리를 재고, 지도 위 세 원이 만나는 곳에서 진앙을 찾아보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/quake-waves.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/quake-waves/#app","name":"진앙을 찾아서","alternateName":["지진 진앙 찾기"],"description":"지진 기록 세 장에서 P파와 S파를 짚어 거리를 재고, 지도 위 세 원이 만나는 곳에서 진앙을 찾아보세요.","url":"https://lab.jsbean.art/quake-waves/","image":"https://lab.jsbean.art/og/quake-waves.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"진앙을 찾아서","item":"https://lab.jsbean.art/quake-waves/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <main class="desk">
@@ -52,6 +55,18 @@
       <div class="k-row"><button class="k-btn k-btn--go" id="b-again" type="button">새 지진 다섯 번</button><button class="k-btn" id="b-share" type="button">결과 보내기</button></div>
     </section>
   </main>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">지진 진앙 찾기</p>
+    <p>관측소 세 곳의 지진 기록에서 P파와 S파가 도착한 때를 짚고, 지도 위에 진앙을 찍어 발표해요. 지진은 모두 다섯 번이고, 마지막은 2016년 9월 12일 경주 지진이 난 자리예요.</p>
+    <h2>원리와 규칙</h2>
+    <p>P파는 S파보다 빨라서 멀리 갈수록 두 파의 도착 시간이 벌어져요. 그 차이에 약 8.55km/s를 곱하면 관측소에서 진앙까지의 거리가 나와요. 거리 하나로는 원 위의 어딘가라는 것만 알 수 있고, 원 세 개가 만나야 한 점으로 정해져요. 여기서는 파가 깊이 0에서 일정한 빠르기로 곧게 퍼진다고 단순하게 잡았고, 기록도 계산으로 만들었어요.</p>
+    <h2>조작</h2>
+    <p>기록 위를 누르거나 끌어 P와 S 선을 맞추면 돋보기가 나타나요. 지도에 핀을 놓고 ‘여기로 발표’를 누르면 몇 km 빗나갔는지 알려 줘요. 키보드는 P와 S로 선을 고르고 화살표로 옮겨요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../volcano-sim/">화산 단면도</a></li><li><a href="../pangaea-drift/">판게아에서 지금까지</a></li><li><a href="../lightning-lab/">번개와 천둥 사이</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

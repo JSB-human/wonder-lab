@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>번개와 천둥 사이 — 이상한 실험실</title>
+  <title>번개와 천둥 사이: 번개 거리 재기 실험 — 이상한 실험실</title>
   <meta name="description" content="번쩍한 뒤 천둥이 들릴 때까지 세어 번개까지의 거리를 재고, 마을에 피뢰침을 세워 벼락을 막아 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="번개와 천둥 사이 — 이상한 실험실">
+  <meta property="og:title" content="번개와 천둥 사이: 번개 거리 재기 실험 — 이상한 실험실">
   <meta property="og:description" content="번쩍한 뒤 천둥이 들릴 때까지 세어 번개까지의 거리를 재고, 마을에 피뢰침을 세워 벼락을 막아 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/lightning-lab.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/lightning-lab/">
   <link rel="canonical" href="https://lab.jsbean.art/lightning-lab/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="번개와 천둥 사이 — 이상한 실험실">
+  <meta name="twitter:title" content="번개와 천둥 사이: 번개 거리 재기 실험 — 이상한 실험실">
   <meta name="twitter:description" content="번쩍한 뒤 천둥이 들릴 때까지 세어 번개까지의 거리를 재고, 마을에 피뢰침을 세워 벼락을 막아 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/lightning-lab.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@500..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/lightning-lab/#app","name":"번개와 천둥 사이","alternateName":["번개 거리 재기 실험"],"description":"번쩍한 뒤 천둥이 들릴 때까지 세어 번개까지의 거리를 재고, 마을에 피뢰침을 세워 벼락을 막아 보세요.","url":"https://lab.jsbean.art/lightning-lab/","image":"https://lab.jsbean.art/og/lightning-lab.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"번개와 천둥 사이","item":"https://lab.jsbean.art/lightning-lab/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
 <canvas id="gl" class="k-fill" aria-hidden="true"></canvas>
@@ -40,6 +43,18 @@
     <div class="rod" id="rod" hidden><label><span>고른 피뢰침 높이 <b id="hv"></b></span><input id="h" type="range" min="4" max="26" value="12"></label></div>
     <div class="row"><button class="k-btn" id="b-mode" type="button">피뢰침 세우기</button><button class="k-btn k-btn--go" id="b-go" type="button">거리 재기 시작</button></div>
   </section>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">번개 거리 재기 실험</p>
+    <p>들판을 누르면 번개가 치고, 거리만큼 늦게 천둥이 따라와요. 거리 재기에서는 다가오는 번개 다섯 번의 거리를 천둥소리로 재고, 피뢰침 세우기에서는 마을에 벼락 열 번이 치는 동안 집과 나무를 지켜요.</p>
+    <h2>원리와 규칙</h2>
+    <p>빛은 거의 곧바로 눈에 닿지만 소리는 24°C 공기에서 1초에 약 346m를 가요. 그래서 번쩍인 뒤 3초가 지나 천둥이 들리면 1km쯤 떨어진 번개예요. 피뢰침이 지키는 범위는 반지름 45m인 공을 굴려 보고 공이 닿지 않는 안쪽으로 정해요. 약한 번개일수록 더 가까이 내려온 뒤에 건너뛰어서 빈틈으로 들어오기 쉬워요.</p>
+    <h2>조작</h2>
+    <p>거리 재기에서는 천둥이 들리는 순간 ‘들렸어요’ 버튼이나 스페이스를 눌러요. 피뢰침은 끌어서 옮기고 막대로 높이를 바꿔요. 화살표 키로도 옮기고 높일 수 있어요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../tornado-sim/">토네이도 몰기</a></li><li><a href="../cloud-maker/">뭉게구름 공작소</a></li><li><a href="../quake-waves/">진앙을 찾아서</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

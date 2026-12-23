@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>그리면 연주되는 물리 악기 — 이상한 실험실</title>
+  <title>그리면 연주되는 물리 악기: 구슬 음악 만들기 — 이상한 실험실</title>
   <meta name="description" content="비 오는 옥상에 발판을 그으면, 홈통에서 떨어진 구슬이 튕기며 박자에 맞춰 연주합니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="그리면 연주되는 물리 악기 — 이상한 실험실">
+  <meta property="og:title" content="그리면 연주되는 물리 악기: 구슬 음악 만들기 — 이상한 실험실">
   <meta property="og:description" content="비 오는 옥상에 발판을 그으면, 홈통에서 떨어진 구슬이 튕기며 박자에 맞춰 연주합니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/bounce-synth.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/bounce-synth/">
   <link rel="canonical" href="https://lab.jsbean.art/bounce-synth/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="그리면 연주되는 물리 악기 — 이상한 실험실">
+  <meta name="twitter:title" content="그리면 연주되는 물리 악기: 구슬 음악 만들기 — 이상한 실험실">
   <meta name="twitter:description" content="비 오는 옥상에 발판을 그으면, 홈통에서 떨어진 구슬이 튕기며 박자에 맞춰 연주합니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/bounce-synth.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Song+Myung&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/bounce-synth/#app","name":"빗물받이","alternateName":["구슬 음악 만들기"],"description":"비 오는 옥상에 발판을 그으면, 홈통에서 떨어진 구슬이 튕기며 박자에 맞춰 연주합니다.","url":"https://lab.jsbean.art/bounce-synth/","image":"https://lab.jsbean.art/og/bounce-synth.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"빗물받이","item":"https://lab.jsbean.art/bounce-synth/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas id="stage" class="k-fill" tabindex="0" role="application"
@@ -67,6 +70,18 @@
     <p class="fine">구슬끼리는 부딪히지 않고 공기 저항도 없습니다. 그래서 같은 홈통의 구슬은 늘 같은 길을 갑니다. 악보는 이 브라우저에 자동으로 저장됩니다.</p>
   </section>
 
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">구슬 음악 만들기</p>
+    <p>홈통에서 떨어지는 구슬 아래에 발판을 그으면, 구슬이 튕길 때마다 음이 납니다. 나무, 유리, 쇠, 고무 가운데 재료를 골라 가락을 짜고, 들어간 구슬이 다른 곳에서 나오는 고리도 놓을 수 있습니다. 들어 볼 악보 세 곡이 들어 있습니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>발판이 길수록 낮은 음이 나고, 재료마다 울림과 튀는 정도가 다릅니다. 구슬끼리는 부딪히지 않고 공기 저항도 없어서 같은 홈통의 구슬은 늘 같은 길을 갑니다. 그래서 한번 맞춘 박자가 그대로 되풀이됩니다. ‘박자 자석’은 구슬이 박자에 맞게 닿도록 발판을 조금 옮겨 줍니다. 만든 악보는 저장되고 링크로 보낼 수 있습니다.</p>
+    <h2>조작</h2>
+    <p>빈 곳을 그어 발판을 놓고, 끌어서 옮기거나 끝을 잡아 길이를 바꿉니다. 빈 곳을 톡 누르면 구슬이 하나 떨어집니다. 키보드는 숫자 1~5로 재료, N으로 새 발판, 스페이스로 멈춤입니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../kalimba/">나무 칼림바</a></li><li><a href="../domino-chain/">도미노 책상</a></li><li><a href="../rhythm-tap/">네 줄 리듬</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

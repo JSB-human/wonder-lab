@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/spend-100t/#app","name":"100조 원 탕진기","alternateName":["100조 원 쓰기 게임"],"description":"김밥 한 줄부터 전투기, 항공모함, 서울시 1년 예산까지. 출처가 확인된 실제 가격으로 100조 원을 써 보고, 그게 나라 살림의 며칠치인지 영수증으로 확인해 보세요.","url":"https://lab.jsbean.art/spend-100t/","image":"https://lab.jsbean.art/og/spend-100t.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"100조 원 탕진기","item":"https://lab.jsbean.art/spend-100t/"}]}]}</script>
+  <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
@@ -77,6 +80,18 @@
   </aside>
   <p id="nogl" hidden>이 브라우저에서는 3D 창고를 띄울 수 없어요. 물건 사기와 영수증은 그대로 쓸 수 있습니다.</p>
   <p class="k-sr" id="sr" aria-live="polite"></p>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">100조 원 쓰기 게임</p>
+    <p>창고에 쌓인 100조 원으로 김밥부터 아파트, 전투기, 항공모함까지 열아홉 가지를 마음껏 사요. 산 만큼 창고의 돈더미가 줄어들고, 쓴 돈이 어느 정도인지 영수증으로 정리돼요.</p>
+    <h2>원리와 규칙</h2>
+    <p>100조 원은 0이 열네 개라 숫자만으로는 감이 잘 안 와요. 그래서 5만 원권을 운반대 하나에 1,000억 원씩, 모두 1,000개로 쌓아 보여 줘요. 영수증에서는 쓴 돈을 국민 한 사람 몫이나 나라 예산 며칠치로 바꿔 줘요. 값은 2026년 12월을 기준으로 했고 ‘가격 출처’에서 하나씩 확인할 수 있어요. 지폐 묶음의 두께는 어림한 값이에요.</p>
+    <h2>조작</h2>
+    <p>한 번에 살 개수를 1개부터 1만 개까지 고르고 사기 버튼을 눌러요. 누르고 있으면 계속 사고, 수량을 직접 적어도 돼요. 창고는 끌어서 둘러보고, 전부 환불하거나 영수증을 이미지로 저장할 수 있어요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../while-here/">당신이 이 페이지를 연 동안</a></li><li><a href="../life-weeks/">내 인생을 점으로 보면</a></li><li><a href="../worst-ui/">지옥의 회원가입</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

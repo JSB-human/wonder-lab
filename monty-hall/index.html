@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>몬티 홀 확률 역설 — 이상한 실험실</title>
+  <title>몬티 홀 확률 역설: 몬티홀 문제 시뮬레이션 — 이상한 실험실</title>
   <meta name="description" content="1970년대 TV 쇼 무대에서 문 세 개 중 하나를 고르고, 염소 문이 열린 뒤 바꿀지 지킬지 정합니다. 문 100개 버전과 1,000판 빨리 돌리기로 확률을 눈으로 확인합니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="몬티 홀 확률 역설 — 이상한 실험실">
+  <meta property="og:title" content="몬티 홀 확률 역설: 몬티홀 문제 시뮬레이션 — 이상한 실험실">
   <meta property="og:description" content="1970년대 TV 쇼 무대에서 문 세 개 중 하나를 고르고, 염소 문이 열린 뒤 바꿀지 지킬지 정합니다. 문 100개 버전과 1,000판 빨리 돌리기로 확률을 눈으로 확인합니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/monty-hall.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/monty-hall/">
   <link rel="canonical" href="https://lab.jsbean.art/monty-hall/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="몬티 홀 확률 역설 — 이상한 실험실">
+  <meta name="twitter:title" content="몬티 홀 확률 역설: 몬티홀 문제 시뮬레이션 — 이상한 실험실">
   <meta name="twitter:description" content="1970년대 TV 쇼 무대에서 문 세 개 중 하나를 고르고, 염소 문이 열린 뒤 바꿀지 지킬지 정합니다. 문 100개 버전과 1,000판 빨리 돌리기로 확률을 눈으로 확인합니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/monty-hall.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gothic+A1:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/monty-hall/#app","name":"몬티 홀 확률 역설","alternateName":["몬티홀 문제 시뮬레이션"],"description":"1970년대 TV 쇼 무대에서 문 세 개 중 하나를 고르고, 염소 문이 열린 뒤 바꿀지 지킬지 정합니다. 문 100개 버전과 1,000판 빨리 돌리기로 확률을 눈으로 확인합니다.","url":"https://lab.jsbean.art/monty-hall/","image":"https://lab.jsbean.art/og/monty-hall.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"몬티 홀 확률 역설","item":"https://lab.jsbean.art/monty-hall/"}]}]}</script>
+  <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/kit.js">
@@ -88,6 +91,18 @@
     </div>
   </section>
 
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">몬티홀 문제 시뮬레이션</p>
+    <p>문 하나를 고르면 사회자가 염소 문을 열고, 처음 고른 문을 지킬지 남은 문으로 바꿀지 묻습니다. 문을 100개로 늘려 보거나 1,000판을 한꺼번에 돌려 바꾸기와 지키기의 승률을 견줄 수 있습니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>처음 고른 문이 맞을 확률은 1/3이고, 사회자는 답을 알기 때문에 언제나 염소 문만 엽니다. 그래서 열린 문을 보아도 내 문의 확률은 1/3 그대로이고, 남은 문이 2/3를 갖습니다. 둘 중 하나니까 반반이라는 느낌이 틀리는 까닭입니다. 사회자가 모르고 열었는데 우연히 염소가 나왔다면 그때는 정말 반반입니다.</p>
+    <h2>조작</h2>
+    <p>무대의 문이나 아래 버튼을 누릅니다. 문이 세 개일 때는 숫자 키 1, 2, 3으로 고르고 바꿀 수도 있습니다. 내 전적은 바꾸기와 지키기로 나뉘어 쌓입니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../monte-carlo/">곡식으로 재는 파이</a></li><li><a href="../spin-wheel/">공정한 돌림판</a></li><li><a href="../minesweeper/">꽃게 갯벌</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

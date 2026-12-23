@@ -202,6 +202,20 @@
   .wl-drawer__no{font:600 12px "IBM Plex Mono",monospace;opacity:.7;flex:none}
   .wl-drawer__mark{margin-left:auto;flex:none;font-size:13px;opacity:.75}
   .wl-drawer__none{grid-column:1/-1;padding:24px 8px;text-align:center;font-size:14px;color:#4b4a46}
+  .wl-drawer__tabs{display:flex;gap:4px;min-width:0}
+  .wl-drawer__tab{min-height:44px;padding:0 12px;border:0;border-radius:999px;background:none;color:#4b4a46;font:700 15px/1.2 "Pretendard","Noto Sans KR",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+  .wl-drawer__tab[aria-selected=true]{background:#141413;color:#fffdf9}
+  .wl-drawer__tab:focus-visible{outline:2px solid #1b4dff;outline-offset:1px}
+  .wl-drawer [hidden]{display:none!important}
+  .wl-drawer .wl-story{all:unset;display:block;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:2px 6px 6px;font:400 16px/1.7 "Pretendard","Noto Sans KR",system-ui,sans-serif;color:#141413;word-break:keep-all;user-select:text;-webkit-user-select:text;touch-action:pan-y}
+  .wl-drawer .wl-story :is(h2,p,ul,li){all:unset;display:block}
+  .wl-drawer .wl-story .wl-story__kind{font-weight:800;font-size:19px;line-height:1.4;margin-bottom:6px}
+  .wl-drawer .wl-story h2{font-weight:800;font-size:15px;line-height:1.4;margin:16px 0 3px}
+  .wl-drawer .wl-story ul{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .wl-drawer .wl-story a{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #c2baa8;background:#f4f1ea;color:#141413;font-weight:700;font-size:14px;line-height:1.3;cursor:pointer}
+  .wl-drawer .wl-story a:hover{border-color:#141413}
+  .wl-drawer .wl-story:focus-visible,.wl-drawer .wl-story a:focus-visible{outline:2px solid #1b4dff;outline-offset:1px}
+  @media (max-width:360px){.wl-drawer__tab{padding:0 9px;font-size:14px}}
   @media (max-width:340px){.wl-drawer__list{grid-template-columns:1fr}}
   .wl-toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:10000;width:max-content;box-sizing:border-box;
     transform:translate(-50%,16px);opacity:0;max-width:min(92vw,420px);padding:12px 16px;border-radius:12px;
@@ -285,8 +299,9 @@
       menu.type = 'button';
       menu.className = 'wl-back wl-back--icon';
       menu.textContent = '☰';
-      menu.title = '다른 실험 찾기';
-      menu.setAttribute('aria-label', '다른 실험 찾기 열기');
+      const tale = document.getElementById('wl-story');
+      menu.title = tale ? '다른 실험과 이 실험 이야기' : '다른 실험 찾기';
+      menu.setAttribute('aria-label', tale ? '다른 실험 찾기와 이 실험 이야기 열기' : '다른 실험 찾기 열기');
       dock.appendChild(menu);
 
       // Quick Jump Drawer
@@ -294,16 +309,32 @@
       bg.className = 'wl-drawer-bg';
       bg.innerHTML = `<div class="wl-drawer" role="dialog" aria-modal="true" aria-label="다른 실험 찾기">
         <div class="wl-drawer__head">
-          <span class="wl-drawer__title">다른 실험 찾기</span>
+          ${tale ? '<div class="wl-drawer__tabs" role="tablist"><button type="button" class="wl-drawer__tab" role="tab" id="wl-tab-list" aria-controls="wl-list" aria-selected="true">다른 실험</button><button type="button" class="wl-drawer__tab" role="tab" id="wl-tab-story" aria-controls="wl-story" aria-selected="false" tabindex="-1">이 실험 이야기</button></div>' : '<span class="wl-drawer__title">다른 실험 찾기</span>'}
           <button type="button" class="wl-drawer__close" aria-label="닫기">✕</button>
         </div>
         <input class="wl-drawer__search" type="search" placeholder="이름, 초성, 번호" aria-label="실험 이름이나 초성, 번호로 찾기" enterkeyhint="search">
-        <div class="wl-drawer__list"></div>
+        <div class="wl-drawer__list" id="wl-list"></div>
       </div>`;
       document.body.appendChild(bg);
       const listEl = bg.querySelector('.wl-drawer__list');
       const searchEl = bg.querySelector('.wl-drawer__search');
       const closeEl = bg.querySelector('.wl-drawer__close');
+      // 이 실험 이야기: 페이지에 적힌 글을 메뉴 안으로 옮겨 온다 (글은 tools/story.json)
+      const tabs = [...bg.querySelectorAll('.wl-drawer__tab')];
+      const showTab = (story, focus) => {
+        if (!tale) return;
+        listEl.hidden = searchEl.hidden = story; tale.hidden = !story;
+        tabs.forEach((t, i) => { const on = !!i === story; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus({ preventScroll: true }); });
+        if (story) tale.scrollTop = 0; else listEl.querySelector('.is-cur')?.scrollIntoView({ block: 'center' });
+      };
+      if (tale) {
+        tale.setAttribute('role', 'tabpanel'); tale.setAttribute('aria-labelledby', 'wl-tab-story'); tale.tabIndex = 0;
+        bg.querySelector('.wl-drawer').append(tale);
+        tabs.forEach((t, i) => {
+          t.onclick = () => showTab(!!i);
+          t.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); showTab(!i, true); } });
+        });
+      }
       const plain = (t) => t.normalize('NFC').toLowerCase().replace(/\s+/g, '');
       // 초성만 쳐도 찾는다 (ㅂㄹㅎ → 블랙홀)
       const cho = (t) => [...t].map((c) => { const n = c.charCodeAt(0) - 44032; return n >= 0 && n < 11172 ? 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(n / 588)] : c; }).join('');
@@ -335,7 +366,7 @@
       };
       const closeDrawer = () => { bg.classList.remove('is-open'); menu.focus({ preventScroll: true }); };
       menu.onclick = () => {
-        renderList(searchEl.value); bg.classList.add('is-open');
+        renderList(searchEl.value); bg.classList.add('is-open'); showTab(false);
         listEl.querySelector('.is-cur')?.scrollIntoView({ block: 'center' });
         // 휴대폰에서는 키보드가 목록을 가리지 않게 검색칸을 누를 때만 띄운다
         (matchMedia('(pointer: coarse)').matches ? closeEl : searchEl).focus({ preventScroll: true });
@@ -349,7 +380,7 @@
         e.stopPropagation();
         if (e.key === 'Escape') { e.preventDefault(); closeDrawer(); }
         if (e.key !== 'Tab') return;
-        const all = [closeEl, searchEl, ...listEl.querySelectorAll('a')], first = all[0], last = all[all.length - 1];
+        const all = [...bg.querySelectorAll('button,input,a,[tabindex="0"]')].filter((el) => el.tabIndex >= 0 && !el.closest('[hidden]')), first = all[0], last = all[all.length - 1];
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       });

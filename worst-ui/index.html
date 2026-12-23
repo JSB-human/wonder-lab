@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/worst-ui/#app","name":"지옥의 회원가입","alternateName":["최악의 회원가입 게임"],"description":"도망가는 확인 버튼, 시소 볼륨 조절기, 끝없이 늘어나는 비밀번호 규칙, 1900년부터 굴리는 날짜 바퀴까지! 8단계 최악의 UI를 뚫고 회원가입에 성공해 보세요.","url":"https://lab.jsbean.art/worst-ui/","image":"https://lab.jsbean.art/og/worst-ui.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"지옥의 회원가입","item":"https://lab.jsbean.art/worst-ui/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage at-intro">
   <div class="desk" id="desk">
@@ -165,6 +168,18 @@
   <div class="tray" aria-hidden="true"><span class="tray__a">가상 불편 누리집</span><span class="tray__a">도우미 꾹이</span><b id="tray-clock">오전 0:00</b></div>
   <canvas class="k-fill bits" id="bits" aria-hidden="true"></canvas>
 
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">최악의 회원가입 게임</p>
+    <p>일부러 불편하게 만든 가입 양식을 여덟 단계 통과해요. 슬롯머신으로 인증번호를 맞추고, 시소를 기울여 볼륨을 정하고, 도망가는 버튼을 붙잡아요. 진짜 가입이 아니고 입력한 값은 어디에도 보내지 않아요.</p>
+    <h2>원리와 규칙</h2>
+    <p>우리가 화면을 쉽게 쓰는 것은 버튼이 제자리에 있고 규칙이 미리 보이기 때문이에요. 여기서는 그 약속을 하나씩 어겨요. 비밀번호 규칙은 지킬수록 늘고, 약관은 이중부정으로 적혀 있어요. 실수하면 빡침이 쌓이고, 걸린 시간과 합쳐 S+부터 D까지 등급이 나와요. 버튼은 몇 번 피하고 나면 지쳐서 멈춰요.</p>
+    <h2>조작</h2>
+    <p>마우스, 터치, 키보드로 모두 끝까지 갈 수 있어요. 시소는 ←→ 키나 버튼을 누르고 있으면 기울어요. 생년월일은 바퀴를 세게 끌면 몇 년씩 넘어가고 Page Up과 Page Down은 1년씩 움직여요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../password-crack/">비밀번호 해킹 측정기</a></li><li><a href="../while-here/">당신이 이 페이지를 연 동안</a></li><li><a href="../human-benchmark/">체력장</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>같은 진자 300개 — 이상한 실험실</title>
+  <title>같은 진자 300개: 이중진자 시뮬레이터 — 이상한 실험실</title>
   <meta name="description" content="0.01도 안에서 출발한 진자 300개가 몇 초 만에 갈라지는지 긴 노출 사진으로 남깁니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="같은 진자 300개 — 이상한 실험실">
+  <meta property="og:title" content="같은 진자 300개: 이중진자 시뮬레이터 — 이상한 실험실">
   <meta property="og:description" content="0.01도 안에서 출발한 진자 300개가 몇 초 만에 갈라지는지 긴 노출 사진으로 남깁니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/chaos-pendulum.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/chaos-pendulum/">
   <link rel="canonical" href="https://lab.jsbean.art/chaos-pendulum/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="같은 진자 300개 — 이상한 실험실">
+  <meta name="twitter:title" content="같은 진자 300개: 이중진자 시뮬레이터 — 이상한 실험실">
   <meta name="twitter:description" content="0.01도 안에서 출발한 진자 300개가 몇 초 만에 갈라지는지 긴 노출 사진으로 남깁니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/chaos-pendulum.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hahmlet:wght@400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/chaos-pendulum/#app","name":"같은 진자 300개","alternateName":["이중진자 시뮬레이터"],"description":"0.01도 안에서 출발한 진자 300개가 몇 초 만에 갈라지는지 긴 노출 사진으로 남깁니다.","url":"https://lab.jsbean.art/chaos-pendulum/","image":"https://lab.jsbean.art/og/chaos-pendulum.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"같은 진자 300개","item":"https://lab.jsbean.art/chaos-pendulum/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
 <canvas id="c" class="k-fill" tabindex="0" role="application" aria-label="이중 진자와 인화지. 진자 끝을 잡아 원하는 자세에서 놓습니다. 화살표로 자세를 잡고 엔터로 놓을 수 있습니다."></canvas>
@@ -79,6 +82,18 @@
     <p id="diff-sum"></p>
     <button class="k-btn" type="button" id="d-x">닫기</button>
   </dialog>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">이중진자 시뮬레이터</p>
+    <p>거의 같은 자세의 이중진자 300개를 한꺼번에 놓습니다. 처음에는 하나처럼 움직이다가 어느 순간 뿔뿔이 흩어지는데, 추 끝의 빛 자국을 긴 노출 사진처럼 남겨 저장할 수 있습니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>막대 두 개를 이은 이중진자는 식이 정해져 있어 우연이 끼어들지 않습니다. 그런데도 높은 곳에서 놓으면 처음의 작은 차이가 빠르게 불어나 앞날을 맞히기 어려워집니다. 이를 카오스라고 부릅니다. ‘차이 실험’에서는 처음 차이를 열 배씩 줄여도 버티는 시간은 조금씩만 늘어나는 것을 확인할 수 있습니다. 마찰은 없다고 보고 계산합니다.</p>
+    <h2>조작</h2>
+    <p>진자 끝이나 가운데 마디를 잡아 원하는 자세에서 놓습니다. 키보드는 화살표로 두 막대의 각도를 잡고 엔터나 스페이스로 놓습니다. 진자 수, 처음 차이, 중력은 ‘조건’에서 바꿉니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../pendulum-wave/">진자 파도</a></li><li><a href="../newton-cradle/">책상 위 뉴턴의 요람</a></li><li><a href="../gravity-sandbox/">중력 항해도</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

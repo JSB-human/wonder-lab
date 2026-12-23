@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>먹으로 키우는 나무 — 이상한 실험실</title>
+<title>먹으로 키우는 나무: 분재 키우기 시뮬레이터 — 이상한 실험실</title>
 <meta name="description" content="한지 위에 먹으로 나무를 키웁니다. 가지를 치고 휘고 계절을 보내면 나만의 분재가 됩니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="먹으로 키우는 나무 — 이상한 실험실">
+  <meta property="og:title" content="먹으로 키우는 나무: 분재 키우기 시뮬레이터 — 이상한 실험실">
   <meta property="og:description" content="한지 위에 먹으로 나무를 키웁니다. 가지를 치고 휘고 계절을 보내면 나만의 분재가 됩니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/l-system.png">
   <meta property="og:image:width" content="1200">
@@ -19,16 +19,19 @@
   <meta property="og:url" content="https://lab.jsbean.art/l-system/">
   <link rel="canonical" href="https://lab.jsbean.art/l-system/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="먹으로 키우는 나무 — 이상한 실험실">
+  <meta name="twitter:title" content="먹으로 키우는 나무: 분재 키우기 시뮬레이터 — 이상한 실험실">
   <meta name="twitter:description" content="한지 위에 먹으로 나무를 키웁니다. 가지를 치고 휘고 계절을 보내면 나만의 분재가 됩니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/l-system.png">
   <!-- /wl:meta -->
-
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../lib/kit.css">
 <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/l-system/#app","name":"먹으로 키우는 나무","alternateName":["분재 키우기 시뮬레이터"],"description":"한지 위에 먹으로 나무를 키웁니다. 가지를 치고 휘고 계절을 보내면 나만의 분재가 됩니다.","url":"https://lab.jsbean.art/l-system/","image":"https://lab.jsbean.art/og/l-system.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"먹으로 키우는 나무","item":"https://lab.jsbean.art/l-system/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
 <canvas id="gl" class="k-fill" tabindex="0" aria-label="한지 위에서 자라는 화분 나무. 가지를 누르면 잘리고, 끌면 휘어집니다. 방향키로 가지를 고르고 Enter로 자릅니다."></canvas>
@@ -58,12 +61,24 @@
 </section>
 <aside id="trait" hidden aria-label="나무 성질">
   <p class="rule" id="rule"></p>
-  <p class="note">가지 끝의 눈(A)마다 이 규칙을 해마다 되풀이합니다. 빛이 모자란 눈은 쉬게 했습니다.</p>
+  <p class="note">가지 끝의 눈(A)마다 이 규칙을 해마다 되풀이합니다. 둘레가 붐비는 눈은 쉬게 했습니다.</p>
   <label>벌어짐 <input type="range" id="p-ang" min="0.5" max="1.5" step="0.01"></label>
   <label>마디 <input type="range" id="p-len" min="0.7" max="1.3" step="0.01"></label>
   <label>바람 <input type="range" id="p-wind" min="0" max="2" step="0.05"></label>
 </aside>
 <form id="sealer" hidden><label for="seal-in">도장에 새길 이름</label><input id="seal-in" maxlength="4" placeholder="네 자까지" autocomplete="off"><button class="k-btn next">찍기</button></form>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">분재 키우기 시뮬레이터</p>
+    <p>한지 위 청자 화분에서 먹으로 그린 나무를 키워요. 매화, 소나무, 단풍, 버들 가운데 골라 가지를 치고 휘면서 해를 넘기고, 이름을 새긴 낙관을 찍어 그림으로 남겨요.</p>
+    <h2>원리와 규칙</h2>
+    <p>나무는 L-시스템이라는 규칙으로 자라요. 가지 끝의 눈 하나가 해마다 새 마디와 새 눈으로 바뀌고, 이 일을 되풀이하면 간단한 규칙에서 복잡한 가지가 나와요. 단풍은 갈라지기를, 버들은 늘어지기를 되풀이하는 식이에요. 둘레가 붐비는 자리에는 가지가 나지 않고, 자른 자리 밑에서는 이듬해 새 가지가 돋아요.</p>
+    <h2>조작</h2>
+    <p>가지를 누르면 잘리고 끌면 휘어요. 다음 봄으로를 누르면 한 해가 지나고, 계절은 슬라이더로 옮겨요. 키보드는 방향키로 가지를 골라 Enter로 잘라요. 잘못 자르면 되돌리기를 눌러요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../mandelbrot/">끝없는 해안선</a></li><li><a href="../game-of-life/">생명 게임 관찰실</a></li><li><a href="../zen-garden/">모래 정원</a></li></ul>
+  </div>
+  <!-- /wl:story -->
 <script src="../hub-back.js"></script>
 <script type="module" src="app.js"></script>
 </body>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>네 줄 리듬 — 이상한 실험실</title>
+<title>네 줄 리듬: 4키 리듬 게임 — 이상한 실험실</title>
   <meta name="description" content="세 곡, 세 난이도의 네 줄 리듬 게임. 화면을 누르거나 D·F·J·K로 박자를 맞추고, 내 기기에 맞게 싱크도 조절할 수 있습니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="네 줄 리듬 — 이상한 실험실">
+  <meta property="og:title" content="네 줄 리듬: 4키 리듬 게임 — 이상한 실험실">
   <meta property="og:description" content="세 곡, 세 난이도의 네 줄 리듬 게임. 화면을 누르거나 D·F·J·K로 박자를 맞추고, 내 기기에 맞게 싱크도 조절할 수 있습니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/rhythm-tap.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/rhythm-tap/">
   <link rel="canonical" href="https://lab.jsbean.art/rhythm-tap/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="네 줄 리듬 — 이상한 실험실">
+  <meta name="twitter:title" content="네 줄 리듬: 4키 리듬 게임 — 이상한 실험실">
   <meta name="twitter:description" content="세 곡, 세 난이도의 네 줄 리듬 게임. 화면을 누르거나 D·F·J·K로 박자를 맞추고, 내 기기에 맞게 싱크도 조절할 수 있습니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/rhythm-tap.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../lib/kit.css">
 <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/rhythm-tap/#app","name":"네 줄 리듬","alternateName":["4키 리듬 게임"],"description":"세 곡, 세 난이도의 네 줄 리듬 게임. 화면을 누르거나 D·F·J·K로 박자를 맞추고, 내 기기에 맞게 싱크도 조절할 수 있습니다.","url":"https://lab.jsbean.art/rhythm-tap/","image":"https://lab.jsbean.art/og/rhythm-tap.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"네 줄 리듬","item":"https://lab.jsbean.art/rhythm-tap/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
 <canvas class="k-fill" id="cv" aria-label="네 줄로 내려오는 음표. D F J K 키나 화면의 네 칸을 박자에 맞춰 누릅니다."></canvas>
@@ -51,6 +54,18 @@
   <div class="k-row go"><button class="k-btn k-btn--go" id="b-again">다시 하기</button><button class="k-btn" id="b-menu">곡 고르기</button><button class="k-btn" id="b-share">결과 공유</button></div>
 </section>
 <section class="menu" id="cal" hidden><h2>박자 맞추기</h2><p class="lead" id="cal-msg">똑딱 소리에 맞춰 아래 버튼이나 스페이스를 여덟 번 누르세요. 무선 이어폰처럼 소리가 늦는 기기에서 하면 좋습니다.</p><div class="k-row go"><button class="k-btn k-btn--go" id="b-tap">누르기</button><button class="k-btn" id="b-cal-x">닫기</button></div></section>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">4키 리듬 게임</p>
+    <p>네 줄로 내려오는 음표를 박자에 맞춰 누릅니다. 이 게임을 위해 만든 세 곡 ‘첫차’, ‘골목 소나기’, ‘야시장’이 있고, 곡마다 쉬움, 보통, 어려움을 고를 수 있습니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>음표는 노래의 가락을 따라 놓여서 높은음일수록 대체로 오른쪽 줄에 옵니다. 0.045초 안에 누르면 ‘딱’, 0.09초 안이면 ‘좋음’이고, 놓치면 가락 소리가 작아집니다. 점수는 정확도 90만 점에 연속 점수 10만 점을 더합니다. 끝나면 평균 얼마나 빨리 또는 늦게 눌렀는지 알려 주니, 늘 한쪽으로 치우친다면 박자 맞추기로 기기 지연부터 잡아 보세요.</p>
+    <h2>조작</h2>
+    <p>키보드는 D, F, J, K가 네 줄에 하나씩 대응하고, 휴대폰에서는 화면의 네 줄을 그대로 누릅니다. 긴 음표는 끝날 때까지 누르고 있어야 합니다. Esc를 누르면 잠시 멈춥니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../drum-machine/">리듬박스 16</a></li><li><a href="../bounce-synth/">빗물받이</a></li><li><a href="../pitch-trainer/">청음 연습실</a></li></ul>
+  </div>
+  <!-- /wl:story -->
 <script src="../hub-back.js"></script>
 <script type="module" src="./app.js"></script>
 </body>

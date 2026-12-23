@@ -24,7 +24,7 @@ function sounds() { for (; lastEv < ev.length; lastEv++) { const e = ev[lastEv],
 /** 공이 다 멈춘 뒤 */
 function settle() {
   state = 'aim'; shots++; power = 0; paintPw(); const c = bs[0];
-  if (mode >= 0) { const T = TASKS[mode], ok = T.ok(ev, bs, T); if (ok) return done(); if (!c.on || shots >= T.shots) { over = true; say(`${!c.on ? '흰 공이 빠졌어요.' : '아쉬워요.'} ${T.tip || '빨간 선 끝의 빈 공이 닿을 자리예요.'} 화면을 누르면 다시 놓습니다.`); if (audio.ctx) audio.tone({ freq: 210, slideTo: 150, dur: 0.25, gain: 0.08 }); return; } hint(); return predict(); }
+  if (mode >= 0) { const T = TASKS[mode], ok = T.ok(ev, bs, T); if (ok) return done(); if (!c.on || shots >= T.shots) { over = true; say(`${!c.on ? '흰 공이 빠졌어요.' : '아쉬워요.'} ${T.tip || '흰 선 끝의 빈 공이 닿을 자리예요.'} 화면을 누르면 다시 놓습니다.`); if (audio.ctx) audio.tone({ freq: 210, slideTo: 150, dur: 0.25, gain: 0.08 }); return; } hint(); return predict(); }
   const first = ev.find((e) => e.k === 'ball' && e.a === 0)?.b, nine = bs.find((b) => b.n === 9), foul = !c.on || first !== need; if (!nine.on && !foul) { over = true; const nb = !mem.nine || shots < mem.nine; if (nb) mem.nine = shots; save(); cheer(); return say(`${shots}타 만에 9번을 넣어 끝냈어요. ${nb ? '지금까지 가장 적은 타수예요.' : `가장 적은 타수는 ${mem.nine}타.`} 화면을 누르면 새로 놓습니다.`); }
   let x = ''; if (foul) { shots++; hand = true; if (!nine.on) { nine.on = true; [nine.x, nine.z] = free(HX / 2, 0); } if (!c.on) { [c.x, c.z] = free(-HX / 2, 0); c.on = true; } c.vx = c.vz = 0; x = `${first === undefined ? '아무 공도 맞지 않았어요' : first !== need ? `${need}번을 먼저 맞혀야 해요` : '흰 공이 빠졌어요'}. 1타 더하고 자유롭게 놓습니다. `; }
   const t = bs.find((b) => b.n === low()); if (t && !drag) aim = Math.atan2(t.z - c.z, t.x - c.x) + 0.06; syncBalls(true); hint(x); predict();

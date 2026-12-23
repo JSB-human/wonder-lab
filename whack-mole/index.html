@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>두더지네 텃밭 — 이상한 실험실</title>
+  <title>두더지네 텃밭: 두더지 잡기 게임 — 이상한 실험실</title>
   <meta name="description" content="두더지가 캐 올린 채소를 받아 저녁 반찬을 차리는 점토 텃밭. 잠든 두더지는 깨우지 마세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="두더지네 텃밭 — 이상한 실험실">
+  <meta property="og:title" content="두더지네 텃밭: 두더지 잡기 게임 — 이상한 실험실">
   <meta property="og:description" content="두더지가 캐 올린 채소를 받아 저녁 반찬을 차리는 점토 텃밭. 잠든 두더지는 깨우지 마세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/whack-mole.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/whack-mole/">
   <link rel="canonical" href="https://lab.jsbean.art/whack-mole/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="두더지네 텃밭 — 이상한 실험실">
+  <meta name="twitter:title" content="두더지네 텃밭: 두더지 잡기 게임 — 이상한 실험실">
   <meta name="twitter:description" content="두더지가 캐 올린 채소를 받아 저녁 반찬을 차리는 점토 텃밭. 잠든 두더지는 깨우지 마세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/whack-mole.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/whack-mole/#app","name":"두더지네 텃밭","alternateName":["두더지 잡기 게임"],"description":"두더지가 캐 올린 채소를 받아 저녁 반찬을 차리는 점토 텃밭. 잠든 두더지는 깨우지 마세요.","url":"https://lab.jsbean.art/whack-mole/","image":"https://lab.jsbean.art/og/whack-mole.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"두더지네 텃밭","item":"https://lab.jsbean.art/whack-mole/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas id="cv" class="k-fill" aria-label="두더지 텃밭. 두더지가 든 채소를 눌러 받으세요. 숫자와 글자 키로도 칸을 고를 수 있습니다."></canvas>
@@ -42,6 +45,18 @@
     <ul class="menu" id="menu"></ul>
     <div class="k-row" id="c-acts"></div>
   </section>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">두더지 잡기 게임</p>
+    <p>두더지가 들고 나온 채소 가운데 지금 만들 반찬에 필요한 것만 거둬요. 70초로 시작하고, 된장찌개와 깍두기 등 반찬 열 가지를 차릴 때마다 시간이 조금 늘어요.</p>
+    <h2>원리와 규칙</h2>
+    <p>아무거나 누르면 손해예요. 필요한 채소를 이어서 받으면 점수가 네 배까지 오르지만, 필요 없는 채소를 받으면 이어 온 기록이 끊겨요. 잠든 두더지를 깨우면 모두 잠깐 숨어 버려요. 꽉 쥔 두더지는 세 번 당겨야 하고, 아기 두더지는 시간을 보태 줘요. 금빛 채소는 어느 재료 자리에든 들어가요.</p>
+    <h2>조작</h2>
+    <p>구멍 열두 개를 누르거나 톡톡 쳐요. 키보드는 1~4, Q~R, A~F가 구멍 자리에 맞춰져 있고 P나 Esc로 멈춰요. 최고 점수와 차려 본 반찬은 브라우저에 남아요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../space-invaders/">여름밤 개구리</a></li><li><a href="../dynamic-vision/">지나가는 기차</a></li><li><a href="../dino-jump/">백구 달린다</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

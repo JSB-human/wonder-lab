@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>철사로 엮은 도형 — 이상한 실험실</title>
+  <title>철사로 엮은 도형: 정다면체 3D 모형 — 이상한 실험실</title>
   <meta name="description" content="구리 철사로 엮은 다섯 정다면체와 4차원 도형을 손으로 돌려 보세요. 벽에 비친 그림자를 연필 선에 맞추는 그림자 맞추기 여덟 문제도 있어요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="철사로 엮은 도형 — 이상한 실험실">
+  <meta property="og:title" content="철사로 엮은 도형: 정다면체 3D 모형 — 이상한 실험실">
   <meta property="og:description" content="구리 철사로 엮은 다섯 정다면체와 4차원 도형을 손으로 돌려 보세요. 벽에 비친 그림자를 연필 선에 맞추는 그림자 맞추기 여덟 문제도 있어요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/wireframe-3d.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/wireframe-3d/">
   <link rel="canonical" href="https://lab.jsbean.art/wireframe-3d/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="철사로 엮은 도형 — 이상한 실험실">
+  <meta name="twitter:title" content="철사로 엮은 도형: 정다면체 3D 모형 — 이상한 실험실">
   <meta name="twitter:description" content="구리 철사로 엮은 다섯 정다면체와 4차원 도형을 손으로 돌려 보세요. 벽에 비친 그림자를 연필 선에 맞추는 그림자 맞추기 여덟 문제도 있어요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/wireframe-3d.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/wireframe-3d/#app","name":"철사로 엮은 도형","alternateName":["정다면체 3D 모형"],"description":"구리 철사로 엮은 다섯 정다면체와 4차원 도형을 손으로 돌려 보세요. 벽에 비친 그림자를 연필 선에 맞추는 그림자 맞추기 여덟 문제도 있어요.","url":"https://lab.jsbean.art/wireframe-3d/","image":"https://lab.jsbean.art/og/wireframe-3d.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"철사로 엮은 도형","item":"https://lab.jsbean.art/wireframe-3d/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="철사 도형. 끌거나 화살표 키를 눌러 돌립니다."></canvas>
@@ -35,6 +38,18 @@
   <aside class="tag" id="tag" aria-live="polite"><h2 id="name"></h2><dl id="nums"></dl><p id="fact"></p></aside>
   <div class="meter" id="meter" hidden><span>그림자 일치</span><i><b id="fill"></b></i><strong class="k-num" id="pct">0%</strong></div>
   <nav class="bar" aria-label="도형 고르기"><label class="turn" id="turn"><span>4차원으로 돌리기</span><input id="w" type="range" min="0" max="360" value="0"></label><div class="k-strip" id="list" role="radiogroup" aria-label="도형"></div><div class="acts"><button class="k-btn" id="b-weave" type="button">다시 엮기</button><button class="k-btn k-btn--go" id="b-play" type="button">그림자 맞추기</button></div></nav>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">정다면체 3D 모형</p>
+    <p>철사로 엮은 정다면체 다섯 가지와 매듭, 뫼비우스의 띠, 4차원 도형을 돌려 봐요. ‘그림자 맞추기’에서는 도형을 알맞은 방향으로 돌려 벽에 그려진 모양과 그림자를 겹쳐요. 모두 여덟 문제예요.</p>
+    <h2>원리와 규칙</h2>
+    <p>입체의 그림자는 보는 방향에 따라 전혀 다른 모양이 돼요. 정육면체를 마주 보는 두 꼭짓점 방향으로 비추면 정육각형이 나와요. 4차원 도형도 같은 방법으로 3차원에 비춘 모습을 보여 줘요. 작은 정육면체가 큰 정육면체 안에 든 듯 보여도, 실제로는 크기가 같고 멀어서 작게 비친 것이에요.</p>
+    <h2>조작</h2>
+    <p>도형을 끌거나 화살표 키로 돌리고, 두 손가락을 비틀면 화면 방향으로 돌아가요. 톡 치거나 Space를 누르면 철사가 울려요. 4차원 도형에는 ‘4차원으로 돌리기’ 막대가 나와요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../raycast-3d/">밤의 고택</a></li><li><a href="../kaleidoscope/">만화경 통</a></li><li><a href="../mandelbrot/">끝없는 해안선</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

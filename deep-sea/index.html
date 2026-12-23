@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/deep-sea/#app","name":"심해 잠수 스크롤","alternateName":["심해 잠수","마리아나 해구 잠수 시뮬레이터"],"description":"스크롤 1픽셀이 언제나 같은 깊이인 실제 비율 잠수. 햇빛이 사라지는 200m, 완전한 어둠의 1,000m, 타이타닉의 3,800m를 지나 마리아나 해구 바닥까지 탐조등 하나로 내려갑니다.","url":"https://lab.jsbean.art/deep-sea/","image":"https://lab.jsbean.art/og/deep-sea.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"심해 잠수 스크롤","item":"https://lab.jsbean.art/deep-sea/"}]}]}</script>
+  <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/kit.js">
@@ -80,6 +83,18 @@
       <p>수심 수치는 2021년 이후 측정값(약 10,935m) 기준이며, 측정 방법에 따라 수십 m 차이가 납니다. 생물 크기는 다 자란 개체의 보통 크기입니다.</p>
     </details>
   </dialog>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">마리아나 해구 잠수 시뮬레이터</p>
+    <p>잠수정을 타고 해수면에서 10,935m 바닥까지 내려갑니다. 큰돌고래, 초롱아귀, 타이타닉호 잔해처럼 수심마다 다른 스무 가지를 창밖에서 찾아 비추면 잠수 기록에 남습니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>화면 2픽셀이 언제나 1m라서, 깊이를 숫자가 아니라 스크롤한 거리로 느끼게 됩니다. 수압은 약 10m마다 1기압씩 늘어 바닥에서는 약 1,070기압이 됩니다. 햇빛은 200m에서 1%쯤만 남고 1,000m부터는 0으로 다룹니다. 창밖의 생물은 보기 좋게 당겨 그렸으므로 실제 크기는 축척 막대로 읽으면 됩니다.</p>
+    <h2>조작</h2>
+    <p>스크롤로 오르내리고, 마우스나 손끝으로 탐조등을 겨눕니다. 키보드 L은 탐조등, S는 소나입니다. 자동 잠수를 켜 두거나 기록 창에서 원하는 깊이로 바로 갈 수도 있습니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../coral-reef/">살아 있는 산호초</a></li><li><a href="../cosmic-zoom/">우주 스케일 무한 줌</a></li><li><a href="../gravity-tunnel/">지구 반대편 중력 터널</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

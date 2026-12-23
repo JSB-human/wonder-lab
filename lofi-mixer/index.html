@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>비 오는 밤의 방 — 이상한 실험실</title>
+  <title>비 오는 밤의 방: 빗소리 로파이 믹서 — 이상한 실험실</title>
   <meta name="description" content="창문을 열면 빗소리, 턴테이블을 돌리면 느린 음악, 고양이를 쓰다듬으면 고롱고롱. 방 안 물건을 만져 소리를 섞고 잠들기 타이머를 맞춰 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="비 오는 밤의 방 — 이상한 실험실">
+  <meta property="og:title" content="비 오는 밤의 방: 빗소리 로파이 믹서 — 이상한 실험실">
   <meta property="og:description" content="창문을 열면 빗소리, 턴테이블을 돌리면 느린 음악, 고양이를 쓰다듬으면 고롱고롱. 방 안 물건을 만져 소리를 섞고 잠들기 타이머를 맞춰 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/lofi-mixer.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/lofi-mixer/">
   <link rel="canonical" href="https://lab.jsbean.art/lofi-mixer/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="비 오는 밤의 방 — 이상한 실험실">
+  <meta name="twitter:title" content="비 오는 밤의 방: 빗소리 로파이 믹서 — 이상한 실험실">
   <meta name="twitter:description" content="창문을 열면 빗소리, 턴테이블을 돌리면 느린 음악, 고양이를 쓰다듬으면 고롱고롱. 방 안 물건을 만져 소리를 섞고 잠들기 타이머를 맞춰 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/lofi-mixer.png">
   <!-- /wl:meta -->
@@ -28,12 +28,27 @@
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Dongle:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/lofi-mixer/#app","name":"비 오는 밤의 방","alternateName":["빗소리 로파이 믹서"],"description":"창문을 열면 빗소리, 턴테이블을 돌리면 느린 음악, 고양이를 쓰다듬으면 고롱고롱. 방 안 물건을 만져 소리를 섞고 잠들기 타이머를 맞춰 보세요.","url":"https://lab.jsbean.art/lofi-mixer/","image":"https://lab.jsbean.art/og/lofi-mixer.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"비 오는 밤의 방","item":"https://lab.jsbean.art/lofi-mixer/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="비 오는 밤의 방. 물건을 누르면 소리가 켜지고 꺼지며, 위아래로 끌면 크기가 바뀝니다. 소리 목록 단추에서 글자로도 조절할 수 있습니다."></canvas>
   <header class="top"><div><h1>비 오는 밤의 방</h1><p id="say" role="status"></p></div><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></header>
   <nav class="bar" aria-label="방 다루기"><div class="k-strip" id="sets" role="group" aria-label="섞어 둔 방"></div><div class="acts"><button class="k-btn" id="b-disc" type="button">판 바꾸기</button><button class="k-btn" id="b-timer" type="button">잠들기 타이머</button><button class="k-btn" id="b-list" type="button" aria-expanded="false" aria-controls="list">소리 목록</button></div></nav>
   <section class="list" id="list" hidden aria-label="소리 목록"><div class="list__h"><h2>소리 목록</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div><div id="rows"></div><button class="k-btn" id="b-bg" type="button" aria-pressed="false">다른 화면에서도 계속 듣기</button><p class="fine">녹음 파일은 하나도 없어요. 음악도 빗소리도 지금 이 기기가 만들어 내는 소리예요. 음악은 매번 조금씩 다르게 흘러가요.</p></section>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">빗소리 로파이 믹서</p>
+    <p>비 오는 방에서 창문, 턴테이블, 고양이, 주전자, 벽시계, 선풍기, 풍경을 만져 일곱 가지 소리를 섞어요. ‘공부하는 밤’처럼 미리 섞어 둔 방 네 가지에서 시작해도 되고, 레코드판도 세 장 가운데 골라 틀 수 있어요.</p>
+    <h2>원리와 규칙</h2>
+    <p>녹음 파일 없이 모든 소리를 브라우저가 그 자리에서 만들어요. 비는 잡음에 짧은 물방울 소리를 얹고, 고양이의 고롱고롱은 25Hz 안팎의 떨림으로 흉내 내요. 음악은 정해진 화음 진행과 드럼 위에 가락을 드문드문 놓아서 들을 때마다 조금씩 달라요. 등불을 낮추면 높은 소리가 깎여 전체가 먹먹해져요.</p>
+    <h2>조작</h2>
+    <p>물건을 누르면 켜지고 꺼지며, 위아래로 끌면 크기가 바뀌어요. 키보드는 좌우 화살표로 고르고 위아래로 조절해요. 잠들기 타이머는 15분, 30분, 60분이에요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../typing-rain/">비 오는 날의 타자기</a></li><li><a href="../drum-machine/">리듬박스 16</a></li><li><a href="../weather-globe/">마을이 든 스노우볼</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

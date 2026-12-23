@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>화성에 물 한 컵 — 이상한 실험실</title>
+  <title>화성에 물 한 컵: 화성 테라포밍 시뮬레이터 — 이상한 실험실</title>
   <meta name="description" content="화성의 기압과 온도를 바꾸며 물 한 컵이 얼고, 끓고, 마침내 고이는 순간을 찾아보세요. 실제 물의 상태 식과 알려진 이산화탄소 양으로 계산합니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="화성에 물 한 컵 — 이상한 실험실">
+  <meta property="og:title" content="화성에 물 한 컵: 화성 테라포밍 시뮬레이터 — 이상한 실험실">
   <meta property="og:description" content="화성의 기압과 온도를 바꾸며 물 한 컵이 얼고, 끓고, 마침내 고이는 순간을 찾아보세요. 실제 물의 상태 식과 알려진 이산화탄소 양으로 계산합니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/mars-terraform.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/mars-terraform/">
   <link rel="canonical" href="https://lab.jsbean.art/mars-terraform/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="화성에 물 한 컵 — 이상한 실험실">
+  <meta name="twitter:title" content="화성에 물 한 컵: 화성 테라포밍 시뮬레이터 — 이상한 실험실">
   <meta name="twitter:description" content="화성의 기압과 온도를 바꾸며 물 한 컵이 얼고, 끓고, 마침내 고이는 순간을 찾아보세요. 실제 물의 상태 식과 알려진 이산화탄소 양으로 계산합니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/mars-terraform.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Orbit&family=Gothic+A1:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/mars-terraform/#app","name":"화성에 물 한 컵","alternateName":["화성 테라포밍 시뮬레이터"],"description":"화성의 기압과 온도를 바꾸며 물 한 컵이 얼고, 끓고, 마침내 고이는 순간을 찾아보세요. 실제 물의 상태 식과 알려진 이산화탄소 양으로 계산합니다.","url":"https://lab.jsbean.art/mars-terraform/","image":"https://lab.jsbean.art/og/mars-terraform.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"화성에 물 한 컵","item":"https://lab.jsbean.art/mars-terraform/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <section class="view">
@@ -50,6 +53,18 @@
     <ol class="finds" id="finds" aria-label="발견"><li class="">찬물이 끓는 모습 보기</li><li class="">알려진 이산화탄소 다 모으기</li><li class="">몸속 물이 끓지 않는 기압 넘기</li><li class="">적도에 물이 고이게 하기</li><li class="">극까지 물이 고이게 하기</li></ol>
     <div class="foot"><p><span class="long">한 해 평균 기온만 어림한 식(주브린·매케이 1993)이에요. 낮밤 차이와 산소는 빠졌고, 풍경은 그려 낸 분지예요.</span><span class="short">평균 기온만 어림한 값이고, 풍경은 그림이에요.</span></p><button class="k-btn" id="b-reset" type="button">지금 화성으로</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div>
   </section>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">화성 테라포밍 시뮬레이터</p>
+    <p>화성의 적도, 중위도, 극에 물컵을 하나씩 놓고 기압과 기온을 바꿔요. 화성에 있다고 알려진 이산화탄소를 모두 풀어 본 다음, 모자란 공기와 열을 상상으로 더해 세 컵에 물이 고이는 조건을 찾아요.</p>
+    <h2>원리와 규칙</h2>
+    <p>기압이 낮으면 물은 낮은 온도에서도 끓어요. 지금 화성의 기압은 지구의 0.6%라 얼음이 녹아도 1°C가 되기 전에 끓어 버려요. 알려진 이산화탄소를 가장 많게 잡아 다 풀어도 지구 기압의 15%쯤이고 적도는 여전히 영하예요. 기온은 한 해 평균을 어림한 식으로 구하고, 낮밤 차이는 넣지 않았어요.</p>
+    <h2>조작</h2>
+    <p>이산화탄소 버튼 네 개를 켜고 끄고, 막대 두 개로 공기와 열을 더해요. 물의 상태 그림을 직접 끌거나 화살표 키로 움직여도 돼요. ‘지금 화성으로’를 누르면 처음으로 돌아가요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../solar-system/">태양계 실시간 오러리</a></li><li><a href="../cloud-maker/">뭉게구름 공작소</a></li><li><a href="../volcano-sim/">화산 단면도</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

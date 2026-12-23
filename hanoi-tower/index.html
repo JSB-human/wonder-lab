@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>떡집 하노이의 탑 — 이상한 실험실</title>
+  <title>떡집 하노이의 탑: 원반 옮기기 퍼즐 게임 — 이상한 실험실</title>
   <meta name="description" content="갓 찐 떡을 한 단씩 옮겨 손님상에 쌓는 하노이의 탑. 옆 상으로만 옮기기, 상 네 개 등 주문 열두 장을 가장 적은 횟수로 끝내 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="떡집 하노이의 탑 — 이상한 실험실">
+  <meta property="og:title" content="떡집 하노이의 탑: 원반 옮기기 퍼즐 게임 — 이상한 실험실">
   <meta property="og:description" content="갓 찐 떡을 한 단씩 옮겨 손님상에 쌓는 하노이의 탑. 옆 상으로만 옮기기, 상 네 개 등 주문 열두 장을 가장 적은 횟수로 끝내 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/hanoi-tower.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/hanoi-tower/">
   <link rel="canonical" href="https://lab.jsbean.art/hanoi-tower/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="떡집 하노이의 탑 — 이상한 실험실">
+  <meta name="twitter:title" content="떡집 하노이의 탑: 원반 옮기기 퍼즐 게임 — 이상한 실험실">
   <meta name="twitter:description" content="갓 찐 떡을 한 단씩 옮겨 손님상에 쌓는 하노이의 탑. 옆 상으로만 옮기기, 상 네 개 등 주문 열두 장을 가장 적은 횟수로 끝내 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/hanoi-tower.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/hanoi-tower/#app","name":"떡집 하노이의 탑","alternateName":["하노이탑 게임"],"description":"갓 찐 떡을 한 단씩 옮겨 손님상에 쌓는 하노이의 탑. 옆 상으로만 옮기기, 상 네 개 등 주문 열두 장을 가장 적은 횟수로 끝내 보세요.","url":"https://lab.jsbean.art/hanoi-tower/","image":"https://lab.jsbean.art/og/hanoi-tower.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"떡집 하노이의 탑","item":"https://lab.jsbean.art/hanoi-tower/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas class="k-fill" id="cv" tabindex="0" role="application" aria-label="떡 옮기기. 숫자 키로 상을 골라 떡을 들고 놓습니다"></canvas>
@@ -39,6 +42,18 @@
     <div class="acts"><button class="k-btn" type="button" id="b-undo">되돌리기</button><button class="k-btn" type="button" id="b-hint">다음 한 수</button><button class="k-btn" type="button" id="b-auto" aria-pressed="false">알아서 옮기기</button><button class="k-btn" type="button" id="b-re">처음부터</button><button class="k-btn" type="button" id="mute"></button></div>
   </section>
   <dialog class="sheet" id="sheet"><h2 id="s-title"></h2><p id="s-body"></p><div class="orders" id="orders"></div><div class="k-row" id="s-acts"></div></dialog>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">하노이탑 게임</p>
+    <p>크기가 다른 떡을 한 단씩 옮겨 붉은 손님상에 다시 쌓아요. 세 단부터 일곱 단까지 주문이 열두 장 있고, 옆 상으로만 옮기기, 상 네 개, 이미 흩어진 떡 같은 변형도 섞여 있어요.</p>
+    <h2>원리와 규칙</h2>
+    <p>큰 떡은 작은 떡 위에 올릴 수 없어요. 그래서 맨 아래 떡을 옮기려면 위의 떡을 모두 다른 상으로 치워야 하고, 그 일은 한 단 적은 같은 문제예요. 상이 셋이면 한 단 늘 때마다 최소 횟수가 두 배에 하나를 더한 값이 되어 세 단은 7번, 일곱 단은 127번이에요. 상이 넷이면 훨씬 줄어요.</p>
+    <h2>조작</h2>
+    <p>떡을 끌어 옮기거나, 한 번 눌러 들고 놓을 상을 다시 눌러요. 키보드는 숫자 키나 화살표와 스페이스로 해요. 다음 한 수나 알아서 옮기기를 쓴 판에는 기록이 남지 않아요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../one-line/">첫눈 제설차</a></li><li><a href="../lights-out/">불 끄는 아파트</a></li><li><a href="../2048-neon/">도자기 2048</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

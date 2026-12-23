@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/while-here/#app","name":"당신이 이 페이지를 연 동안","alternateName":["실시간 통계 시계"],"description":"이 페이지를 연 순간부터 내 심장이 뛴 횟수, 한국에서 태어난 아기, 지구에 친 번개, 지구가 우주를 달린 거리까지. 출처가 확인된 통계로 실시간 계산합니다.","url":"https://lab.jsbean.art/while-here/","image":"https://lab.jsbean.art/og/while-here.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"당신이 이 페이지를 연 동안","item":"https://lab.jsbean.art/while-here/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas class="scene" id="back" aria-hidden="true"></canvas>
@@ -89,6 +92,18 @@
     </div>
   </dialog>
 
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">실시간 통계 시계</p>
+    <p>페이지를 연 뒤로 흐른 시간만큼 숫자가 올라가는 안내판이에요. 내 몸, 한국, 지구, 우주로 행선지를 바꾸면 심장 박동, 태어난 아기, 번개, 빛이 날아간 거리 등이 나와요. 하루나 1년이 지난 모습도 미리 볼 수 있어요.</p>
+    <h2>원리와 규칙</h2>
+    <p>한 해 통계를 초 단위로 나누면 큰 숫자가 손에 잡히는 빠르기로 바뀌어요. 2025년 한국에서 태어난 아기 254,341명은 평균 2분 4초에 한 명꼴이에요. 지금 벌어지는 일을 세는 것이 아니라 평균 속도로 어림한 값이에요. 숫자마다 출처를 적어 두어 어디서 온 값인지 확인할 수 있어요.</p>
+    <h2>조작</h2>
+    <p>안내판의 줄을 누르면 계산한 빠르기와 출처가 적힌 승차권이 나와요. 심장 박동 수는 40에서 180까지 내 몸에 맞게 고칠 수 있고, 가장 오래 머문 시간은 이 브라우저에만 남아요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../life-weeks/">내 인생을 점으로 보면</a></li><li><a href="../spend-100t/">100조 원 탕진기</a></li><li><a href="../deep-sea/">심해 잠수 스크롤</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

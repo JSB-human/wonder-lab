@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>내 비밀번호, 얼마나 버틸까? — 이상한 실험실</title>
+  <title>내 비밀번호, 얼마나 버틸까? 비밀번호 강도 테스트 — 이상한 실험실</title>
   <meta name="description" content="흔한 비밀번호, 키보드 패턴, 생일, 영문 자판으로 친 한글까지 찾아내 실제 공격 순서대로 추측 횟수를 추정합니다. RTX 4090 벤치마크 기준 해킹 시간과 패스프레이즈 생성기까지. 입력값은 브라우저 밖으로 나가지 않습니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="내 비밀번호, 얼마나 버틸까? — 이상한 실험실">
+  <meta property="og:title" content="내 비밀번호, 얼마나 버틸까? 비밀번호 강도 테스트 — 이상한 실험실">
   <meta property="og:description" content="흔한 비밀번호, 키보드 패턴, 생일, 영문 자판으로 친 한글까지 찾아내 실제 공격 순서대로 추측 횟수를 추정합니다. RTX 4090 벤치마크 기준 해킹 시간과 패스프레이즈 생성기까지. 입력값은 브라우저 밖으로 나가지 않습니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/password-crack.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/password-crack/">
   <link rel="canonical" href="https://lab.jsbean.art/password-crack/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="내 비밀번호, 얼마나 버틸까? — 이상한 실험실">
+  <meta name="twitter:title" content="내 비밀번호, 얼마나 버틸까? 비밀번호 강도 테스트 — 이상한 실험실">
   <meta name="twitter:description" content="흔한 비밀번호, 키보드 패턴, 생일, 영문 자판으로 친 한글까지 찾아내 실제 공격 순서대로 추측 횟수를 추정합니다. RTX 4090 벤치마크 기준 해킹 시간과 패스프레이즈 생성기까지. 입력값은 브라우저 밖으로 나가지 않습니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/password-crack.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400..800&family=Song+Myung&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/password-crack/#app","name":"비밀번호 해킹 측정기","alternateName":["내 비밀번호, 얼마나 버틸까?","비밀번호 강도 테스트"],"description":"흔한 비밀번호, 키보드 패턴, 생일, 영문 자판으로 친 한글까지 찾아내 실제 공격 순서대로 추측 횟수를 추정합니다. RTX 4090 벤치마크 기준 해킹 시간과 패스프레이즈 생성기까지. 입력값은 브라우저 밖으로 나가지 않습니다.","url":"https://lab.jsbean.art/password-crack/","image":"https://lab.jsbean.art/og/password-crack.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"비밀번호 해킹 측정기","item":"https://lab.jsbean.art/password-crack/"}]}]}</script>
+  <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/kit.js">
@@ -151,6 +154,18 @@
   </dialog>
 
   <p class="k-sr" id="sr" aria-live="polite"></p>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">비밀번호 강도 테스트</p>
+    <p>비밀번호를 써 보면 도둑이 몇 번 만에 맞힐지 추정하고 버티는 시간을 알려 줘요. 로그인 창에 직접 넣어 보는 경우와 유출된 목록을 푸는 경우를 견줄 수 있고, 무작위 한글 낱말로 새 비밀번호도 만들어 줘요.</p>
+    <h2>원리와 규칙</h2>
+    <p>글자 수보다 짐작하기 쉬운 조각이 있는지가 중요해요. 흔한 비밀번호, 자판 줄, 날짜, 영문 자판으로 친 한글을 찾아 가장 적은 추측으로 풀리는 해석을 골라요. 추측이 100배 늘 때마다 금고 빗장이 하나씩 걸려요. 담긴 낱말 목록이 작아서 실제로는 더 빨리 뚫릴 수도 있어요.</p>
+    <h2>조작</h2>
+    <p>칸에 쓰고 ‘도둑 부르기’나 Enter를 누르거나 예시를 골라요. 입력한 글자는 저장하거나 전송하지 않지만, 실제로 쓰는 것 대신 비슷한 모양으로 시험하세요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../cipher-lab/">비밀 암호 해독기</a></li><li><a href="../worst-ui/">지옥의 회원가입</a></li><li><a href="../monty-hall/">몬티 홀 확률 역설</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

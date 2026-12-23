@@ -58,7 +58,7 @@ export const SOURCES = {
   lightning: {
     title: 'Christian 외 (2003), Journal of Geophysical Research — 위성(OTD)으로 본 지구 번개',
     detail: '전 지구 평균 초당 44±5회(구름 속 번개 포함), 연간 약 14억 회. 흔히 말하는 "초당 100번"보다 적습니다.',
-    url: 'https://ghrc.nsstc.nasa.gov/pub/doc/preservation/lis/documents/otd/instrument_description/GlobalFreqDistLightningObsfromSpacebyOTD.pdf'
+    url: 'https://doi.org/10.1029/2002JD002347'
   },
   co2: {
     title: 'Global Carbon Budget 2025 (2025-11 발표)',
@@ -98,7 +98,7 @@ export const SOURCES = {
   sun: {
     title: '국제천문연맹(IAU) 2015 결의 B3 — 태양 광도 기준값',
     detail: '태양 광도 3.828×10²⁶W를 E=mc²로 나누면 초당 약 42.6억 kg(426만 톤)의 질량이 빛으로 바뀝니다.',
-    url: 'https://www.iau.org/static/resolutions/IAU2015_English.pdf'
+    url: 'https://arxiv.org/abs/1510.07674'
   }
 };
 

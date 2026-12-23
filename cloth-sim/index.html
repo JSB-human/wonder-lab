@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>옥상 빨래 — 이상한 실험실</title>
+  <title>옥상 빨래: 천 찢기 시뮬레이션 — 이상한 실험실</title>
   <meta name="description" content="옥상 빨랫줄에 널린 비단과 무명, 데님, 레이스를 당기고 찢으며 천마다 다른 질김을 느껴 봅니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="옥상 빨래 — 이상한 실험실">
+  <meta property="og:title" content="옥상 빨래: 천 찢기 시뮬레이션 — 이상한 실험실">
   <meta property="og:description" content="옥상 빨랫줄에 널린 비단과 무명, 데님, 레이스를 당기고 찢으며 천마다 다른 질김을 느껴 봅니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/cloth-sim.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/cloth-sim/">
   <link rel="canonical" href="https://lab.jsbean.art/cloth-sim/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="옥상 빨래 — 이상한 실험실">
+  <meta name="twitter:title" content="옥상 빨래: 천 찢기 시뮬레이션 — 이상한 실험실">
   <meta name="twitter:description" content="옥상 빨랫줄에 널린 비단과 무명, 데님, 레이스를 당기고 찢으며 천마다 다른 질김을 느껴 봅니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/cloth-sim.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500..700&family=Gothic+A1:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/cloth-sim/#app","name":"옥상 빨래","alternateName":["천 찢기 시뮬레이션"],"description":"옥상 빨랫줄에 널린 비단과 무명, 데님, 레이스를 당기고 찢으며 천마다 다른 질김을 느껴 봅니다.","url":"https://lab.jsbean.art/cloth-sim/","image":"https://lab.jsbean.art/og/cloth-sim.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"옥상 빨래","item":"https://lab.jsbean.art/cloth-sim/"}]}]}</script>
+  <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
@@ -46,6 +49,18 @@
   </div>
   <div class="force k-num" id="force" hidden></div>
   <dialog id="list" aria-labelledby="list-h"><h2 id="list-h">오늘 할 일</h2><ul id="todo"></ul><p>실을 약 4 cm마다 한 올로 줄여 계산해서 실제 옷감보다 훨씬 쉽게 찢어집니다. 천끼리 겹치는 것은 막지 않습니다.</p><button type="button" id="list-x">닫기</button></dialog>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">천 찢기 시뮬레이션</p>
+    <p>옥상에 널린 비단, 무명, 데님, 레이스를 잡아당기고 자르고 찢어 봅니다. 천을 빨랫줄, 깃발, 해먹으로 바꿔 걸고 바람을 초속 16m까지 올릴 수 있습니다. 강풍 버티기 같은 할 일도 네 가지 있습니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>천을 촘촘한 점으로 나누고 점과 점을 실로 이은 다음, 너무 늘어난 실을 실제로 끊어 냅니다. 비단은 가볍게 흐르고 데님은 무겁고 뻣뻣한데, 천마다 무게와 뻣뻣함, 끊어지는 한계가 다르기 때문입니다. 실을 약 4cm마다 한 올로 줄여 계산하므로 진짜 옷감보다 훨씬 쉽게 찢어지고, 천끼리 겹치는 것은 막지 않습니다.</p>
+    <h2>조작</h2>
+    <p>천을 잡아 끌고, 빈 곳을 끌면 시선이 돌아가며, 휠로 거리를 바꿉니다. 당기기, 가위, 집게, 공은 단추나 숫자 1~4로 고릅니다. 키보드 위아래 화살표는 바람 세기, 엔터는 공 던지기입니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../spring-mesh/">접시 위 푸딩</a></li><li><a href="../ragdoll-play/">나무 인형 극장</a></li><li><a href="../bubble-lab/">마당 비눗방울</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

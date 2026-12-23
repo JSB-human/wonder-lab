@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>태양계 실시간 오러리 — 이상한 실험실</title>
+<title>태양계 실시간 오러리: 오늘의 행성 위치 보기 — 이상한 실험실</title>
   <meta name="description" content="오늘 날짜의 실제 행성 위치에서 출발하는 3D 태양계. 태어난 날의 하늘로 돌아가 보고, 실제 비율로도 견줘 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="태양계 실시간 오러리 — 이상한 실험실">
+  <meta property="og:title" content="태양계 실시간 오러리: 오늘의 행성 위치 보기 — 이상한 실험실">
   <meta property="og:description" content="오늘 날짜의 실제 행성 위치에서 출발하는 3D 태양계. 태어난 날의 하늘로 돌아가 보고, 실제 비율로도 견줘 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/solar-system.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/solar-system/">
   <link rel="canonical" href="https://lab.jsbean.art/solar-system/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="태양계 실시간 오러리 — 이상한 실험실">
+  <meta name="twitter:title" content="태양계 실시간 오러리: 오늘의 행성 위치 보기 — 이상한 실험실">
   <meta name="twitter:description" content="오늘 날짜의 실제 행성 위치에서 출발하는 3D 태양계. 태어난 날의 하늘로 돌아가 보고, 실제 비율로도 견줘 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/solar-system.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../lib/kit.css">
 <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/solar-system/#app","name":"태양계 실시간 오러리","alternateName":["태양계 행성 위치 보기"],"description":"오늘 날짜의 실제 행성 위치에서 출발하는 3D 태양계. 태어난 날의 하늘로 돌아가 보고, 실제 비율로도 견줘 보세요.","url":"https://lab.jsbean.art/solar-system/","image":"https://lab.jsbean.art/og/solar-system.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"태양계 실시간 오러리","item":"https://lab.jsbean.art/solar-system/"}]}]}</script>
+  <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
@@ -86,6 +89,18 @@
   </form>
 </dialog>
 <p class="fallback" id="fallback" hidden>이 브라우저에서는 3D 화면을 열 수 없습니다. 브라우저의 하드웨어 가속을 켜거나 다른 브라우저로 열어 주세요.</p>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">태양계 행성 위치 보기</p>
+    <p>오늘 날짜의 행성 자리에서 시작해 1900년부터 2050년까지 시간을 돌려 봅니다. 태어난 날의 태양계를 볼 수 있고, 행성을 고르면 1년의 길이와 온도, 그곳에서 센 내 나이가 나옵니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>행성은 태양을 한 초점에 둔 타원을 돌며, 태양에 가까울수록 빨리 움직입니다. 이 페이지는 JPL이 공개한 근사 궤도 값으로 날짜마다 자리를 계산합니다. 기본 화면은 보기 쉽도록 거리를 줄이고 행성을 키운 모습입니다. ‘실제 비율로 보기’를 누르면 거리 비율이 진짜로 바뀌어 태양계가 얼마나 비어 있는지 드러납니다. 배경 별은 실제 별자리가 아닙니다.</p>
+    <h2>조작</h2>
+    <p>화면을 끌어 돌리고, 휠이나 두 손가락으로 확대합니다. 행성이나 이름을 누르면 설명이 열리고 숫자 1~8로도 고를 수 있습니다. 아래 막대를 밀어 날짜를 옮기고, 스페이스로 시간을 멈춥니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../gravity-sandbox/">중력 항해도</a></li><li><a href="../moon-phase/">달과 바다</a></li><li><a href="../cosmic-zoom/">우주 스케일 무한 줌</a></li></ul>
+  </div>
+  <!-- /wl:story -->
 <script src="../hub-back.js"></script>
 <script type="module" src="./app.js"></script>
 </body>

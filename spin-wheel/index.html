@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>공정한 돌림판 — 이상한 실험실</title>
+<title>공정한 돌림판: 메뉴·당번·순서 정하기 — 이상한 실험실</title>
 <meta name="description" content="손으로 튕기면 마찰대로 느려지다 멈추는 돌림판이에요. 항목과 칸 넓이를 정하고, 정말 공정한지도 확인해 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="공정한 돌림판 — 이상한 실험실">
+  <meta property="og:title" content="공정한 돌림판: 메뉴·당번·순서 정하기 — 이상한 실험실">
   <meta property="og:description" content="손으로 튕기면 마찰대로 느려지다 멈추는 돌림판이에요. 항목과 칸 넓이를 정하고, 정말 공정한지도 확인해 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/spin-wheel.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/spin-wheel/">
   <link rel="canonical" href="https://lab.jsbean.art/spin-wheel/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="공정한 돌림판 — 이상한 실험실">
+  <meta name="twitter:title" content="공정한 돌림판: 메뉴·당번·순서 정하기 — 이상한 실험실">
   <meta name="twitter:description" content="손으로 튕기면 마찰대로 느려지다 멈추는 돌림판이에요. 항목과 칸 넓이를 정하고, 정말 공정한지도 확인해 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/spin-wheel.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Yeon+Sung&family=Gothic+A1:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../lib/kit.css">
 <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/spin-wheel/#app","name":"공정한 돌림판","alternateName":["돌림판 돌리기"],"description":"손으로 튕기면 마찰대로 느려지다 멈추는 돌림판이에요. 항목과 칸 넓이를 정하고, 정말 공정한지도 확인해 보세요.","url":"https://lab.jsbean.art/spin-wheel/","image":"https://lab.jsbean.art/og/spin-wheel.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"공정한 돌림판","item":"https://lab.jsbean.art/spin-wheel/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
 <canvas id="bg" class="k-fill" aria-hidden="true"></canvas>
@@ -59,6 +62,18 @@
     <div class="k-row"><button class="k-btn k-btn--go" id="f-more">만 번 더</button><button class="k-btn" id="f-x">닫기</button></div>
   </div>
 </section>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">돌림판 돌리기</p>
+    <p>저녁 메뉴나 설거지 당번처럼 정하기 어려운 일을 적어 넣고 돌림판을 튕겨요. 항목마다 비중을 1부터 9까지 줄 수 있고, 나온 항목을 빼 가며 돌리면 순서도 정할 수 있어요.</p>
+    <h2>원리와 규칙</h2>
+    <p>판은 축의 마찰과 공기 저항으로 서서히 느려져요. 손힘만으로 정해지면 노려서 맞힐 수 있으니, 튕긴 힘에 무작위 값을 조금 더해 어느 각도에나 고르게 멈추도록 했어요. 그래서 뽑힐 확률은 조각의 넓이와 같아요. ‘정말 공정할까’를 누르면 같은 계산을 1만 번 돌려, 나온 횟수가 우연히 벌어질 만한 범위 안에 드는지 보여 줘요.</p>
+    <h2>조작</h2>
+    <p>판을 잡고 휙 튕기거나 ‘돌리기’를 누르세요. 키보드는 스페이스나 Enter예요. 만든 판은 브라우저에 저장되고, ‘이 판 보내기’로 링크를 만들어 친구에게 같은 판을 보낼 수 있어요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../monty-hall/">몬티 홀 확률 역설</a></li><li><a href="../monte-carlo/">곡식으로 재는 파이</a></li><li><a href="../tictactoe-ai/">과자 틱택토</a></li></ul>
+  </div>
+  <!-- /wl:story -->
 <script src="../hub-back.js"></script>
 <script type="module" src="app.js"></script>
 </body>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>파란 당구대 — 이상한 실험실</title>
+  <title>파란 당구대: 포켓볼 당구 게임 — 이상한 실험실</title>
   <meta name="description" content="미끄러짐과 구름, 회전, 쿠션까지 계산하는 포켓볼. 여섯 가지 짧은 과제를 풀고 나인볼을 적은 타수로 비워 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="파란 당구대 — 이상한 실험실">
+  <meta property="og:title" content="파란 당구대: 포켓볼 당구 게임 — 이상한 실험실">
   <meta property="og:description" content="미끄러짐과 구름, 회전, 쿠션까지 계산하는 포켓볼. 여섯 가지 짧은 과제를 풀고 나인볼을 적은 타수로 비워 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/pool-physics.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/pool-physics/">
   <link rel="canonical" href="https://lab.jsbean.art/pool-physics/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="파란 당구대 — 이상한 실험실">
+  <meta name="twitter:title" content="파란 당구대: 포켓볼 당구 게임 — 이상한 실험실">
   <meta name="twitter:description" content="미끄러짐과 구름, 회전, 쿠션까지 계산하는 포켓볼. 여섯 가지 짧은 과제를 풀고 나인볼을 적은 타수로 비워 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/pool-physics.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/pool-physics/#app","name":"파란 당구대","alternateName":["포켓볼 당구 게임"],"description":"미끄러짐과 구름, 회전, 쿠션까지 계산하는 포켓볼. 여섯 가지 짧은 과제를 풀고 나인볼을 적은 타수로 비워 보세요.","url":"https://lab.jsbean.art/pool-physics/","image":"https://lab.jsbean.art/og/pool-physics.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"파란 당구대","item":"https://lab.jsbean.art/pool-physics/"}]}]}</script>
+  <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
@@ -47,6 +50,18 @@
     <div class="pw" id="pw" tabindex="0" role="slider" aria-label="치는 세기. 오른쪽으로 당겼다 놓으면 칩니다." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pwf"></i><span id="pwt">오른쪽으로 당겼다 놓기</span></div>
   </section>
   <section class="list" id="list" hidden aria-label="과제 고르기"><div class="list__h"><h2>무엇을 쳐 볼까요</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div><div id="tasks"></div><p class="fine">공 지름 5.7cm, 안쪽 198×99cm 테이블에 천 마찰과 회전을 넣었어요. 공이 튀어 오르는 움직임은 뺐고, 쿠션은 단순한 식으로 풀었습니다.</p></section>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">포켓볼 당구 게임</p>
+    <p>공을 똑바로 넣는 것부터 그 자리에 멈추기, 끌어 오기, 쿠션부터 맞히기까지 여섯 가지 과제를 풀어요. 손에 익으면 나인볼에서 가장 적은 타수로 9번 공을 넣는 기록에 도전할 수 있어요.</p>
+    <h2>원리와 규칙</h2>
+    <p>친 공은 처음에 천 위를 미끄러지다가 차츰 구르기 시작해요. 흰 공의 아래쪽을 치면 뒤로 도는 회전이 남아, 다른 공을 맞힌 뒤 멈추거나 되돌아와요. 미리 보이는 선도 실제로 칠 때와 같은 계산으로 그려요. 공이 튀어 오르는 움직임은 뺐고 쿠션은 단순하게 다뤘어요. 나인볼은 늘 가장 낮은 번호를 먼저 맞혀야 해요.</p>
+    <h2>조작</h2>
+    <p>당구대를 끌어 방향을 잡고, 아래 막대를 오른쪽으로 당겼다 놓으면 쳐요. 흰 공 그림에서는 칠 자리를 골라요. 키보드는 ←→로 겨누고 ↑↓로 힘을 맞춘 뒤 스페이스나 Enter로 치면 돼요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../newton-cradle/">책상 위 뉴턴의 요람</a></li><li><a href="../laser-mirrors/">광학 실험대</a></li><li><a href="../pong-ai/">동네 탁구장</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

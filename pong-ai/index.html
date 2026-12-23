@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>동네 탁구장 — 이상한 실험실</title>
+  <title>동네 탁구장: 3D 탁구 게임 — 이상한 실험실</title>
   <meta name="description" content="진짜 탁구대 크기와 공의 회전을 그대로 계산한 3D 탁구. 휘두르는 방향에 따라 걸고 깎으며 세 사람과 겨뤄요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="동네 탁구장 — 이상한 실험실">
+  <meta property="og:title" content="동네 탁구장: 3D 탁구 게임 — 이상한 실험실">
   <meta property="og:description" content="진짜 탁구대 크기와 공의 회전을 그대로 계산한 3D 탁구. 휘두르는 방향에 따라 걸고 깎으며 세 사람과 겨뤄요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/pong-ai.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/pong-ai/">
   <link rel="canonical" href="https://lab.jsbean.art/pong-ai/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="동네 탁구장 — 이상한 실험실">
+  <meta name="twitter:title" content="동네 탁구장: 3D 탁구 게임 — 이상한 실험실">
   <meta name="twitter:description" content="진짜 탁구대 크기와 공의 회전을 그대로 계산한 3D 탁구. 휘두르는 방향에 따라 걸고 깎으며 세 사람과 겨뤄요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/pong-ai.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/pong-ai/#app","name":"동네 탁구장","alternateName":["3D 탁구 게임"],"description":"진짜 탁구대 크기와 공의 회전을 그대로 계산한 3D 탁구. 휘두르는 방향에 따라 걸고 깎으며 세 사람과 겨뤄요.","url":"https://lab.jsbean.art/pong-ai/","image":"https://lab.jsbean.art/og/pong-ai.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"동네 탁구장","item":"https://lab.jsbean.art/pong-ai/"}]}]}</script>
+  <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/kit.js">
@@ -53,6 +56,18 @@
     <div class="k-row" id="c-acts"></div>
     <p class="fine" id="fine">탁구대와 공의 크기, 공기저항, 회전은 실제 값으로 계산해요. 시간만 조금 느리게 흐릅니다.</p>
   </section>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">3D 탁구 게임</p>
+    <p>동네 탁구장에서 막내, 총무님, 관장님과 11점 경기를 해요. 막내는 공을 천천히 넘기고, 총무님은 깎아 치고, 관장님은 회전을 걸어 와요. 가장 길게 이어진 랠리와 이긴 횟수가 기록으로 남아요.</p>
+    <h2>원리와 규칙</h2>
+    <p>공이 회전하면 둘레의 공기 흐름이 달라져 휘어요. 위로 걸어 친 공은 빨리 가라앉고, 깎아 친 공은 떠서 가다가 튀는 모양이 달라져요. 이 게임도 탁구대와 공을 실제 크기로 두고 회전을 계산하되, 효과는 단순하게 줄이고 시간은 조금 느리게 흘려요. 상대마다 발 빠르기와 회전을 읽는 실력이 달라서 약점도 달라요.</p>
+    <h2>조작</h2>
+    <p>마우스를 움직이거나 손가락을 끌어 라켓을 옮기고, 누르면 서브를 넣어요. 위로 휘두르면 걸어 치기, 아래로는 깎아 치기, 높이 뜬 공을 위로 휘두르면 내리꽂기예요. 방향키나 WASD로도 칠 수 있어요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../pool-physics/">파란 당구대</a></li><li><a href="../tictactoe-ai/">과자 틱택토</a></li><li><a href="../brick-breaker/">색종이 벽돌깨기</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>푸리에 파형 실험대 — 이상한 실험실</title>
+  <title>푸리에 파형 실험대: 푸리에 급수 시뮬레이터 — 이상한 실험실</title>
   <meta name="description" content="파형을 손으로 그리면 최대 32개의 회전하는 원으로 쪼개지고, 그 배음을 그대로 소리로 들려줍니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="푸리에 파형 실험대 — 이상한 실험실">
+  <meta property="og:title" content="푸리에 파형 실험대: 푸리에 급수 시뮬레이터 — 이상한 실험실">
   <meta property="og:description" content="파형을 손으로 그리면 최대 32개의 회전하는 원으로 쪼개지고, 그 배음을 그대로 소리로 들려줍니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/wave-lab.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/wave-lab/">
   <link rel="canonical" href="https://lab.jsbean.art/wave-lab/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="푸리에 파형 실험대 — 이상한 실험실">
+  <meta name="twitter:title" content="푸리에 파형 실험대: 푸리에 급수 시뮬레이터 — 이상한 실험실">
   <meta name="twitter:description" content="파형을 손으로 그리면 최대 32개의 회전하는 원으로 쪼개지고, 그 배음을 그대로 소리로 들려줍니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/wave-lab.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/wave-lab/#app","name":"푸리에 파형 실험대","alternateName":["푸리에 급수 시뮬레이터"],"description":"파형을 손으로 그리면 최대 32개의 회전하는 원으로 쪼개지고, 그 배음을 그대로 소리로 들려줍니다.","url":"https://lab.jsbean.art/wave-lab/","image":"https://lab.jsbean.art/og/wave-lab.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"푸리에 파형 실험대","item":"https://lab.jsbean.art/wave-lab/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <main class="unit">
@@ -53,6 +56,18 @@
       <p class="fine" id="slow"></p>
     </section>
   </main>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">푸리에 급수 시뮬레이터</p>
+    <p>손으로 그린 파형을 회전하는 원들로 나누어 보고, 그 파형의 소리도 듣습니다. 사각파와 톱니파, 오르간 같은 본보기를 불러올 수 있고, 배음 막대를 맞춰 정해진 모양을 만드는 문제가 여섯 개 있습니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>되풀이되는 파형은 빠르기가 1배, 2배, 3배인 사인파의 합으로 나타낼 수 있습니다. 원 하나가 사인파 하나를 맡고, 원의 크기는 그 배음의 세기입니다. 사각파에는 홀수 배음만 1, 1/3, 1/5의 세기로 들어 있습니다. 원을 줄이면 모서리가 뭉개지고 끝이 튀어 오르는데, 이를 깁스 현상이라고 합니다.</p>
+    <h2>조작</h2>
+    <p>‘파형 직접 그리기’를 누르고 점선 사이를 왼쪽에서 오른쪽으로 긋습니다. 배음 막대는 끌어서 바꾸고, 키보드로는 ←→로 고르고 ↑↓로 세기를 조절합니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../chladni-art/">클라드니 모래 무늬</a></li><li><a href="../audio-illusions/">소리 미술관</a></li><li><a href="../theremin-lab/">손대지 않는 악기, 테레민</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

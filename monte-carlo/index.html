@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>곡식으로 재는 파이 — 이상한 실험실</title>
+  <title>곡식으로 재는 파이: 몬테카를로 원주율 계산 — 이상한 실험실</title>
   <meta name="description" content="보자기에 곡식을 뿌려 원주율과 넓이를 재어 보세요. 알이 백 배로 늘어야 오차가 십분의 일이 되는 것을 그래프로 봅니다.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="곡식으로 재는 파이 — 이상한 실험실">
+  <meta property="og:title" content="곡식으로 재는 파이: 몬테카를로 원주율 계산 — 이상한 실험실">
   <meta property="og:description" content="보자기에 곡식을 뿌려 원주율과 넓이를 재어 보세요. 알이 백 배로 늘어야 오차가 십분의 일이 되는 것을 그래프로 봅니다.">
   <meta property="og:image" content="https://lab.jsbean.art/og/monte-carlo.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/monte-carlo/">
   <link rel="canonical" href="https://lab.jsbean.art/monte-carlo/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="곡식으로 재는 파이 — 이상한 실험실">
+  <meta name="twitter:title" content="곡식으로 재는 파이: 몬테카를로 원주율 계산 — 이상한 실험실">
   <meta name="twitter:description" content="보자기에 곡식을 뿌려 원주율과 넓이를 재어 보세요. 알이 백 배로 늘어야 오차가 십분의 일이 되는 것을 그래프로 봅니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/monte-carlo.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/monte-carlo/#app","name":"곡식으로 재는 파이","alternateName":["몬테카를로 원주율 계산"],"description":"보자기에 곡식을 뿌려 원주율과 넓이를 재어 보세요. 알이 백 배로 늘어야 오차가 십분의 일이 되는 것을 그래프로 봅니다.","url":"https://lab.jsbean.art/monte-carlo/","image":"https://lab.jsbean.art/og/monte-carlo.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"곡식으로 재는 파이","item":"https://lab.jsbean.art/monte-carlo/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <main class="room">
@@ -44,6 +47,18 @@
       <div class="k-row more"><button class="k-btn" id="b-many" type="button">스무 번 되풀이</button><button class="k-btn" id="b-clear" type="button">쓸어 담기</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div>
     </section>
   </main>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">몬테카를로 원주율 계산</p>
+    <p>보자기에 콩, 쌀, 좁쌀을 뿌려 원 안에 든 비율로 원주율을 구해요. 줄 위에 바늘을 던져 구하는 방법도 있고, 울퉁불퉁한 모양의 넓이를 눈대중으로 맞혀 쌀 300알과 다섯 번 겨루는 놀이도 있어요.</p>
+    <h2>원리와 규칙</h2>
+    <p>정사각형에 꼭 맞는 원의 넓이는 정사각형의 π/4라서, 고르게 뿌린 알이 원에 드는 비율도 그만큼에 가까워져요. 오차는 대체로 뿌린 수의 제곱근에 반비례해요. 열 배 정확해지려면 백 배를 뿌려야 하고, ‘스무 번 되풀이’를 누르면 이 규칙이 그래프에 드러나요. 바늘 방법은 뷔퐁이 1777년에 낸 문제예요.</p>
+    <h2>조작</h2>
+    <p>버튼으로 10번, 100번, 1만 번씩 뿌려요. 보자기를 누르거나 Enter, 스페이스를 치면 100번이에요. 백만 번까지 쌓을 수 있고 ‘쓸어 담기’로 처음부터 다시 해요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../monty-hall/">몬티 홀 확률 역설</a></li><li><a href="../spin-wheel/">공정한 돌림판</a></li><li><a href="../perfect-circle/">완벽한 원 그리기</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

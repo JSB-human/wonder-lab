@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>밤의 고택 — 이상한 실험실</title>
+  <title>밤의 고택: 3D 한옥 탐험 게임 — 이상한 실험실</title>
   <meta name="description" content="불 꺼진 한옥을 초롱 하나 들고 걸으며 등불 열 개를 켜는 산책. 창호지 너머로 빛이 번져요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="밤의 고택 — 이상한 실험실">
+  <meta property="og:title" content="밤의 고택: 3D 한옥 탐험 게임 — 이상한 실험실">
   <meta property="og:description" content="불 꺼진 한옥을 초롱 하나 들고 걸으며 등불 열 개를 켜는 산책. 창호지 너머로 빛이 번져요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/raycast-3d.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/raycast-3d/">
   <link rel="canonical" href="https://lab.jsbean.art/raycast-3d/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="밤의 고택 — 이상한 실험실">
+  <meta name="twitter:title" content="밤의 고택: 3D 한옥 탐험 게임 — 이상한 실험실">
   <meta name="twitter:description" content="불 꺼진 한옥을 초롱 하나 들고 걸으며 등불 열 개를 켜는 산책. 창호지 너머로 빛이 번져요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/raycast-3d.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Batang&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/raycast-3d/#app","name":"밤의 고택","alternateName":["3D 한옥 탐험 게임"],"description":"불 꺼진 한옥을 초롱 하나 들고 걸으며 등불 열 개를 켜는 산책. 창호지 너머로 빛이 번져요.","url":"https://lab.jsbean.art/raycast-3d/","image":"https://lab.jsbean.art/og/raycast-3d.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"밤의 고택","item":"https://lab.jsbean.art/raycast-3d/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas id="cv" class="k-fill" aria-label="밤의 한옥. 바닥을 누르면 그곳으로 걸어가고, 등을 누르면 불을 켭니다. 화살표와 WASD로도 움직입니다."></canvas>
@@ -42,6 +45,18 @@
     <div class="k-row" id="c-acts"><button class="k-btn k-btn--go">들어가기</button></div>
     <p class="fine" id="fine">여러 한옥의 방 배치를 섞어 지어낸 집이에요. 빛은 화면의 점마다 등까지 선을 그어 계산합니다.</p>
   </section>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">3D 한옥 탐험 게임</p>
+    <p>손등불 하나를 들고 불 꺼진 한옥을 돌며 등불 열 개를 다시 켜요. 대청과 부엌, 책방, 누마루, 연못가를 지나며 곳마다 짧은 글도 읽을 수 있어요. 다 켜는 데 걸린 가장 빠른 시간이 기록돼요.</p>
+    <h2>원리와 규칙</h2>
+    <p>화면의 점마다 등불까지 선을 그어 보고, 벽이나 기둥에 막히면 그늘로 칠해요. 그래서 등불을 켤 때마다 방의 그림자가 새로 생기고, 종이문은 은은하게 밝아지고, 연못에는 빛이 비쳐요. 집은 여러 한옥의 구조를 섞어 지어낸 곳이에요. 길을 잃고 한참 헤매면 가장 가까운 꺼진 등불 쪽에서 소리가 들려와요.</p>
+    <h2>조작</h2>
+    <p>바닥을 누르면 그리로 걸어가고, 등불을 누르면 다가가 불을 켜요. 키보드는 WASD로 걷고 ←→로 돌아보며 Shift로 뛰고, E나 스페이스로 불을 켜요. 터치 화면에서는 왼쪽 아래를 끌어 걸을 수도 있어요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../maze-runner/">아침 정원 미로</a></li><li><a href="../wireframe-3d/">철사로 엮은 도형</a></li><li><a href="../sundial-3d/">앙부일구</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="./app.js"></script>
 </body>

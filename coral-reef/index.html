@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>살아 있는 산호초 — 이상한 실험실</title>
+  <title>살아 있는 산호초: 산호초 생태 관찰 — 이상한 실험실</title>
   <meta name="description" content="말미잘 속 흰동가리, 청소를 받으러 줄 서는 물고기, 밤이면 촉수를 펴는 산호까지. 산호초의 낮과 밤을 돌아다니며 관찰 수첩 열 칸을 채워 보세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="살아 있는 산호초 — 이상한 실험실">
+  <meta property="og:title" content="살아 있는 산호초: 산호초 생태 관찰 — 이상한 실험실">
   <meta property="og:description" content="말미잘 속 흰동가리, 청소를 받으러 줄 서는 물고기, 밤이면 촉수를 펴는 산호까지. 산호초의 낮과 밤을 돌아다니며 관찰 수첩 열 칸을 채워 보세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/coral-reef.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/coral-reef/">
   <link rel="canonical" href="https://lab.jsbean.art/coral-reef/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="살아 있는 산호초 — 이상한 실험실">
+  <meta name="twitter:title" content="살아 있는 산호초: 산호초 생태 관찰 — 이상한 실험실">
   <meta name="twitter:description" content="말미잘 속 흰동가리, 청소를 받으러 줄 서는 물고기, 밤이면 촉수를 펴는 산호까지. 산호초의 낮과 밤을 돌아다니며 관찰 수첩 열 칸을 채워 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/coral-reef.png">
   <!-- /wl:meta -->
@@ -28,6 +28,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Sunflower:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/coral-reef/#app","name":"살아 있는 산호초","alternateName":["산호초 생태 관찰"],"description":"말미잘 속 흰동가리, 청소를 받으러 줄 서는 물고기, 밤이면 촉수를 펴는 산호까지. 산호초의 낮과 밤을 돌아다니며 관찰 수첩 열 칸을 채워 보세요.","url":"https://lab.jsbean.art/coral-reef/","image":"https://lab.jsbean.art/og/coral-reef.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"살아 있는 산호초","item":"https://lab.jsbean.art/coral-reef/"}]}]}</script>
+  <!-- /wl:ld -->
 </head>
 <body class="k-stage">
   <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="산호초 바닷속. 끌거나 좌우 화살표로 둘러보고, 생물을 누르면 이름과 행동을 알려 줍니다. 엔터를 누르면 화면 가운데 가까운 생물을 살펴봅니다."></canvas>
@@ -35,6 +38,18 @@
   <aside class="card" id="card" aria-live="polite" hidden><h2 id="c-name"></h2><i id="c-sci"></i><p id="c-text"></p></aside>
   <section class="book" id="book" aria-label="관찰 수첩" hidden><div class="bh"><h2>관찰 수첩</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div><ol id="items"></ol><p class="note">항목을 누르면 그곳으로 가요. 생물의 크기 비율과 밤낮이 바뀌는 속도, 거리는 보기 좋게 줄였어요.</p></section>
   <nav class="bar" aria-label="바다 조작"><button class="k-btn" id="b-food" type="button">먹이 뿌리기</button><button class="k-btn" id="b-night" type="button">밤으로</button><button class="k-btn" id="b-moon" type="button">산란의 밤</button><button class="k-btn k-btn--go" id="b-book" type="button" aria-expanded="false">수첩 0/10</button></nav>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">산호초 생태 관찰</p>
+    <p>산호초를 옆으로 헤엄치듯 둘러보며 흰동가리, 청소놀래기, 곰치, 거북을 찾아요. 낮과 밤을 바꾸고 먹이를 뿌리면 행동이 달라지고, 특별한 장면을 보면 관찰 수첩 열 칸이 하나씩 채워져요.</p>
+    <h2>원리와 규칙</h2>
+    <p>산호초는 서로 기대어 사는 곳이에요. 흰동가리는 쏘는 촉수가 있는 말미잘을 집으로 삼고, 청소놀래기는 손님의 기생충을 떼어 먹어요. 산호도 동물이라 밤이면 촉수를 펴 플랑크톤을 잡아먹어요. 그래서 낮에만 보면 놓치는 칸이 있어요. 생물의 크기 비율과 거리, 밤낮이 바뀌는 속도는 보기 좋게 줄였어요.</p>
+    <h2>조작</h2>
+    <p>끌거나 좌우 화살표로 둘러보고 생물을 누르면 이름과 행동이 나와요. 엔터나 스페이스는 화면 가운데 가까운 생물을 살펴봐요. 밤에는 손전등이 손끝을 따라가고, 수첩의 항목을 누르면 그곳으로 가요.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../deep-sea/">심해 잠수 스크롤</a></li><li><a href="../boids-flock/">가창오리 군무</a></li><li><a href="../zen-garden/">모래 정원</a></li></ul>
+  </div>
+  <!-- /wl:story -->
   <script src="../hub-back.js"></script>
   <script type="module" src="app.js"></script>
 </body>

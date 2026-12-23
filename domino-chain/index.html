@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>도미노 책상 — 이상한 실험실</title>
+<title>도미노 책상: 도미노 시뮬레이터 — 이상한 실험실</title>
   <meta name="description" content="책상 위에 길을 그으면 도미노가 줄지어 섭니다. 나선과 하트, 숨은 그림까지 한 번에 쓰러뜨리고 링크로 보내세요.">
   <!-- wl:meta (tools/og.mjs가 생성) -->
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="이상한 실험실">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="도미노 책상 — 이상한 실험실">
+  <meta property="og:title" content="도미노 책상: 도미노 시뮬레이터 — 이상한 실험실">
   <meta property="og:description" content="책상 위에 길을 그으면 도미노가 줄지어 섭니다. 나선과 하트, 숨은 그림까지 한 번에 쓰러뜨리고 링크로 보내세요.">
   <meta property="og:image" content="https://lab.jsbean.art/og/domino-chain.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:url" content="https://lab.jsbean.art/domino-chain/">
   <link rel="canonical" href="https://lab.jsbean.art/domino-chain/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="도미노 책상 — 이상한 실험실">
+  <meta name="twitter:title" content="도미노 책상: 도미노 시뮬레이터 — 이상한 실험실">
   <meta name="twitter:description" content="책상 위에 길을 그으면 도미노가 줄지어 섭니다. 나선과 하트, 숨은 그림까지 한 번에 쓰러뜨리고 링크로 보내세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/domino-chain.png">
   <!-- /wl:meta -->
@@ -29,6 +29,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../lib/kit.css">
 <link rel="stylesheet" href="./style.css">
+  <!-- wl:ld (tools/story.mjs가 생성) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/domino-chain/#app","name":"도미노 책상","alternateName":["도미노 시뮬레이터"],"description":"책상 위에 길을 그으면 도미노가 줄지어 섭니다. 나선과 하트, 숨은 그림까지 한 번에 쓰러뜨리고 링크로 보내세요.","url":"https://lab.jsbean.art/domino-chain/","image":"https://lab.jsbean.art/og/domino-chain.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"도미노 책상","item":"https://lab.jsbean.art/domino-chain/"}]}]}</script>
+  <!-- /wl:ld -->
 <!-- wl:preload (tools/preload.mjs가 생성) -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
@@ -54,6 +57,18 @@
   <p class="note">도미노 한 개는 48×24×7.7mm로 계산합니다. 간격을 바꾸면 넘어가는 속도도 달라집니다.</p>
 </section>
 <p class="fallback" id="fallback" hidden>이 브라우저에서는 3D 화면을 열 수 없습니다. 하드웨어 가속을 켜거나 다른 브라우저로 열어 주세요.</p>
+  <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
+  <div id="wl-story" class="wl-story" lang="ko" hidden>
+    <p class="wl-story__kind">도미노 시뮬레이터</p>
+    <p>나무 책상 위에 도미노를 세우고 한 번에 넘어뜨립니다. 소용돌이, 하트, 갈래길, 숨은 그림 가운데 골라도 되고, 손으로 길을 그어 직접 줄을 세워도 됩니다. 만든 배치는 링크로 보낼 수 있습니다.</p>
+    <h2>원리와 규칙</h2>
+    <p>도미노 하나를 48×24×7.7mm로 두고 서로 밀고 부딪히는 움직임을 물리 엔진으로 계산합니다. 넘어지는 도미노가 다음 도미노를 치며 힘을 넘겨주기 때문에, 간격을 좁히거나 넓히면 줄이 쓰러지는 속도도 달라집니다. 뒷면에만 색을 칠해 두어서 숨은 그림은 줄이 쓰러지면서 드러납니다.</p>
+    <h2>조작</h2>
+    <p>밀기를 누르거나 도미노 하나를 직접 누르면 넘어집니다. 그리기를 켜고 책상을 끌면 그 길을 따라 서고, 끄면 끌어서 시점을 돌립니다. 키보드는 스페이스나 Enter로 밉니다.</p>
+    <h2>비슷한 실험</h2>
+    <ul><li><a href="../newton-cradle/">책상 위 뉴턴의 요람</a></li><li><a href="../bounce-synth/">빗물받이</a></li><li><a href="../pool-physics/">파란 당구대</a></li></ul>
+  </div>
+  <!-- /wl:story -->
 <script src="../hub-back.js"></script>
 <script type="module" src="./app.js"></script>
 </body>
