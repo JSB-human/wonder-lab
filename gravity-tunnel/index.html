@@ -22,117 +22,56 @@
   <meta name="twitter:title" content="중력 터널: 지구를 뚫고 떨어지면 몇 분 만에 반대편에 닿을까">
   <meta name="twitter:description" content="서울에서 지구 반대편, 부산, 도쿄, 뉴욕까지 곧은 터널을 뚫고 중력만으로 떨어집니다. 밀도가 균일한 지구에서는 어느 터널이든 약 42분, 실제 지구(PREM 밀도 모델)에서는 중심을 지나는 터널이 약 38분입니다. 수치 적분으로 직접 계산합니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/gravity-tunnel.png">
-  <!-- /wl:meta -->
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="./styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400..800&family=Noto+Sans+KR:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
+<!-- wl:preload (tools/preload.mjs가 생성) -->
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="../lib/kit.js">
+<link rel="modulepreload" href="physics.js">
+<link rel="modulepreload" href="scene.js">
+<link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
+<link rel="modulepreload" href="land.js">
+<!-- /wl:preload -->
 </head>
-<body>
-  <main class="page">
-    <header class="intro wrap">
-      <span class="eyebrow mono">GRAVITY TUNNEL · 연료 0 · 중력만으로</span>
-      <h1 class="intro__title">지구를 뚫고 떨어지면<br>몇 분 만에 반대편일까</h1>
-      <p class="intro__lead">두 도시 사이에 곧은 터널을 뚫고 공기와 마찰을 모두 없앤 뒤 뛰어든다고 해 봅시다. 처음엔 떨어지고, 가운데를 지나면 중력이 오히려 붙잡아 반대쪽 입구에서 딱 멈춥니다. 걸리는 시간을 두 가지 지구로 직접 계산합니다.</p>
-    </header>
+<body class="k-stage">
+  <canvas id="cv" class="k-fill" tabindex="0" aria-label="반으로 가른 지구. 두 도시를 잇는 터널과 캡슐 두 대가 보입니다. 끌어서 돌려 봅니다."></canvas>
+  <canvas id="ov" class="k-fill" aria-hidden="true"></canvas>
+  <header><h1>중력 터널</h1><p>지구를 뚫고 떨어지면 몇 분 만에 반대편일까</p></header>
+  <div class="tools k-strip"><button class="k-btn" id="b-pick" type="button" aria-pressed="false">지구본에서 고르기</button><button class="k-btn" id="b-follow" type="button" aria-pressed="false">따라가기</button><button class="k-btn" id="b-more" type="button">계산 자세히</button><button class="k-btn" id="b-mute" type="button"></button></div>
 
-    <section class="wrap hook" aria-label="핵심 사실">
-      <div class="hook__card">
-        <span class="hook__num mono" id="hook-time">42분 10초</span>
-        <p class="hook__text"><strong>밀도가 고른 지구라면, 터널이 어디로 나든 걸리는 시간은 똑같습니다.</strong> 서울→부산 325 km 얕은 터널도, 지구 중심을 지나는 12,742 km 터널도 모두 이 시간입니다. 길수록 더 가파르게 내려가 더 빨라지기 때문입니다. 실제 지구는 중심부가 훨씬 무거워서 이 규칙이 조금 깨집니다.</p>
-      </div>
-    </section>
-
-    <div class="wrap layout">
-      <section class="stage" aria-label="지구 단면과 터널">
-        <div class="route">
-          <label class="route__field">
-            <span>출발</span>
-            <select id="sel-from" aria-label="출발 도시"></select>
-          </label>
-          <button class="swap" type="button" id="btn-swap" aria-label="출발지와 도착지 바꾸기">⇄</button>
-          <label class="route__field">
-            <span>도착</span>
-            <select id="sel-to" aria-label="도착 지점"></select>
-          </label>
-        </div>
-
-        <div class="earth-wrap">
-          <canvas id="earth" role="img" aria-label="지구 단면. 핵과 맨틀 층, 두 도시를 잇는 터널, 떨어지는 캡슐 두 개가 보입니다."></canvas>
-          <ul class="legend" aria-hidden="true">
-            <li><i class="dot dot--u"></i>균일한 지구</li>
-            <li><i class="dot dot--p"></i>실제 지구 (PREM)</li>
-          </ul>
-        </div>
-
-        <div class="player">
-          <button class="play" type="button" id="btn-play" aria-pressed="false">뛰어들기</button>
-          <button class="ghost" type="button" id="btn-reset" aria-label="처음으로 되돌리기">처음으로</button>
-          <div class="speed" role="group" aria-label="시간 빨리 감기 배속">
-            <button type="button" class="speed__btn" data-sp="60" aria-pressed="false">×60</button>
-            <button type="button" class="speed__btn" data-sp="200" aria-pressed="true">×200</button>
-            <button type="button" class="speed__btn" data-sp="600" aria-pressed="false">×600</button>
-          </div>
-        </div>
-        <input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="시뮬레이션 시간 이동">
-
-        <label class="friction">
-          <input type="checkbox" id="chk-friction">
-          <span><strong>가상의 마찰 넣기 (설명용)</strong> 속도에 비례하는 약한 저항을 더하면 반대편에 못 미쳐 멈췄다가 되돌아오기를 되풀이하며 결국 지구 중심에 멈춥니다.</span>
-        </label>
-      </section>
-
-      <section class="side" aria-label="실시간 계기판">
-        <table class="live" aria-live="off">
-          <caption class="sr-only">두 지구 모델의 실시간 값</caption>
-          <thead>
-            <tr><th scope="col"></th><th scope="col"><i class="dot dot--u"></i>균일</th><th scope="col"><i class="dot dot--p"></i>실제</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">경과 시간</th><td class="mono" id="lv-t-u">0:00</td><td class="mono" id="lv-t-p">0:00</td></tr>
-            <tr><th scope="row">지표에서 깊이</th><td class="mono" id="lv-d-u">0 km</td><td class="mono" id="lv-d-p">0 km</td></tr>
-            <tr><th scope="row">속도</th><td class="mono" id="lv-v-u">0 km/h</td><td class="mono" id="lv-v-p">0 km/h</td></tr>
-            <tr><th scope="row">그 자리 중력</th><td class="mono" id="lv-g-u">9.82</td><td class="mono" id="lv-g-p">9.82</td></tr>
-          </tbody>
-        </table>
-        <p class="status" id="status" role="status">버튼을 누르면 두 캡슐이 동시에 뛰어듭니다.</p>
-
-        <div class="chart">
-          <div class="chart__head"><h2 class="h2">시간에 따른 속도</h2><span class="mono chart__unit">km/s</span></div>
-          <canvas id="chart-v" role="img" aria-label="두 모델의 시간에 따른 속도 그래프"></canvas>
-        </div>
-        <div class="chart">
-          <div class="chart__head"><h2 class="h2">지구 중심에서 거리에 따른 중력</h2><span class="mono chart__unit">m/s²</span></div>
-          <canvas id="chart-g" role="img" aria-label="지구 중심으로부터 거리에 따른 중력 가속도 그래프. 실제 지구는 핵과 맨틀 경계에서 가장 셉니다."></canvas>
-          <p class="chart__note">실제 지구에서는 무거운 핵 덕분에 중력이 내려갈수록 오히려 세져, 핵-맨틀 경계(깊이 2,891 km)에서 약 10.7 m/s²로 가장 셉니다.</p>
-        </div>
-      </section>
+  <aside class="side">
+    <div class="ticket" id="ticket">
+      <p class="ticket__top"><b>중력 철도 승차권</b><span>편도 · 연료 0</span></p>
+      <div class="route"><label><span>출발</span><select id="sel-from" aria-label="출발 도시"></select></label><button type="button" id="b-swap" aria-label="출발지와 도착지 바꾸기">⇄</button><label><span>도착</span><select id="sel-to" aria-label="도착 지점"></select></label></div>
+      <dl class="info"><div><dt>터널 길이</dt><dd id="i-len"></dd></div><div><dt>가장 깊은 곳</dt><dd id="i-dep"></dd></div></dl>
+      <div class="stubs"><div class="stub p"><span><i></i>실제 지구</span><b id="st-p">도착하면 찍힘</b></div><div class="stub u"><span><i></i>고른 지구</span><b id="st-u">도착하면 찍힘</b></div></div>
     </div>
+    <div class="desk">
+      <table class="live"><caption class="k-sr">두 캡슐의 지금 값</caption><thead><tr><th></th><th scope="col">실제</th><th scope="col">고른</th></tr></thead><tbody>
+        <tr><th scope="row">속도</th><td class="p" id="v-p"></td><td class="u" id="v-u"></td></tr><tr><th scope="row">깊이</th><td class="p" id="d-p"></td><td class="u" id="d-u"></td></tr><tr class="grav"><th scope="row">중력</th><td class="p" id="g-p"></td><td class="u" id="g-u"></td></tr></tbody></table>
+      <button class="lever" id="lever" type="button"><span class="lever__plate" aria-hidden="true"><i class="lever__slot"></i><i class="lever__arm" id="arm"><i></i></i></span><b id="lever-t">당겨서 출발</b></button>
+    </div>
+  </aside>
 
-    <section class="wrap trip" aria-labelledby="trip-title">
-      <h2 class="h2" id="trip-title">이 터널의 숫자</h2>
-      <div class="trip__grid" id="trip"></div>
-    </section>
+  <p class="status" id="status" role="status"></p>
+  <div class="time"><div class="plot"><canvas id="plot" aria-hidden="true"></canvas><input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="시간 옮기기"></div>
+    <div class="ctl"><div class="seg" id="speed" role="group" aria-label="시간 빠르기"><button type="button" data-sp="60" aria-pressed="false">60배</button><button type="button" data-sp="200" aria-pressed="true">200배</button><button type="button" data-sp="600" aria-pressed="false">600배</button></div><button class="k-btn" id="b-fric" type="button" aria-pressed="false">마찰 넣기</button></div></div>
 
-    <section class="wrap compare" aria-labelledby="cmp-title">
-      <h2 class="h2" id="cmp-title">서울에서 출발하면</h2>
-      <p class="compare__sub">균일한 지구는 어디든 같은 시간이지만, 실제 지구에서는 깊이 지날수록 빨라집니다. 짧은 터널은 42분 쪽, 긴 터널은 38분 쪽에 가깝습니다.</p>
-      <div class="table-wrap">
-        <table class="cmp" id="cmp">
-          <thead><tr><th scope="col">도착</th><th scope="col">터널 길이</th><th scope="col">가장 깊은 곳</th><th scope="col">균일</th><th scope="col">실제 (PREM)</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="wrap antipode" aria-labelledby="anti-title">
-      <h2 class="h2" id="anti-title">서울의 정반대편은 어디일까</h2>
-      <p>서울시청(북위 37.57°, 동경 126.98°)에서 지구 중심을 곧게 지나면 <strong>남위 37.57°, 서경 53.02°</strong>로 나옵니다. 우루과이 남동쪽 해안(라팔로마·푼타델에스테 부근)에서 약 340 km, 아르헨티나 해안에서도 수백 km 떨어진 <strong>남대서양 바다 위</strong>입니다. 그러니 이 터널은 바닷물이 쏟아져 들어오는 구멍이 됩니다. 한국 땅 대부분의 정반대편도 마찬가지로 이 근처 바다입니다.</p>
-    </section>
-
-    <section class="wrap about" aria-labelledby="about-title">
-      <h2 class="h2" id="about-title">어떻게 계산했나요</h2>
-      <div class="about__grid">
+  <aside class="sheet" id="sheet" role="dialog" aria-label="계산 자세히" hidden>
+    <div class="sheet__top"><h2>계산 자세히</h2><button class="k-btn" id="b-x" type="button">닫기</button></div>
+    <p class="big" id="hook-time">42분 10초</p><p><strong>밀도가 고른 지구라면, 터널이 어디로 나든 걸리는 시간은 똑같습니다.</strong> 서울→부산 325 km 얕은 터널도, 지구 중심을 지나는 12,742 km 터널도 모두 이 시간입니다. 길수록 더 가파르게 내려가 더 빨라지기 때문입니다. 실제 지구는 중심부가 훨씬 무거워서 이 규칙이 조금 깨집니다.</p>
+    <h3>이 터널의 숫자</h3><dl class="trip" id="trip"></dl>
+    <h3>깊이에 따른 중력</h3><canvas id="chart-g" role="img" aria-label="지구 중심에서 거리에 따른 중력 그래프. 실제 지구는 핵과 맨틀 경계에서 가장 셉니다."></canvas><p class="dim">실제 지구에서는 무거운 핵 덕분에 중력이 내려갈수록 오히려 세져, 핵-맨틀 경계(깊이 2,891 km)에서 약 10.7 m/s²로 가장 셉니다.</p>
+    <h3>서울에서 출발하면</h3><p>고른 지구는 어디든 같은 시간이지만, 실제 지구에서는 깊이 지날수록 빨라집니다. 짧은 터널은 42분 쪽, 긴 터널은 38분 쪽에 가깝습니다.</p>
+    <table class="cmp"><thead><tr><th scope="col">도착</th><th scope="col">길이</th><th scope="col">가장 깊은 곳</th><th scope="col">실제</th></tr></thead><tbody id="cmp"></tbody></table>
+    <h3>서울의 정반대편은 어디일까</h3><p>서울시청(북위 37.57°, 동경 126.98°)에서 지구 중심을 곧게 지나면 <strong>남위 37.57°, 서경 53.02°</strong>로 나옵니다. 우루과이 남동쪽 해안(라팔로마·푼타델에스테 부근)에서 약 340 km, 아르헨티나 해안에서도 수백 km 떨어진 <strong>남대서양 바다 위</strong>입니다. 그러니 이 터널은 바닷물이 쏟아져 들어오는 구멍이 됩니다. 한국 땅 대부분의 정반대편도 마찬가지로 이 근처 바다입니다.</p>
+    <h3>마찰 넣기</h3><p>속도에 비례하는 약한 저항을 더한 <strong>설명용</strong> 설정입니다. 반대편에 못 미쳐 멈췄다가 되돌아오기를 되풀이하며 결국 터널에서 가장 낮은 곳에 멈춥니다.</p>
+    <h3>그림에서 실제와 다른 것</h3><p>층의 경계는 실제 비율이지만 캡슐과 터널 굵기는 보이도록 크게 그렸습니다. 두 캡슐은 같은 터널에서 따로 계산한 결과를 나란히 놓은 것입니다. 육지 윤곽은 Natural Earth 1:110m 자료입니다.</p>
+    <div class="about__grid">
         <div>
           <h3>두 지구</h3>
           <p><b>균일한 지구</b>: 질량이 고르게 퍼져 있으면 중심에서 거리 r인 곳의 중력은 r에 비례합니다(g·r/R). 그래서 터널 속 운동은 단순 조화 운동이고, 편도 시간은 π√(R/g) ≈ 42분 10초, 중심을 지나는 터널의 최고 속도는 √(gR) ≈ 7.9 km/s(시속 약 2만 8천 km)입니다.</p>
@@ -152,10 +91,8 @@
           </ul>
         </div>
       </div>
-    </section>
-  </main>
-
+  </aside>
   <script src="../hub-back.js"></script>
-  <script src="./app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

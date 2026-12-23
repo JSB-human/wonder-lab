@@ -25,9 +25,17 @@ const PREP = {
   'tetris-neon': hide('.card'), 'flappy-cyber': hide('.card'), 'whack-mole': click('밭으로 가기', 5200),
   'space-invaders': click('연못으로', 2600), 'dino-jump': click('달리기', 900), 'raycast-3d': click('들어가기', 6500), 'pong-ai': click(/총무님/, 3600),
   'lightning-lab': async (p) => { await p.mouse.click(794, (await p.evaluate(() => __lab.hy())) + 14); await p.waitForTimeout(290); },
-  'deep-sea': scroll(4300), 'illusions': around('#c-spiral', 1240), 'life-weeks': around('.grid-card', 860),
-  'asteroid': around('#map', 720), 'gravity-tunnel': around('#earth', 620),
-  'cosmic-zoom': async (p) => { await p.locator('[data-exp="9.14"]').click(); await p.waitForTimeout(3500); return { x: 240, y: 110, width: 800, height: 450 }; },
+  // 큰 볼거리가 있는 순간에서 조작부를 가리고 찍는다
+  'deep-sea': async (p) => { await p.evaluate(() => { __lab.go?.(1500); scrollTo(0, 3000); }); await p.waitForTimeout(3500); return { x: 60, y: 40, width: 960, height: 540 }; },
+  'cosmic-zoom': async (p) => { await p.evaluate(() => { __lab.exp = 7.2; }); await p.waitForTimeout(3500); },
+  'gravity-tunnel': async (p) => { await p.waitForFunction(() => __lab.open === 1); await p.focus('#lever'); await p.keyboard.press('Enter'); await p.waitForTimeout(3200); await p.addStyleTag({ content: 'h1, h1 + p { visibility: hidden !important; }' }); return { x: 70, y: 50, width: 800, height: 450 }; },
+  'asteroid': hide('.panel, .tools, header', 2200), 'spend-100t': hide('.shelf, .receipt, .tools, .cap', 2200),
+  'alchemy': async (p) => { await hide('.wl-dock')(p); return { x: 0, y: 0, width: 850, height: 478 }; },
+  'password-crack': async (p) => { await p.fill('#pw', 'sarang950315'); await p.press('#pw', 'Enter'); await p.waitForTimeout(2200); },
+  'while-here': async (p) => { await p.getByRole('button', { name: '한국' }).first().click(); await p.waitForTimeout(3500); },
+  'life-weeks': async (p) => { await p.evaluate(() => { document.querySelector('#slip').style.display = 'none'; }); await p.waitForTimeout(3500); },
+  'illusions': async () => ({ x: 0, y: 40, width: 1130, height: 636 }),
+  'worst-ui': async () => ({ x: 20, y: 20, width: 1180, height: 664 }),
   'perfect-circle': circle
 };
 
@@ -46,7 +54,7 @@ await Promise.all(Array.from({ length: 3 }, async () => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, locale: 'ko-KR' });
     page.setDefaultTimeout(6000);
     try {
-      await page.goto(`${base}/${slug}/`);
+      await page.goto(`${base}/${slug}/`, { timeout: 20000 });
       await page.addStyleTag({ content: '.wl-dock,.wl-toast{display:none!important}' });
       await page.waitForTimeout(2500);
       const clip = await PREP[slug]?.(page);

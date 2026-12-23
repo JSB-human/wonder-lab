@@ -1,673 +1,113 @@
-(() => {
-  'use strict';
+import { $, $$, clamp, lerp, damp, loop, fitCanvas, audio, reduced, haptic } from '../lib/kit.js';
+import { Tunnel, CITIES, ANTI, GAMMA, fmtDur, clock, km, kmh, coord } from './physics.js';
+import { build } from './scene.js';
 
-  /* ==============================================================
-   * PHYSICS
-   * Uniform Earth: g(r) = g0 r / R  → simple harmonic motion.
-   * Real Earth: PREM density (Dziewonski & Anderson 1981) integrated to M(r), g(r) = G M(r) / r².
-   * Motion along any straight chord is integrated with RK4 using the
-   * component of g(r) along the chord. Pure functions; node-testable.
-   * ============================================================ */
-  const Tunnel = (() => {
-    const R = 6371e3;
-    const G = 6.6743e-11;
-    // PREM layers: [top radius km, density polynomial a0..a3 in g/cm³ of x = r/R]
-    const PREM = [
-      [1221.5, [13.0885, 0, -8.8381, 0]],          // inner core
-      [3480.0, [12.5815, -1.2638, -3.6426, -5.5281]], // outer core
-      [5701.0, [7.9565, -6.4761, 5.5283, -3.0807]], // lower mantle
-      [5771.0, [5.3197, -1.4836, 0, 0]],           // transition zone
-      [5971.0, [11.2494, -8.0298, 0, 0]],
-      [6151.0, [7.1089, -3.8045, 0, 0]],
-      [6346.6, [2.6910, 0.6924, 0, 0]],            // LVZ + LID
-      [6356.0, [2.900, 0, 0, 0]],                  // lower crust
-      [6368.0, [2.600, 0, 0, 0]],                  // upper crust
-      [6371.0, [1.020, 0, 0, 0]],                  // ocean layer
-    ];
-    function density(r) {
-      const km = r / 1000, x = r / R;
-      for (const [top, a] of PREM) {
-        if (km <= top) return 1000 * (a[0] + a[1] * x + a[2] * x * x + a[3] * x * x * x);
-      }
-      return 0;
-    }
-    const N = 6371 * 4; // 250 m shells
-    const dr = R / N;
-    const Mtab = new Float64Array(N + 1);
-    for (let i = 1; i <= N; i++) {
-      const r0 = (i - 1) * dr, r1 = i * dr;
-      const f = (r) => 4 * Math.PI * r * r * density(r);
-      Mtab[i] = Mtab[i - 1] + dr / 6 * (f(r0 + 1e-3) + 4 * f((r0 + r1) / 2) + f(r1 - 1e-3));
-    }
-    const M = Mtab[N];
-    const gSurf = G * M / (R * R);
-    function gPREM(r) {
-      if (r <= 0) return 0;
-      if (r >= R) return G * M / (r * r);
-      const t = r / dr, i = Math.floor(t), fr = t - i;
-      const m = Mtab[i] + (Mtab[Math.min(i + 1, N)] - Mtab[i]) * fr;
-      return G * m / (r * r);
-    }
-    const gUniform = (r) => gSurf * Math.min(r, R) / R;
-    const gOf = (model) => (model === 'prem' ? gPREM : gUniform);
+const RE = 6371e3, CU = '#cfe0ea', CP = '#f3b84a';
+const st = { from: 'seoul', to: ANTI, speed: reduced() ? 600 : 200, friction: false, t: 0, playing: false, route: null, sims: null, tEnd: 1, follow: false, pick: null, recorded: false, stamped: '' };
+const cityOf = (id, from) => { if (id !== ANTI) return CITIES.find((c) => c.id === id); const a = Tunnel.antipode(from.lat, from.lon); return { id: ANTI, name: `${from.name} 반대편`, lat: a.lat, lon: a.lon }; };
+const say = (t) => { if ($('#status').textContent !== t) $('#status').textContent = t; };
+let V = null; try { V = build($('#cv')); } catch { /* 평면 그림으로 */ }
 
-    /**
-     * Fall along a chord whose closest approach to the centre is d (m); s is the position
-     * along the chord measured from its midpoint, starting at rest at s = half.
-     * gamma: optional linear damping (1/s), illustrative only.
-     */
-    function simulate(model, half, d, opts = {}) {
-      const g = gOf(model);
-      const gamma = opts.gamma || 0;
-      const dt = opts.dt || 0.5;
-      const tMax = opts.tMax || 3 * 3600;
-      const every = opts.sampleEvery || 4;
-      const acc = (s, v) => {
-        const r = Math.hypot(d, s);
-        return (r > 0 ? -g(r) * s / r : 0) - gamma * v;
-      };
-      let s = half, v = 0, t = 0, k = 0, vMax = 0;
-      const T = [0], S = [s], V = [0];
-      while (t < tMax) {
-        const a1 = acc(s, v), b1 = v;
-        const a2 = acc(s + b1 * dt / 2, v + a1 * dt / 2), b2 = v + a1 * dt / 2;
-        const a3 = acc(s + b2 * dt / 2, v + a2 * dt / 2), b3 = v + a2 * dt / 2;
-        const a4 = acc(s + b3 * dt, v + a3 * dt), b4 = v + a3 * dt;
-        const sN = s + dt / 6 * (b1 + 2 * b2 + 2 * b3 + b4);
-        const vN = v + dt / 6 * (a1 + 2 * a2 + 2 * a3 + a4);
-        if (!gamma && v < 0 && vN >= 0) { // turning point = the far entrance
-          const f = v / (v - vN);
-          const tA = t + f * dt;
-          T.push(tA); S.push(s + (sN - s) * f); V.push(0);
-          return { T, S, V, tArrive: tA, vMax, half, d, model };
-        }
-        s = sN; v = vN; t += dt;
-        vMax = Math.max(vMax, Math.abs(v));
-        if (++k % every === 0) { T.push(t); S.push(s); V.push(v); }
-      }
-      return { T, S, V, tArrive: null, vMax, half, d, model };
-    }
+/* ---------- 노선 ---------- */
+function fill() { $('#sel-from').innerHTML = CITIES.map((c) => `<option value="${c.id}">${c.name}</option>`).join(''); $('#sel-from').value = st.from; if (st.to === st.from) st.to = ANTI; $('#sel-to').innerHTML = `<option value="${ANTI}">지구 정반대편</option>` + CITIES.filter((c) => c.id !== st.from).map((c) => `<option value="${c.id}">${c.name}</option>`).join(''); $('#sel-to').value = st.to; }
+function route(anim = true) {
+  const from = cityOf(st.from), to = cityOf(st.to, from), ch = Tunnel.chord(from, to), o = st.friction ? { gamma: GAMMA, tMax: 6 * 3600, dt: .5, sampleEvery: 4 } : { dt: .5, sampleEvery: 4 };
+  st.route = { from, to, ch }; st.sims = { u: Tunnel.simulate('uniform', ch.half, ch.d, o), p: Tunnel.simulate('prem', ch.half, ch.d, o) }; st.tEnd = st.friction ? o.tMax : Math.max(st.sims.u.tArrive, st.sims.p.tArrive); st.t = 0; st.recorded = false; play(false);
+  $('#i-len').textContent = km(ch.length); $('#i-dep').textContent = km(ch.maxDepth); stamps(); trip(); plotKey = '';
+  say(st.friction ? '마찰을 넣었어요(설명용). 뛰어들면 반대편에 못 미쳐 되돌아오기를 되풀이합니다.' : '레버를 당기면 두 캡슐이 동시에 뛰어듭니다. 어느 쪽이 먼저 닿을까요?'); aim(anim);
+}
+$('#sel-from').onchange = (e) => { st.from = e.target.value; fill(); route(); }; $('#sel-to').onchange = (e) => { st.to = e.target.value; route(); };
+$('#b-swap').onclick = () => { if (st.to === ANTI) return say('정반대편은 바다 위라 출발지로 고를 수 없어요. 다른 도착지를 먼저 골라 보세요.'); [st.from, st.to] = [st.to, st.from]; fill(); route(); };
+let plotKey = '';
+function sampleAt(sim, t) { const { T, S, V } = sim, last = T.length - 1; if (t <= 0) return { s: S[0], v: V[0] }; if (t >= T[last]) return { s: S[last], v: V[last] }; let lo = 0, hi = last; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T[m] <= t) lo = m; else hi = m; } const f = (t - T[lo]) / (T[hi] - T[lo]); return { s: S[lo] + (S[hi] - S[lo]) * f, v: V[lo] + (V[hi] - V[lo]) * f }; }
 
-    function centralAngle(lat1, lon1, lat2, lon2) {
-      const r = Math.PI / 180;
-      const p1 = lat1 * r, p2 = lat2 * r, dl = (lon2 - lon1) * r, dp = p2 - p1;
-      const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
-      return 2 * Math.asin(Math.min(1, Math.sqrt(a)));
-    }
-    function chord(a, b) {
-      const c = centralAngle(a.lat, a.lon, b.lat, b.lon);
-      return {
-        angle: c,
-        length: 2 * R * Math.sin(c / 2),
-        half: R * Math.sin(c / 2),
-        d: Math.max(0, R * Math.cos(c / 2)),
-        maxDepth: R * (1 - Math.cos(c / 2)),
-        surface: R * c,
-      };
-    }
-    const antipode = (lat, lon) => ({ lat: -lat, lon: lon > 0 ? lon - 180 : lon + 180 });
-    const halfPeriodUniform = () => Math.PI * Math.sqrt(R / gSurf);
+/* ---------- 운행 ---------- */
+const arm = $('#arm'); let armA = -34, armT = -34;
+function play(on) { st.playing = on; armT = on ? 34 : -34; $('#lever-t').textContent = on ? '멈추기' : st.t >= st.tEnd ? '다시 출발' : st.t > 0 ? '이어서 출발' : '당겨서 출발'; }
+function clunk() { if (!audio.ensure()) return; const t = audio.now; audio.noise({ at: t, dur: .07, gain: .3, freq: 900, q: 1.2 }); audio.tone({ freq: 190, slideTo: 70, type: 'triangle', at: t, dur: .2, gain: .3 }); audio.tone({ freq: 1240, at: t + .05, dur: .5, gain: .05, send: .3 }); audio.noise({ at: t + .1, dur: .7, gain: .1, band: 'bandpass', freq: 2400, slideTo: 300, send: .4 }); haptic(25); }
+function launch() { if (st.pick) endPick(); if (st.t >= st.tEnd) { st.t = 0; st.recorded = false; stamps(); } clunk(); play(!st.playing); }
+{ const L = $('#lever'); let y0 = null, moved = false, a0 = 0; L.onpointerdown = (e) => { y0 = e.clientY; moved = false; a0 = armA; L.setPointerCapture(e.pointerId); }; L.onpointermove = (e) => { if (y0 === null) return; const d = e.clientY - y0; if (Math.abs(d) > 6) moved = true; if (moved) armA = armT = clamp(a0 + d * .9, -34, 34); }; L.onpointerup = L.onpointercancel = () => { if (y0 === null) return; y0 = null; if (!moved) return; const down = armA > 6; armT = st.playing ? 34 : -34; if (down !== st.playing) launch(); }; L.onclick = (e) => { if (moved) { moved = false; e.preventDefault(); return; } launch(); }; }
+$('#scrub').oninput = (e) => { if (st.pick) endPick(); play(false); st.t = +e.target.value / 1000 * st.tEnd; play(false); };
+$('#speed').onclick = (e) => { const b = e.target.closest('button'); if (b) { st.speed = +b.dataset.sp; paintSpeed(); } }; const paintSpeed = () => $$('#speed button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.sp === st.speed)));
+$('#b-fric').onclick = (e) => { st.friction = !st.friction; e.currentTarget.setAttribute('aria-pressed', String(st.friction)); if (st.pick) endPick(); route(false); };
+$('#b-follow').onclick = (e) => { st.follow = !st.follow; e.currentTarget.setAttribute('aria-pressed', String(st.follow)); };
+audio.bindMute($('#b-mute'));
+function stamps() { const { u, p } = st.sims, a = p.tArrive && st.t >= p.tArrive, b = u.tArrive && st.t >= u.tArrive, k = `${!!a}${!!b}${st.friction}${p.tArrive}`; if (k === st.stamped) return; st.stamped = k; const none = st.friction ? '도착 못 함' : '도착하면 찍힘'; for (const [id, on, s] of [['#st-p', a, p], ['#st-u', b, u]]) { $(id).textContent = on ? fmtDur(s.tArrive) : none; $(id).classList.toggle('on', !!on); } }
+function ding(first) { if (!audio.ctx) return; const t = audio.now; audio.tone({ freq: first ? 1046 : 784, at: t, dur: 1.6, gain: .13, send: .5 }); audio.tone({ freq: first ? 2637 : 1976, at: t, dur: .9, gain: .05, send: .4 }); audio.noise({ at: t + .16, dur: .05, gain: .25, freq: 1600, q: 1 }); haptic(first ? 30 : 15); }
+function status(sp) {
+  if (st.t <= 0 || st.pick) return; const { u, p } = st.sims, { to } = st.route;
+  if (st.friction) return say(st.t >= st.tEnd ? `${clock(st.t)}: 폭이 점점 줄어 거의 터널 한가운데에 멈췄습니다. 마찰이 있으면 결국 가장 낮은 곳에 머뭅니다.` : '반대편 입구에 닿기 전에 멈추고 다시 떨어지기를 되풀이합니다.');
+  const U = st.t >= u.tArrive, P = st.t >= p.tArrive, d = Math.abs(u.tArrive - p.tArrive), gap = d >= 60 ? `${Math.round(d / 60)}분` : `${Math.round(d)}초`;
+  if (U && P) { say(d < 1 ? `${to.name}에 거의 동시에 도착했습니다. 아무도 붙잡지 않으면 다시 떨어져 출발점으로 돌아갑니다.` : `${to.name} 도착. ${p.tArrive < u.tArrive ? '실제 지구가' : '고른 지구가'} ${gap} 먼저 닿았습니다. 아무도 붙잡지 않으면 다시 떨어져 출발점으로 돌아갑니다.`); if (!st.recorded) { st.recorded = true; const W = window.WonderLab; if (W) W.record({ trips: ((W.load()[W.slug] || {}).trips || 0) + 1 }); } return; }
+  st.recorded = false; if (P) return say(`실제 지구 캡슐이 먼저 도착했습니다! 고른 지구 캡슐은 ${gap} 뒤에 닿습니다.`); if (U) return say('고른 지구 캡슐이 먼저 도착했습니다.');
+  say(sp.s > 0 ? '내려가는 중입니다. 중력이 앞으로 끌어당겨 점점 빨라집니다.' : '올라가는 중입니다. 이제 중력이 뒤에서 붙잡아 점점 느려집니다.');
+}
+let lastD = 0, lastLayer = -1, was = { u: false, p: false };
+function sounds(sp, d) { if (!st.playing || !audio.ctx) return; const r = Math.hypot(d, sp.s) / 1e3, lay = r < 1221.5 ? 0 : r < 3480 ? 1 : r < 5701 ? 2 : r < 6346.6 ? 3 : 4; if (lay !== lastLayer && lastLayer >= 0 && lay < 4) { audio.tone({ freq: [523, 392, 330, 262][lay], type: 'triangle', at: audio.now, dur: 1.1, gain: .1, send: .5 }); audio.noise({ at: audio.now, dur: .4, gain: .06, band: 'lowpass', freq: 500, send: .4 }); } lastLayer = lay; const q = Math.abs(sp.s) / st.route.ch.half * 16; if (Math.abs(q - lastD) > 1) { lastD = q; const k = Math.min(1, Math.abs(sp.v) / 9000); audio.noise({ at: audio.now, dur: .045, gain: .05 + .07 * k, freq: 500 + 1500 * k, q: 2 }); audio.tone({ freq: 60 + 90 * k, at: audio.now, dur: .24, gain: .05 + .09 * k, type: 'triangle' }); } }
 
-    return { R, G, M, gSurf, density, gPREM, gUniform, gOf, simulate, centralAngle, chord, antipode, halfPeriodUniform, PREM };
-  })();
+/* ---------- 카메라와 지구 방향 ---------- */
+const VW = { x: 0, y: 0, r: 1.12, yaw: -.42, pit: .15 }, goal = { ...VW }, box = { x: 0, y: 0, w: 1, h: 1 }; let open = 1, openT = 1, spin = null, globe = { lo: 2.2, la: .5 };
+let qn = null, qFrom = null, qTo = null, qk = 1;
+const vec = (la, lo) => { const a = la * Math.PI / 180, o = lo * Math.PI / 180; return [Math.cos(a) * Math.cos(o), Math.sin(a), -Math.cos(a) * Math.sin(o)]; };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], nrm = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
+let ends = { a: [0, 1], b: [0, -1] };
+function aim(anim) { const { from, to, ch } = st.route, A = vec(from.lat, from.lon), B = vec(to.lat, to.lon); let X = B.map((v, i) => v - A[i] * dot(A, B)); if (Math.hypot(...X) < 1e-4) X = cross([0, 1, 0], A).map((v) => -v); X = nrm(X); const Z = cross(X, A); ends = { a: [0, 1], b: [Math.sin(ch.angle), Math.cos(ch.angle)] }; if (!V) return; const m = new V.THREE.Matrix4().makeBasis(new V.THREE.Vector3(...X), new V.THREE.Vector3(...A), new V.THREE.Vector3(...Z)); const q = new V.THREE.Quaternion().setFromRotationMatrix(m); V.U.uB.value.set(...ends.b);
+  if (anim && !reduced() && qn) { qFrom = qn.clone(); qTo = q; qk = 0; if (open > .5) open = 0; openT = 0; goal.yaw = VW.yaw = -.42; } else { qn = q; qTo = q; qk = 1; openT = 1; if (!anim) open = 1; } }
+function frameGoal(sp) { if (st.pick) { goal.x = goal.y = 0; goal.r = 1.1 / st.pick.z; return; } const h = st.route.ch.half / RE, a = ends.a, b = ends.b, big = clamp((h - .35) / .3), r = Math.min(1.1, Math.max(.03, h * 1.45) * (1 - big) + 1.1 * big); if (st.follow) { const p = posOf(sp.s); goal.x = p[0]; goal.y = p[1]; goal.r = Math.min(.34, r * .6); } else { goal.x = (a[0] + b[0]) / 2 * (1 - big); goal.y = (a[1] + b[1]) / 2 * (1 - big) + .0; goal.r = r; } }
+const posOf = (s) => { const f = clamp(.5 - s / (2 * st.route.ch.half)); return [lerp(ends.a[0], ends.b[0], f), lerp(ends.a[1], ends.b[1], f)]; };
+function free() { const W = innerWidth, H = innerHeight, s = $('.side').getBoundingClientRect(), t = $('.time').getBoundingClientRect(), q = $('.status').getBoundingClientRect(); if (W > 760 || H < 521) Object.assign(box, { x: 10, y: H < 521 ? 54 : 70, w: s.left - 20, h: q.top - (H < 521 ? 58 : 84) }); else { const k = $('.ticket').getBoundingClientRect(); Object.assign(box, { x: 6, y: k.bottom + 6, w: W - 12, h: q.top - k.bottom - 12 }); } void t; }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = Tunnel;
-  if (typeof document === 'undefined') return;
+/* ---------- 지구본에서 고르기 ---------- */
+const picker = $('#b-pick'); function startPick() { st.pick = { a: null, z: 1 }; play(false); st.t = 0; stamps(); const c = cityOf(st.from); globe = { lo: c.lon * Math.PI / 180, la: clamp(c.lat * Math.PI / 180, -.9, .9) }; openT = 0; picker.setAttribute('aria-pressed', 'true'); picker.textContent = '고르기 그만두기'; say('지구를 돌려 출발할 도시를 누르세요.'); }
+function endPick() { st.pick = null; picker.setAttribute('aria-pressed', 'false'); picker.textContent = '지구본에서 고르기'; fill(); route(); } picker.onclick = () => (st.pick ? endPick() : startPick()); if (!V) picker.hidden = true;
+let dots = []; function hit(x, y) { let best = null, bd = 34; for (const d of dots) { const l = Math.hypot(d.x - x, d.y - y); if (l < bd) { bd = l; best = d; } } if (!best) return; const near = dots.filter((d) => Math.hypot(d.x - best.x, d.y - best.y) < 24); if (near.length > 1 && st.pick.z < 3.4) { const m = near.map((d) => cityOf(d.id)), av = (k) => m.reduce((a, c) => a + c[k], 0) / m.length * Math.PI / 180; globe = { lo: av('lon'), la: av('lat') }; st.pick.z = 3.6; return; } audio.ensure() && audio.tone({ freq: st.pick.a ? 880 : 660, type: 'triangle', at: audio.now, dur: .25, gain: .12, send: .2 }); if (!st.pick.a) { st.pick.a = best.id; say(`${cityOf(best.id).name}에서 출발합니다. 이제 도착할 도시를 누르세요. 같은 도시를 한 번 더 누르면 정반대편으로 갑니다.`); } else { st.from = st.pick.a; st.to = best.id === st.pick.a ? ANTI : best.id; endPick(); } }
+{ const cv = $('#cv'), P = new Map(); let pin = 0, mv = 0; cv.onpointerdown = (e) => { P.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); mv = 0; pin = 0; cv.classList.add('hold'); };
+  cv.onpointermove = (e) => { const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; mv += Math.abs(dx) + Math.abs(dy); P.set(e.pointerId, [e.clientX, e.clientY]); if (st.pick && P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pin) st.pick.z = clamp(st.pick.z * d / pin, 1, 4.5); pin = d; return; } turn(dx, dy); }; cv.addEventListener('wheel', (e) => { if (st.pick) { e.preventDefault(); st.pick.z = clamp(st.pick.z * Math.exp(-clamp(e.deltaY, -120, 120) * .002), 1, 4.5); } }, { passive: false }); cv.onpointerup = cv.onpointercancel = (e) => { P.delete(e.pointerId); if (!P.size) cv.classList.remove('hold'); if (st.pick && mv < 8 && e.type === 'pointerup') hit(e.clientX, e.clientY); };
+  cv.onkeydown = (e) => { const k = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key]; if (k) { e.preventDefault(); turn(...k); } if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (st.pick) hit(box.x + box.w / 2, box.y + box.h / 2); else launch(); } }; }
+function turn(dx, dy) { if (st.pick) { globe.lo -= dx * .006 / st.pick.z; globe.la = clamp(globe.la + dy * .006 / st.pick.z, -1.3, 1.3); } else { goal.yaw = clamp(goal.yaw - dx * .005, -1.15, 1.15); goal.pit = clamp(goal.pit + dy * .005, -.5, .9); } }
 
-  /* ==============================================================
-   * DATA
-   * ============================================================ */
-  const CITIES = [
-    { id: 'seoul', name: '서울', lat: 37.5665, lon: 126.9780 },
-    { id: 'busan', name: '부산', lat: 35.1796, lon: 129.0756 },
-    { id: 'jeju', name: '제주', lat: 33.4996, lon: 126.5312 },
-    { id: 'tokyo', name: '도쿄', lat: 35.6762, lon: 139.6503 },
-    { id: 'beijing', name: '베이징', lat: 39.9042, lon: 116.4074 },
-    { id: 'singapore', name: '싱가포르', lat: 1.3521, lon: 103.8198 },
-    { id: 'sydney', name: '시드니', lat: -33.8688, lon: 151.2093 },
-    { id: 'moscow', name: '모스크바', lat: 55.7558, lon: 37.6173 },
-    { id: 'london', name: '런던', lat: 51.5074, lon: -0.1278 },
-    { id: 'paris', name: '파리', lat: 48.8566, lon: 2.3522 },
-    { id: 'capetown', name: '케이프타운', lat: -33.9249, lon: 18.4241 },
-    { id: 'newyork', name: '뉴욕', lat: 40.7128, lon: -74.0060 },
-    { id: 'la', name: '로스앤젤레스', lat: 34.0522, lon: -118.2437 },
-    { id: 'saopaulo', name: '상파울루', lat: -23.5505, lon: -46.6333 },
-    { id: 'buenosaires', name: '부에노스아이레스', lat: -34.6037, lon: -58.3816 },
-  ];
-  const ANTI = 'anti';
-  const GAMMA = 5e-4; // illustrative damping (1/s)
-
-  /* ==============================================================
-   * FORMAT
-   * ============================================================ */
-  function fmtDur(sec) {
-    const s = Math.round(sec);
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
-    return h ? `${h}시간 ${m}분 ${r}초` : `${m}분 ${r}초`;
+/* ---------- 그리기 ---------- */
+const octx = $('#ov').getContext('2d'), ov = fitCanvas($('#ov'), { ctx: octx }), gl = V && fitCanvas($('#cv'), { adapt: true }); let seen = '', proj;
+function text(c, s, x, y, o = {}) { c.font = `${o.w || 600} ${o.z || 13}px ${o.f || '"Noto Sans KR", sans-serif'}`; c.textAlign = o.a || 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = o.h || 'rgba(24,18,24,.85)'; c.strokeText(s, x, y); c.fillStyle = o.c || '#fff6dc'; c.fillText(s, x, y); }
+function tag(c, s, x, y, right) { if (st.follow && (x < box.x - 4 || x > box.x + box.w + 4 || y < box.y - 20 || y > box.y + box.h)) return; c.font = '700 14px "Hahmlet", serif'; const w = c.measureText(s).width + 18; x = clamp(right ? x : x - w, box.x, box.x + box.w - w); y = clamp(y, box.y, box.y + box.h - 26); c.fillStyle = '#fbf0d0'; c.fillRect(x, y, w, 26); c.strokeStyle = '#2a1f22'; c.lineWidth = 1.2; c.strokeRect(x + 2.5, y + 2.5, w - 5, 21); c.fillStyle = '#241a1c'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(s, x + 9, y + 14); }
+function draw(dt, time) {
+  free(); const { u, p } = st.sims, d = st.route.ch.d, su = sampleAt(u, st.t), sp = sampleAt(p, st.t), calm = reduced(); frameGoal(sp);
+  const k = calm ? 1 : 1 - Math.exp(-dt * (st.follow ? 6 : 3.2)); if (!V || open > .3 || st.pick) for (const i of ['x', 'y']) VW[i] = lerp(VW[i], goal[i], k); VW.yaw = lerp(VW.yaw, st.pick ? 0 : goal.yaw, k); VW.pit = lerp(VW.pit, st.pick ? 0 : goal.pit, k); const gr = open < .3 && !st.pick && !calm ? 1.1 : goal.r; VW.r = Math.exp(lerp(Math.log(VW.r), Math.log(gr), k));
+  const pr = Math.max(50, Math.min(box.w, box.h) / 2), cx = box.x + box.w / 2, cy = box.y + box.h / 2, W = innerWidth, H = innerHeight;
+  if (V) {
+    const { THREE: T, cam } = V, s = `${gl.w},${gl.h},${gl.dpr}`; if (s !== seen) { seen = s; V.R.setPixelRatio(gl.dpr); V.R.setSize(gl.w, gl.h, false); }
+    if (st.pick) { const f = vec(globe.la * 57.29578, globe.lo * 57.29578), e = nrm(cross([0, 1, 0], f)), n = cross(f, e), m = new T.Matrix4().makeBasis(new T.Vector3(...e), new T.Vector3(...n), new T.Vector3(...f)), q = new T.Quaternion().setFromRotationMatrix(m); qn = qn ? qn.slerp(q, calm ? 1 : 1 - Math.exp(-dt * 12)) : q; }
+    else if (qk < 1) { qk = Math.min(1, qk + dt / .9); const e = qk * qk * (3 - 2 * qk); qn = qFrom.clone().slerp(qTo, e); if (qk >= 1) { openT = 1; if (audio.ctx) { audio.noise({ at: audio.now, dur: .7, gain: .14, band: 'lowpass', freq: 500, slideTo: 140, send: .4 }); audio.tone({ freq: 74, slideTo: 50, at: audio.now, dur: .7, gain: .2 }); } } }
+    open = calm ? openT : openT > open ? Math.min(1, open + dt / 1.5) : Math.max(0, open - dt / .5); const o = open * open * (3 - 2 * open); V.hinge.rotation.y = -o * 2; V.front.D.value = clamp((open - .45) / .5) * 1.02; V.hinge.visible = open < .97;
+    V.Q.value.setFromMatrix4(new T.Matrix4().makeRotationFromQuaternion(qn)); V.U.uT.value = calm ? 0 : time;
+    cam.fov = 28; cam.aspect = W / H; const tan = Math.tan(14 * Math.PI / 180), dist = VW.r * (H / 2) / (tan * pr); const cp = Math.cos(VW.pit); cam.position.set(VW.x + Math.sin(VW.yaw) * cp * dist, VW.y + Math.sin(VW.pit) * dist, Math.cos(VW.yaw) * cp * dist); cam.lookAt(VW.x, VW.y, 0); cam.near = dist * .04; cam.far = dist + 4; cam.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const v = new T.Vector3(); proj = (x, y, z = 0) => { v.set(x, y, z).project(cam); return [(v.x + 1) * W / 2, (1 - v.y) * H / 2]; };
+    const uw = VW.r / pr, gw = Math.min(clamp(pr * .085, 12, 21), Math.max(7, st.route.ch.maxDepth / RE / uw * .45)) * uw; V.U.uW.value = gw; const show = !st.pick && open > .25; for (const [c, s2, sd] of [[V.caps.p, sp, 1], [V.caps.u, su, -1]]) { const q = posOf(s2.s), dx = ends.b[0] - ends.a[0], dy = ends.b[1] - ends.a[1], L = Math.hypot(dx, dy); c.visible = show; c.position.set(q[0] - dy / L * gw * .5 * sd, q[1] + dx / L * gw * .5 * sd, gw * .45); c.rotation.z = Math.atan2(dy, dx); c.scale.setScalar(Math.max(gw * 2.5, 32 * uw)); }
+    const E = proj(0, 0), e2 = 1 / uw; V.sky.material.uniforms.uE.value.set(E[0], H - E[1], e2); V.sky.material.uniforms.uR.value.set(W, H); V.sky.material.uniforms.uPx.value = gl.dpr; V.R.render(V.S, cam);
+  } else { VW.yaw = VW.pit = 0; proj = (x, y) => [cx + (x - VW.x) * pr / VW.r, cy - (y - VW.y) * pr / VW.r]; }
+  const c = octx; c.setTransform(ov.dpr, 0, 0, ov.dpr, 0, 0); c.clearRect(0, 0, W, H); if (!V) flat(c, pr, su, sp);
+  dots = []; if (st.pick && V) { const inv = qn.clone().invert(), v = new V.THREE.Vector3(); for (const q of CITIES) { v.set(...vec(q.lat, q.lon)).applyQuaternion(inv); if (v.z < .18) continue; const [x, y] = proj(v.x, v.y, v.z), on = st.pick.a === q.id; dots.push({ id: q.id, x, y }); c.beginPath(); c.arc(x, y, on ? 9 : 6.5, 0, 7); c.fillStyle = on ? '#f3b84a' : '#c8372a'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff6dc'; c.stroke(); } const put = []; for (const d of dots) { c.font = '700 13px "Noto Sans KR", sans-serif'; const n = cityOf(d.id).name, w = c.measureText(n).width; for (const [ox, oy] of [[0, -18], [w / 2 + 13, 0], [-w / 2 - 13, 0], [0, 19]]) { const X = d.x + ox, Y = d.y + oy, r = [X - w / 2 - 2, Y - 9, X + w / 2 + 2, Y + 9]; if (put.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]) || dots.some((q) => q !== d && q.x > r[0] - 5 && q.x < r[2] + 5 && q.y > r[1] - 5 && q.y < r[3] + 5)) continue; put.push(r); text(c, n, X, Y, { z: 13, w: 700 }); break; } } }
+  else if (open > .8 || !V) {
+    const zoom = 1.1 / VW.r, pt = (rk, a) => proj(Math.sin(a) * rk, Math.cos(a) * rk), A = { .946: -.9, .72: -1.45, .37: 1.25, .19: -2.3 }; if (zoom < 1.6 && pr > 90) for (const [rk, n] of [[.946, '상부 맨틀'], [.72, '하부 맨틀'], [.37, '외핵 (액체 철)'], [.19, '내핵 (고체 철)']]) { const [x, y] = pt(rk, A[rk]); text(c, n, x, y, { z: pr > 200 ? 14 : 12, a: rk > .9 ? 'left' : rk < .2 ? 'right' : 'center' }); }
+    const [ax, ay] = proj(...ends.a), [bx, by] = proj(...ends.b); tag(c, st.route.from.name, ax - 12, ay - 34, false); tag(c, st.route.to.name, bx + 12, by + (by > ay + 60 ? 8 : -34), true);
+    if (zoom > 1.6) { text(c, `${zoom.toFixed(zoom < 10 ? 1 : 0)}배 확대`, cx, box.y + box.h - 12, { z: 13 }); if (st.route.ch.half / RE < .45 && !st.follow) { const m = posOf(0), l = Math.hypot(...m), a = proj(...m), b = proj(m[0] / l, m[1] / l); c.setLineDash([4, 4]); c.lineWidth = 1.6; c.strokeStyle = '#fff6dc'; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); c.setLineDash([]); text(c, `가장 깊은 곳 ${km(st.route.ch.maxDepth)}`, a[0], a[1] + 30, { z: 13 }); } }
   }
-  function clock(sec) {
-    const s = Math.round(sec);
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
-    const mm = String(m).padStart(h ? 2 : 1, '0'), ss = String(r).padStart(2, '0');
-    return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
-  }
-  const km = (m) => `${Math.round(m / 1000).toLocaleString('ko-KR')} km`;
-  const kmh = (ms) => `${Math.round(Math.abs(ms) * 3.6).toLocaleString('ko-KR')} km/h`;
-  const coord = (p) => `${Math.abs(p.lat).toFixed(2)}°${p.lat >= 0 ? 'N' : 'S'} ${Math.abs(p.lon).toFixed(2)}°${p.lon >= 0 ? 'E' : 'W'}`;
+  const ru = Math.hypot(d, su.s), rp = Math.hypot(d, sp.s); $('#v-u').textContent = kmh(su.v); $('#v-p').textContent = kmh(sp.v); $('#d-u').textContent = km(Math.max(0, RE - ru)); $('#d-p').textContent = km(Math.max(0, RE - rp)); $('#g-u').textContent = `${Tunnel.gUniform(ru).toFixed(2)} m/s²`; $('#g-p').textContent = `${Tunnel.gPREM(rp).toFixed(2)} m/s²`;
+  $('#scrub').value = Math.round(st.t / st.tEnd * 1000); $('#scrub').setAttribute('aria-valuetext', `${clock(st.t)} 지남`); plot(); status(sp); stamps();
+  const now = { u: !!u.tArrive && st.t >= u.tArrive, p: !!p.tArrive && st.t >= p.tArrive }; for (const i of ['p', 'u']) if (now[i] && !was[i]) ding(!was.p && !was.u); was = now; sounds(sp, d);
+}
+function flat(c, pr, su, sp) { const o = proj(0, 0), k = pr / VW.r; for (const [r, f] of [[1, '#806c4d'], [.99617, '#c07a4d'], [.89484, '#b8452f'], [.54622, '#e08a2a'], [.19173, '#f7df9c']]) { c.beginPath(); c.arc(o[0], o[1], r * k, 0, 7); c.fillStyle = f; c.fill(); c.strokeStyle = '#1d171e'; c.lineWidth = 1.5; c.stroke(); } const a = proj(...ends.a), b = proj(...ends.b); c.lineCap = 'round'; for (const [w, s] of [[19, '#f8e6b8'], [16, '#151824']]) { c.lineWidth = w; c.strokeStyle = s; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); } const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; for (const [s, col, z] of [[sp.s, CP, -1], [su.s, CU, 1]]) { const p = proj(...posOf(s)); c.beginPath(); c.arc(p[0] - (b[1] - a[1]) / L * 4 * z, p[1] + (b[0] - a[0]) / L * 4 * z, 5.5, 0, 7); c.fillStyle = col; c.fill(); } }
+/* 속도 그래프가 곧 시간 막대 */
+const pc = $('#plot').getContext('2d'), pv = fitCanvas($('#plot'), { ctx: pc, onResize: () => { plotKey = ''; } });
+function plot() { const w = pv.w, h = pv.h, k = `${w},${h},${st.t},${st.tEnd},${st.route.from.id}${st.route.to.id}`; if (k === plotKey) return; plotKey = k; const c = pc, { u, p } = st.sims, m = Math.max(u.vMax, p.vMax) * 1.12, X = (t) => 10 + t / st.tEnd * (w - 20), Y = (v) => h - 20 - Math.abs(v) / m * (h - 26); c.setTransform(pv.dpr, 0, 0, pv.dpr, 0, 0); c.clearRect(0, 0, w, h); c.font = '600 12px "Noto Sans KR", sans-serif'; c.textBaseline = 'alphabetic'; const step = st.tEnd > 10800 ? 60 : 10; for (let q = 0; q * 60 <= st.tEnd; q += step) { const x = X(q * 60); c.strokeStyle = 'rgba(251,240,208,.28)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, 4); c.lineTo(x, h - 18); c.stroke(); c.fillStyle = '#f3e8c8'; c.textAlign = !q ? 'left' : x > w - 24 ? 'right' : 'center'; c.fillText(q ? `${q}분` : '속도', !q ? 8 : x > w - 24 ? w - 6 : x, h - 5); } for (const [s, col] of [[u, CU], [p, CP]]) { c.strokeStyle = col; c.lineWidth = 2.2; c.beginPath(); const n = Math.max(1, Math.floor(s.T.length / 500)); for (let i = 0; i < s.T.length; i += n) c.lineTo(X(s.T[i]), Y(s.V[i])); c.stroke(); } const x = X(st.t); c.fillStyle = 'rgba(251,240,208,.12)'; c.fillRect(10, 4, x - 10, h - 22); c.strokeStyle = '#fff6dc'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, 2); c.lineTo(x, h - 18); c.stroke(); for (const [s, col] of [[u, CU], [p, CP]]) { const v = sampleAt(s, st.t); c.beginPath(); c.arc(X(Math.min(st.t, s.T.at(-1))), Y(v.v), 5, 0, 7); c.fillStyle = col; c.fill(); c.strokeStyle = '#16202c'; c.stroke(); } if (st.t > 0) { c.font = '700 14px "Hahmlet", serif'; c.fillStyle = '#fff6dc'; c.textAlign = x > w - 70 ? 'right' : 'left'; const L = clock(st.t), lw = c.measureText(L).width, lx = x > w - 70 ? x - 8 - lw : x + 8; c.textAlign = 'left'; c.fillStyle = 'rgba(28,42,53,.85)'; c.fillRect(lx - 4, h - 41, lw + 8, 19); c.fillStyle = '#fff6dc'; c.fillText(L, lx, h - 26); } }
 
-  /* ==============================================================
-   * STATE
-   * ============================================================ */
-  const $ = (id) => document.getElementById(id);
-  const el = {
-    from: $('sel-from'), to: $('sel-to'), swap: $('btn-swap'),
-    play: $('btn-play'), reset: $('btn-reset'), scrub: $('scrub'), friction: $('chk-friction'),
-    status: $('status'), earth: $('earth'), chartV: $('chart-v'), chartG: $('chart-g'),
-    trip: $('trip'), cmp: document.querySelector('#cmp tbody'),
-  };
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- 자세히 ---------- */
+function trip() { const { ch, from, to } = st.route, { u, p } = st.sims, t = (s) => (s.tArrive ? fmtDur(s.tArrive) : '도착 못 함'); const rows = [['터널 길이 (직선)', km(ch.length)], ['땅 위로 돌아가면', km(ch.surface)], ['가장 깊은 곳', `${km(ch.maxDepth)}, ${ch.d < 1221.5e3 ? '내핵을 지납니다' : ch.d < 3480e3 ? '외핵을 지납니다' : ch.d < 6346.6e3 ? '맨틀까지 내려갑니다' : '지각 안에서 지나갑니다'}`], ['걸리는 시간 (실제 지구)', t(p)], ['걸리는 시간 (고른 지구)', t(u)], ['최고 속도 (실제 지구)', `${kmh(p.vMax)}, 초속 ${(p.vMax / 1000).toFixed(2)} km`], ['최고 속도 (고른 지구)', `${kmh(u.vMax)}, 초속 ${(u.vMax / 1000).toFixed(2)} km`]]; if (to.id === ANTI) rows.push([`${from.name}의 정반대편`, coord(to)]); $('#trip').innerHTML = rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); for (const r of $$('#cmp tr')) r.classList.toggle('on', st.from === 'seoul' && r.dataset.id === st.to); }
+function chartG() { const e = $('#chart-g'), w = e.clientWidth, h = e.clientHeight, k = Math.min(2, devicePixelRatio || 1); e.width = w * k; e.height = h * k; const c = e.getContext('2d'); c.scale(k, k); const X = (r) => 30 + r / RE * (w - 40), Y = (g) => h - 24 - g / 12 * (h - 34); for (const [a, b, f, n] of [[0, 1221.5, '#f7df9c', '내핵'], [1221.5, 3480, '#efbd72', '외핵'], [3480, 6371, '#dc8f70', '맨틀']]) { c.fillStyle = f; c.fillRect(X(a * 1e3), 8, X(b * 1e3) - X(a * 1e3), h - 32); c.fillStyle = '#33211c'; c.font = '600 13px "Noto Sans KR", sans-serif'; c.textAlign = 'center'; c.fillText(n, X((a + b) * 500), h - 32); } c.font = '500 12px "Noto Sans KR", sans-serif'; for (const g of [0, 5, 10]) { c.strokeStyle = 'rgba(40,25,25,.25)'; c.beginPath(); c.moveTo(30, Y(g)); c.lineTo(w - 10, Y(g)); c.stroke(); c.textAlign = 'right'; c.fillText(String(g), 24, Y(g) + 4); } c.textAlign = 'left'; c.fillText('중심', 30, h - 7); c.textAlign = 'right'; c.fillText('땅 위 6,371 km', w - 10, h - 7); for (const [f, col, dash] of [[Tunnel.gUniform, '#2c5872', [6, 4]], [Tunnel.gPREM, '#7a1f16', []]]) { c.setLineDash(dash); c.strokeStyle = col; c.lineWidth = 2.6; c.beginPath(); for (let i = 0; i <= 240; i++) c.lineTo(X(RE * i / 240), Y(f(RE * i / 240))); c.stroke(); } c.setLineDash([]); c.font = '700 13px "Noto Sans KR", sans-serif'; c.textAlign = 'left'; c.fillStyle = '#7a1f16'; c.fillText('실제 지구', X(3.7e6), Y(11.2)); c.fillStyle = '#1f4257'; c.fillText('고른 지구', X(3.9e6), Y(4.6)); }
+let cmpDone = false; $('#b-more').onclick = () => { $('#sheet').hidden = false; $('#sheet').scrollTop = 0; if (!cmpDone) { cmpDone = true; const seoul = CITIES[0]; $('#cmp').innerHTML = [cityOf(ANTI, seoul), ...CITIES.slice(1)].map((to) => { const ch = Tunnel.chord(seoul, to); return { to, ch, p: Tunnel.simulate('prem', ch.half, ch.d, { dt: 1 }).tArrive }; }).sort((a, b) => a.ch.length - b.ch.length).map((r) => `<tr data-id="${r.to.id}"><td>${r.to.name}</td><td>${km(r.ch.length)}</td><td>${km(r.ch.maxDepth)}</td><td>${fmtDur(r.p)}</td></tr>`).join(''); } trip(); chartG(); $('#b-x').focus(); };
+const shut = () => { $('#sheet').hidden = true; $('#b-more').focus(); }; $('#b-x').onclick = shut; addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#sheet').hidden) shut(); });
 
-  const state = {
-    from: 'seoul', to: ANTI, speed: 200, friction: false,
-    t: 0, playing: false, route: null, sims: null, tEnd: 0, arrivedU: false, arrivedP: false,
-  };
-
-  function cityOf(id, from) {
-    if (id === ANTI) {
-      const a = Tunnel.antipode(from.lat, from.lon);
-      return { id: ANTI, name: `${from.name} 반대편`, lat: a.lat, lon: a.lon };
-    }
-    return CITIES.find((c) => c.id === id);
-  }
-
-  /* ---------- selects ---------- */
-  function fillSelects() {
-    el.from.innerHTML = CITIES.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
-    el.from.value = state.from;
-    const from = cityOf(state.from);
-    const opts = [`<option value="${ANTI}">${from.name}의 정반대편 (지구 중심 통과)</option>`]
-      .concat(CITIES.filter((c) => c.id !== state.from).map((c) => `<option value="${c.id}">${c.name}</option>`));
-    el.to.innerHTML = opts.join('');
-    if (state.to === state.from) state.to = ANTI;
-    el.to.value = state.to;
-  }
-  el.from.addEventListener('change', () => { state.from = el.from.value; fillSelects(); buildRoute(); });
-  el.to.addEventListener('change', () => { state.to = el.to.value; buildRoute(); });
-  el.swap.addEventListener('click', () => {
-    if (state.to === ANTI) { el.status.textContent = '정반대편은 바다 위라 출발지로 고를 수 없어요. 다른 도착지를 먼저 골라 보세요.'; return; }
-    [state.from, state.to] = [state.to, state.from];
-    fillSelects();
-    buildRoute();
-  });
-
-  /* ---------- simulation ---------- */
-  function buildRoute() {
-    const from = cityOf(state.from);
-    const to = cityOf(state.to, from);
-    const ch = Tunnel.chord(from, to);
-    const opts = state.friction ? { gamma: GAMMA, tMax: 6 * 3600, dt: 0.5, sampleEvery: 4 } : { dt: 0.5, sampleEvery: 4 };
-    const u = Tunnel.simulate('uniform', ch.half, ch.d, opts);
-    const p = Tunnel.simulate('prem', ch.half, ch.d, opts);
-    state.route = { from, to, ch };
-    state.sims = { u, p };
-    state.tEnd = state.friction ? opts.tMax : Math.max(u.tArrive, p.tArrive);
-    state.t = 0;
-    state.arrivedU = state.arrivedP = false;
-    setPlaying(false);
-    el.status.textContent = state.friction
-      ? '마찰을 넣었습니다(설명용). 뛰어들면 반대편에 못 미쳐 멈추고, 되돌아오기를 되풀이합니다.'
-      : `${from.name}에서 ${to.name}까지, 버튼을 누르면 두 캡슐이 동시에 뛰어듭니다.`;
-    renderTrip();
-    markCompareRow();
-    sizeCanvases();
-    frame();
-  }
-
-  function sampleAt(sim, t) {
-    const { T, S, V } = sim;
-    if (t <= 0) return { s: S[0], v: V[0] };
-    const last = T.length - 1;
-    if (t >= T[last]) return { s: S[last], v: V[last], done: true };
-    let lo = 0, hi = last;
-    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (T[mid] <= t) lo = mid; else hi = mid; }
-    const f = (t - T[lo]) / (T[hi] - T[lo]);
-    return { s: S[lo] + (S[hi] - S[lo]) * f, v: V[lo] + (V[hi] - V[lo]) * f };
-  }
-
-  /* ---------- playback ---------- */
-  let raf = 0, lastTs = 0;
-  function setPlaying(on) {
-    state.playing = on;
-    el.play.setAttribute('aria-pressed', String(on));
-    el.play.textContent = on ? '일시정지' : (state.t > 0 && state.t < state.tEnd ? '이어서' : '뛰어들기');
-    cancelAnimationFrame(raf);
-    if (on) { lastTs = performance.now(); raf = requestAnimationFrame(tick); }
-  }
-  function tick(ts) {
-    const dt = Math.min(0.1, (ts - lastTs) / 1000);
-    lastTs = ts;
-    state.t = Math.min(state.tEnd, state.t + dt * state.speed);
-    frame();
-    if (state.t >= state.tEnd) { setPlaying(false); el.play.textContent = '다시 뛰어들기'; return; }
-    raf = requestAnimationFrame(tick);
-  }
-  el.play.addEventListener('click', () => {
-    if (!state.playing && state.t >= state.tEnd) { state.t = 0; state.arrivedU = state.arrivedP = false; }
-    setPlaying(!state.playing);
-  });
-  el.reset.addEventListener('click', () => {
-    state.t = 0; state.arrivedU = state.arrivedP = false;
-    setPlaying(false);
-    frame();
-  });
-  el.scrub.addEventListener('input', () => {
-    setPlaying(false);
-    state.t = +el.scrub.value / 1000 * state.tEnd;
-    frame();
-  });
-  document.querySelector('.speed').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    state.speed = +b.dataset.sp;
-    for (const x of document.querySelectorAll('.speed__btn')) x.setAttribute('aria-pressed', String(x === b));
-  });
-  el.friction.addEventListener('change', () => { state.friction = el.friction.checked; buildRoute(); });
-
-  /* ---------- per-frame update ---------- */
-  function frame() {
-    if (!state.sims) return;
-    const { u, p } = state.sims;
-    const su = sampleAt(u, state.t), sp = sampleAt(p, state.t);
-    const d = state.route.ch.d;
-    const ru = Math.hypot(d, su.s), rp = Math.hypot(d, sp.s);
-    const tu = u.tArrive && state.t >= u.tArrive ? u.tArrive : state.t;
-    const tp = p.tArrive && state.t >= p.tArrive ? p.tArrive : state.t;
-    $('lv-t-u').textContent = clock(tu);
-    $('lv-t-p').textContent = clock(tp);
-    $('lv-d-u').textContent = km(Tunnel.R - ru);
-    $('lv-d-p').textContent = km(Tunnel.R - rp);
-    $('lv-v-u').textContent = kmh(su.v);
-    $('lv-v-p').textContent = kmh(sp.v);
-    $('lv-g-u').textContent = `${Tunnel.gUniform(ru).toFixed(2)} m/s²`;
-    $('lv-g-p').textContent = `${Tunnel.gPREM(rp).toFixed(2)} m/s²`;
-    el.scrub.value = state.tEnd ? Math.round(state.t / state.tEnd * 1000) : 0;
-    el.scrub.setAttribute('aria-valuetext', `${clock(state.t)} 경과`);
-    updateStatus(su, sp);
-    drawEarth(su.s, sp.s);
-    drawChartV();
-    drawChartG(ru, rp);
-  }
-
-  function updateStatus(su, sp) {
-    if (state.t <= 0) return;
-    const { u, p } = state.sims;
-    const { to } = state.route;
-    if (state.friction) {
-      el.status.textContent = state.t >= state.tEnd
-        ? `${clock(state.t)}: 오르내리는 폭이 점점 줄어 거의 터널 한가운데에 멈췄습니다. 마찰이 있으면 결국 가장 낮은 곳에 머뭅니다.`
-        : `${clock(state.t)}: 반대편 입구에 닿기 전에 멈추고 다시 떨어지기를 되풀이합니다.`;
-      return;
-    }
-    const doneU = state.t >= u.tArrive, doneP = state.t >= p.tArrive;
-    const diff = Math.abs(u.tArrive - p.tArrive);
-    if (doneU && doneP) {
-      el.status.textContent = `둘 다 ${to.name} 도착. 실제 지구 ${fmtDur(p.tArrive)}, 균일한 지구 ${fmtDur(u.tArrive)}. 아무도 붙잡지 않으면 다시 떨어져 같은 시간 뒤 출발점으로 돌아옵니다.`;
-      if (!state.recorded) {
-        state.recorded = true;
-        if (window.WonderLab) {
-          const prev = (WonderLab.load()[WonderLab.slug] || {}).trips || 0;
-          WonderLab.record({ trips: prev + 1 });
-        }
-      }
-      return;
-    }
-    state.recorded = false;
-    if (doneP) {
-      el.status.textContent = `실제 지구 캡슐 먼저 도착(${fmtDur(p.tArrive)})! 균일한 지구 캡슐은 ${diff >= 60 ? Math.round(diff / 60) + '분' : Math.round(diff) + '초'} 뒤에 닿습니다.`;
-      return;
-    }
-    if (doneU) {
-      el.status.textContent = `균일한 지구 캡슐 먼저 도착(${fmtDur(u.tArrive)}).`;
-      return;
-    }
-    el.status.textContent = sp.s > 0
-      ? '내려가는 중: 중력이 터널 앞쪽으로 끌어당겨 점점 빨라집니다.'
-      : '올라가는 중: 이제 중력이 뒤에서 붙잡아 점점 느려집니다.';
-  }
-
-  /* ==============================================================
-   * DRAWING
-   * ============================================================ */
-  const DPR = () => Math.min(window.devicePixelRatio || 1, 2);
-  function fitCanvas(cv) {
-    const r = cv.getBoundingClientRect();
-    const w = Math.max(10, r.width), h = Math.max(10, r.height);
-    const k = DPR();
-    if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) {
-      cv.width = Math.round(w * k);
-      cv.height = Math.round(h * k);
-    }
-    const c = cv.getContext('2d');
-    c.setTransform(k, 0, 0, k, 0, 0);
-    return [c, w, h];
-  }
-  function sizeCanvases() { /* canvases size themselves on draw */ }
-  const ro = new ResizeObserver(() => frame());
-  ro.observe(el.earth);
-  ro.observe(el.chartV);
-
-  const LAYERS = [
-    { r: 6371, name: '지각', color: '#8a5a3c' },
-    { r: 6346.6, name: '상부 맨틀', color: '#b4532a' },
-    { r: 5701, name: '하부 맨틀', color: '#c2410c' },
-    { r: 3480, name: '외핵 (액체)', color: '#f59e0b' },
-    { r: 1221.5, name: '내핵 (고체)', color: '#fde68a' },
-  ];
-
-  function drawEarth(sU, sP) {
-    const [c, w, h] = fitCanvas(el.earth);
-    c.clearRect(0, 0, w, h);
-    const S = Math.min(w, h);
-    const cx = w / 2, cy = h / 2 + S * 0.02;
-    const Rpx = S * 0.4;
-    const k = Rpx / Tunnel.R;
-    const { ch, from, to } = state.route;
-
-    // space glow
-    const gl = c.createRadialGradient(cx, cy, Rpx * 0.95, cx, cy, Rpx * 1.25);
-    gl.addColorStop(0, 'rgba(56,189,248,0.18)');
-    gl.addColorStop(1, 'rgba(56,189,248,0)');
-    c.fillStyle = gl;
-    c.beginPath(); c.arc(cx, cy, Rpx * 1.25, 0, Math.PI * 2); c.fill();
-
-    // layers (cut-away)
-    for (const L of LAYERS) {
-      const rr = L.r * 1000 * k;
-      const g = c.createRadialGradient(cx - rr * 0.3, cy - rr * 0.3, rr * 0.1, cx, cy, rr);
-      g.addColorStop(0, shade(L.color, 0.25));
-      g.addColorStop(1, shade(L.color, -0.2));
-      c.fillStyle = g;
-      c.beginPath(); c.arc(cx, cy, rr, 0, Math.PI * 2); c.fill();
-    }
-    // crust rim (true thickness is under a pixel at this scale; draw a hairline)
-    c.strokeStyle = '#d6b48c';
-    c.lineWidth = 1.5;
-    c.beginPath(); c.arc(cx, cy, Rpx, 0, Math.PI * 2); c.stroke();
-
-    // layer labels down the right side
-    c.font = '600 11px "Noto Sans KR", sans-serif';
-    c.textBaseline = 'middle';
-    const labelAt = [[5701 + (6346.6 - 5701) / 2, '상부 맨틀'], [(3480 + 5701) / 2, '하부 맨틀'], [(1221.5 + 3480) / 2, '외핵 (액체 철)'], [0, '내핵 (고체 철)']];
-    for (const [rKm, name] of labelAt) {
-      const y = cy + rKm * 1000 * k;
-      c.fillStyle = rKm === 0 ? 'rgba(60,30,0,0.85)' : 'rgba(255,240,220,0.85)';
-      c.textAlign = 'center';
-      c.fillText(name, cx, rKm === 0 ? cy + 14 : y);
-    }
-    c.textAlign = 'left';
-
-    // tunnel endpoints: symmetric about the vertical, chord is horizontal
-    const half = ch.angle / 2;
-    const ax = cx - Rpx * Math.sin(half), bx = cx + Rpx * Math.sin(half);
-    const ty = cy - ch.d * k;
-    c.lineCap = 'round';
-    c.strokeStyle = 'rgba(3,6,13,0.9)';
-    c.lineWidth = 6;
-    c.beginPath(); c.moveTo(ax, ty); c.lineTo(bx, ty); c.stroke();
-    c.strokeStyle = 'rgba(226,232,240,0.55)';
-    c.lineWidth = 1;
-    c.beginPath(); c.moveTo(ax, ty); c.lineTo(bx, ty); c.stroke();
-
-    // radius to centre (dashed) + max depth
-    c.setLineDash([3, 4]);
-    c.strokeStyle = 'rgba(255,255,255,0.35)';
-    c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx, cy - Rpx); c.stroke();
-    c.setLineDash([]);
-    c.beginPath(); c.arc(cx, cy, 2.5, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill();
-
-    // city labels
-    const lab = (x, y, text, alignRight) => {
-      c.font = '700 12px "Noto Sans KR", sans-serif';
-      const tw = c.measureText(text).width;
-      const lx = Math.max(6, Math.min(w - tw - 6, alignRight ? x - tw - 10 : x + 10));
-      const ly = y - 14;
-      c.fillStyle = 'rgba(3,6,13,0.8)';
-      c.fillRect(lx - 5, ly - 10, tw + 10, 20);
-      c.fillStyle = '#f4f7ff';
-      c.fillText(text, lx, ly);
-    };
-    lab(ax, ty, from.name, true);
-    lab(bx, ty, to.name, false);
-    for (const x of [ax, bx]) { c.beginPath(); c.arc(x, ty, 3.5, 0, Math.PI * 2); c.fillStyle = '#f4f7ff'; c.fill(); }
-
-    const capsule = (s, color, dy) => {
-      const x = cx - s * k, y = ty + dy;
-      c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2);
-      c.fillStyle = hexA(color, 0.25); c.fill();
-      c.beginPath(); c.arc(x, y, 4.5, 0, Math.PI * 2);
-      c.fillStyle = color; c.fill();
-      c.strokeStyle = '#03060d'; c.lineWidth = 1.5; c.stroke();
-    };
-    capsule(sU, '#38bdf8', -5);
-    capsule(sP, '#fbbf24', 5);
-
-    // magnified inset for shallow tunnels
-    const spanPx = bx - ax;
-    if (spanPx < S * 0.3) drawInset(c, w, h, S, cx, cy, Rpx, k, sU, sP);
-
-    // scale note
-    c.font = '500 10.5px "IBM Plex Mono", monospace';
-    c.fillStyle = 'rgba(214,222,236,0.7)';
-    c.fillText('지구 반지름 6,371 km · 층 경계 실제 비율', 10, h - 10);
-  }
-
-  function drawInset(c, w, h, S, cx, cy, Rpx, k, sU, sP) {
-    const { ch } = state.route;
-    const bw = Math.min(w - 20, S * 0.86), bh = S * 0.3;
-    const bx0 = (w - bw) / 2, by0 = cy + Rpx * 0.12;
-    const zoom = (bw * 0.7) / (2 * ch.half * k); // relative to main scale
-    const K = k * zoom;
-    c.save();
-    c.fillStyle = 'rgba(3,6,13,0.92)';
-    c.strokeStyle = 'rgba(255,255,255,0.25)';
-    c.lineWidth = 1;
-    roundRect(c, bx0, by0, bw, bh, 12);
-    c.fill(); c.stroke();
-    c.beginPath(); roundRect(c, bx0, by0, bw, bh, 12); c.clip();
-    // inset frame: chord midpoint mapped to box centre, chord near the top third
-    const mx = bx0 + bw / 2, my = by0 + bh * 0.36;
-    const ecx = mx, ecy = my + ch.d * K; // Earth centre in inset coords (far below)
-    const Rz = Tunnel.R * K;
-    // ground + crust bands as huge circles
-    const bands = [[6371, '#8a5a3c'], [6346.6, '#b4532a']];
-    for (const [rKm, col] of bands) {
-      c.fillStyle = col;
-      c.beginPath(); c.arc(ecx, ecy, rKm * 1000 * K, 0, Math.PI * 2); c.fill();
-    }
-    c.strokeStyle = '#d6b48c'; c.lineWidth = 1.5;
-    c.beginPath(); c.arc(ecx, ecy, Rz, 0, Math.PI * 2); c.stroke();
-    // tunnel
-    const ax = mx - ch.half * K, bx = mx + ch.half * K;
-    c.strokeStyle = 'rgba(3,6,13,0.95)'; c.lineWidth = 5; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(ax, my); c.lineTo(bx, my); c.stroke();
-    // depth marker
-    const yTop = ecy - Rz;
-    c.setLineDash([3, 3]); c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 1;
-    c.beginPath(); c.moveTo(mx, yTop); c.lineTo(mx, my); c.stroke(); c.setLineDash([]);
-    c.font = '600 11px "Noto Sans KR", sans-serif';
-    c.fillStyle = '#f4f7ff';
-    c.textAlign = 'left';
-    c.textBaseline = 'middle';
-    c.fillText(`가장 깊은 곳 ${km(ch.maxDepth)}`, mx + 8, (yTop + my) / 2);
-    for (const [s, col, dy] of [[sU, '#38bdf8', -4], [sP, '#fbbf24', 4]]) {
-      c.beginPath(); c.arc(mx - s * K, my + dy, 4.5, 0, Math.PI * 2); c.fillStyle = col; c.fill();
-    }
-    c.restore();
-    c.font = '700 10.5px "IBM Plex Mono", monospace';
-    c.fillStyle = 'rgba(214,222,236,0.85)';
-    c.textBaseline = 'alphabetic';
-    c.fillText(`확대 ×${Math.round(zoom)} · 가로세로 같은 비율`, bx0 + 10, by0 + bh - 10);
-  }
-
-  function drawChartV() {
-    const [c, w, h] = fitCanvas(el.chartV);
-    c.clearRect(0, 0, w, h);
-    const { u, p } = state.sims;
-    const pad = { l: 34, r: 8, t: 8, b: 20 };
-    const tEnd = state.tEnd || 1;
-    const vMax = Math.max(u.vMax, p.vMax, 1) / 1000;
-    const yMax = niceCeil(vMax);
-    const X = (t) => pad.l + t / tEnd * (w - pad.l - pad.r);
-    const Y = (v) => h - pad.b - v / yMax * (h - pad.t - pad.b);
-    axes(c, w, h, pad, yMax, (v) => v.toFixed(yMax < 2 ? 1 : 0), tEnd);
-    for (const [sim, col] of [[u, '#38bdf8'], [p, '#fbbf24']]) {
-      c.strokeStyle = col; c.lineWidth = 2;
-      c.beginPath();
-      const step = Math.max(1, Math.floor(sim.T.length / 400));
-      for (let i = 0; i < sim.T.length; i += step) {
-        const x = X(sim.T[i]), y = Y(Math.abs(sim.V[i]) / 1000);
-        if (i) c.lineTo(x, y); else c.moveTo(x, y);
-      }
-      c.stroke();
-      const sm = sampleAt(sim, state.t);
-      c.beginPath(); c.arc(X(Math.min(state.t, sim.T[sim.T.length - 1])), Y(Math.abs(sm.v) / 1000), 4, 0, Math.PI * 2);
-      c.fillStyle = col; c.fill();
-    }
-    c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1;
-    c.beginPath(); c.moveTo(X(state.t), pad.t); c.lineTo(X(state.t), h - pad.b); c.stroke();
-  }
-
-  function drawChartG(ru, rp) {
-    const [c, w, h] = fitCanvas(el.chartG);
-    c.clearRect(0, 0, w, h);
-    const pad = { l: 34, r: 8, t: 8, b: 20 };
-    const R = Tunnel.R, yMax = 12;
-    const X = (r) => pad.l + r / R * (w - pad.l - pad.r);
-    const Y = (g) => h - pad.b - g / yMax * (h - pad.t - pad.b);
-    // layer shading
-    const bands = [[0, 1221.5, 'rgba(253,230,138,0.10)'], [1221.5, 3480, 'rgba(245,158,11,0.08)'], [3480, 6371, 'rgba(194,65,12,0.06)']];
-    for (const [a, b, col] of bands) { c.fillStyle = col; c.fillRect(X(a * 1000), pad.t, X(b * 1000) - X(a * 1000), h - pad.t - pad.b); }
-    c.fillStyle = 'rgba(214,222,236,0.6)';
-    c.font = '500 10px "Noto Sans KR", sans-serif';
-    c.textBaseline = 'top';
-    c.fillText('내핵', X(300e3), pad.t + 2);
-    c.fillText('외핵', X(2000e3), pad.t + 2);
-    c.fillText('맨틀', X(4600e3), pad.t + 2);
-    axes(c, w, h, pad, yMax, (v) => String(v), null, true);
-    // tunnel's deepest point
-    const d = state.route.ch.d;
-    c.setLineDash([3, 4]); c.strokeStyle = 'rgba(255,255,255,0.35)';
-    c.beginPath(); c.moveTo(X(d), pad.t); c.lineTo(X(d), h - pad.b); c.stroke(); c.setLineDash([]);
-    // curves
-    c.strokeStyle = '#38bdf8'; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(R), Y(Tunnel.gSurf)); c.stroke();
-    c.strokeStyle = '#fbbf24';
-    c.beginPath();
-    for (let i = 0; i <= 300; i++) {
-      const r = R * i / 300, x = X(r), y = Y(Tunnel.gPREM(r));
-      if (i) c.lineTo(x, y); else c.moveTo(x, y);
-    }
-    c.stroke();
-    for (const [r, g, col] of [[ru, Tunnel.gUniform(ru), '#38bdf8'], [rp, Tunnel.gPREM(rp), '#fbbf24']]) {
-      c.beginPath(); c.arc(X(r), Y(g), 4.5, 0, Math.PI * 2); c.fillStyle = col; c.fill();
-      c.strokeStyle = '#03060d'; c.lineWidth = 1.5; c.stroke();
-    }
-  }
-
-  function axes(c, w, h, pad, yMax, fy, tEnd, isRadius) {
-    c.strokeStyle = 'rgba(255,255,255,0.12)';
-    c.fillStyle = 'rgba(214,222,236,0.65)';
-    c.lineWidth = 1;
-    c.font = '500 10px "IBM Plex Mono", monospace';
-    c.textBaseline = 'middle';
-    c.textAlign = 'right';
-    const ticks = 4;
-    for (let i = 0; i <= ticks; i++) {
-      const v = yMax * i / ticks;
-      const y = h - pad.b - i / ticks * (h - pad.t - pad.b);
-      c.beginPath(); c.moveTo(pad.l, y); c.lineTo(w - pad.r, y); c.stroke();
-      c.fillText(fy(Math.round(v * 10) / 10), pad.l - 5, y);
-    }
-    c.textAlign = 'center';
-    c.textBaseline = 'top';
-    if (isRadius) {
-      for (const r of [0, 2000, 4000, 6371]) {
-        c.fillText(r === 0 ? '중심' : `${r.toLocaleString('ko-KR')} km`, Math.min(w - 26, pad.l + r / 6371 * (w - pad.l - pad.r)), h - pad.b + 5);
-      }
-    } else {
-      const stepMin = tEnd > 3 * 3600 ? 60 : tEnd > 5400 ? 30 : 10;
-      for (let m = 0; m * 60 <= tEnd; m += stepMin) {
-        c.fillText(`${m}분`, pad.l + m * 60 / tEnd * (w - pad.l - pad.r), h - pad.b + 5);
-      }
-    }
-    c.textAlign = 'left';
-  }
-
-  function niceCeil(x) {
-    const p = 10 ** Math.floor(Math.log10(x));
-    for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= x) return m * p;
-    return 10 * p;
-  }
-  function roundRect(c, x, y, w, h, r) {
-    c.beginPath();
-    c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
-    c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
-    c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y);
-    c.closePath();
-  }
-  function hexA(hex, a) {
-    const n = parseInt(hex.slice(1), 16);
-    return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
-  }
-  function shade(hex, f) {
-    const n = parseInt(hex.slice(1), 16);
-    const ch = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)));
-    return `rgb(${ch.join(',')})`;
-  }
-
-  /* ==============================================================
-   * TABLES
-   * ============================================================ */
-  function renderTrip() {
-    const { ch, from, to } = state.route;
-    const { u, p } = state.sims;
-    const timeCell = (sim) => (sim.tArrive ? fmtDur(sim.tArrive) : '도착 못 함');
-    el.trip.innerHTML = `
-      <div class="trip__card"><span>터널 길이 (직선)</span><strong>${km(ch.length)}</strong><small>땅 위로 돌아가면 ${km(ch.surface)}</small></div>
-      <div class="trip__card"><span>가장 깊은 곳</span><strong>${km(ch.maxDepth)}</strong><small>${ch.d < 1221.5e3 ? '내핵을 지납니다' : ch.d < 3480e3 ? '외핵을 지납니다' : ch.d < 6346.6e3 ? '맨틀까지 내려갑니다' : '지각 안에서 지나갑니다'}</small></div>
-      <div class="trip__card"><span>걸리는 시간</span><strong class="u">${timeCell(u)}</strong><strong class="p">${timeCell(p)}</strong><small>균일 / 실제 지구${state.friction ? ' · 마찰 켜짐' : ''}</small></div>
-      <div class="trip__card"><span>최고 속도</span><strong class="u">${kmh(u.vMax)}</strong><strong class="p">${kmh(p.vMax)}</strong><small>초속 ${(u.vMax / 1000).toFixed(2)} / ${(p.vMax / 1000).toFixed(2)} km</small></div>`;
-    const anti = Tunnel.antipode(from.lat, from.lon);
-    if (to.id === ANTI) el.trip.insertAdjacentHTML('beforeend', `<div class="trip__card" style="grid-column:1/-1"><span>${from.name}(${coord(from)})의 정반대편</span><strong>${coord(anti)}</strong></div>`);
-  }
-
-  let cmpRows = [];
-  function renderCompare() {
-    const seoul = CITIES[0];
-    const dests = [cityOf(ANTI, seoul), ...CITIES.slice(1)];
-    cmpRows = dests.map((to) => {
-      const ch = Tunnel.chord(seoul, to);
-      const u = Tunnel.simulate('uniform', ch.half, ch.d, { dt: 1 });
-      const p = Tunnel.simulate('prem', ch.half, ch.d, { dt: 1 });
-      return { id: to.id, name: to.name, ch, tu: u.tArrive, tp: p.tArrive };
-    }).sort((a, b) => a.ch.length - b.ch.length);
-    el.cmp.innerHTML = cmpRows.map((r) => `<tr data-id="${r.id}">
-      <td>${r.name}</td><td>${km(r.ch.length)}</td><td>${km(r.ch.maxDepth)}</td>
-      <td class="u">${fmtDur(r.tu)}</td><td class="p">${fmtDur(r.tp)}</td></tr>`).join('');
-  }
-  function markCompareRow() {
-    for (const tr of el.cmp.querySelectorAll('tr')) {
-      tr.classList.toggle('is-current', state.from === 'seoul' && tr.dataset.id === state.to);
-    }
-  }
-
-  /* ==============================================================
-   * BOOT
-   * ============================================================ */
-  $('hook-time').textContent = fmtDur(Tunnel.halfPeriodUniform());
-  fillSelects();
-  renderCompare();
-  buildRoute();
-  window.addEventListener('resize', () => frame());
-  if (reduceMotion) state.speed = 600, document.querySelectorAll('.speed__btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sp === '600')));
-})();
+$('#hook-time').textContent = fmtDur(Tunnel.halfPeriodUniform()); fill(); route(false); paintSpeed(); if (!reduced()) { open = 0; openT = 1; }
+document.fonts?.ready.then(() => { plotKey = ''; });
+loop({ render(_, dt, time) { if (st.playing) { st.t = Math.min(st.tEnd, st.t + dt * st.speed); if (st.t >= st.tEnd) play(false); } armA = reduced() ? armT : damp(armA, armT, 13, dt); arm.style.transform = `rotate(${armA}deg)`; draw(dt, time); } });
+window.__lab = { st, route, get open() { return open; }, get dots() { return dots; }, Tunnel };

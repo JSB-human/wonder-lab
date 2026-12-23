@@ -23,66 +23,68 @@
   <meta name="twitter:description" content="손으로 한 번에 원을 그리면 최소제곱으로 맞춘 이상적인 원과 비교해 소수점 한 자리까지 채점합니다. 어디가 볼록하고 어디가 오목했는지, 눈 감고 그리면 몇 점인지도 확인해 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/perfect-circle.png">
   <!-- /wl:meta -->
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <canvas id="pad" tabindex="-1" aria-label="원을 그리는 화면. 마우스, 손가락, 펜으로 누른 채 한 바퀴 그린 뒤 떼면 채점합니다." role="img"></canvas>
-
-  <header class="hud">
-    <div class="hud__brand">
-      <h1 class="hud__title">완벽한 원 그리기</h1>
-      <span class="hud__best mono" id="best">아직 기록 없음</span>
+<body class="k-stage">
+  <canvas id="board" class="layer" aria-hidden="true"></canvas>
+  <canvas id="chalk" class="layer" aria-hidden="true"></canvas>
+  <header class="top">
+    <div class="top__l">
+      <h1>완벽한 원 그리기</h1>
+      <p id="say">손을 떼지 말고 한 번에 그려 보세요.</p>
     </div>
-    <div class="hud__right">
-      <div class="seg" role="radiogroup" aria-label="모드">
-        <button class="seg__btn" type="button" role="radio" aria-checked="true" data-mode="normal">기본</button>
-        <button class="seg__btn" type="button" role="radio" aria-checked="false" data-mode="blind">눈 감고</button>
-      </div>
-      <button class="icon-btn" type="button" id="btn-help" aria-label="채점 방법 보기">?</button>
+    <div class="today" aria-label="오늘의 기록">
+      <p class="today__d" id="day"></p>
+      <p class="today__b" id="best">아직 기록이 없어요</p>
+      <ol id="list"></ol>
     </div>
   </header>
+  <canvas id="fx" class="layer layer--in" role="img" aria-label="칠판. 마우스, 손가락, 펜으로 누른 채 한 바퀴 그린 뒤 떼면 채점합니다."></canvas>
 
-  <div class="live" id="live" hidden aria-hidden="true">
-    <strong class="live__num mono" id="live-num">··</strong>
-    <span class="live__msg" id="live-msg">계속 그리세요</span>
-  </div>
-
-  <div class="hint" id="hint">
-    <svg class="hint__ring" viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="60" cy="60" r="48" />
-      <circle class="hint__pen" cx="108" cy="60" r="5" />
-    </svg>
-    <p class="hint__text" id="hint-text">화면 아무 곳에나 한 번에 원을 그려 보세요</p>
-    <p class="hint__sub">손을 떼는 순간 채점합니다 · 시계·반시계 방향 모두 가능</p>
-  </div>
-
-  <section class="sheet" id="sheet" hidden aria-labelledby="sheet-title">
-    <button class="sheet__close" type="button" id="sheet-close" aria-label="결과 닫고 다시 그리기">×</button>
-    <div class="sheet__body" id="sheet-body"></div>
-  </section>
-
-  <dialog class="help" id="help" aria-labelledby="help-title">
-    <div class="help__inner">
-      <h2 id="help-title">이렇게 채점합니다</h2>
-      <ol>
-        <li><strong>원 맞추기</strong> — 그린 선을 일정한 간격으로 다시 뽑은 뒤, 모든 점에서 거리 오차의 제곱합이 가장 작은 원(최소제곱 원)을 찾습니다. 중심과 반지름은 화면 가운데가 아니라 여러분이 그린 선에서 정해집니다.</li>
-        <li><strong>둥글기</strong> — 각 점이 그 원에서 벗어난 거리를 반지름으로 나눈 값의 제곱평균제곱근(RMS)입니다. 오차 1%면 약 96점, 2%면 약 91점, 5%면 약 72점입니다.</li>
-        <li><strong>닫힘</strong> — 330° 이상 돌아야 채점합니다. 다 닫지 못한 각도, 너무 겹친 각도, 시작과 끝의 반지름 차이만큼 최대 20점까지 감점합니다.</li>
-        <li><strong>균일함·속도</strong> — 15° 구간별 반지름 차이와 펜 속도의 변동은 참고용이며 점수에는 들어가지 않습니다.</li>
-      </ol>
-      <p>그리는 동안 선 색깔은 그 지점의 오차입니다. <span class="sw sw--g"></span>초록은 거의 정확, <span class="sw sw--y"></span>노랑은 3% 안팎, <span class="sw sw--r"></span>빨강은 8% 이상 벗어난 곳입니다.</p>
-      <p><strong>눈 감고 모드</strong>에서는 그리는 동안 선이 보이지 않고, 손을 떼면 공개됩니다. 기록은 따로 저장합니다.</p>
-      <p class="help__note">기록은 이 브라우저에만 저장되며 어디에도 전송되지 않습니다. 키보드: R 다시 그리기, Esc 결과 닫기.</p>
-      <button class="btn btn--primary" type="button" data-close>확인</button>
+  <footer class="tray" id="tray">
+    <div class="ledge">
+      <div class="chalks" role="radiogroup" aria-label="분필 색">
+        <button type="button" role="radio" class="stick" data-c="0" aria-checked="true" aria-label="하얀 분필"></button>
+        <button type="button" role="radio" class="stick" data-c="1" aria-checked="false" aria-label="노란 분필"></button>
+        <button type="button" role="radio" class="stick" data-c="2" aria-checked="false" aria-label="하늘색 분필"></button>
+      </div>
+      <button type="button" class="eraser" id="b-erase" aria-label="칠판 지우기"></button>
     </div>
+    <div class="rail">
+      <div class="set" id="set-idle">
+        <button class="k-btn" type="button" id="b-blind" aria-pressed="false">눈 감고 그리기</button>
+        <button class="k-btn" type="button" id="b-help">채점 방법</button>
+        <button class="k-btn" type="button" id="b-mute">소리 켜짐</button>
+      </div>
+      <div class="set" id="set-done" hidden>
+        <button class="k-btn k-btn--go" type="button" id="b-again">다시</button>
+        <button class="k-btn" type="button" id="b-sheet">채점표</button>
+        <button class="k-btn" type="button" id="b-save">그림 저장</button>
+        <button class="k-btn" type="button" id="b-share">보내기</button>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="paper" id="sheet" aria-labelledby="sheet-t"><div id="sheet-b"></div></dialog>
+  <dialog class="paper" id="help" aria-labelledby="help-t">
+    <h2 id="help-t">채점 방법</h2>
+    <dl>
+      <dt>원 맞추기</dt><dd>그린 선에 가장 잘 맞는 원(최소제곱 원)을 찾습니다. 중심과 반지름은 칠판 가운데가 아니라 여러분의 선에서 정해집니다.</dd>
+      <dt>둥글기</dt><dd>선이 그 원에서 벗어난 거리의 제곱평균제곱근을 반지름으로 나눕니다. 오차 1%면 약 96점, 2%면 약 91점, 5%면 약 72점입니다.</dd>
+      <dt>닫힘</dt><dd>330° 이상 돌아야 채점합니다. 덜 닫히거나 많이 겹치거나 시작과 끝의 높이가 어긋나면 최대 20점까지 깎습니다.</dd>
+      <dt>참고만</dt><dd>구간별 고르기와 손의 속도는 채점표에 적기만 하고 점수에는 넣지 않습니다.</dd>
+    </dl>
+    <p>노란 컴퍼스 선이 맞춘 원이고, 빨간 분필은 가장 많이 볼록하고 오목했던 곳입니다. 눈 감고 그린 기록은 따로 남깁니다.</p>
+    <p class="fine">기록은 이 브라우저에만 저장하고 어디에도 보내지 않습니다. 키보드 R은 다시, Esc는 닫기입니다.</p>
+    <button class="k-btn" type="button" data-close>닫기</button>
   </dialog>
-
-  <p class="sr-only" id="sr" aria-live="polite"></p>
-
+  <p class="k-sr" id="sr" aria-live="polite"></p>
   <script src="../hub-back.js"></script>
-  <script src="./app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

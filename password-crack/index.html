@@ -22,159 +22,136 @@
   <meta name="twitter:title" content="내 비밀번호, 얼마나 버틸까? — 이상한 실험실">
   <meta name="twitter:description" content="흔한 비밀번호, 키보드 패턴, 생일, 영문 자판으로 친 한글까지 찾아내 실제 공격 순서대로 추측 횟수를 추정합니다. RTX 4090 벤치마크 기준 해킹 시간과 패스프레이즈 생성기까지. 입력값은 브라우저 밖으로 나가지 않습니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/password-crack.png">
-  <!-- /wl:meta -->
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="./styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400..800&family=Song+Myung&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
+<!-- wl:preload (tools/preload.mjs가 생성) -->
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="../lib/kit.js">
+<link rel="modulepreload" href="scene.js">
+<link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
+<link rel="modulepreload" href="estimate.js">
+<!-- /wl:preload -->
 </head>
-<body>
-  <main class="wrap">
-    <header class="head">
-      <p class="eyebrow mono">PASSWORD · GUESS ESTIMATOR</p>
+<body class="k-stage">
+  <canvas id="scene" class="k-fill" role="img" aria-label="빗장 열 개가 달린 둥근 금고 문"></canvas>
+  <main class="stage">
+    <header class="top">
       <h1>내 비밀번호, 얼마나 버틸까?</h1>
-      <p class="lead">공격자는 글자를 무작정 대입하지 않아요. 흔한 비밀번호, 단어, 키보드 패턴, 생일부터 넣어 봅니다. 그 순서를 따라 <strong>몇 번 만에 맞힐 수 있는지</strong> 추정합니다.</p>
+      <button class="mini" type="button" id="mute">소리 켜짐</button>
     </header>
 
-    <section class="privacy" aria-label="개인정보 안내">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor"/></svg>
-      <p><strong>입력한 값은 이 화면 안에서만 계산해요.</strong> 서버로 보내거나 저장하지 않고, 이 페이지는 계산 중에 어떤 네트워크 요청도 하지 않아요. 그래도 실제로 쓰는 비밀번호 대신 <em>비슷한 형태</em>로 시험해 보길 권해요.</p>
+    <section class="note" aria-labelledby="note-h">
+      <h2 id="note-h">도둑의 수첩</h2>
+      <ol class="steps" id="steps">
+        <li><b>흔한 비밀번호</b><i></i></li>
+        <li><b>사전 낱말</b><i></i></li>
+        <li><b>자판 줄·날짜·반복</b><i></i></li>
+        <li><b>남은 건 전부 대입</b><i></i></li>
+      </ol>
+      <label class="where"><span>훔친 방법</span>
+        <select id="scen" aria-label="도둑이 훔친 방법"></select>
+      </label>
+      <div class="verdict">
+        <p class="verdict__k" id="v-k">손전등만 비추고 있어요</p>
+        <p class="verdict__t" id="v-t">빗장 0개</p>
+        <p class="verdict__g" id="v-g">빗장 하나마다 100배 더 넣어 봐야 해요.</p>
+        <span class="stamp" id="v-stamp" hidden></span>
+      </div>
+      <button class="why" type="button" id="open-why">왜 이런 결과인가요</button>
     </section>
 
-    <section class="card card--input">
-      <label class="field-label" for="pw">시험해 볼 비밀번호</label>
+    <div class="hole" id="hole" aria-hidden="true"></div>
+
+    <form class="plate" id="form" autocomplete="off" novalidate>
+      <label class="plate__l" for="pw">시험해 볼 비밀번호</label>
       <div class="field">
-        <input class="field__in mono" id="pw" type="password" maxlength="128" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="여기에 입력해 보세요" aria-describedby="pw-len">
-        <button class="field__btn" type="button" id="pw-clear" hidden aria-label="입력 지우기">×</button>
-        <button class="field__btn field__btn--toggle" type="button" id="pw-toggle" aria-pressed="false" aria-label="비밀번호 보기">보기</button>
+        <input id="pw" type="password" maxlength="128" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="go" placeholder="여기에 써 보세요" aria-describedby="promise" data-1p-ignore data-lpignore="true" data-form-type="other">
+        <button type="button" id="pw-clear" aria-label="입력 지우기" disabled><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+        <button type="button" id="pw-toggle" aria-pressed="false" aria-label="비밀번호 보기">보기</button>
       </div>
-      <p class="field-meta"><span class="mono" id="pw-len">0자</span> · 한글로 입력해도 영문 자판 기준으로 분석해요</p>
+      <button class="go" type="submit" id="go" disabled>도둑 부르기</button>
+      <p class="promise" id="promise"><b>이 화면 안에서만 계산해요. 저장도 전송도 하지 않아요.</b> 쓰는 비밀번호 대신 비슷한 모양으로 써 보세요.</p>
+    </form>
 
-      <div class="empty" id="empty">
-        <p>예시로 눌러 보기</p>
-        <div class="examples">
-          <button type="button" class="ex mono" data-example="qwer1234">qwer1234</button>
-          <button type="button" class="ex mono" data-example="dkssudgktpdy">dkssudgktpdy</button>
-          <button type="button" class="ex mono" data-example="P@ssw0rd!">P@ssw0rd!</button>
-          <button type="button" class="ex mono" data-example="sarang950315">sarang950315</button>
-          <button type="button" class="ex mono" data-example="xK9#mQ2$vL7!">xK9#mQ2$vL7!</button>
-        </div>
-      </div>
-    </section>
+    <div class="tags k-strip" role="group" aria-label="예시로 시험하기">
+      <button type="button" data-example="qwer1234">qwer1234</button>
+      <button type="button" data-example="dkssudgktpdy">dkssudgktpdy</button>
+      <button type="button" data-example="P@ssw0rd!">P@ssw0rd!</button>
+      <button type="button" data-example="sarang950315">sarang950315</button>
+      <button type="button" data-example="xK9#mQ2$vL7!">xK9#mQ2$vL7!</button>
+      <button type="button" class="smith" id="open-smith">열쇠공에게 맡기기</button>
+    </div>
+  </main>
 
-    <div id="result" hidden>
-      <section class="card summary" aria-labelledby="band">
-        <div class="summary__top">
-          <strong class="band" id="band">—</strong>
-          <span class="summary__label">추정 추측 횟수</span>
-        </div>
-        <p class="guesses"><strong class="mono" id="guesses">—</strong> <span class="mono" id="guesses-exp"></span></p>
-        <div class="meter" aria-hidden="true"><span id="meter-fill"></span></div>
-        <div class="meter-scale mono" aria-hidden="true"><span>1</span><span>1만</span><span>1억</span><span>1조</span><span>1경</span><span>1해</span></div>
-        <p class="band-text" id="band-text"></p>
-        <div class="notes" id="notes" hidden></div>
-      </section>
-
-      <section class="card" aria-labelledby="scen-title">
-        <div class="card__head">
-          <h2 id="scen-title">공격 방식별로 걸리는 시간</h2>
-        </div>
-        <div class="controls">
-          <div class="ctrl">
-            <span class="ctrl__label" id="gpu-label">GPU</span>
-            <div class="seg-ctl" role="radiogroup" aria-labelledby="gpu-label">
-              <button type="button" role="radio" aria-checked="true" data-gpus="1">1대</button>
-              <button type="button" role="radio" aria-checked="false" data-gpus="8">8대</button>
-              <button type="button" role="radio" aria-checked="false" data-gpus="100">100대</button>
-            </div>
+  <dialog class="ledger" id="why" aria-labelledby="why-h">
+    <div class="ledger__in">
+      <div class="ledger__top"><h2 id="why-h">왜 이런 결과인가요</h2><button class="mini" type="button" data-close>닫기</button></div>
+      <div id="why-result">
+        <p class="sum"><b id="band"></b> <span id="band-text"></span></p>
+        <p class="sum__g"><strong id="guesses"></strong> <span id="guesses-exp"></span></p>
+        <div id="notes"></div>
+        <h3>공격 방식별로 걸리는 시간</h3>
+        <div class="ctl">
+          <div role="radiogroup" aria-label="그래픽카드 수" class="seg">
+            <button type="button" role="radio" aria-checked="true" data-gpus="1">1대</button><button type="button" role="radio" aria-checked="false" data-gpus="8">8대</button><button type="button" role="radio" aria-checked="false" data-gpus="100">100대</button>
           </div>
-          <label class="ctrl">
-            <span class="ctrl__label">빠른 해시</span>
-            <select id="fast-hash">
-              <option value="md5">MD5</option>
-              <option value="sha1">SHA-1</option>
-              <option value="ntlm">NTLM</option>
-            </select>
-          </label>
+          <label>빠른 해시 <select id="fast-hash"><option value="md5">MD5</option><option value="sha1">SHA-1</option><option value="ntlm">NTLM</option></select></label>
         </div>
         <ul class="scen-list" id="scen-list"></ul>
         <p class="fine">추정한 추측 횟수를 모두 시도하는 데 걸리는 시간이에요. 운이 평균이면 그 절반쯤에 맞힙니다. GPU 여러 대는 속도가 대수만큼 늘어난다고 단순하게 계산했어요.</p>
-      </section>
-
-      <section class="card" aria-labelledby="parts-title">
-        <div class="card__head">
-          <h2 id="parts-title">이렇게 읽혔어요</h2>
-        </div>
-        <div class="segments" id="segments" aria-hidden="true"></div>
+        <h3>이렇게 읽혔어요</h3>
         <ol class="parts" id="parts"></ol>
         <p class="fine" id="parts-math"></p>
-      </section>
-
-      <section class="card" aria-labelledby="tips-title">
-        <div class="card__head"><h2 id="tips-title">더 튼튼하게 만들려면</h2></div>
+        <h3>더 튼튼하게 만들려면</h3>
         <ul class="tips" id="tips"></ul>
-      </section>
-    </div>
-
-    <section class="card pp" aria-labelledby="pp-title">
-      <div class="card__head">
-        <h2 id="pp-title">패스프레이즈 만들기</h2>
-        <p class="card__sub">외우기는 한글로, 입력은 영문 모드로. 서로 관계없는 낱말을 무작위로 골라 이어 붙입니다.</p>
       </div>
-      <div class="pp-words" id="pp-words" aria-live="polite"></div>
-      <div class="pp-out">
-        <code class="mono" id="pp-keys"></code>
-      </div>
-      <div class="pp-ctl">
-        <label class="pp-range">
-          <span>낱말 수 <b class="mono" id="pp-count-out">6개</b></span>
-          <input type="range" id="pp-count" min="4" max="8" step="1" value="6">
-        </label>
-        <div class="pp-btns">
-          <button type="button" class="btn btn--primary" id="pp-new">새로 뽑기</button>
-          <button type="button" class="btn" id="pp-copy">복사</button>
-          <button type="button" class="btn" id="pp-test">검사해 보기</button>
-        </div>
-      </div>
-      <p class="pp-bits mono" id="pp-bits"></p>
-      <ul class="pp-times" id="pp-times"></ul>
-      <p class="fine">낱말은 이 페이지에 들어 있는 <span class="mono" id="pp-size">—</span>개 목록에서 브라우저의 암호학적 난수(<span class="mono">crypto.getRandomValues</span>)로 고릅니다. 공격자가 목록과 규칙(낱말 사이 -)을 다 안다고 가정해도 경우의 수는 <b>목록 크기<sup>낱말 수</sup></b>이고, 위 시간은 그 전체를 시도하는 시간이에요. 직접 고른 낱말이나 문장은 이보다 훨씬 약해요. 낱말 수를 늘리는 것이 가장 확실합니다.</p>
-    </section>
-
-    <section class="card how" aria-labelledby="how-title">
-      <div class="card__head"><h2 id="how-title">어떻게 계산하나요</h2></div>
+      <h3>그림에서 정한 것</h3>
+      <p>빗장은 열 개이고, 추측 횟수가 100배 늘 때마다 하나씩 걸려요. 도둑은 1년 안에 못 열면 포기한다고 정했어요. 도둑이 다이얼을 돌리는 모습은 연출이라, 입력한 글자와 아무 관계가 없어요.</p>
+      <h3>어떻게 계산하나요</h3>
       <ol>
         <li>비밀번호에서 패턴 조각을 모두 찾습니다: 흔한 비밀번호·영어 단어·로마자 한국어·한글 단어(모두 약 640개, 거꾸로 쓰기와 @→a 같은 치환 포함), 영문 자판으로 친 한글, 아래 패스프레이즈 낱말 목록, 키보드·숫자 키패드 줄 따라 치기, abcd·1234 같은 연속, 반복, 연도·생년월일, 010 번호.</li>
         <li>조각마다 공격자가 몇 번 만에 맞힐지 셉니다. 사전 단어는 목록 순위, 날짜는 가능한 날짜 수, 패턴이 없는 부분은 쓰인 문자 종류<sup>길이</sup>입니다.</li>
         <li>비밀번호를 조각으로 나누는 모든 방법 중 전체 추측 횟수가 가장 적은 것을 동적 계획법으로 고릅니다. 공격자에게 가장 유리한 해석을 택하는 셈이에요.</li>
       </ol>
       <p>이 방식은 Dropbox가 공개한 비밀번호 강도 추정 방법(zxcvbn)의 발상을 따랐고, 코드와 목록은 이 페이지에서 새로 만들었어요. 목록이 작아서 <strong>여기에 없는 평범한 단어나 이름도 실제 공격에서는 훨씬 빨리 뚫릴 수 있어요.</strong> 결과는 "적어도 이만큼은 약하다"는 신호로 보세요.</p>
-
       <h3>속도 기준</h3>
       <table class="bench">
-        <caption class="sr-only">공격 속도 가정</caption>
+        <caption class="k-sr">공격 속도 가정</caption>
         <tbody>
-          <tr><th scope="row">MD5</th><td class="mono" id="bench-md5">—</td></tr>
-          <tr><th scope="row">SHA-1</th><td class="mono" id="bench-sha1">—</td></tr>
-          <tr><th scope="row">NTLM</th><td class="mono" id="bench-ntlm">—</td></tr>
-          <tr><th scope="row">bcrypt (비용 5)</th><td class="mono" id="bench-bcrypt">—</td></tr>
-          <tr><th scope="row">bcrypt (비용 10, 환산)</th><td class="mono" id="bench-bcrypt10">—</td></tr>
-          <tr><th scope="row">온라인 · 제한 있음</th><td class="mono">시간당 100회 (가정)</td></tr>
-          <tr><th scope="row">온라인 · 제한 없음</th><td class="mono">초당 10회 (가정)</td></tr>
+          <tr><th scope="row">MD5</th><td class="k-num" id="bench-md5">—</td></tr>
+          <tr><th scope="row">SHA-1</th><td class="k-num" id="bench-sha1">—</td></tr>
+          <tr><th scope="row">NTLM</th><td class="k-num" id="bench-ntlm">—</td></tr>
+          <tr><th scope="row">bcrypt (비용 5)</th><td class="k-num" id="bench-bcrypt">—</td></tr>
+          <tr><th scope="row">bcrypt (비용 10, 환산)</th><td class="k-num" id="bench-bcrypt10">—</td></tr>
+          <tr><th scope="row">온라인 · 제한 있음</th><td class="k-num">시간당 100회 (가정)</td></tr>
+          <tr><th scope="row">온라인 · 제한 없음</th><td class="k-num">초당 10회 (가정)</td></tr>
         </tbody>
       </table>
       <p class="fine">GPU 속도는 hashcat v6.2.6 벤치마크, NVIDIA GeForce RTX 4090 한 대 기준입니다 (출처: <a href="https://gist.github.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd" rel="noopener" target="_blank">Chick3nman, RTX 4090 hashcat 벤치마크</a>). bcrypt 벤치마크는 반복 32회(비용 5) 값이라, 많이 쓰는 비용 10(반복 1,024회)은 32로 나눠 추정했어요. 온라인 공격 속도는 사이트마다 크게 다른 가정값이며, 미국 NIST SP 800-63B는 한 계정의 연속 로그인 실패를 100회 이하로 제한하도록 요구합니다. 우주 나이는 약 138억 년(Planck 2018)으로 계산했어요.</p>
-    </section>
-
-    <div class="share-row">
-      <button type="button" class="btn btn--primary" id="btn-share">친구에게 이 검사기 알려 주기</button>
-      <p class="fine">공유할 때 입력한 비밀번호나 결과는 포함되지 않아요.</p>
+      <div class="ledger__foot"><button class="mini dark" type="button" id="btn-share">친구에게 알려 주기</button><p class="fine">공유할 때 입력한 비밀번호나 결과는 들어가지 않아요.</p></div>
     </div>
-  </main>
+  </dialog>
 
-  <p class="sr-only" id="sr" aria-live="polite"></p>
+  <dialog class="ledger smithy" id="smith" aria-labelledby="pp-title">
+    <div class="ledger__in">
+      <div class="ledger__top"><h2 id="pp-title">열쇠공의 낱말 열쇠</h2><button class="mini" type="button" data-close>닫기</button></div>
+      <p>외우기는 한글로, 입력은 영문 모드로 하세요. 서로 관계없는 낱말을 무작위로 골라 이어 붙였어요.</p>
+      <div class="pp-words" id="pp-words" aria-live="polite"></div>
+      <code id="pp-keys"></code>
+      <label class="pp-range"><span>낱말 수 <b id="pp-count-out">6개</b></span><input type="range" id="pp-count" min="4" max="8" step="1" value="6"></label>
+      <div class="pp-btns"><button type="button" class="mini dark" id="pp-new">새로 뽑기</button><button type="button" class="mini" id="pp-copy">복사</button><button type="button" class="mini" id="pp-test">이 열쇠로 시험하기</button></div>
+      <p class="pp-bits" id="pp-bits"></p>
+      <ul class="pp-times" id="pp-times"></ul>
+      <p class="fine">낱말은 이 페이지에 들어 있는 <span class="k-num" id="pp-size">—</span>개 목록에서 브라우저의 암호학적 난수(<span class="k-num">crypto.getRandomValues</span>)로 고릅니다. 공격자가 목록과 규칙(낱말 사이 -)을 다 안다고 가정해도 경우의 수는 <b>목록 크기<sup>낱말 수</sup></b>이고, 위 시간은 그 전체를 시도하는 시간이에요. 직접 고른 낱말이나 문장은 이보다 훨씬 약해요. 낱말 수를 늘리는 것이 가장 확실합니다.</p>
+    </div>
+  </dialog>
 
+  <p class="k-sr" id="sr" aria-live="polite"></p>
   <script src="../hub-back.js"></script>
-  <script src="./app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

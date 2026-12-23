@@ -1,0 +1,24 @@
+export async function play({ page, check, mobile, shot }) {
+  const L = (f, a) => page.evaluate(f, a), wait = async (f, ms = 6000) => { try { await page.waitForFunction(f, null, { timeout: ms, polling: 60 }); return true; } catch { return false; } };
+  check(await L(() => __lab.OBJECTS.length === 32 && Math.abs(__lab.exp - 0.23) < 0.01), '사람 크기에서 시작');
+  // 휠과 손으로 밀면 관성이 남고, 대상 앞에서 가만히 멈춘다
+  if (!mobile) { await page.mouse.move(840, 380); await page.mouse.wheel(0, 240); check(await wait(() => __lab.exp > 0.6), '휠로 멀어지기'); await page.mouse.wheel(0, -240); await page.waitForTimeout(300); }
+  // 기계가 바빠 손을 뗀 때가 늦으면 던지지 않은 것이 맞으므로, 세 번까지 해 본다
+  let fling = false, e0 = 0; for (let n = 0; n < 3 && !fling; n++) { await L(() => { __lab.exp = 0.23; }); const x = mobile ? 195 : 840; await page.mouse.move(x, 420); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(x, 420 - i * 16); await page.waitForTimeout(12); } await page.mouse.up(); e0 = await L(() => __lab.exp); await page.waitForTimeout(250); fling = await L(() => __lab.exp) > e0 + 0.15; } check(e0 > 1.2, `끌기 ${e0}`); check(fling, '관성');
+  await L(() => { __lab.exp = 7.2; }); check(await wait(() => Math.abs(__lab.exp - 7.11) < 0.01, 5000), '지구 앞에서 멈춤');
+  // 단추와 키보드
+  await page.click('#b-next'); check(await wait(() => __lab.focus === 'jupiter' && Math.abs(__lab.exp - 8.16) < 0.01), '다음 그림'); check(await wait(() => document.querySelector('#c-name').textContent === '목성' && document.querySelector('#c-size').textContent === '지름 142,984 km'), '설명 바뀜'); await page.click('#b-prev'); check(await wait(() => Math.abs(__lab.exp - 7.11) < 0.01), '이전 그림'); await shot('earth');
+  await page.keyboard.press('ArrowUp'); check(await wait(() => __lab.exp > 7.3 && document.querySelector('#rule').getAttribute('aria-valuenow') > 7.3), '방향키');
+  // 자를 눌러 그 눈금으로
+  const r = await page.locator('#rule').boundingBox(); await L(() => { __lab.exp = 1.48; }); await page.waitForTimeout(100); await page.mouse.click(r.x + r.width / 2 + 1.26 * (r.width < 420 ? 62 : 84), r.y + 40); check(await wait(() => Math.abs(__lab.exp - 2.74) < 0.01), '눈금으로 이동');
+  // 차례에서 고르기
+  await page.click('#b-list'); check(await L(() => document.querySelector('#list').open), '차례'); await page.waitForTimeout(1100); await shot('list'); await page.click('#items [data-i="19"]'); check(await wait(() => Math.abs(__lab.exp - 10.95) < 0.01 && __lab.seen.has('blackhole')), '블랙홀'); await shot('blackhole');
+  // 모든 그림판이 준비되고, 모두 화면 가운데에 실제로 그려진다
+  check(await wait(() => __lab.progs.size >= 33 && [...__lab.progs.values()].filter((p) => p.ok).length >= 33 && __lab.OBJECTS.length === 32, 8000), '그림판 32장 준비');
+  const bad = await L(async () => { const c = document.querySelector('#plate'), t = document.createElement('canvas'), x = t.getContext('2d', { willReadFrequently: true }), out = []; t.width = t.height = 40; for (let i = 0; i < 32; i++) { __lab.exp = __lab.AT[i]; await new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(() => { x.drawImage(c, 0, 0, 40, 40); q(); }))); const d = x.getImageData(0, 0, 40, 40).data; let s = 0, n = 0, m = 0; for (let k = 0; k < d.length; k += 4) { const v = d[k] + d[k + 1] + d[k + 2]; s += v; n += v * v; m++; } if (Math.sqrt(n / m - (s / m) ** 2) < 6) out.push(__lab.OBJECTS[i].kind); } return out; }); check(!bad.length, `빈 그림 ${bad}`);
+  // 자동 여행과 기록
+  await L(() => { __lab.exp = -14.77; }); await page.click('#b-auto'); check(await wait(() => __lab.auto && __lab.exp > -14.2), '자동 여행'); await page.click('#b-auto'); check(!(await L(() => __lab.auto)), '여행 멈춤');
+  await L(() => dispatchEvent(new Event('pagehide'))); const b = await L(() => JSON.parse(localStorage.getItem('wonderlab:v1'))['cosmic-zoom'].best); check(b.min <= -14.7 && b.max >= 26.9 && Math.abs(b.span - (b.max - b.min)) < 0.06, `기록 ${JSON.stringify(b)}`);
+  const u = page.url().split('#')[0]; await page.goto(u + '#10^21.0'); await page.reload(); check(await wait(() => __lab.focus === 'galaxy' && Math.abs(__lab.exp - 20.98) < 0.03), '크기 링크'); check(await L(() => __lab.seen.size) >= 1, '본 그림 남음'); await shot('galaxy');
+  if (mobile) for (const [w, h] of [[320, 640], [844, 390]]) { await page.setViewportSize({ width: w, height: h }); await L(() => document.querySelector('.wl-turn')?.remove()); await L(() => { __lab.exp = 11.0; }); await page.waitForTimeout(900); await shot(String(w)); check(await L(() => { const k = document.querySelector('.wl-dock').getBoundingClientRect(), c = document.querySelector('#c-fact').getBoundingClientRect(), t = document.querySelector('.rule').getBoundingClientRect(); return c.bottom <= t.top + 1 && [...document.querySelectorAll('.top button, .rule > *')].every((e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight && b.height >= 36 && !(b.left < k.right && b.right > k.left && b.top < k.bottom && b.bottom > k.top); }); }), `${w} 잘림·가림`); }
+}

@@ -364,13 +364,6 @@
     }
 
     // Keep clear of fixed bars on specific pages
-    if (slug === 'spend-100t') {
-      dock.style.bottom = 'calc(74px + env(safe-area-inset-bottom, 0px))';
-    } else if (slug === 'cosmic-zoom') {
-      dock.style.bottom = 'auto';
-      dock.style.top = '116px';
-      dock.classList.add('is-top');
-    }
     document.body.appendChild(dock);
 
     // Hide while scrolling down (reading), reveal when scrolling up or near the top/bottom
@@ -472,7 +465,7 @@
 
   touchVisit();
   // 조작판이 세로 화면에 맞춰진 작품: 가로로 눕히면 돌려 달라고 알리고, 원하면 그대로 본다
-  const UPRIGHT = '2048-neon audio-illusions aurora-wind brick-breaker chaos-pendulum chladni-art color-blind cosmic-zoom dynamic-vision galaxy-collide gravity-sandbox hangman-dev lofi-mixer mars-terraform moon-phase n-back pitch-trainer pixel-flip quake-waves rhythm-tap snake-neon stroop-rush sundial-3d tetris-neon theremin-lab tornado-sim volcano-sim'.split(' ');
+  const UPRIGHT = '2048-neon audio-illusions aurora-wind brick-breaker chaos-pendulum chladni-art color-blind dynamic-vision galaxy-collide gravity-sandbox hangman-dev lofi-mixer mars-terraform moon-phase n-back pitch-trainer pixel-flip quake-waves rhythm-tap snake-neon stroop-rush sundial-3d tetris-neon theremin-lab tornado-sim volcano-sim'.split(' ');
   function mountTurn() {
     let seen = false; try { seen = !!sessionStorage.getItem('wl-turn'); } catch { /* 저장이 막힌 브라우저 */ }
     if (seen || !UPRIGHT.includes(slug)) return;

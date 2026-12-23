@@ -1,704 +1,174 @@
-(() => {
-  /* ==============================================================
-   * 내 인생을 주 단위로
-   * 한 줄 = 만 나이 1년, 한 칸 = 그 해의 한 주(생일부터 7일씩, 52칸. 남는 1~2일은 마지막 칸에 포함)
-   * ============================================================ */
+import { $, $$, clamp, damp, reduced, fitCanvas, pointIn, savePNG, audio, loop, haptic } from '../lib/kit.js';
+import { EX, SEX_LABEL, SYNODIC, mid, addDays, daysBetween, birthdayAt, ageAt, exactAge, cellOf, cellRange, expectancy, schoolEntryYear, seollal, chuseok, countSaturdays, countYearly, countSummers, nextAfter, milestones } from './life.js';
+import { INK, LAYER, cell, ring, geometry, frame, sheetGrid, desk, pencil } from './paper.js';
 
-  /* ---------- 통계: 국가데이터처 「2025년 생명표」 완전 생명표 기대여명 (0~100세) ---------- */
-  const EX = {
-    all: [84.04, 83.21, 82.23, 81.24, 80.24, 79.25, 78.25, 77.26, 76.27, 75.27, 74.28, 73.28, 72.29, 71.3, 70.3, 69.31, 68.33, 67.34, 66.36, 65.38, 64.39, 63.41, 62.43, 61.45, 60.47, 59.49, 58.51, 57.54, 56.56, 55.59, 54.62, 53.64, 52.67, 51.7, 50.73, 49.76, 48.79, 47.83, 46.86, 45.9, 44.94, 43.99, 43.03, 42.08, 41.13, 40.18, 39.23, 38.29, 37.35, 36.41, 35.47, 34.54, 33.62, 32.69, 31.78, 30.86, 29.95, 29.04, 28.14, 27.24, 26.35, 25.46, 24.57, 23.69, 22.81, 21.95, 21.08, 20.22, 19.37, 18.53, 17.69, 16.87, 16.05, 15.25, 14.46, 13.68, 12.92, 12.18, 11.44, 10.73, 10.03, 9.36, 8.72, 8.12, 7.55, 7, 6.49, 6, 5.55, 5.13, 4.74, 4.38, 4.04, 3.73, 3.45, 3.19, 2.95, 2.73, 2.53, 2.35, 2.19],
-    male: [81.22, 80.39, 79.41, 78.42, 77.43, 76.43, 75.44, 74.45, 73.45, 72.46, 71.47, 70.47, 69.48, 68.48, 67.49, 66.5, 65.52, 64.53, 63.55, 62.57, 61.58, 60.6, 59.62, 58.65, 57.67, 56.7, 55.72, 54.75, 53.78, 52.81, 51.84, 50.88, 49.91, 48.94, 47.98, 47.02, 46.05, 45.1, 44.14, 43.19, 42.24, 41.29, 40.35, 39.4, 38.46, 37.52, 36.59, 35.66, 34.73, 33.8, 32.89, 31.97, 31.06, 30.16, 29.26, 28.37, 27.49, 26.61, 25.74, 24.87, 24.01, 23.16, 22.32, 21.48, 20.65, 19.83, 19.01, 18.2, 17.4, 16.6, 15.82, 15.06, 14.3, 13.56, 12.83, 12.12, 11.42, 10.74, 10.07, 9.42, 8.79, 8.19, 7.62, 7.08, 6.57, 6.09, 5.64, 5.22, 4.83, 4.47, 4.13, 3.82, 3.53, 3.27, 3.02, 2.8, 2.6, 2.41, 2.24, 2.08, 1.94],
-    female: [86.86, 86.04, 85.05, 84.05, 83.06, 82.06, 81.07, 80.08, 79.08, 78.09, 77.09, 76.09, 75.1, 74.1, 73.11, 72.12, 71.14, 70.15, 69.17, 68.18, 67.2, 66.22, 65.23, 64.25, 63.27, 62.28, 61.3, 60.32, 59.34, 58.36, 57.38, 56.41, 55.43, 54.45, 53.47, 52.49, 51.52, 50.55, 49.57, 48.6, 47.63, 46.66, 45.7, 44.74, 43.77, 42.81, 41.85, 40.89, 39.94, 38.98, 38.03, 37.08, 36.13, 35.18, 34.24, 33.29, 32.35, 31.41, 30.47, 29.53, 28.59, 27.66, 26.72, 25.79, 24.86, 23.94, 23.02, 22.1, 21.19, 20.29, 19.39, 18.49, 17.61, 16.74, 15.88, 15.03, 14.19, 13.37, 12.56, 11.77, 11, 10.26, 9.55, 8.88, 8.24, 7.62, 7.04, 6.5, 5.99, 5.52, 5.08, 4.67, 4.3, 3.95, 3.64, 3.35, 3.09, 2.85, 2.63, 2.44, 2.26]
-  };
-  const SEX_LABEL = { all: '남녀 전체', male: '남자', female: '여자' };
-  // 국가데이터처 2025년 혼인·이혼 통계 / 2025년 출생 통계
-  const AVG_FIRST_MARRIAGE = { male: 33.9, female: 31.6 };
-  const AVG_FIRST_CHILD = { male: 35.4, female: 33.2 };
-  const SYNODIC = 29.530589;
-  const DAY = 86400000;
+/* ---------- 저장: 예전 형식 { dob, sex, basis, layers, mine }에 notes, paint만 더한다 ---------- */
+const KEY = 'wonderlab:life-weeks', EXAMPLE = '1990-05-01', two = (n) => String(n).padStart(2, '0');
+const fmt = (n) => Math.round(n).toLocaleString('ko-KR'), iso = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`, fmtD = (d) => `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`, fmtK = (d) => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+const parse = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+let store = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && typeof s === 'object' ? s : {}; } catch { return {}; } })();
+const tidy = () => { store.mine = Array.isArray(store.mine) ? store.mine : []; store.notes = store.notes && typeof store.notes === 'object' ? store.notes : {}; store.paint = Array.isArray(store.paint) ? store.paint : []; }; tidy();
+const layers = { school: true, avg: true, law: true, mine: true, ...(store.layers || {}) };
+const save = () => { if (M?.example && !store.dob) return; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* 저장 불가 */ } };
+const toast = (t) => window.WonderLab?.toast(t);
 
-  /* ---------- date helpers (local midnight; Korea has no DST) ---------- */
-  const mid = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-  const daysBetween = (a, b) => Math.round((mid(b) - mid(a)) / DAY);
-  function birthdayAt(dob, age) {
-    // Feb 29 → Feb 28 in common years
-    const y = dob.getFullYear() + age;
-    const d = new Date(y, dob.getMonth(), dob.getDate());
-    if (d.getMonth() !== dob.getMonth()) return new Date(y, dob.getMonth() + 1, 0);
-    return d;
-  }
-  function ageAt(dob, date) {
-    let a = date.getFullYear() - dob.getFullYear();
-    if (birthdayAt(dob, a) > date) a--;
-    return a;
-  }
-  /** fractional age in years */
-  function exactAge(dob, date) {
-    const a = ageAt(dob, date);
-    const b0 = birthdayAt(dob, a);
-    const b1 = birthdayAt(dob, a + 1);
-    return a + daysBetween(b0, date) / daysBetween(b0, b1);
-  }
-  function cellOf(dob, date) {
-    const y = ageAt(dob, date);
-    const w = Math.min(51, Math.floor(daysBetween(birthdayAt(dob, y), date) / 7));
-    return { y, w };
-  }
-  function cellRange(dob, y, w) {
-    const b = birthdayAt(dob, y);
-    const start = addDays(b, w * 7);
-    const end = w === 51 ? addDays(birthdayAt(dob, y + 1), -1) : addDays(start, 6);
-    return { start, end };
-  }
-  function expectancy(sex, age) {
-    const t = EX[sex] || EX.all;
-    if (age >= 100) return t[100];
-    const i = Math.floor(age);
-    const f = age - i;
-    return t[i] * (1 - f) + t[i + 1] * f;
-  }
+/* ---------- 계산 ---------- */
+let M = null;
+function model() {
+  const today = mid(new Date()); let dob = parse(store.dob), example = false; if (!dob || dob > today || today.getFullYear() - dob.getFullYear() > 120) { dob = parse(EXAMPLE); example = true; }
+  const sex = EX[store.sex] ? store.sex : 'all', basis = ['stat', '90', '100'].includes(String(store.basis)) ? String(store.basis) : 'stat', age = exactAge(dob, today), ex = expectancy(sex, age), statEnd = addDays(today, Math.round(ex * 365.2425)), statEndAge = age + ex;
+  const end = basis === 'stat' ? statEnd : birthdayAt(dob, +basis), rows = Math.max(basis === 'stat' ? Math.ceil(statEndAge) : +basis, Math.floor(age) + 1), now = cellOf(dob, today), ms = milestones(dob, sex).filter((m) => m.date >= dob);
+  ms.push({ date: statEnd, label: '통계상 평균에 닿는 때', note: `2025년 생명표 · 지금 만 ${Math.floor(age)}세 ${SEX_LABEL[sex]} 기대여명 ${ex.toFixed(1)}년`, layer: 'avg', end: true });
+  const mine = example ? [] : store.mine.map((m, i) => ({ date: parse(m.d), label: m.label, note: '내 이정표', layer: 'mine', idx: i })).filter((m) => m.date && m.date >= dob);
+  const e = schoolEntryYear(dob), spans = [['e1', '초등학교', e, e + 6], ['e2', '중학교', e + 6, e + 9], ['e3', '고등학교', e + 9, e + 12]].map(([k, n, a, b]) => ({ k, n, a: new Date(a, 2, 1), b: new Date(b, 2, 1) }));
+  M = { today, dob, example, sex, basis, age, ex, statEnd, statEndAge, end, rows, now, spans, all: [...ms, ...mine].sort((a, b) => a.date - b.date), nowI: now.y * 52 + now.w };
+  M.endI = (() => { const c = cellOf(dob, end > dob ? end : dob); return c.y * 52 + c.w + 1; })();
+  M.stage = new Array(rows * 52).fill(null); M.paint = new Uint8Array(rows * 52); M.marks = new Map(); M.notes = new Map();
+  for (const s of spans) for (let y = Math.max(0, ageAt(dob, s.a)); y <= Math.min(rows - 1, ageAt(dob, s.b)); y++) for (let w = 0; w < 52; w++) { const t = cellRange(dob, y, w).start; if (t >= s.a && t < s.b) M.stage[y * 52 + w] = s; }
+  for (const [d, n, c] of store.paint) { const t = parse(d); if (!t || t < dob) continue; const q = cellOf(dob, t), i = q.y * 52 + q.w; for (let k = i; k < Math.min(i + n, rows * 52); k++) M.paint[k] = c; }
+  for (const m of M.all) { if (!layers[m.layer]) continue; const c = cellOf(dob, m.date), i = c.y * 52 + c.w; if (c.y < rows) (M.marks.get(i) || M.marks.set(i, []).get(i)).push(m); }
+  for (const [d, t] of Object.entries(store.notes)) { const q = parse(d); if (!q || q < dob) continue; const c = cellOf(dob, q); if (c.y < rows) M.notes.set(c.y * 52 + c.w, String(t)); }
+}
+const keepPaint = () => { const l = []; for (let i = 0; i < M.paint.length;) { const c = M.paint[i]; let j = i + 1; while (j < M.paint.length && M.paint[j] === c) j++; if (c) l.push([iso(cellRange(M.dob, i / 52 | 0, i % 52).start), j - i, c]); i = j; } store.paint = l; save(); };
+const weeks = () => Math.floor(daysBetween(M.dob, M.today) / 7);
+const status = (i) => (i === M.nowI ? '바로 이번 주' : i < M.nowI ? '지나온 주' : i >= M.endI ? (M.basis === 'stat' ? '평균 너머의 주' : '노트 너머의 주') : '앞으로의 주');
 
-  /* ---------- school entry (초·중등교육법 제13조, 2009학년도부터 1~2월생 같은 해 입학) ---------- */
-  function schoolEntryYear(dob) {
-    const y = dob.getFullYear();
-    const early = dob.getMonth() <= 1; // Jan–Feb
-    return early && y <= 2002 ? y + 6 : y + 7;
-  }
-  function pensionAge(birthYear) {
-    if (birthYear <= 1952) return 60;
-    if (birthYear <= 1956) return 61;
-    if (birthYear <= 1960) return 62;
-    if (birthYear <= 1964) return 63;
-    if (birthYear <= 1968) return 64;
-    return 65;
-  }
+/* ---------- 종이에 그리기 ---------- */
+const deskC = $('#desk'), inkC = $('#ink'), fx = $('#fx'), dg = deskC.getContext('2d'), ig = inkC.getContext('2d'), g = fx.getContext('2d'); let G = null, D = 1, sw = 0, sh = 0;
+fitCanvas(fx, { ctx: g, adapt: true });
+const colOf = (i) => (M.paint[i] ? INK[M.paint[i]] : M.stage[i] && layers.school ? INK[M.stage[i].k] : INK.g);
+function paintCell(c, geo, i, force) {
+  const y = i / 52 | 0, w = i % 52; if (i < M.nowI || force) cell(c, geo, y, w, colOf(i)); else if (i > M.nowI && (M.paint[i] || (M.stage[i] && layers.school))) cell(c, geo, y, w, colOf(i), 0.34);
+}
+function paintMarks(c, geo, i) {
+  const m = M.marks.get(i), p = geo.at(i / 52 | 0, i % 52), x = p.x + geo.cw / 2, y = p.y + geo.ch / 2, s = Math.max(geo.cw, geo.ch);
+  if (m) { const l = m[m.length - 1]; if (l.end) c.setLineDash([2, 3]); c.globalAlpha = 1; ring(c, x, y, s * 0.5, '#fcf8ec', s > 8 ? 4.4 : 3, i); ring(c, x, y, s * 0.72, LAYER[l.layer], s > 8 ? 2 : 1.5, i); c.setLineDash([]); }
+  if (M.notes.has(i)) { const r = Math.max(2.6, s * 0.36); c.fillStyle = '#fff6b8'; c.strokeStyle = '#b83e27'; c.lineWidth = s > 8 ? 1.6 : 1.1; c.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * 0.62 : r * 1.35; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); c.stroke(); }
+}
+const SHORT = { '초등학교 입학': '초등 입학', '중학교 입학': '중학 입학', '고등학교 입학': '고교 입학', '대학수학능력시험': '수능', '대학 입학시험': '대입 시험', '고등학교 졸업': '고교 졸업', '통계상 평균에 닿는 때': '통계 평균' };
+function margin(c, geo, own = true) {
+  let last = [-99, -99]; const f = geo.fs || 15; c.font = `700 ${f}px Gaegu, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle';
+  for (const i of [...M.marks.keys()].sort((a, b) => a - b)) for (const m of M.marks.get(i)) { if (m.layer === 'mine' && !own) continue; const y = i / 52 | 0, p = geo.two && y >= geo.per ? 1 : 0, x0 = geo.colX(y) + 52 * geo.cw + 5, y0 = geo.rowY(y) + geo.ch / 2, Y = Math.max(y0, last[p] + f * 0.95); last[p] = Y; let t = (SHORT[m.label] || m.label).replace(/^만 \d+세 · /, '').replace(' 받기 시작', '').replace(' 나이', '').replace(' (', '(').replace('첫아이를 맞는', '첫아이').replace('평균 첫', '첫'); const lim = geo.mr - 18; while (c.measureText(t).width > lim && t.length > 2) t = t.replace(/.…?$/, '') + '…'; c.strokeStyle = LAYER[m.layer]; c.globalAlpha = 0.6; c.lineWidth = 1; c.beginPath(); c.moveTo(x0 - 3, y0); c.lineTo(x0 + 7, Y); c.stroke(); c.globalAlpha = 1; c.fillStyle = LAYER[m.layer]; c.fillText(t, x0 + 10, Y); }
+}
+function drawInk(upto = Infinity) {
+  ig.clearRect(0, 0, G.w, G.h); const n = M.rows * 52; for (let i = 0; i < n; i++) if (i <= upto) paintCell(ig, G, i); if (upto !== Infinity) return; for (const i of new Set([...M.marks.keys(), ...M.notes.keys()])) paintMarks(ig, G, i); if (G.labels) margin(ig, G);
+}
+function lay(force) {
+  const w = innerWidth, h = innerHeight; if (!force && w === sw && h === sh) return; sw = w; sh = h; D = Math.min(devicePixelRatio || 1, 2); G = geometry(w, h, M.rows); for (const [c, q] of [[deskC, dg], [inkC, ig]]) { c.width = w * D; c.height = h * D; q.setTransform(D, 0, 0, D, 0, 0); }
+  const s = document.documentElement.style; for (const [k, v] of [['bx', G.bx], ['by', G.by], ['bw', G.bw], ['mx', G.mx]]) s.setProperty('--' + k, v + 'px'); desk(dg, G, M.endI); drawInk(intro ? intro.i : Infinity);
+}
 
-  /* ---------- lunar holidays via astronomy (Meeus: new moon ch.49, solar longitude ch.25) ---------- */
-  const D2R = Math.PI / 180;
-  function newMoonJDE(k) {
-    const T = k / 1236.85;
-    let jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T - 0.00000015 * T ** 3 + 0.00000000073 * T ** 4;
-    const E = 1 - 0.002516 * T - 0.0000074 * T * T;
-    const M = (2.5534 + 29.1053567 * k - 0.0000014 * T * T) * D2R;
-    const Mp = (201.5643 + 385.81693528 * k + 0.0107582 * T * T + 0.00001238 * T ** 3) * D2R;
-    const F = (160.7108 + 390.67050284 * k - 0.0016118 * T * T) * D2R;
-    const Om = (124.7746 - 1.56375588 * k + 0.0020672 * T * T) * D2R;
-    jde += -0.4072 * Math.sin(Mp) + 0.17241 * E * Math.sin(M) + 0.01608 * Math.sin(2 * Mp) + 0.01039 * Math.sin(2 * F)
-      + 0.00739 * E * Math.sin(Mp - M) - 0.00514 * E * Math.sin(Mp + M) + 0.00208 * E * E * Math.sin(2 * M)
-      - 0.00111 * Math.sin(Mp - 2 * F) - 0.00057 * Math.sin(Mp + 2 * F) + 0.00056 * E * Math.sin(2 * Mp + M)
-      - 0.00042 * Math.sin(3 * Mp) + 0.00042 * E * Math.sin(M + 2 * F) + 0.00038 * E * Math.sin(M - 2 * F)
-      - 0.00024 * E * Math.sin(2 * Mp - M) - 0.00017 * Math.sin(Om);
-    return jde;
-  }
-  const jdToMs = (jd) => (jd - 2440587.5) * DAY;
-  const msToJd = (ms) => ms / DAY + 2440587.5;
-  function sunLon(jd) {
-    const T = (jd - 2451545) / 36525;
-    const L0 = 280.46646 + 36000.76983 * T;
-    const M = (357.52911 + 35999.05029 * T) * D2R;
-    const C = (1.914602 - 0.004817 * T) * Math.sin(M) + 0.019993 * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
-    const om = (125.04 - 1934.136 * T) * D2R;
-    const l = L0 + C - 0.00569 - 0.00478 * Math.sin(om);
-    return ((l % 360) + 360) % 360;
-  }
-  function solarTerm(year, lon, month, day) {
-    let jd = msToJd(Date.UTC(year, month - 1, day));
-    for (let i = 0; i < 50; i++) {
-      const d = ((lon - sunLon(jd) + 540) % 360) - 180;
-      jd += (d / 360) * 365.2422;
-      if (Math.abs(d) < 1e-6) break;
-    }
-    return jd;
-  }
-  const kstDayUTC = (jd) => { const d = new Date(jdToMs(jd) + 9 * 3600000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
-  function lunarMonthStart(termJd) {
-    const tDay = kstDayUTC(termJd);
-    let k = Math.floor((termJd - 2451550.09766) / 29.530588861) + 1;
-    while (kstDayUTC(newMoonJDE(k)) > tDay) k--;
-    return kstDayUTC(newMoonJDE(k));
-  }
-  const utcToLocal = (ms) => { const d = new Date(ms); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
-  const holidayCache = new Map();
-  function seollal(y) {
-    const k = `s${y}`;
-    if (!holidayCache.has(k)) holidayCache.set(k, utcToLocal(lunarMonthStart(solarTerm(y, 330, 2, 19)))); // 1월 = 우수가 든 달
-    return holidayCache.get(k);
-  }
-  function chuseok(y) {
-    const k = `c${y}`;
-    if (!holidayCache.has(k)) holidayCache.set(k, utcToLocal(lunarMonthStart(solarTerm(y, 180, 9, 23)) + 14 * DAY)); // 8월 = 추분이 든 달
-    return holidayCache.get(k);
-  }
+/* ---------- 처음 펼칠 때: 태어난 주부터 이번 주까지 칠해 온다 ---------- */
+let intro = null, count = 0;
+const showCount = (n) => { if (n !== count) { count = n; $('#s-weeks').textContent = fmt(n); } };
+function begin() { tipOff(); if (reduced()) { intro = null; drawInk(); showCount(weeks()); return; } intro = { t: 0, T: clamp(1.4 + M.nowI / 900, 1.6, 4.2), i: -1, s: 0 }; showCount(0); ig.clearRect(0, 0, G.w, G.h); }
+function endIntro() { if (!intro) return; intro = null; drawInk(); showCount(weeks()); }
+const scratch = (v = 1, up = Math.random() < 0.5) => audio.noise({ dur: 0.07 + Math.random() * 0.05, gain: 0.05 * v, freq: up ? 2100 : 2900, slideTo: up ? 3300 : 1900, q: 0.9 });
 
-  /* ---------- counting ---------- */
-  function countSaturdays(from, to) {
-    // Saturdays strictly after `from` and up to `to`
-    const days = daysBetween(from, to);
-    if (days <= 0) return 0;
-    const toSat = (6 - from.getDay() + 7) % 7 || 7;
-    if (toSat > days) return 0;
-    return 1 + Math.floor((days - toSat) / 7);
-  }
-  function countYearly(from, to, dateOf) {
-    let n = 0;
-    for (let y = from.getFullYear(); y <= to.getFullYear(); y++) {
-      const d = dateOf(y);
-      if (d > from && d <= to) n++;
-    }
-    return n;
-  }
-  function countSummers(from, to) {
-    // whole summers (6/1–8/31) still ahead; the current one counts if it hasn't ended
-    let n = 0;
-    for (let y = from.getFullYear(); y <= to.getFullYear(); y++) {
-      const s = new Date(y, 5, 1);
-      const e = new Date(y, 7, 31);
-      if (e >= from && s <= to) n++;
-    }
-    return n;
-  }
-  function nextAfter(from, dateOf) {
-    for (let y = from.getFullYear(); y < from.getFullYear() + 3; y++) { const d = dateOf(y); if (d > from) return d; }
-    return null;
-  }
+/* ---------- 연필 고르기 ---------- */
+const PENS = [['note', '연필: 칸을 눌러 메모하기', '#3b4148', '#e7b23c'], ['1', '빨강 색연필'], ['2', '주황 색연필'], ['3', '초록 색연필'], ['4', '파랑 색연필'], ['5', '보라 색연필'], ['rub', '지우개: 칠한 색 지우기']]; let pen = 'note';
+$('#pens').append(...PENS.map(([id, name, t, c]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pen' + (id === 'rub' ? ' pen--rub' : ''); b.dataset.pen = id; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', name); b.title = name; b.style.setProperty('--c', c || INK[id]); b.style.setProperty('--t', t || INK[id]); b.append(document.createElement('i')); b.onclick = () => pick(id, true); return b; }));
+function pick(id, say) { pen = id; for (const b of $$('.pen')) { const on = b.dataset.pen === id; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; } if (!say) return; audio.ensure(); audio.tone({ freq: 900 + Math.random() * 200, dur: 0.05, gain: 0.07, type: 'triangle' }); haptic(5); toast(id === 'note' ? '칸을 누르면 그 주에 메모를 적습니다.' : id === 'rub' ? '지울 만큼 끌어 주세요. 칠한 색만 지워집니다.' : '시기의 처음에서 끝까지 끌면 그만큼 칠해집니다.'); }
+$('#pens').addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const i = (PENS.findIndex((p) => p[0] === pen) + d + PENS.length) % PENS.length; pick(PENS[i][0], true); $$('.pen')[i].focus(); e.preventDefault(); });
+pick('note');
 
-  /* ---------- milestones ---------- */
-  function milestones(dob, sex) {
-    const out = [];
-    const by = dob.getFullYear();
-    const at = (age) => birthdayAt(dob, Math.floor(age));
-    const atFrac = (age) => addDays(birthdayAt(dob, Math.floor(age)), Math.round((age % 1) * 365.2425));
-    const entry = schoolEntryYear(dob);
-    out.push({ date: new Date(entry, 2, 2), label: '초등학교 입학', note: `${entry}년 3월, 법이 정한 기본 입학 시기`, layer: 'school' });
-    out.push({ date: new Date(entry + 6, 2, 2), label: '중학교 입학', note: '초등학교 6년 뒤', layer: 'school' });
-    out.push({ date: new Date(entry + 9, 2, 2), label: '고등학교 입학', note: '중학교 3년 뒤', layer: 'school' });
-    const examYear = entry + 11;
-    if (examYear >= 1993) {
-      out.push({ date: new Date(examYear, 10, 15), label: '대학수학능력시험', note: `고3, ${examYear}년 11월 중순 무렵 (해마다 날짜가 조금씩 달라요)`, layer: 'school' });
-    } else {
-      out.push({ date: new Date(examYear, 11, 1), label: '대학 입학시험', note: `고3 겨울 무렵 (${examYear >= 1982 ? '학력고사' : '예비고사'} 시절, 대략적인 시기)`, layer: 'school' });
-    }
-    out.push({ date: new Date(entry + 12, 1, 15), label: '고등학교 졸업', note: `${entry + 12}년 2월 무렵`, layer: 'school' });
-    // 그때의 법 기준으로: 선거권 20세 → 19세(2005.8.4) → 18세(2020.1.14), 성년 20세 → 19세(2013.7.1)
-    const firstAge = (ages, ruleAt) => { for (const a of ages) if (a >= ruleAt(at(a))) return a; return ages[ages.length - 1]; };
-    const voteAge = firstAge([18, 19, 20], (d) => (d >= new Date(2020, 0, 14) ? 18 : d >= new Date(2005, 7, 4) ? 19 : 20));
-    out.push({ date: at(voteAge), label: `만 ${voteAge}세 · 선거권`, note: voteAge === 18 ? '2020년부터 만 18세에 투표할 수 있어요 (공직선거법)' : `그때 법 기준 (지금은 만 18세)`, layer: 'law' });
-    const adultAge = firstAge([19, 20], (d) => (d >= new Date(2013, 6, 1) ? 19 : 20));
-    out.push({ date: at(adultAge), label: `만 ${adultAge}세 · 법적 성년`, note: adultAge === 19 ? '민법 기준 (2013년 7월부터 만 19세)' : '그때 민법 기준 (2013년 7월부터는 만 19세)', layer: 'law' });
-    const sexes = sex === 'all' ? ['female', 'male'] : [sex];
-    for (const s of sexes) {
-      const tag = sex === 'all' ? (s === 'male' ? ' (남)' : ' (여)') : '';
-      out.push({ date: atFrac(AVG_FIRST_MARRIAGE[s]), label: `평균 첫 결혼 나이${tag}`, note: `2025년 평균 초혼 연령 ${AVG_FIRST_MARRIAGE[s]}세 · 통계일 뿐 정답이 아니에요`, layer: 'avg' });
-      out.push({ date: atFrac(AVG_FIRST_CHILD[s]), label: `평균 첫아이를 맞는 나이${tag}`, note: `2025년 첫째아 ${s === 'male' ? '아버지' : '어머니'} 평균 ${AVG_FIRST_CHILD[s]}세`, layer: 'avg' });
-    }
-    out.push({ date: at(60), label: '만 60세 · 법정 정년', note: '고령자고용법: 정년은 60세 이상으로 정해야 해요', layer: 'law' });
-    const pa = pensionAge(by);
-    out.push({ date: at(pa), label: `만 ${pa}세 · 국민연금 받기 시작`, note: `${by}년생 노령연금 지급 개시 나이 (가입 10년 이상일 때)`, layer: 'law' });
-    out.push({ date: at(65), label: '만 65세 · 경로우대', note: '노인복지법상 지하철 무임승차 등 경로우대 나이', layer: 'law' });
-    return out.sort((a, b) => a.date - b.date);
-  }
+/* ---------- 칸 위의 쪽지와 돋보기 ---------- */
+const tip = $('#tip'); let hover = null, drag = null, cursor = null, loupe = null;
+const tipOff = () => { tip.hidden = true; };
+function tipOn(c, touch) {
+  const i = c.y * 52 + c.w, r = cellRange(M.dob, c.y, c.w), p = G.at(c.y, c.w), el = (t, s, col) => { const e = document.createElement(t); e.textContent = s; if (col) e.style.setProperty('--c', col); return e; }, st = M.stage[i]; tip.replaceChildren(el('b', `만 ${c.y}세 · ${c.w + 1}번째 주`), el('div', `${fmtD(r.start)} ~ ${fmtD(r.end)}`), el('div', status(i) + (st && layers.school ? `, ${st.n}` : '')), ...(M.marks.get(i) || []).map((m) => el('span', m.label, LAYER[m.layer])), ...(M.notes.has(i) ? [el('em', M.notes.get(i))] : []));
+  tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight; let x = p.x + 18, y = p.y - h - 12; if (touch) { x = loupe.x + (loupe.x < sw / 2 ? 62 : -62 - w); y = loupe.y - h / 2; if (x < 6 || x + w > sw - 6) { x = loupe.x - w / 2; y = Math.max(loupe.y + 62, p.y + 46); } } if (x + w > sw - 6) x = p.x - w - 14; tip.style.left = clamp(x, 6, sw - w - 6) + 'px'; tip.style.top = clamp(y < 6 && !touch ? p.y + 22 : y, 6, sh - h - 6) + 'px';
+}
+const say = (c) => { const r = cellRange(M.dob, c.y, c.w), i = c.y * 52 + c.w; $('#live').textContent = `만 ${c.y}세 ${c.w + 1}번째 주, ${fmtK(r.start)}부터 ${fmtK(r.end)}까지, ${status(i)}${(M.marks.get(i) || []).map((m) => ', ' + m.label).join('')}${M.notes.has(i) ? ', 메모: ' + M.notes.get(i) : ''}`; };
+const same = (a, b) => a && b && a.y === b.y && a.w === b.w;
+fx.addEventListener('pointerdown', (e) => {
+  audio.ensure(); if (intro) { endIntro(); return; } if (e.button) return; const p = pointIn(fx, e), touch = e.pointerType !== 'mouse', c = G.hit(p.x, p.y, false); if (!c) { cursor = null; tipOff(); return; } fx.setPointerCapture(e.pointerId); cursor = null; drag = { a: c, b: c, id: e.pointerId, touch }; hover = c; if (touch) { lens(p); tipOn(c, true); haptic(4); } else if (pen !== 'note') tipOff();
+});
+const lens = (p) => { loupe = { x: clamp(p.x, 60, sw - 60), y: p.y > 150 ? p.y - 92 : p.y + 92 }; };
+fx.addEventListener('pointermove', (e) => { const p = pointIn(fx, e), c = G.hit(p.x, p.y, !!drag); fx.dataset.on = c ? 1 : 0; if (drag) { if (e.pointerId !== drag.id) return; if (drag.touch) lens(p); if (c && !same(c, drag.b)) { drag.b = c; hover = c; if (pen !== 'note') scratch(0.8); if (drag.touch || pen === 'note') tipOn(c, drag.touch); } return; } if (e.pointerType !== 'mouse' || intro) return; if (!c) { hover = null; tipOff(); } else if (!same(c, hover)) { hover = c; tipOn(c); } });
+const stop = (ok) => { if (!drag) return; const d = drag; drag = null; loupe = null; hover = null; tipOff(); if (!ok) return; if (pen === 'note') openMemo(d.b); else fill(d.a, d.b); };
+// 손을 뗀 뒤 따라오는 click이 방금 연 메모의 바깥을 눌러 닫지 않게 한다
+fx.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+fx.addEventListener('pointerup', () => stop(true)); fx.addEventListener('pointercancel', () => stop(false)); fx.addEventListener('pointerleave', () => { if (!drag) { hover = null; tipOff(); } });
+function fill(a, b) { let i = a.y * 52 + a.w, j = b.y * 52 + b.w; if (i > j) [i, j] = [j, i]; const c = pen === 'rub' ? 0 : +pen; for (let k = i; k <= j; k++) M.paint[k] = c; keepPaint(); drawInk(); haptic(10); for (let k = 0; k < 4; k++) setTimeout(() => scratch(c ? 1.2 : 0.7, k % 2), k * 70); $('#live').textContent = `${j - i + 1}주를 ${c ? '칠했습니다' : '지웠습니다'}.`; }
+let anchor = null;
+fx.addEventListener('keydown', (e) => {
+  const s = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -52, ArrowDown: 52, PageUp: -260, PageDown: 260 }[e.key]; endIntro(); if (e.key === 'Escape') { cursor = null; anchor = null; tipOff(); return; } if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cursor ??= { ...M.now }; if (pen === 'note') openMemo(cursor); else if (!anchor) { anchor = { ...cursor }; toast('끝나는 칸에서 Enter를 한 번 더 누르면 칠해집니다.'); } else { fill(anchor, cursor); anchor = null; } return; }
+  if (e.key === 'Home' || !cursor && s) cursor = { ...M.now }; else if (s) { const i = clamp(cursor.y * 52 + cursor.w + s, 0, M.rows * 52 - 1); cursor = { y: i / 52 | 0, w: i % 52 }; } else return; e.preventDefault(); tipOn(cursor); say(cursor);
+});
+fx.addEventListener('blur', () => { if (!memo.open) { cursor = null; anchor = null; tipOff(); } });
 
-  const LOGIC = { EX, birthdayAt, ageAt, exactAge, cellOf, cellRange, expectancy, schoolEntryYear, pensionAge, seollal, chuseok, countSaturdays, countYearly, countSummers, milestones };
-  if (typeof window === 'undefined') { module.exports = LOGIC; return; }
+/* ---------- 메모 ---------- */
+const memo = $('#memo'), mi = $('#memo-i'); let at = null, openedAt = 0;
+function openMemo(c) { at = c; tipOff(); const i = c.y * 52 + c.w, r = cellRange(M.dob, c.y, c.w); $('#memo-t').textContent = `만 ${c.y}세 · ${c.w + 1}번째 주`; $('#memo-d').textContent = `${fmtD(r.start)} ~ ${fmtD(r.end)}, ${status(i)}`; $('#memo-m').replaceChildren(...(M.marks.get(i) || []).map((m) => { const l = document.createElement('li'); l.textContent = m.label; l.style.color = LAYER[m.layer]; return l; })); $('#memo-l').textContent = i > M.nowI ? '이 주에 하고 싶은 일' : '이 주에 있었던 일'; mi.value = M.notes.get(i) || ''; $('#memo-x').hidden = !M.notes.has(i); $('#memo-p').disabled = i <= 0; $('#memo-n').disabled = i >= M.rows * 52 - 1; if (!memo.open) { openedAt = performance.now(); memo.showModal(); audio.noise({ dur: 0.14, gain: 0.06, freq: 2600, slideTo: 1400 }); } if (matchMedia('(hover: hover)').matches) mi.focus(); }
+const putNote = (t) => { const r = cellRange(M.dob, at.y, at.w), i = at.y * 52 + at.w, had = M.notes.get(i) || ''; if (t === had) return false; for (const d of Object.keys(store.notes)) { const q = parse(d); if (q && q >= r.start && q <= r.end) delete store.notes[d]; } if (t) { store.notes[iso(r.start)] = t; M.notes.set(i, t); } else M.notes.delete(i); save(); drawInk(); return true; };
+const hop = (d) => { putNote(mi.value.trim()); const i = clamp(at.y * 52 + at.w + d, 0, M.rows * 52 - 1); openMemo({ y: i / 52 | 0, w: i % 52 }); }; $('#memo-p').onclick = () => hop(-1); $('#memo-n').onclick = () => hop(1);
+$('#memo-f').addEventListener('submit', (e) => { const v = e.submitter?.value; if (v === 'no') return; const t = v === 'del' ? '' : mi.value.trim(); if (!putNote(t)) return; if (t) { for (let k = 0; k < 5; k++) setTimeout(() => scratch(1, k % 2), k * 60); haptic(10); } if (M.example) toast('예시 노트의 메모는 저장하지 않습니다. 태어난 날을 먼저 적어 주세요.'); });
+for (const d of [memo, $('#sheet')]) d.addEventListener('click', (e) => { if (e.target === d && performance.now() - openedAt > 400) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } });
 
-  /* ==============================================================
-   * UI
-   * ============================================================ */
-  const KEY = 'wonderlab:life-weeks';
-  const EXAMPLE_DOB = '1990-05-01';
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const $ = (id) => document.getElementById(id);
-  const fmt = (n) => Math.round(n).toLocaleString('ko-KR');
-  const fmtD = (d) => `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
-  const fmtDK = (d) => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
-  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+/* ---------- 옆에 펼치는 종이 ---------- */
+const sheet = $('#sheet'), TITLE = { miles: '이정표', count: '세어 보기', keep: '간직하기', set: '설정' };
+function open(p) { audio.ensure(); endIntro(); $('#sheet-t').textContent = TITLE[p]; for (const s of $$('section', sheet)) s.hidden = s.dataset.s !== p; if (p === 'miles') renderMiles(); if (p === 'count') renderCount(); if (p === 'keep') { poster($('#poster')); renderShare(); } if (p === 'set') { $('#dob').value = M.example ? '' : store.dob; $(`input[name="sex"][value="${M.sex}"]`).checked = true; $(`input[name="basis"][value="${M.basis}"]`).checked = true; armed = false; $('#b-forget').textContent = '저장한 내용 모두 지우기'; } sheet.showModal(); sheet.scrollTop = 0; audio.noise({ dur: 0.22, gain: 0.08, freq: 1800, slideTo: 3800, q: 0.5 }); }
+for (const b of $$('[data-p]')) b.onclick = () => open(b.dataset.p); $('[data-shut]').onclick = () => sheet.close();
+for (const b of $$('.chip')) { b.style.setProperty('--c', LAYER[b.dataset.layer]); b.onclick = () => { layers[b.dataset.layer] = !layers[b.dataset.layer]; store.layers = { ...layers }; save(); model(); drawInk(); renderMiles(); }; }
+function renderMiles() {
+  for (const b of $$('.chip')) b.setAttribute('aria-pressed', String(layers[b.dataset.layer]));
+  $('#spans').replaceChildren(...(layers.school ? M.spans.map((s) => { const e = document.createElement('span'); e.style.setProperty('--c', INK[s.k]); e.textContent = `${s.n} ${s.a.getFullYear()}~${s.b.getFullYear()}`; return e; }) : []));
+  $('#ms').replaceChildren(...M.all.filter((m) => layers[m.layer]).map((m) => { const l = document.createElement('li'), a = document.createElement('div'), b = document.createElement('button'), n = document.createElement('small'), w = document.createElement('small'), k = Math.round(daysBetween(M.today, m.date) / 7); if (m.date <= M.today) l.className = 'is-past'; l.style.setProperty('--c', LAYER[m.layer]); b.type = 'button'; b.className = 'go'; b.textContent = m.label; b.onclick = () => { sheet.close(); const c = cellOf(M.dob, m.date); if (c.y < M.rows) { fx.focus({ preventScroll: true }); cursor = c; tipOn(c); say(c); } }; n.textContent = m.note; n.style.display = 'block'; a.append(b, n); w.className = 'when'; w.append(`${fmtD(m.date)} · 만 ${ageAt(M.dob, m.date)}세`, document.createElement('br'), k === 0 ? '이번 주' : k > 0 ? `${fmt(k)}주 뒤` : `${fmt(-k)}주 전`); l.append(a, w); if (m.layer === 'mine') { const d = document.createElement('button'); d.type = 'button'; d.className = 'k-btn del'; d.textContent = '지우기'; d.setAttribute('aria-label', `${m.label} 이정표 지우기`); d.onclick = () => { store.mine.splice(m.idx, 1); save(); model(); drawInk(); renderMiles(); }; l.append(d); } return l; }));
+}
+$('#add').addEventListener('submit', (e) => { e.preventDefault(); if (M.example) { toast('먼저 태어난 날을 적어 주세요.'); return; } const d = parse($('#add-d').value), label = $('#add-t').value.trim(); if (!d || !label) return; if (d < M.dob) { toast('태어난 날보다 앞선 날짜입니다.'); return; } if (store.mine.length >= 40) { toast('이정표는 40개까지 저장할 수 있습니다.'); return; } store.mine.push({ d: $('#add-d').value, label }); save(); $('#add-t').value = ''; model(); drawInk(); renderMiles(); toast('노트에 표시했습니다.'); });
 
-  function loadStore() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
-  }
-  let store = loadStore();
-  store.mine = Array.isArray(store.mine) ? store.mine : [];
-  function saveStore() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* private mode */ } }
+const num = (c, l, n, s) => { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b'), e = document.createElement('small'); d.style.setProperty('--c', c); a.textContent = l; b.textContent = n; e.textContent = s; d.append(a, b, e); return d; };
+function renderCount() {
+  const { today, end, dob, basis, sex, age, ex, statEndAge } = M, ahead = end > today, days = daysBetween(dob, today), min = days * 1440, big = (n) => (n >= 1e8 ? `약 ${(n / 1e8).toFixed(1)}억` : n >= 1e4 ? `약 ${fmt(n / 1e4)}만` : fmt(n)), left = Math.max(0, daysBetween(today, end)), bd = (y) => birthdayAt(dob, y - dob.getFullYear()), C = Object.values(INK).slice(0, 5);
+  $('#past').replaceChildren(num(INK[1], '살아온 날', `${fmt(days)}일`, `${fmt(Math.floor(days / 7))}주, 그리고 ${days % 7}일`), num(INK[2], '함께한 보름달', `약 ${fmt(days / SYNODIC)}번`, '흐린 날에도 달은 차고 기울었습니다'), num(INK[3], '심장이 뛴 횟수', `${big(min * 80)}번`, '분당 80회로 가정한 어림값'), num(INK[4], '숨 쉰 횟수', `${big(min * 16)}번`, '분당 16회로 가정한 어림값'), num(INK[5], '잠으로 보낸 시간', `약 ${(days / 3 / 365.2425).toFixed(1)}년`, '하루 8시간 잤다고 가정'), num(INK.g, '해를 따라 돈 거리', `${big(days / 365.2425 * 9.4e8)} km`, '지구 공전 궤도 한 바퀴는 약 9억 4천만 km'));
+  $('#left-p').textContent = ahead ? `${basis === 'stat' ? '통계상 평균' : `${basis}세`}까지 ${fmt(Math.floor(left / 7))}주, 약 ${(left / 365.2425).toFixed(1)}년입니다(${fmtD(end)} 무렵). 적다고 느껴진다면 하나하나가 그만큼 귀하다는 뜻입니다.` : '고른 기준을 이미 넘어섰습니다. 오늘부터의 모든 날이 덤입니다.';
+  const s = nextAfter(today, seollal), h = nextAfter(today, chuseok); $('#left').replaceChildren(...(ahead ? [num(C[0], '주말', `${fmt(countSaturdays(today, end))}번`, '토요일로 센 수'), num(C[1], '여름', `${countSummers(today, end)}번`, '6~8월을 한 번으로, 지금 여름이면 포함'), num(C[2], '보름달', `약 ${fmt(left / SYNODIC)}번`, '29.53일마다 한 번'), num(C[3], '설날', `${countYearly(today, end, seollal)}번`, s ? `다음 설날은 ${fmtD(s)}` : ''), num(C[4], '추석', `${countYearly(today, end, chuseok)}번`, h ? `다음 추석은 ${fmtD(h)}` : ''), num(INK.g, '생일', `${countYearly(today, end, bd)}번`, `다음 생일까지 ${daysBetween(today, nextAfter(today, bd))}일`)] : []));
+  $('#basis').textContent = `2025년 생명표에서 ${SEX_LABEL[sex]}의 기대수명(0세)은 ${EX[sex][0].toFixed(1)}년이지만, 이미 만 ${Math.floor(age)}세까지 온 사람은 평균 ${ex.toFixed(1)}년을 더 살아 약 ${statEndAge.toFixed(1)}세에 닿습니다. 평균일 뿐, 한 사람의 앞날을 예측하지 않습니다.${basis !== 'stat' ? ` 지금 노트는 ${basis}세까지 그렸습니다.` : ''}`;
+}
 
-  const dobIn = $('dob');
-  const todayStr = (() => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; })();
-  dobIn.max = todayStr;
-  if (store.dob) dobIn.value = store.dob;
-  if (store.sex) document.querySelector(`input[name="sex"][value="${store.sex}"]`)?.click();
-  if (store.basis) document.querySelector(`input[name="basis"][value="${store.basis}"]`)?.click();
-  const layers = { school: true, avg: true, law: true, mine: true, ...(store.layers || {}) };
-  for (const b of document.querySelectorAll('.layer')) b.setAttribute('aria-pressed', String(layers[b.dataset.layer]));
+/* ---------- 간직하기 ---------- */
+function poster(c) {
+  const W = 1240, H = 1754, q = c.getContext('2d'), top = 236, av = H - top - 96, gaps = Math.floor((M.rows - 1) / 10), cw = 18.6, ch = Math.min(18.6, av / (M.rows + gaps * 0.4)), geo = frame({ two: false, bx: 72, bw: W, mx: W, per: M.rows, pw: W, ml: 48, mr: 150, cw, ch, dg: ch * 0.4, rows: M.rows, top, fs: 22, k: 1.6 });
+  c.width = W; c.height = H; q.fillStyle = '#fcf8ec'; q.fillRect(0, 0, W, H); q.textBaseline = 'alphabetic'; q.textAlign = 'left'; q.fillStyle = '#2f3338'; q.font = '700 92px Gaegu, sans-serif'; q.fillText('인생 노트', 116, 136); q.font = '27px "Gowun Dodum", sans-serif'; q.fillStyle = '#55595d'; q.fillText('한 줄은 한 살, 한 칸은 한 주', 120, 184); q.textAlign = 'right'; q.fillStyle = '#b83e27'; q.font = '700 80px Gaegu, sans-serif'; q.fillText(`${fmt(weeks())}주`, 1086, 136); q.fillStyle = '#55595d'; q.font = '27px "Gowun Dodum", sans-serif'; q.fillText(`${fmtK(M.today)}까지`, 1086, 184);
+  sheetGrid(q, geo, M.endI); for (let i = 0; i < M.rows * 52; i++) paintCell(q, geo, i); cell(q, geo, M.now.y, M.now.w, '#d2503a'); for (const i of new Set([...M.marks.keys(), ...M.notes.keys()])) paintMarks(q, geo, i); margin(q, geo, false); q.textAlign = 'center'; q.textBaseline = 'alphabetic'; q.fillStyle = '#5b5f63'; q.font = '24px "Gowun Dodum", sans-serif'; q.fillText('이상한 실험실 lab.jsbean.art/life-weeks', W / 2, H - 38);
+}
+$('#b-png').onclick = async () => { poster($('#poster')); if (await savePNG($('#poster'), 'life-weeks')) toast('그림을 저장했습니다.'); };
+$('#b-print').onclick = () => { poster($('#poster')); const i = $('#print'); i.onload = () => { i.hidden = false; sheet.close(); window.print(); i.hidden = true; }; i.src = $('#poster').toDataURL('image/png'); };
+function shareText() { const n = weeks(); let t = `나는 지금까지 ${fmt(n)}주를 살았어요. 이번 주는 내 인생의 ${fmt(n + 1)}번째 주.`; if ($('#share-dob').checked && !M.example) t += ` (${fmtK(M.dob)}생)`; return `${t} 한 칸에 한 주씩, 내 인생 달력을 그려 봤어요.`; }
+const renderShare = () => { $('#share-p').textContent = shareText(); }; $('#share-dob').onchange = renderShare;
+$('#b-share').onclick = () => { if (M.example) { toast('먼저 태어난 날을 적어 주세요. 지금은 예시입니다.'); return; } window.WonderLab?.share({ title: document.title, text: shareText(), url: location.href.split('#')[0] }); };
 
-  const parseDate = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+/* ---------- 설정 ---------- */
+const today = iso(new Date()); $('#dob').max = $('#dob0').max = today; let armed = false;
+const okDob = (v) => { const d = parse(v); return d && d <= new Date() && d.getFullYear() >= 1900; };
+function setDob(v, anim) { if (!okDob(v)) return false; if (M.example) { store.notes = {}; store.paint = []; } store.dob = v; store.sex = M.sex; store.basis = M.basis; store.layers = { ...layers }; render(anim); save(); return true; }
+$('#slip').addEventListener('submit', (e) => { e.preventDefault(); audio.ensure(); setDob($('#dob0').value, true); });
+$('#dob').addEventListener('change', () => setDob($('#dob').value));
+for (const r of $$('input[name="sex"], input[name="basis"]')) r.addEventListener('change', () => { store[r.name] = r.value; render(); save(); });
+audio.bindMute($('#b-mute')); $('#b-again').onclick = () => { sheet.close(); begin(); };
+$('#b-forget').onclick = (e) => { if (!armed) { armed = true; e.currentTarget.textContent = '한 번 더 누르면 모두 지웁니다'; return; } try { localStorage.removeItem(KEY); } catch { /* 무시 */ } store = {}; tidy(); Object.assign(layers, { school: true, avg: true, law: true, mine: true }); $('#dob0').value = ''; sheet.close(); render(true); toast('이 기기에 저장한 내용을 모두 지웠습니다.'); };
 
-  let M = null; // model for current render
-  function buildModel() {
-    const today = mid(new Date());
-    let dob = parseDate(dobIn.value);
-    let example = false;
-    if (!dob || dob > today || today.getFullYear() - dob.getFullYear() > 120) { dob = parseDate(EXAMPLE_DOB); example = true; }
-    const sex = document.querySelector('input[name="sex"]:checked').value;
-    const basis = document.querySelector('input[name="basis"]:checked').value;
-    const age = exactAge(dob, today);
-    const ex = expectancy(sex, age);
-    const statEnd = addDays(today, Math.round(ex * 365.2425));
-    const statEndAge = age + ex;
-    let end;
-    let rows;
-    if (basis === 'stat') { end = statEnd; rows = Math.ceil(statEndAge); } else { end = birthdayAt(dob, +basis); rows = +basis; }
-    rows = Math.max(rows, Math.floor(age) + 1);
-    const now = cellOf(dob, today);
-    const ms = milestones(dob, sex).filter((m) => m.date >= dob);
-    ms.push({ date: statEnd, label: '통계상 평균에 닿는 때', note: `2025년 생명표 · 지금 만 ${Math.floor(age)}세 ${SEX_LABEL[sex]} 기대여명 ${ex.toFixed(1)}년`, layer: 'avg', end: true });
-    const mine = example ? [] : store.mine.map((m, i) => ({ date: parseDate(m.d), label: m.label, note: '내 이정표', layer: 'mine', idx: i })).filter((m) => m.date && m.date >= dob);
-    const all = [...ms, ...mine].sort((a, b) => a.date - b.date);
-    return { today, dob, example, sex, basis, age, ex, statEnd, statEndAge, end, rows, now, all };
-  }
+function render(anim) { model(); if (cursor && cursor.y >= M.rows) cursor = null; $('#slip').hidden = !M.example; $('#s-now').textContent = `이번 주는 만 ${M.now.y}세의 ${M.now.w + 1}번째 주입니다.`; if (!anim) { intro = null; showCount(weeks()); } lay(true); if (anim) begin(); }
 
-  /* ---------- summary ---------- */
-  function renderSummary() {
-    const { today, dob, age, ex, end, basis, sex, statEndAge, example } = M;
-    $('example-banner').hidden = !example;
-    const daysLived = daysBetween(dob, today);
-    const weeksLived = Math.floor(daysLived / 7);
-    $('s-weeks').textContent = `${fmt(weeksLived)}주`;
-    $('s-now').textContent = `이번 주는 내 인생의 ${fmt(weeksLived + 1)}번째 주 · 만 ${Math.floor(age)}세의 ${M.now.w + 1}번째 주`;
-    const leftDays = Math.max(0, daysBetween(today, end));
-    const leftWeeks = Math.floor(leftDays / 7);
-    $('s-left-label').textContent = basis === 'stat' ? '평균대로라면 앞으로' : `${basis}세까지라면 앞으로`;
-    if (leftDays <= 0) {
-      $('s-left').textContent = '이미 넘어섰어요';
-      $('s-left-sub').textContent = '여기부터는 모두 덤으로 받은 주예요. 멋져요.';
-    } else {
-      $('s-left').textContent = `${fmt(leftWeeks)}주`;
-      $('s-left-sub').textContent = `약 ${(leftDays / 365.2425).toFixed(1)}년 · ${fmtD(end)} 무렵까지`;
-    }
-    const total = daysLived + leftDays;
-    $('s-bar').style.width = `${total ? (daysLived / total) * 100 : 100}%`;
-    const birthEx = EX[sex][0];
-    $('s-basis').innerHTML = `2025년 생명표에서 <strong>${SEX_LABEL[sex]}</strong>의 기대수명(0세)은 <strong>${birthEx.toFixed(1)}년</strong>이지만, 이미 만 ${Math.floor(age)}세까지 온 사람은 평균 <strong>${ex.toFixed(1)}년</strong>을 더 살아 약 <strong>${statEndAge.toFixed(1)}세</strong>에 닿아요. 그만큼 살아온 시간이 이미 위험 몇 가지를 지나왔다는 뜻이에요. 이 숫자는 <strong>평균일 뿐, 한 사람의 앞날을 예측하지 않아요.</strong>${basis !== 'stat' ? ` 지금 달력은 ${basis}세 기준으로 그렸어요.` : ''}`;
+/* ---------- 매 프레임 ---------- */
+let away = 0;
+function frameDraw(_, dt, time) {
+  lay(); g.clearRect(0, 0, G.w, G.h); const calm = reduced(), PL = G.two ? (G.low ? 104 : 178) : 112;
+  if (intro) {
+    intro.t += dt; const k = clamp(intro.t / intro.T), e = k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2, to = Math.min(M.nowI - 1, Math.floor(e * M.nowI)); for (let i = intro.i + 1; i <= to; i++) { paintCell(ig, G, i); if (M.marks.has(i)) paintMarks(ig, G, i); } intro.i = Math.max(intro.i, to); showCount(Math.round(weeks() * e)); if ((intro.s -= dt) < 0) { intro.s = 0.07; if (audio.ctx) scratch(0.9, Math.sin(time * 40) > 0); }
+    const i = Math.max(0, intro.i), p = G.at(i / 52 | 0, i % 52); pencil(g, p.x + G.cw, p.y + G.ch / 2 + Math.sin(time * 60) * 2, 0.86, PL, '#e7b23c', '#3b4148', 3); if (k >= 1) endIntro(); return;
   }
-
-  /* ---------- grid ---------- */
-  const canvas = $('grid');
-  const ctx = canvas.getContext('2d');
-  const wrap = $('grid-wrap');
-  const tip = $('tip');
-  let G = { pad: 34, top: 18, cell: 10, box: 8, w: 0, h: 0 };
-  let cursor = null; // {y,w} for keyboard / tap
-  const colors = {};
-  function readColors() {
-    for (const k of ['lived', 'future', 'accent', 'e1', 'e2', 'e3', 'school', 'avg', 'law', 'mine', 'muted', 'ink', 'card']) colors[k] = css(`--${k}`);
-  }
-  function mix(hex, amt) {
-    // blend toward white (amt 0..1)
-    const n = parseInt(hex.slice(1), 16);
-    const r = (n >> 16) & 255;
-    const g = (n >> 8) & 255;
-    const b = n & 255;
-    const f = (c) => Math.round(c + (255 - c) * amt);
-    return `rgb(${f(r)},${f(g)},${f(b)})`;
-  }
-  function stageOf(dob, y, w) {
-    if (!layers.school) return null;
-    const entry = schoolEntryYear(dob);
-    const { start } = cellRange(dob, y, w);
-    const t = start;
-    if (t >= new Date(entry, 2, 1) && t < new Date(entry + 6, 2, 1)) return 'e1';
-    if (t >= new Date(entry + 6, 2, 1) && t < new Date(entry + 9, 2, 1)) return 'e2';
-    if (t >= new Date(entry + 9, 2, 1) && t < new Date(entry + 12, 2, 1)) return 'e3';
-    return null;
-  }
-  function layout() {
-    const W = wrap.clientWidth;
-    const pad = W < 420 ? 28 : 38;
-    const cell = Math.max(4, Math.floor(((W - pad - 4) / 52) * 100) / 100);
-    const gap = cell >= 9 ? 2 : 1;
-    G = { pad, top: 18, cell, box: cell - gap, w: W, h: 18 + M.rows * cell + 6 };
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(G.h * dpr);
-    canvas.style.height = `${G.h}px`;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  let msByCell = new Map();
-  function indexMilestones() {
-    msByCell = new Map();
-    for (const m of M.all) {
-      if (!layers[m.layer]) continue;
-      const c = cellOf(M.dob, m.date);
-      if (c.y >= M.rows) continue;
-      const k = `${c.y}:${c.w}`;
-      if (!msByCell.has(k)) msByCell.set(k, []);
-      msByCell.get(k).push(m);
-    }
-  }
-  function cellXY(y, w) { return { x: G.pad + w * G.cell, y: G.top + y * G.cell }; }
-  function drawCell(y, w, pulse = null) {
-    const { dob, now, end } = M;
-    const { x, y: py } = cellXY(y, w);
-    const isPast = y < now.y || (y === now.y && w < now.w);
-    const isNow = y === now.y && w === now.w;
-    const { start } = cellRange(dob, y, w);
-    const beyond = start > end;
-    const st = stageOf(dob, y, w);
-    if (pulse !== null) ctx.clearRect(x, py, G.box, G.box);
-    let fill;
-    if (isNow) fill = colors.accent;
-    else if (isPast) fill = st ? colors[st] : colors.lived;
-    else if (beyond) fill = null;
-    else fill = st ? mix(colors[st], 0.68) : colors.future;
-    const r = Math.min(2, G.box / 4);
-    if (fill) {
-      ctx.fillStyle = fill;
-      if (isNow && pulse) ctx.globalAlpha = 0.45 + 0.55 * pulse;
-      roundRect(x, py, G.box, G.box, r);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    } else {
-      ctx.strokeStyle = colors.future;
-      ctx.lineWidth = 1;
-      roundRect(x + 0.5, py + 0.5, G.box - 1, G.box - 1, r);
-      ctx.stroke();
-    }
-    const ms = msByCell.get(`${y}:${w}`);
-    if (ms) {
-      const m = ms[ms.length - 1];
-      ctx.strokeStyle = colors[m.layer];
-      ctx.lineWidth = G.cell >= 8 ? 2 : 1.5;
-      if (m.end) ctx.setLineDash([2, 2]);
-      ctx.beginPath();
-      ctx.arc(x + G.box / 2, py + G.box / 2, G.box / 2 + 0.5, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-  }
-  function roundRect(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-  function drawGrid() {
-    layout();
-    indexMilestones();
-    ctx.clearRect(0, 0, G.w, G.h);
-    ctx.font = `600 ${G.cell >= 8 ? 10 : 9}px "IBM Plex Mono", monospace`;
-    ctx.fillStyle = colors.muted;
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'right';
-    for (let y = 0; y < M.rows; y++) {
-      if (y % 5 === 0) ctx.fillText(`${y}`, G.pad - 6, G.top + y * G.cell + G.box / 2);
-      for (let w = 0; w < 52; w++) drawCell(y, w);
-    }
-    ctx.textAlign = 'left';
-    ctx.fillText('1주', G.pad, 8);
-    ctx.textAlign = 'right';
-    ctx.fillText('52주', G.pad + 52 * G.cell - 1, 8);
-    ctx.textAlign = 'center';
-    ctx.fillText('만 나이 →', G.w / 2 + G.pad / 2, 8);
-    if (cursor) drawCursor();
-    canvas.setAttribute('aria-label', `인생 주간 달력: ${M.rows}줄 × 52칸. 지금까지 ${fmt(daysBetween(M.dob, M.today) / 7)}주를 지나왔고, 이번 주는 만 ${M.now.y}세의 ${M.now.w + 1}번째 주예요.`);
-  }
-  function drawCursor() {
-    const { x, y } = cellXY(cursor.y, cursor.w);
-    ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x - 2, y - 2, G.box + 4, G.box + 4);
-  }
-
-  /* pulse only the current cell */
-  let raf = 0;
-  function pulseLoop(t) {
-    drawCell(M.now.y, M.now.w, (Math.sin(t / 380) + 1) / 2);
-    if (cursor && cursor.y === M.now.y && cursor.w === M.now.w) drawCursor();
-    raf = requestAnimationFrame(pulseLoop);
-  }
-  function startPulse() {
-    cancelAnimationFrame(raf);
-    if (!reduceMotion.matches) raf = requestAnimationFrame(pulseLoop);
-  }
-
-  /* tooltip */
-  function cellAtPoint(px, py) {
-    const w = Math.floor((px - G.pad) / G.cell);
-    const y = Math.floor((py - G.top) / G.cell);
-    if (w < 0 || w > 51 || y < 0 || y >= M.rows) return null;
-    return { y, w };
-  }
-  function describe(c) {
-    const { start, end } = cellRange(M.dob, c.y, c.w);
-    const isPast = c.y < M.now.y || (c.y === M.now.y && c.w < M.now.w);
-    const isNow = c.y === M.now.y && c.w === M.now.w;
-    const status = isNow ? '바로 이번 주' : isPast ? '지나온 주' : start > M.end ? '평균 너머의 주' : '앞으로의 주';
-    const idx = c.y * 52 + c.w + 1;
-    return { start, end, status, idx, ms: msByCell.get(`${c.y}:${c.w}`) || [] };
-  }
-  function showTip(c, anchorX, anchorY) {
-    const d = describe(c);
-    tip.innerHTML = '';
-    const s = document.createElement('strong');
-    s.textContent = `만 ${c.y}세 · ${c.w + 1}번째 주`;
-    const dt = document.createElement('div');
-    dt.className = 'tip__date';
-    dt.textContent = `${fmtD(d.start)} – ${fmtD(d.end)}`;
-    const st = document.createElement('div');
-    st.textContent = d.status;
-    tip.append(s, dt, st);
-    if (d.ms.length) {
-      const ul = document.createElement('ul');
-      for (const m of d.ms) {
-        const li = document.createElement('li');
-        const i = document.createElement('i');
-        i.style.setProperty('--c', colors[m.layer]);
-        const t = document.createElement('span');
-        t.textContent = m.label;
-        li.append(i, t);
-        ul.appendChild(li);
-      }
-      tip.appendChild(ul);
-    }
-    tip.hidden = false;
-    const tw = tip.offsetWidth;
-    const th = tip.offsetHeight;
-    let left = anchorX + 14;
-    if (left + tw > G.w) left = Math.max(0, anchorX - tw - 14);
-    let top = anchorY - th - 12;
-    if (top < 0) top = anchorY + 18;
-    tip.style.left = `${left}px`;
-    tip.style.top = `${top}px`;
-    $('grid-live').textContent = `만 ${c.y}세 ${c.w + 1}번째 주, ${fmtDK(d.start)}부터 ${fmtDK(d.end)}까지, ${d.status}${d.ms.length ? `, ${d.ms.map((m) => m.label).join(', ')}` : ''}`;
-  }
-  function hideTip() { tip.hidden = true; }
-  canvas.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    const r = canvas.getBoundingClientRect();
-    const c = cellAtPoint(e.clientX - r.left, e.clientY - r.top);
-    if (c) showTip(c, e.clientX - r.left, e.clientY - r.top); else hideTip();
-  });
-  canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hideTip(); });
-  canvas.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse') return;
-    const r = canvas.getBoundingClientRect();
-    const c = cellAtPoint(e.clientX - r.left, e.clientY - r.top);
-    if (c) { const p = cellXY(c.y, c.w); showTip(c, p.x + G.box / 2, p.y); } else hideTip();
-  });
-  document.addEventListener('pointerdown', (e) => { if (e.target !== canvas && !tip.hidden) hideTip(); });
-  canvas.addEventListener('focus', () => {
-    try { if (!canvas.matches(':focus-visible')) return; } catch { /* old browsers */ }
-    if (!cursor) cursor = { ...M.now };
-    drawGrid();
-    const p = cellXY(cursor.y, cursor.w);
-    showTip(cursor, p.x + G.box / 2, p.y);
-  });
-  canvas.addEventListener('blur', () => { cursor = null; hideTip(); drawGrid(); });
-  canvas.addEventListener('keydown', (e) => {
-    if (!cursor) return;
-    const step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0], PageUp: [-5, 0], PageDown: [5, 0] }[e.key];
-    if (e.key === 'Home') { cursor = { ...M.now }; } else if (!step) return;
-    else {
-      cursor = { y: Math.max(0, Math.min(M.rows - 1, cursor.y + step[0])), w: Math.max(0, Math.min(51, cursor.w + step[1])) };
-    }
-    e.preventDefault();
-    drawGrid();
-    const p = cellXY(cursor.y, cursor.w);
-    showTip(cursor, p.x + G.box / 2, p.y);
-  });
-  function focusCell(date) {
-    const c = cellOf(M.dob, date);
-    if (c.y >= M.rows) return;
-    cursor = c;
-    canvas.focus({ preventScroll: true });
-    drawGrid();
-    const p = cellXY(c.y, c.w);
-    showTip(c, p.x + G.box / 2, p.y);
-    const r = canvas.getBoundingClientRect();
-    const absY = r.top + window.scrollY + p.y;
-    window.scrollTo({ top: absY - window.innerHeight / 2, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-  }
-
-  /* ---------- milestone list ---------- */
-  const TAG = { school: ['tag--school', '학교'], avg: ['tag--avg', '평균'], law: ['tag--law', '제도'], mine: ['tag--mine', '내 것'] };
-  function renderMilestones() {
-    const list = $('ms-list');
-    list.innerHTML = '';
-    for (const m of M.all) {
-      if (!layers[m.layer]) continue;
-      const li = document.createElement('li');
-      const past = m.date <= M.today;
-      li.className = `ms${past ? ' ms--past' : ''}`;
-      li.style.setProperty('--c', colors[m.layer]);
-      const dot = document.createElement('span');
-      dot.className = 'ms__dot';
-      const main = document.createElement('div');
-      main.className = 'ms__main';
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ms__btn';
-      btn.textContent = m.label;
-      btn.addEventListener('click', () => focusCell(m.date));
-      const tag = document.createElement('span');
-      tag.className = `tag ${TAG[m.layer][0]}`;
-      tag.textContent = TAG[m.layer][1];
-      const note = document.createElement('span');
-      note.className = 'ms__note';
-      note.textContent = m.note;
-      main.append(btn, ' ', tag, note);
-      const when = document.createElement('span');
-      when.className = 'ms__when mono';
-      const age = ageAt(M.dob, m.date);
-      const diffW = Math.round(daysBetween(M.today, m.date) / 7);
-      when.textContent = `${fmtD(m.date)} · 만 ${age}세`;
-      const rel = document.createElement('span');
-      rel.style.display = 'block';
-      rel.textContent = diffW === 0 ? '이번 주' : diffW > 0 ? `${fmt(diffW)}주 뒤` : `${fmt(-diffW)}주 전`;
-      when.appendChild(rel);
-      if (m.layer === 'mine') {
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'ms__del';
-        del.textContent = '지우기';
-        del.setAttribute('aria-label', `${m.label} 이정표 지우기`);
-        del.addEventListener('click', () => { store.mine.splice(m.idx, 1); saveStore(); render(); });
-        when.appendChild(del);
-      }
-      li.append(dot, main, when);
-      list.appendChild(li);
-    }
-  }
-  $('add-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (M.example) { window.WonderLab?.toast('먼저 위에 내 생년월일을 넣어 주세요.'); dobIn.focus(); return; }
-    const d = parseDate($('add-date').value);
-    const label = $('add-label').value.trim();
-    if (!d || !label) return;
-    if (d < M.dob) { window.WonderLab?.toast('태어난 날보다 앞선 날짜예요.'); return; }
-    if (store.mine.length >= 40) { window.WonderLab?.toast('이정표는 40개까지 저장할 수 있어요.'); return; }
-    store.mine.push({ d: $('add-date').value, label });
-    saveStore();
-    $('add-label').value = '';
-    render();
-    window.WonderLab?.toast(`"${label}"을(를) 달력에 표시했어요.`);
-  });
-
-  /* ---------- stat cards ---------- */
-  function card(icon, label, num, note) {
-    const el = document.createElement('div');
-    el.className = 'stat';
-    el.innerHTML = '<span class="stat__icon" aria-hidden="true"></span><span class="stat__label"></span><strong class="stat__num mono"></strong><span class="stat__note"></span>';
-    el.children[0].textContent = icon;
-    el.children[1].textContent = label;
-    el.children[2].textContent = num;
-    el.children[3].textContent = note;
-    return el;
-  }
-  function renderCards() {
-    const { today, end, dob, basis } = M;
-    const left = $('left-cards');
-    left.innerHTML = '';
-    const ahead = end > today;
-    $('left-lead').textContent = ahead
-      ? `${basis === 'stat' ? '통계상 평균' : `${basis}세`}까지(${fmtD(end)} 무렵) 남은 횟수예요. 적다고 느껴지면, 하나하나가 그만큼 귀하다는 뜻이에요.`
-      : '선택한 기준을 이미 넘어섰어요. 오늘부터의 모든 날이 덤이에요.';
-    if (ahead) {
-      const sat = countSaturdays(today, end);
-      const nextSeol = nextAfter(today, seollal);
-      const nextChu = nextAfter(today, chuseok);
-      left.append(
-        card('🗓️', '남은 주말', `${fmt(sat)}번`, '토요일 기준으로 센 주말 수'),
-        card('🌞', '남은 여름', `${countSummers(today, end)}번`, '6~8월을 한 번으로, 지금 여름이면 포함'),
-        card('🌕', '남은 보름달', `약 ${fmt(daysBetween(today, end) / SYNODIC)}번`, '삭망월 29.53일마다 한 번'),
-        card('🧧', '남은 설날', `${countYearly(today, end, seollal)}번`, nextSeol ? `다음 설날: ${fmtD(nextSeol)}` : ''),
-        card('🌾', '남은 추석', `${countYearly(today, end, chuseok)}번`, nextChu ? `다음 추석: ${fmtD(nextChu)}` : ''),
-        card('🎂', '남은 생일', `${countYearly(today, end, (y) => birthdayAt(dob, y - dob.getFullYear()))}번`, `다음 생일까지 ${daysBetween(today, nextAfter(today, (y) => birthdayAt(dob, y - dob.getFullYear())))}일`)
-      );
-    }
-    const past = $('past-cards');
-    past.innerHTML = '';
-    const days = daysBetween(dob, today);
-    const minutes = days * 1440;
-    const big = (n) => {
-      if (n >= 1e8) return `약 ${(n / 1e8).toFixed(1)}억`;
-      if (n >= 1e4) return `약 ${fmt(n / 1e4)}만`;
-      return fmt(n);
-    };
-    past.append(
-      card('📅', '살아온 날', `${fmt(days)}일`, `${fmt(days / 7)}주, 그리고 ${days % 7}일`),
-      card('🌕', '함께한 보름달', `약 ${fmt(days / SYNODIC)}번`, '흐린 날에도 달은 차고 기울었어요'),
-      card('💓', '심장이 뛴 횟수', `${big(minutes * 80)}번`, '평생 평균 분당 80회로 가정한 어림값'),
-      card('🌬️', '숨 쉰 횟수', `${big(minutes * 16)}번`, '분당 16회로 가정한 어림값'),
-      card('😴', '잠으로 보낸 시간', `약 ${(days / 3 / 365.2425).toFixed(1)}년`, '하루 8시간 잤다고 가정'),
-      card('🌍', '태양 둘레를 돈 거리', `약 ${big((days / 365.2425) * 9.4e8)} km`, '지구 공전 궤도 한 바퀴 약 9억 4천만 km')
-    );
-  }
-
-  /* ---------- share ---------- */
-  function shareText() {
-    const weeks = Math.floor(daysBetween(M.dob, M.today) / 7);
-    let t = `나는 지금까지 ${fmt(weeks)}주를 살았어요. 이번 주는 내 인생의 ${fmt(weeks + 1)}번째 주.`;
-    if ($('share-dob').checked && !M.example) t += ` (${fmtDK(M.dob)}생)`;
-    return `${t} 한 칸에 한 주씩, 내 인생 달력을 그려 봤어요.`;
-  }
-  function renderShare() { $('share-preview').textContent = shareText(); }
-  $('share-dob').addEventListener('change', renderShare);
-  $('btn-share').addEventListener('click', () => {
-    if (M.example) { window.WonderLab?.toast('먼저 위에 내 생년월일을 넣어 주세요. 지금은 예시예요.'); dobIn.focus(); return; }
-    window.WonderLab?.share({ title: document.title, text: shareText(), url: location.href.split('#')[0] });
-  });
-
-  /* ---------- wiring ---------- */
-  function render() {
-    readColors();
-    M = buildModel();
-    if (cursor && cursor.y >= M.rows) cursor = null;
-    renderSummary();
-    drawGrid();
-    startPulse();
-    renderMilestones();
-    renderCards();
-    renderShare();
-  }
-  function persistInputs() {
-    const dob = parseDate(dobIn.value);
-    if (dob && dob <= new Date() && dob.getFullYear() >= 1900) store.dob = dobIn.value;
-    store.sex = document.querySelector('input[name="sex"]:checked').value;
-    store.basis = document.querySelector('input[name="basis"]:checked').value;
-    store.layers = layers;
-    saveStore();
-  }
-  dobIn.addEventListener('change', () => { persistInputs(); render(); });
-  dobIn.addEventListener('input', () => { if (parseDate(dobIn.value)) { persistInputs(); render(); } });
-  for (const r of document.querySelectorAll('input[name="sex"], input[name="basis"]')) r.addEventListener('change', () => { persistInputs(); render(); });
-  for (const b of document.querySelectorAll('.layer')) {
-    b.addEventListener('click', () => {
-      layers[b.dataset.layer] = !layers[b.dataset.layer];
-      b.setAttribute('aria-pressed', String(layers[b.dataset.layer]));
-      persistInputs();
-      drawGrid();
-      renderMilestones();
-    });
-  }
-  $('btn-forget').addEventListener('click', () => {
-    try { localStorage.removeItem(KEY); } catch { /* ignore */ }
-    store = { mine: [] };
-    dobIn.value = '';
-    render();
-    window.WonderLab?.toast('이 기기에 저장한 생년월일과 이정표를 지웠어요.');
-  });
-  let rt = 0;
-  let lastW = wrap.clientWidth;
-  new ResizeObserver(() => {
-    if (wrap.clientWidth === lastW) return;
-    lastW = wrap.clientWidth;
-    clearTimeout(rt);
-    rt = setTimeout(() => { if (M) drawGrid(); }, 80);
-  }).observe(wrap);
-  reduceMotion.addEventListener?.('change', () => { drawGrid(); startPulse(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else startPulse(); });
-
-  render();
-})();
+  // 이번 주: 오늘까지만큼 칠해지는 중
+  const n = M.now, p = G.at(n.y, n.w), r = cellRange(M.dob, n.y, n.w), part = (daysBetween(r.start, M.today) + 1) / (daysBetween(r.start, r.end) + 1), cyc = calm ? 1 : (time % 5) / 3, q = Math.min(1, cyc), s = Math.max(G.cw, G.ch); cell(g, G, n.y, n.w, '#d2503a', 1, Math.max(0.12, part * q)); ring(g, p.x + G.cw / 2, p.y + G.ch / 2, s * 1.15, '#c2452d', G.cw > 8 ? 2 : 1.6, 5);
+  const near = hover && Math.abs(hover.y - n.y) < 90 / G.ch && Math.abs(hover.w - n.w) < 200 / G.cw; away = damp(away, near || drag || cursor || memo.open ? 1 : 0, 9, dt);
+  if (!M.example || G.two) { const f = G.low ? 14 : G.two ? 19 : 16, lx = n.w >= 41 ? -1 : 1; g.font = `700 ${f}px Gaegu, sans-serif`; g.textAlign = lx > 0 ? 'left' : 'right'; g.textBaseline = 'middle'; g.lineWidth = 5; g.strokeStyle = 'rgba(252,248,236,.92)'; const X = p.x + G.cw / 2 + lx * (s * 1.2 + 7), Y = p.y + G.ch * 0.5 + (G.two ? 0 : 1); g.lineJoin = 'round'; g.strokeText('이번 주', X, Y); g.fillStyle = '#b83e27'; g.fillText('이번 주', X, Y); }
+  if (away < 0.97) { g.globalAlpha = 1 - away; const hx = p.x + G.cw * part * q, hy = p.y + G.ch * (0.5 + (cyc < 1 && !calm ? Math.sin(time * 26) * 0.38 : 0.3)), lift = cyc < 1 ? 0 : Math.min(12, (cyc - 1) * 40); pencil(g, hx + away * 30 + lift * 0.4, hy + away * 20 + lift * 0.2, 0.92, PL, '#d2503a', '#b83e27', lift + away * 24); g.globalAlpha = 1; }
+  // 끌고 있는 범위, 가리킨 칸
+  const a = drag && pen !== 'note' ? drag.a : anchor && cursor ? anchor : null; if (a) { const b = drag ? drag.b : cursor; let i = a.y * 52 + a.w, j = b.y * 52 + b.w; if (i > j) [i, j] = [j, i]; for (let k = i; k <= j; k++) { if (pen === 'rub') { const c = G.at(k / 52 | 0, k % 52); g.fillStyle = 'rgba(252,248,236,.72)'; g.fillRect(c.x, c.y, G.cw, G.ch); } else cell(g, G, k / 52 | 0, k % 52, INK[pen], 0.95); } }
+  const c = cursor || hover; if (c) { const z = G.at(c.y, c.w); g.strokeStyle = '#1f2529'; g.lineWidth = 2; g.strokeRect(z.x - 1.5, z.y - 1.5, G.cw + 3, G.ch + 3); if (pen !== 'note' && !loupe && hover) { if (pen !== 'rub') pencil(g, z.x + G.cw / 2, z.y + G.ch / 2, 0.86, PL * 0.8, INK[pen], INK[pen], drag ? 0 : 8); } }
+  if (loupe && c) { const z = G.at(c.y, c.w), R = 52, K = G.cw > 8 ? 2.4 : 4, ox = z.x + G.cw / 2, oy = z.y + G.ch / 2; g.save(); g.beginPath(); g.arc(loupe.x, loupe.y, R, 0, 7); g.shadowColor = 'rgba(30,10,0,.55)'; g.shadowBlur = 16; g.shadowOffsetY = 6; g.fillStyle = '#fcf8ec'; g.fill(); g.shadowColor = 'transparent'; g.clip(); const w = R * 2 / K; for (const im of [deskC, inkC]) g.drawImage(im, (ox - w / 2) * D, (oy - w / 2) * D, w * D, w * D, loupe.x - R, loupe.y - R, R * 2, R * 2); g.strokeStyle = '#c2452d'; g.lineWidth = 2.5; g.strokeRect(loupe.x - G.cw * K / 2, loupe.y - G.ch * K / 2, G.cw * K, G.ch * K); g.restore(); g.strokeStyle = '#4a3322'; g.lineWidth = 5; g.beginPath(); g.arc(loupe.x, loupe.y, R, 0, 7); g.stroke(); g.strokeStyle = '#d8b26d'; g.lineWidth = 1.6; g.stroke(); }
+}
+window.__lab = { get M() { return M; }, get G() { return G; }, get intro() { return !!intro; }, get pen() { return pen; }, get store() { return store; }, weeks, poster };
+render(true); loop({ render: frameDraw });
+document.fonts?.load('700 20px Gaegu', '이번 주').then(() => { lay(true); });

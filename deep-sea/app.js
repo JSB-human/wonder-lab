@@ -1,631 +1,195 @@
-(() => {
-  /* ==============================================================
-   * TRUE-SCALE DIVE
-   * The water column is linear: every metre is PX pixels, everywhere.
-   * Below ~200 m the screen darkens with real light attenuation and only
-   * the submersible's searchlight (or a sonar ping) reveals what's there.
-   * ============================================================ */
-  const MAX_D = 10935;
-  const PX = 2; // pixels per metre
-  const READ_LINE = 0.4; // where the submersible sits, as a fraction of viewport height
+import { $, clamp, lerp, damp, reduced, loop, audio, haptic } from '../lib/kit.js';
+import { MAX_D, PX, COLUMN, FIGURES, atm, lightFrac, temperature, zoneName, fmtLight } from './data.js';
+import { createScene } from './scene.js';
+import { MODELS } from './models.js';
 
-  /* ---------- artwork ---------- */
-  const ART = {
-    dolphin: `<svg viewBox="0 0 96 72"><path d="M12 44c14-18 42-22 64-10 6 3 10 8 12 10-8 2-14 0-18-2-10 8-28 12-44 8l-10 6 4-10z" fill="#7dd3fc"/><path d="M44 24l8-12 4 14z" fill="#38bdf8"/><circle cx="72" cy="34" r="2.2" fill="#082f49"/></svg>`,
-    diver: `<svg viewBox="0 0 96 72"><circle cx="24" cy="30" r="8" fill="#fbbf24"/><rect x="32" y="26" width="28" height="10" rx="5" fill="#38bdf8"/><rect x="34" y="19" width="20" height="6" rx="3" fill="#f8fafc"/><path d="M60 31l22-5-2 7-20 2zM60 34l20 8-3 6-18-9z" fill="#0284c7"/><circle cx="16" cy="20" r="3" fill="#e0f2fe"/><circle cx="12" cy="12" r="2" fill="#e0f2fe"/></svg>`,
-    freediver: `<svg viewBox="0 0 96 72"><circle cx="48" cy="14" r="7" fill="#fcd34d"/><rect x="43" y="21" width="10" height="24" rx="5" fill="#0f172a"/><path d="M44 44l-6 20h7l4-14 4 14h7l-6-20z" fill="#0f172a"/><path d="M38 64l-4 6h14M58 64l4 6H48" stroke="#22d3ee" stroke-width="3" fill="none"/><path d="M48 0v6" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="2 2"/></svg>`,
-    shark: `<svg viewBox="0 0 96 72"><path d="M10 38c18-14 48-14 70-2-12 10-34 14-56 10l-14 8 6-12z" fill="#94a3b8"/><path d="M44 26l10-16 6 16z" fill="#64748b"/><path d="M30 44c14 4 30 3 44-2" stroke="#e2e8f0" stroke-width="2" fill="none"/><circle cx="68" cy="36" r="2" fill="#0f172a"/></svg>`,
-    penguin: `<svg viewBox="0 0 96 72"><ellipse cx="48" cy="38" rx="14" ry="26" transform="rotate(70 48 38)" fill="#1e293b"/><ellipse cx="50" cy="42" rx="8" ry="20" transform="rotate(70 50 42)" fill="#f8fafc"/><circle cx="72" cy="30" r="2" fill="#f8fafc"/><path d="M78 30l8 2-8 2z" fill="#f59e0b"/><path d="M66 26c2-3 6-3 8 0" stroke="#fbbf24" stroke-width="2.5" fill="none"/></svg>`,
-    whale: `<svg viewBox="0 0 96 72"><path d="M8 40c8-18 36-22 60-14 12 4 18 12 18 18-14 6-38 8-60 4l-14 10 4-14z" fill="#60a5fa"/><path d="M18 46c18 4 40 4 58-2" stroke="#bfdbfe" stroke-width="2" fill="none"/><circle cx="74" cy="38" r="2.2" fill="#0f172a"/></svg>`,
-    sperm: `<svg viewBox="0 0 96 72"><path d="M6 44l10-8-6-10 14 10c10-12 34-16 54-12 8 2 12 8 12 16v8c-20 6-48 6-70 0z" fill="#64748b"/><path d="M84 52c-4 2-12 2-16 0" stroke="#cbd5e1" stroke-width="2" fill="none"/><circle cx="74" cy="38" r="2" fill="#0f172a"/></svg>`,
-    beaked: `<svg viewBox="0 0 96 72"><path d="M10 40c10-12 34-16 56-10l20 6-20 4c-18 8-40 8-56 0l-6 8 2-8z" fill="#a8a29e"/><circle cx="62" cy="34" r="2" fill="#1c1917"/><path d="M20 44c12 4 26 4 40 0" stroke="#e7e5e4" stroke-width="1.5" fill="none"/></svg>`,
-    squid: `<svg viewBox="0 0 96 72"><path d="M56 22c14 0 26 8 28 14-2 6-14 14-28 14H40V22z" fill="#f87171"/><path d="M40 26c-12-4-22-2-30 2M40 32c-14 0-24 2-32 0M40 38c-14 2-24 6-32 4M40 44c-12 6-22 8-28 12" stroke="#fca5a5" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="52" cy="36" r="5" fill="#fef08a"/><circle cx="52" cy="36" r="2.2" fill="#18181b"/></svg>`,
-    sub: `<svg viewBox="0 0 96 72"><rect x="18" y="28" width="60" height="22" rx="11" fill="#94a3b8"/><rect x="42" y="16" width="14" height="14" rx="2" fill="#cbd5e1"/><circle cx="64" cy="39" r="5" fill="#38e8ff"/><rect x="10" y="34" width="8" height="10" rx="2" fill="#64748b"/></svg>`,
-    jelly: `<svg viewBox="0 0 96 72"><path d="M28 34c0-16 40-16 40 0z" fill="#be123c" opacity="0.9"/><path d="M30 34c4 2 32 2 36 0" stroke="#fda4af" stroke-width="2" fill="none"/><path d="M34 36c-2 10 2 18-2 28M42 36c0 12 2 18 0 30M54 36c0 12-2 18 0 30M62 36c2 10-2 18 2 28" stroke="#fb7185" stroke-width="1.5" fill="none" opacity="0.8"/></svg>`,
-    angler: `<svg viewBox="0 0 96 72"><ellipse cx="52" cy="40" rx="22" ry="16" fill="#334155"/><path d="M62 24c-6-16-24-16-32-2" fill="none" stroke="#94a3b8" stroke-width="2"/><circle cx="29" cy="24" r="5" fill="#38e8ff"/><path d="M32 44l6-4 4 5 5-4 4 5" stroke="#f8fafc" stroke-width="2" fill="none"/><circle cx="44" cy="34" r="2.2" fill="#fef08a"/></svg>`,
-    vent: `<svg viewBox="0 0 96 72"><polygon points="28,72 42,32 54,32 68,72" fill="#475569"/><circle cx="48" cy="24" r="8" fill="#1f2937" opacity="0.9"/><circle cx="44" cy="14" r="7" fill="#334155" opacity="0.7"/><circle cx="54" cy="6" r="6" fill="#475569" opacity="0.5"/><path d="M30 70c4-6 8-6 10 0M58 70c2-6 6-6 10 0" stroke="#f8fafc" stroke-width="3" fill="none"/><path d="M34 66v-6M62 66v-6" stroke="#ef4444" stroke-width="3"/></svg>`,
-    dumbo: `<svg viewBox="0 0 96 72"><path d="M34 42c0-16 28-16 28 0v12H34z" fill="#f9a8d4"/><ellipse cx="30" cy="30" rx="10" ry="6" transform="rotate(-20 30 30)" fill="#f472b6"/><ellipse cx="66" cy="30" rx="10" ry="6" transform="rotate(20 66 30)" fill="#f472b6"/><circle cx="43" cy="38" r="2.5" fill="#1e1b4b"/><circle cx="53" cy="38" r="2.5" fill="#1e1b4b"/><path d="M36 54c-2 6-6 8-8 8M44 54c0 6-2 10-4 12M52 54c0 6 2 10 4 12M60 54c2 6 6 8 8 8" stroke="#f9a8d4" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
-    ship: `<svg viewBox="0 0 96 72"><g transform="rotate(-8 48 40)"><path d="M6 44h84l-10 16H16z" fill="#57534e"/><rect x="20" y="32" width="56" height="12" fill="#78716c"/><rect x="28" y="20" width="7" height="12" fill="#b45309"/><rect x="40" y="20" width="7" height="12" fill="#b45309"/><rect x="52" y="20" width="7" height="12" fill="#b45309"/><rect x="64" y="24" width="7" height="8" fill="#92400e"/></g><path d="M0 66h96" stroke="#44403c" stroke-width="6"/></svg>`,
-    seapig: `<svg viewBox="0 0 96 72"><ellipse cx="48" cy="44" rx="30" ry="14" fill="#fbcfe8" opacity="0.85"/><path d="M26 34l-4-10M34 32l-2-12M62 32l2-12M70 34l4-10" stroke="#f9a8d4" stroke-width="3" stroke-linecap="round"/><path d="M22 56v6M34 58v6M48 58v6M62 58v6M74 56v6" stroke="#f9a8d4" stroke-width="3" stroke-linecap="round"/></svg>`,
-    shinkai: `<svg viewBox="0 0 96 72"><rect x="14" y="24" width="64" height="26" rx="12" fill="#f8fafc"/><rect x="14" y="40" width="64" height="10" rx="5" fill="#f97316"/><circle cx="70" cy="34" r="5" fill="#0ea5e9"/><rect x="78" y="30" width="10" height="4" fill="#cbd5e1"/><rect x="6" y="32" width="8" height="10" rx="2" fill="#94a3b8"/></svg>`,
-    snailfish: `<svg viewBox="0 0 96 72"><path d="M14 38c14-14 40-14 60-4 4 2 6 4 6 6-10 8-34 12-58 4l-8 4 2-6z" fill="#fce7f3" opacity="0.75"/><path d="M30 40c10 2 24 2 36-2" stroke="#f9a8d4" stroke-width="1.5" fill="none" opacity="0.7"/><circle cx="68" cy="36" r="2" fill="#0f172a"/></svg>`,
-    trieste: `<svg viewBox="0 0 96 72"><rect x="8" y="14" width="80" height="26" rx="13" fill="#9ca3af"/><rect x="40" y="4" width="16" height="12" rx="2" fill="#6b7280"/><circle cx="48" cy="52" r="12" fill="#e5e7eb" stroke="#4b5563" stroke-width="3"/><circle cx="52" cy="50" r="3" fill="#38bdf8"/><path d="M48 40v-2" stroke="#4b5563" stroke-width="4"/></svg>`,
-    xeno: `<svg viewBox="0 0 96 72"><path d="M20 66c0-24 14-40 28-40s28 16 28 40z" fill="#d6d3d1" opacity="0.8"/><path d="M30 62c2-14 8-22 18-24M48 38c10 2 16 10 18 24M40 64c0-10 4-16 8-18" stroke="#a8a29e" stroke-width="2" fill="none"/></svg>`
-  };
+const ko = (n) => Math.round(n).toLocaleString('ko-KR');
+const THINGS = COLUMN.filter((c) => c.type === 'thing'), RANGE = 130;
+THINGS.forEach((t, i) => { const a = THINGS[i - 1], b = THINGS[i + 1]; t.up = a ? Math.min(RANGE, (t.d - a.d) / 2) : 12; t.dn = b ? Math.min(RANGE, (b.d - t.d) / 2) : 60; });
+// 위쪽에 잠깐 뜨는 말: 구역, 쪽지, 비율 표지. 가까운 것끼리는 앞의 것이 자리를 비킨다
+const NOTES = [...COLUMN.filter((c) => c.type !== 'thing').map((c) => ({ d: c.d, title: c.title || '', text: c.desc || c.text })), ...FIGURES.map((f) => ({ d: f.at === 'bottom' ? f.bottom : f.top, title: '', text: f.label }))].sort((a, b) => a.d - b.d);
+NOTES.forEach((n, i) => { n.end = Math.min(n.d + (n.title ? 62 : 52), (NOTES[i + 1]?.d ?? 1e9) - 9); });
 
-  /* ---------- what you meet on the way down ---------- */
-  // type: thing | zone | note. Facts checked against public records; sizes are typical adult sizes.
-  const COLUMN = [
-    { type: 'thing', d: 10, kind: '생물', name: '큰돌고래', size: '몸길이 2~4m', art: 'dolphin', fact: '바다 생물 대부분은 햇빛이 닿는 이 얕은 층에 삽니다. 바다 전체 부피로 보면 아주 얇은 껍질입니다.' },
-    { type: 'note', d: 25, text: '빨간색이 먼저 사라졌습니다. 이 깊이에서 빨간 물체는 거의 검게 보입니다.' },
-    { type: 'thing', d: 40, kind: '인간 한계', name: '레저 스쿠버 한계', size: '수압 5기압', art: 'diver', fact: '일반 스쿠버 자격으로 내려갈 수 있는 최대 깊이. 몸에 닿는 압력은 이미 지상의 5배입니다.' },
-    { type: 'thing', d: 120, kind: '생물', name: '백상아리', size: '몸길이 4~6m', art: 'shark', fact: '주로 수면 가까이에서 사냥하지만, 1,000m 넘게 잠수한 기록도 있습니다.' },
-    { type: 'zone', d: 200, zone: '중층대', title: '햇빛 1% · 중층대', desc: '해수면 빛의 99%가 사라졌습니다. 광합성은 여기서 멈춥니다.' },
-    { type: 'thing', d: 214, kind: '인간 기록', name: '숨 참고 내려간 최고 기록', size: '2007년 · 헤르베르트 니치', art: 'freediver', fact: '공기통 없이 숨 한 번으로 내려간 깊이(노리밋 프리다이빙). 수압은 약 22기압입니다.' },
-    { type: 'thing', d: 332, kind: '인간 기록', name: '스쿠버 최고 기록', size: '2014년 · 아메드 가브르', art: 'diver', fact: '내려가는 데 약 12분, 감압하며 올라오는 데 약 14시간이 걸렸습니다.' },
-    { type: 'thing', d: 564, kind: '생물', name: '황제펭귄', size: '키 약 1.1m', art: 'penguin', fact: '새 중 가장 깊이 잠수합니다. 기록된 최대 깊이는 500m를 넘습니다.' },
-    { type: 'thing', d: 900, kind: '생물', name: '대왕오징어', size: '몸길이 최대 약 13m', art: 'squid', fact: '눈 지름이 약 27cm로, 동물 가운데 가장 큰 축에 듭니다. 희미한 빛을 잡기 위해서입니다.' },
-    { type: 'zone', d: 1000, zone: '점심해대', title: '완전한 어둠 · 점심해대', desc: '햇빛이 0이 됩니다. 여기부터 보이는 빛은 생물이 스스로 내는 빛뿐입니다.' },
-    { type: 'thing', d: 1027, kind: '기계', name: '군용 잠수함 최대 기록', size: '1984년 · 소련 K-278', art: 'sub', fact: '대부분의 군용 잠수함은 수백 m까지만 내려갑니다. 이 깊이는 지금도 깨지지 않은 기록입니다.' },
-    { type: 'thing', d: 1500, kind: '생물', name: '초롱아귀', size: '몸길이 약 20cm', art: 'angler', glow: [0.3, 0.33], fact: '이마의 낚싯대 끝에 사는 발광 세균으로 먹이를 꾀어냅니다. 탐조등을 꺼 보세요.' },
-    { type: 'thing', d: 1800, kind: '생물', name: '아톨라 해파리', size: '지름 약 15cm', art: 'jelly', glow: [0.5, 0.45], fact: '공격받으면 몸 둘레로 파란 빛을 빙글빙글 돌립니다. 더 큰 포식자를 불러 자기를 노리는 놈을 쫓게 하는 경보라는 설명이 있습니다.' },
-    { type: 'thing', d: 2000, kind: '생물', name: '향유고래 사냥 깊이', size: '몸길이 약 16m', art: 'sperm', fact: '숨 한 번에 1시간 넘게 잠수해 이 근처에서 오징어를 사냥합니다.' },
-    { type: 'thing', d: 2500, kind: '지질', name: '심해 열수구', size: '분출 온도 최고 약 400°C', art: 'vent', fact: '햇빛 대신 화학 에너지로 사는 생태계. 엄청난 수압 때문에 400°C 물도 끓지 않습니다.' },
-    { type: 'thing', d: 2992, kind: '생물', name: '민부리고래 잠수 기록', size: '포유류 최고 기록', art: 'beaked', fact: '포유류가 잠수한 가장 깊은 기록(2014년 측정). 2시간 넘게 숨을 참은 기록도 있습니다.' },
-    { type: 'thing', d: 3200, kind: '생물', name: '덤보문어', size: '몸길이 약 20~30cm', art: 'dumbo', fact: '귀처럼 생긴 지느러미로 헤엄칩니다. 7,000m 근처에서도 발견된 적이 있습니다.' },
-    { type: 'note', d: 3688, text: '바다의 평균 깊이를 지나는 중입니다. 지구 바다 대부분은 이 정도로 깊습니다.' },
-    { type: 'thing', d: 3800, kind: '역사', landmark: true, name: '타이타닉호 잔해', size: '1912년 침몰 · 길이 269m', art: 'ship', fact: '1985년에야 발견되었습니다. 수압은 약 370기압입니다.' },
-    { type: 'zone', d: 4000, zone: '심해저대', title: '심해저대', desc: '수온 2~4°C의 끝없이 평평한 바닥. 지구 표면의 절반 가까이가 이런 심해 평원입니다.' },
-    { type: 'thing', d: 4800, kind: '생물', name: '바다돼지(해삼의 일종)', size: '몸길이 약 15cm', art: 'seapig', fact: '심해 바닥 진흙 속 유기물을 먹으며 수백 마리씩 떼 지어 걸어 다닙니다.' },
-    { type: 'note', d: 5400, text: '아무것도 없어 보이죠. 실제로 심해의 대부분은 이렇게 비어 있습니다.' },
-    { type: 'zone', d: 6000, zone: '초심해대', title: '초심해대', desc: '지하세계의 신 하데스에서 이름을 딴 구간. 해구 안쪽만 이 깊이까지 떨어집니다.' },
-    { type: 'thing', d: 6500, kind: '기계', name: '신카이 6500', size: '일본 유인 잠수정', art: 'shinkai', fact: '이름 그대로 6,500m까지 내려가도록 설계된 유인 잠수정입니다.' },
-    { type: 'note', d: 7300, text: '아직 3,600m 남았습니다.' },
-    { type: 'thing', d: 8336, kind: '생물', name: '꼼치 (가장 깊은 물고기)', size: '2022년 촬영 · 몸길이 약 30cm', art: 'snailfish', fact: '물고기가 촬영된 가장 깊은 기록. 이보다 깊은 곳에서는 물고기가 수압을 견디기 어렵다고 봅니다.' },
-    { type: 'note', d: 9500, text: '이 깊이까지 내려온 사람보다 달에 다녀온 사람을 찾기가 더 쉬웠던 시절이 있었습니다.' },
-    { type: 'thing', d: 10600, kind: '생물', name: '크세노피오포어', size: '지름 최대 약 20cm · 단세포', art: 'xeno', fact: '거대한 단세포 생물. 해구 바닥 가까이에서도 발견됩니다.' },
-    { type: 'thing', d: 10916, kind: '역사', landmark: true, name: '트리에스테호', size: '1960년 · 최초 도달', art: 'trieste', fact: '자크 피카르와 돈 월시가 처음으로 해구 바닥에 닿았습니다. 바닥에 머문 시간은 약 20분이었습니다.' }
-  ];
+/* ---------- 기록 ---------- */
+const KEY = 'wl_deep-sea'; let found = new Set();
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s?.found)) found = new Set(s.found.filter((d) => THINGS.some((t) => t.d === d))); } catch { /* 깨진 저장 */ }
+const saveFound = () => { try { localStorage.setItem(KEY, JSON.stringify({ found: [...found] })); } catch { /* 저장 불가 */ } };
+let deepest = 0;
+const saveDepth = () => { if (deepest > 0) window.WonderLab?.record({ depth: deepest }, (best, cur) => cur.depth > best.depth); };
+addEventListener('pagehide', saveDepth); document.addEventListener('visibilitychange', () => { if (document.hidden) saveDepth(); });
 
-  // True-scale silhouettes. Towers hang upside down from the surface; Everest stands on the trench floor.
-  const FIGURES = [
-    { id: 'lotte', top: 0, bottom: 555, label: '롯데월드타워 555m를 거꾸로 매달면 여기까지', at: 'bottom', shape: 'tower', slot: 1 },
-    { id: 'burj', top: 0, bottom: 828, label: '부르즈 할리파 828m는 여기까지', at: 'bottom', shape: 'tower', slot: 0 },
-    { id: 'everest', top: MAX_D - 8849, bottom: MAX_D, label: '바닥에 에베레스트(8,849m)를 세우면 정상이 여기. 그 위로도 물이 2km 넘게 남습니다', at: 'top', shape: 'mountain', slot: 0 }
-  ];
+/* ---------- 화면 ---------- */
+const sea = $('#sea'), glass = $('#glass'); let sc = null, flat = null;
+try { sc = createScene(sea); } catch (e) { console.warn('WebGL 없이 그립니다.', e?.message); }
+if (!sc) { document.body.classList.add('plain'); flat = sea.getContext('2d'); if (!flat) { const c = document.createElement('canvas'); c.id = 'sea'; sea.replaceWith(c); flat = c.getContext('2d'); } glass.insertAdjacentHTML('beforeend', '<p class="flat">이 브라우저에서는 창밖을 간단한 그림으로 보여 드립니다.</p>'); }
+const seaEl = () => $('#sea');
+let W = 0, H = 0, win = [0, 0, 1, 1], quality = 1, reach = 5.5, fitW = 1;
+function layout() {
+  const cab = $('#cabin').getBoundingClientRect(), g = glass.getBoundingClientRect(); W = cab.width; H = cab.height; win = [g.left, g.top, g.width, g.height];
+  const small = (innerWidth <= 720 || (innerWidth <= 1000 && innerHeight > innerWidth)) || innerHeight <= 520, s = small ? 0.62 : 1, wells = [...document.querySelectorAll('[data-well]')].map((el) => { const r = el.getBoundingClientRect(), k = el.classList.contains('dial') ? r.width / 2 : +el.dataset.well; return [r.left, r.top, r.width, r.height, k, 0]; });
+  const kr = $('.keys').getBoundingClientRect(), pad = small ? 0 : 9; if (pad) wells.push([kr.left - pad, kr.top - pad, kr.width + pad * 2, kr.height + pad * 2, 12, 1]);
+  const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (W * H))) * quality;
+  if (sc) { sc.layout({ w: W, h: H, ratio, win, radius: parseFloat(getComputedStyle(glass).borderRadius) || 40, wells, s }); fitW = sc.tan.x; }
+  else { const c = seaEl(); c.width = W; c.height = H; }
+  tapeFit(); lastTape = -1;
+}
 
-  /* ---------- physics ---------- */
-  const atm = (d) => 1 + d * 0.0979; // ≈1,070 atm at the bottom (measured values ~1,071–1,086 bar)
-  const lightFrac = (d) => Math.exp(-0.023 * d); // ~1% at 200 m
-  function temperature(d) {
-    if (d < 50) return 20;
-    if (d < 1000) return 4 + 16 * Math.exp(-(d - 50) / 180);
-    if (d < 4000) return 4 - ((d - 1000) / 3000) * 2.2;
-    if (d < 6000) return 1.8 - ((d - 4000) / 2000) * 0.3;
-    return 1.5 + ((d - 6000) / (MAX_D - 6000)) * 1.0; // slight rise in trenches from adiabatic heating
-  }
-  function zoneName(d) {
-    if (d <= 0) return '해수면';
-    if (d < 200) return '표층대';
-    if (d < 1000) return '중층대';
-    if (d < 4000) return '점심해대';
-    if (d < 6000) return '심해저대';
-    return '초심해대';
-  }
-  function fmtLight(d) {
-    const f = lightFrac(d) * 100;
-    if (d >= 1000) return '0%';
-    if (f >= 1) return `${f.toFixed(f >= 10 ? 0 : 1)}%`;
-    const exp = Math.floor(Math.log10(f));
-    const sup = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
-    return `10${String(exp).split('').map((c) => sup[c]).join('')}%`;
-  }
+/* ---------- 계기 ---------- */
+const wheels = $('#wheels'); wheels.innerHTML = '<i><b></b></i>'.repeat(5); const strips = [...wheels.children].map((el) => { const b = el.firstChild; b.innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].join('<br>'); return { el, b, v: -1 }; });
+function count(d) { for (let i = 0; i < 5; i++) { const p = 10 ** (4 - i), x = d / p; let v = Math.floor(x) % 10; const f = i === 4 ? x % 1 : Math.max(0, ((x % 1) - (1 - 1 / p)) * p); v += f; const s = strips[i]; if (Math.abs(s.v - v) > 0.004) { s.v = v; s.b.style.transform = `translateY(${-v * 9.0909 / 1}%)`; } s.el.classList.toggle('is-0', d < p && i < 4); } }
+const DIAL = [{ n: '수압', f: (d) => atm(d) / 1100, v: (d) => ko(atm(d)), u: '기압' }, { n: '수온', f: (d) => temperature(d) / 25, v: (d) => temperature(d).toFixed(1), u: '°C' }, { n: '햇빛', f: (d) => (d >= 1000 ? 0 : 1 + Math.log10(lightFrac(d)) / 10.5), v: (d) => fmtLight(d).replace('%', ''), u: '%' }];
+$('#dials').innerHTML = DIAL.map((q) => { let t = ''; for (let i = 0; i <= 20; i++) { const a = (-130 + i * 13) * Math.PI / 180, r = i % 5 ? 43 : 39; t += `<line ${i % 5 ? 'class="minor"' : ''} x1="${50 + 47 * Math.sin(a)}" y1="${50 - 47 * Math.cos(a)}" x2="${50 + r * Math.sin(a)}" y2="${50 - r * Math.cos(a)}" stroke="#efe9d8" stroke-width="${i % 5 ? 0.9 : 1.8}"/>`; } return `<div class="dial" data-well="58" data-n="${q.n}" role="img" aria-label="${q.n}"><svg viewBox="0 0 100 100">${t}<text class="n" x="50" y="33">${q.n}</text><line class="needle" x1="50" y1="54" x2="50" y2="12"/><circle cx="50" cy="50" r="4.5" fill="#c9a35a"/><text class="v" x="50" y="75">0</text><text class="n" x="50" y="89" style="fill:#efe9d8">${q.u}</text></svg></div>`; }).join('');
+const dials = [...document.querySelectorAll('.dial')].map((el, i) => ({ ...DIAL[i], el, needle: el.querySelector('.needle'), val: el.querySelector('.v'), x: -0.5, t: '' }));
 
-  /* ---------- build the column ---------- */
-  const column = document.getElementById('column');
-  const hero = document.getElementById('surface');
-  column.style.height = `${MAX_D * PX}px`;
+/* 실제 비율 수심표: 종이띠가 스크롤과 똑같은 픽셀만큼 움직인다 */
+const SHORT = { 40: '스쿠버 한계', 214: '숨 참기 기록', 332: '스쿠버 기록', 1027: 'K-278', 2000: '향유고래', 2500: '열수구', 2992: '민부리고래', 3800: '타이타닉호', 4800: '바다돼지' };
+const tape = $('#tape'), tx = tape.getContext('2d'); let tw = 1, th = 1, lastTape = -1;
+function tapeFit() { const r = tape.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2); tw = r.width; th = r.height; tape.width = Math.round(tw * k); tape.height = Math.round(th * k); tx.setTransform(k, 0, 0, k, 0, 0); }
+function drawTape(d) {
+  if (Math.abs(d - lastTape) < 0.05) return; lastTape = d; const c = tx, y = (m) => th / 2 + (m - d) * PX, wide = tw > 90, x0 = wide ? 56 : 19;
+  c.fillStyle = '#e9dfc6'; c.fillRect(0, 0, tw, th); const y0 = y(0);
+  const lg = c.createLinearGradient(0, y(0), 0, y(1000)); lg.addColorStop(0, '#9fd0d6'); lg.addColorStop(0.2, '#8dafb6'); lg.addColorStop(1, '#73807f'); c.fillStyle = lg; c.fillRect(x0, Math.max(0, y0), tw - x0, th);
+  const poly = (p, f, s) => { c.beginPath(); p.forEach((q) => c.lineTo(q[0], q[1])); c.closePath(); c.fillStyle = f; c.fill(); if (s) { c.strokeStyle = s; c.lineWidth = 1; c.stroke(); } };
+  for (const f of FIGURES) { const a = y(f.top), b = y(f.bottom); if (b < -20 || a > th + 20) continue; const R = tw - (wide ? 8 : 3); if (f.shape === 'tower') { const w = wide ? 20 : 8, x = R - w - f.slot * (w + (wide ? 8 : 3)); poly([[x, a], [x + w, a], [x + w * 0.86, a + (b - a) * 0.6], [x + w * 0.62, a + (b - a) * 0.93], [x + w / 2, b], [x + w * 0.38, a + (b - a) * 0.93], [x + w * 0.14, a + (b - a) * 0.6]], f.slot ? '#c2562a' : '#d99a37', 'rgba(60,30,10,.6)'); } else { const L = x0 + 2, m = (L + R) / 2, n = 60, left = [], right = []; for (let i = 0; i <= n; i++) { const t = i / n, j = Math.sin(i * 7.7) * 0.05 + Math.sin(i * 2.9) * 0.05, yy = a + (b - a) * t; if (yy > -400 && yy < th + 400) { left.push([m - (m - L) * clamp(t ** 0.62 + j * t), yy]); right.unshift([m + (R - m) * clamp(t ** 0.62 - j * t), yy]); } } poly([...left, ...right], '#d8d6cb', 'rgba(50,60,66,.55)'); } }
+  c.fillStyle = '#2a2f2e'; c.strokeStyle = '#2a2f2e'; c.textBaseline = 'middle'; const step = 10, from = Math.max(0, Math.floor((d - th / 2 / PX) / step) * step), to = Math.min(MAX_D, d + th / 2 / PX);
+  for (let m = from; m <= to; m += step) { const Y = Math.round(y(m)) + 0.5, big = m % 100 === 0, mid = m % 50 === 0; c.globalAlpha = big ? 1 : 0.55; c.lineWidth = big ? 1.6 : 1; c.beginPath(); c.moveTo(x0, Y); c.lineTo(x0 - (big ? 11 : mid ? 7 : 4), Y); c.stroke(); if (big) { c.globalAlpha = 1; c.font = `600 ${wide ? 12.5 : 12}px "IBM Plex Sans KR", sans-serif`; c.textAlign = 'right'; if (wide) c.fillText(ko(m), x0 - 14, Y); else { c.save(); c.translate(9, Y); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText(ko(m), 0, 0); c.restore(); } } }
+  c.globalAlpha = 1; c.textAlign = 'left'; let last = -99;
+  for (const t of THINGS) { const Y = y(t.d); if (Y < -20 || Y > th + 20) continue; c.fillStyle = found.has(t.d) ? '#a8360f' : '#2a2f2e'; c.beginPath(); c.arc(x0 + 6, Y, 3.6, 0, 7); c.fill(); if (wide) { const n = SHORT[t.d] || t.name.replace(/ \(.*/, ''), yy = Math.max(Y, last + 17); last = yy; c.font = '600 12.5px "IBM Plex Sans KR", sans-serif'; const w = Math.min(c.measureText(n).width, tw - x0 - 20); c.fillStyle = 'rgba(240,232,212,.86)'; c.fillRect(x0 + 13, yy - 8, w + 6, 16); c.fillStyle = '#22282a'; c.fillText(n, x0 + 16, yy + 0.5, tw - x0 - 20); } }
+  if (y0 > -10) { c.strokeStyle = '#1d6f83'; c.lineWidth = 2; c.beginPath(); for (let x = 0; x <= tw; x += 3) c.lineTo(x, y0 + 2.2 * Math.sin(x * 0.45)); c.stroke(); }
+  if (y(MAX_D) < th) { c.fillStyle = '#8c7450'; c.fillRect(x0, y(MAX_D), tw, th); }
+  const sh = c.createLinearGradient(0, 0, 0, th); sh.addColorStop(0, 'rgba(12,10,4,.78)'); sh.addColorStop(0.14, 'rgba(12,10,4,.12)'); sh.addColorStop(0.5, 'rgba(255,250,235,.12)'); sh.addColorStop(0.86, 'rgba(12,10,4,.12)'); sh.addColorStop(1, 'rgba(12,10,4,.78)'); c.fillStyle = sh; c.fillRect(0, 0, tw, th);
+  c.fillStyle = 'rgba(214,60,20,.55)'; c.fillRect(0, th / 2 - 1, tw, 2); poly([[0, th / 2 - 7], [9, th / 2], [0, th / 2 + 7]], '#d63c14'); poly([[tw, th / 2 - 7], [tw - 9, th / 2], [tw, th / 2 + 7]], '#d63c14');
+}
 
-  const things = [];
-  let side = 0;
-  COLUMN.forEach((entry) => {
-    if (entry.type === 'zone') {
-      const el = document.createElement('div');
-      el.className = 'zone';
-      el.style.top = `${entry.d * PX}px`;
-      el.innerHTML = `<div class="zone__body"><span class="mono thing__depth">${entry.d.toLocaleString('ko-KR')} m</span><h2 class="zone__title">${entry.title}</h2><p class="zone__desc">${entry.desc}</p></div>`;
-      column.appendChild(el);
-      things.push({ entry, el, flow: el.querySelector('.zone__body') });
-    } else if (entry.type === 'note') {
-      const el = document.createElement('p');
-      el.className = 'note';
-      el.style.top = `${entry.d * PX}px`;
-      el.textContent = entry.text;
-      column.appendChild(el);
-      things.push({ entry, el, flow: el });
-    } else {
-      const el = document.createElement('div');
-      el.className = `thing${side % 2 ? ' thing--right' : ''}${entry.landmark ? ' thing--landmark' : ''}`;
-      side += 1;
-      el.innerHTML = `
-        <span class="thing__mark" aria-hidden="true"></span>
-        <div class="thing__art" aria-hidden="true">${ART[entry.art] || ''}</div>
-        <div class="thing__info">
-          <div class="thing__meta"><span class="mono thing__depth">${entry.d.toLocaleString('ko-KR')} m</span><span class="thing__kind">${entry.kind}</span></div>
-          <h3 class="thing__name">${entry.name}</h3>
-          <p class="thing__fact">${entry.fact}</p>
-          <p class="thing__size mono">${entry.size}</p>
-        </div>`;
-      column.appendChild(el);
-      let glow = null;
-      if (entry.glow) {
-        glow = document.createElement('span');
-        glow.className = 'glow';
-        column.appendChild(glow);
-      }
-      things.push({ entry, el, glow, flow: el.querySelector('.thing__info'), art: el.querySelector('.thing__art'), mark: el.querySelector('.thing__mark') });
-    }
+/* ---------- 소리 ---------- */
+let bed = null, creakAt = 9, clickAt = 0;
+function wake() {
+  if (bed || !audio.ensure()) return; const c = audio.ctx, len = c.sampleRate * 4, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0); let b = 0; for (let i = 0; i < len; i++) { b = b * 0.985 + (Math.random() * 2 - 1) * 0.12; d[i] = b; } for (let i = 0; i < 8000; i++) d[i] = lerp(d[len - 8000 + i], d[i], i / 8000);
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = buf; s.loop = true; s.loopStart = 0; s.loopEnd = (len - 8000) / c.sampleRate; f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = 0; s.connect(f).connect(g).connect(audio.master); s.start(); const hum = c.createGain(); hum.gain.value = 0.012; hum.connect(audio.master); for (const [q, a] of [[49, 1], [98.4, 0.5], [147, 0.2]]) { const o = c.createOscillator(), k = c.createGain(); o.frequency.value = q; k.gain.value = a; o.connect(k).connect(hum); o.start(); } bed = { f, g };
+}
+for (const e of ['pointerup', 'keydown', 'touchend']) addEventListener(e, wake, { passive: true });
+const click = (up) => { audio.ensure(); audio.noise({ dur: 0.03, gain: 0.16, freq: up ? 2600 : 1700, q: 2 }); audio.tone({ freq: up ? 190 : 140, type: 'square', dur: 0.03, gain: 0.05, cutoff: 900 }); haptic(8); };
+const creak = (k) => { const f = 70 + Math.random() * 90, p = Math.random() * 1.4 - 0.7; audio.tone({ freq: f, slideTo: f * (0.72 + Math.random() * 0.5), type: 'sawtooth', dur: 0.7 + Math.random() * 0.9, gain: 0.035 * k, attack: 0.12, cutoff: 420, send: 0.9, pan: p }); audio.noise({ dur: 0.5, gain: 0.03 * k, freq: f * 6, q: 9, slideTo: f * 4, send: 0.7, pan: p }); };
+
+/* ---------- 상태와 조작 ---------- */
+let depth = 0, view = 0, fall = 0, vel = 0, T = 0, lamp = 1, lampOn = true, ping = 99, pinged = 99, dust = 0, landed = false, shake = 0, auto = false, carry = 0, fly = null, cur = null, held = 0, ptr = null;
+const aim = { x: 0.2, y: 0 }, aimT = { x: 0.2, y: 0 }, session = new Set();
+const readDepth = () => clamp(scrollY / PX, 0, MAX_D);
+const stop = () => { if (auto) { auto = false; $('#b-auto').setAttribute('aria-pressed', 'false'); } fly = null; };
+function go(d, smooth = true) { stop(); d = clamp(d, 0, MAX_D); const to = d >= MAX_D ? document.documentElement.scrollHeight : d * PX; if (!smooth || reduced()) { scrollTo(0, to); return; } fly = { a: scrollY, b: Math.min(to, MAX_D * PX), t: 0, s: clamp(0.8 + Math.abs(to - scrollY) / 6000, 1, 3.4) }; }
+addEventListener('wheel', stop, { passive: true }); addEventListener('touchmove', stop, { passive: true }); addEventListener('keydown', (e) => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) stop(); });
+const point = (e) => { const x = (e.clientX - win[0]) / win[2] * 2 - 1, y = 1 - (e.clientY - win[1]) / win[3] * 2; if (Math.abs(x) < 1.02 && Math.abs(y) < 1.02 && !e.target.closest?.('button,dialog')) ptr = { x, y, t: T }; };
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) point(e); }, { passive: true }); addEventListener('pointerdown', point, { passive: true });
+const setLamp = (v) => { lampOn = v; $('#b-lamp').setAttribute('aria-pressed', String(v)); click(v); };
+$('#b-lamp').onclick = () => setLamp(!lampOn);
+$('#b-sonar').onclick = () => { if (ping < 9) return; audio.ensure(); wake(); ping = pinged = 0; haptic(12); const f = Math.max(420, 1250 - (depth / MAX_D) * 780); audio.tone({ freq: f, dur: 1.5, gain: 0.16, attack: 0.02, send: 0.8 }); audio.tone({ freq: f * 0.997, dur: 1.2, gain: 0.05, attack: 0.05, at: audio.now + 0.62, send: 1, pan: 0.4 }); };
+$('#b-auto').onclick = () => { const v = !auto; stop(); auto = v; $('#b-auto').setAttribute('aria-pressed', String(v)); click(v); };
+addEventListener('keydown', (e) => { if ($('#book').open || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'l' || e.key === 'L' || e.key === 'ㅣ') setLamp(!lampOn); if (e.key === 's' || e.key === 'S' || e.key === 'ㄴ') $('#b-sonar').click(); });
+audio.bindMute($('#b-mute'));
+function share(d) {
+  const url = new URL(`./#${Math.round(d)}m`, location.href).href;
+  const text = d < 5 ? '해수면에서 마리아나 해구 바닥 10,935m까지, 실제 비율로 잠수해 보세요.' : d >= MAX_D - 5 ? '마리아나 해구 바닥 10,935m에 닿았어요. 수압 약 1,070기압. 스크롤로 직접 내려가 보세요.' : `지금 수심 ${ko(d)}m, ${ko(atm(d))}기압 (${zoneName(d)}). 바닥까지 ${ko(MAX_D - d)}m 남았어요.`;
+  window.WonderLab?.share({ title: '심해 잠수', text, url });
+}
+$('#b-share').onclick = () => share(depth); $('#b-share2').onclick = () => share(MAX_D); $('#b-up').onclick = () => go(0);
+
+/* 기록장 */
+const book = $('#book');
+$('#jump').innerHTML = [[0, '해수면'], [200, '햇빛 1% 200m'], [1000, '완전한 어둠 1,000m'], [3800, '타이타닉 3,800m'], [6000, '초심해 6,000m'], [MAX_D, '해구 바닥']].map(([d, n]) => `<button class="k-btn" type="button" data-d="${d}">${n}</button>`).join('');
+function paintBook() { $('#b-book').textContent = `기록 ${found.size}/${THINGS.length}`; $('#items').innerHTML = THINGS.map((t) => { const y = found.has(t.d); return `<li><button type="button" data-d="${t.d}" class="${y ? '' : 'is-no'}"><em>${ko(t.d)} m</em><b>${y ? t.name : '아직 비추지 못했습니다'}</b>${y ? `<span>${t.fact}</span>` : ''}</button></li>`; }).join(''); }
+book.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (b) { book.close(); go(+b.dataset.d); } else if (e.target === book) book.close(); });
+$('#b-book').onclick = () => { click(true); paintBook(); book.showModal(); book.scrollTop = 0; }; $('#b-shut').onclick = () => book.close(); paintBook();
+
+/* ---------- 창밖 배치 ---------- */
+const eased = (p) => Math.sign(p) * Math.abs(p) ** 1.8;
+function place(dt) {
+  let best = null, bp = 9; const tan = sc?.tan || { x: 0.8, y: 0.5 }, narrow = tan.x < 0.62;
+  THINGS.forEach((t, i) => {
+    const p = view < t.d ? (view - t.d) / t.up : (view - t.d) / t.dn, on = Math.abs(p) < 1; t.p = p;
+    if (on && Math.abs(p) < bp) { bp = Math.abs(p); best = t; }
+    if (!sc) return;
+    if (!on) { if (t.actor && t.actor.owner === t) { t.actor.g.visible = false; if (t.actor.puff) t.actor.puff.visible = false; t.actor.owner = null; } t.in = 0; return; }
+    const a = (t.actor = sc.build(t.art)), m = a.m; if (a.owner && a.owner !== t && Math.abs(a.owner.p) < Math.abs(p)) return; a.owner = t; a.g.visible = true; t.in = Math.min(1, (t.in || 0) + dt / 3); a.seen += dt;
+    const zc = m.z || -reach, D = -zc, hw = tan.x * D, hh = tan.y * D, sp = (m.span || 2) * m.scale, fit = m.ground ? clamp(hw / 3.1, 0.62, 1) : Math.min(1, hw * (narrow ? 1.45 : 1.72) / sp), still = m.still || reduced(); let x = m.x ?? 0, y = m.y || 0, z = zc, yaw = m.yaw || 0;
+    if (!m.ground) y += hh * (narrow ? 0.22 : 0.12);
+    if (!still && !m.ground) { const w = m.scale > 3 ? 0.11 : 0.2, ph = a.seen * w - 0.45, th = ph - 0.39 * Math.sin(2 * ph), A = Math.min(hw * 0.42, 2.1), B = Math.min(1.25, A * 0.9), e = 1 - (1 - t.in) ** 3; x += A * Math.sin(th); z += B * Math.cos(th); y += Math.sin(a.seen * 0.5) * 0.14; const vx = A * Math.cos(th), vz = -B * Math.sin(th); yaw = Math.atan2(-vz, vx); x -= (1 - e) * (hw + sp * 0.7) * Math.sign(Math.cos(yaw) || 1); }
+    else if (!m.ground) { y += reduced() ? 0 : Math.sin(a.seen * 0.8) * 0.12; x += narrow ? 0 : hw * 0.12; yaw = m.rot ? -0.6 : 0.25 * Math.sin(a.seen * 0.23); if (reduced() && !m.rot) yaw = -0.35; }
+    let fade = clamp((1 - Math.abs(p)) / 0.14);
+    if (t.d === 10916) { y = -hh * (narrow ? 0.14 : 0.44) - ((MAX_D - view) / 100) ** 1.3 * hh * 1.9; fade = 1; }
+    else if (m.ground) { y = -hh * (narrow ? 0.36 : 0.46) + (p < 0 ? eased(p) * hh * 1.7 : 0); if (p > 0) { z -= p * 7; fade = clamp((0.95 - p) / 0.75); } }
+    else y += eased(p) * (hh + sp * 0.35);
+    a.g.position.set(x, y, z); a.g.rotation.set(m.tilt || 0, 0, 0); a.body.scale.setScalar(m.scale * fit); a.body.rotation.set(0, yaw, m.rot || 0); if (!m.ground) a.body.position.y = 0; else a.body.position.y = 0.02; a.u.uFade.value = fade; a.u.uBoost.value = Math.min(3.2, (1 + 0.085 * D * D) / (1 + 0.085 * reach * reach) * Math.exp(0.1 * (D - reach))) * (m.gain || 1); t.fit = fit; t.D = D;
+    a.u.uCalm.value = damp(a.u.uCalm.value, lampOn && lamp > 0.5 && cur !== t ? 0.3 : 1, 1.5, dt);
+    if (m.glow) { const on = t.art === 'angler' ? 1 : 0.16; a.body.updateWorldMatrix(true, false); const q = a.body.localToWorld(a.g.position.clone().set(on === 1 ? 0.835 : 0, on === 1 ? 0.5 : 0.1, 0)), S = sc.S.uLure.value, k = (0.35 + 0.65 * (1 - lamp)) * on * fade; S.set(q.x, q.y, q.z, k); { const s = sc.project(q); sc.fu.uHalo.value.set(s.x, s.y, k * (Math.abs(s.z) < 1 ? 1 : 0)); glowT = T; } }
+    if (a.puff) { a.puff.visible = true; if (m.smoke) a.puff.material.uniforms.uFrom.value.set(x + 0.1 * m.scale * fit, y + 2.45 * m.scale * fit, z - 0.4 * m.scale); else { const q = a.body.localToWorld(a.g.position.clone().set(0.76, 0.06, 0)); a.puff.material.uniforms.uFrom.value.copy(q); } }
   });
+  if (sc && glowT !== T) { sc.S.uLure.value.w = 0; sc.fu.uHalo.value.z = 0; }
+  // 물가의 작은 물고기 떼
+  if (sc) { const s = sc.build('school'), on = view < 62; s.g.visible = on; if (on) { const hw = tan.x * 7.5, t = T * 0.1, e = reduced() ? 0.3 : t; s.g.position.set(Math.sin(e) * hw * 0.75, 0.55 + view * 0.075 * 1.0 + 0.3 * Math.sin(e * 2.3), -8.2 + 1.6 * Math.cos(e)); s.body.rotation.y = Math.atan2(1.6 * Math.sin(e), hw * 0.75 * Math.cos(e)); s.body.scale.setScalar(narrow ? 0.72 : 1); s.u.uFade.value = clamp((62 - view) / 12); } }
+  return best;
+}
 
-  FIGURES.forEach((f) => {
-    const el = document.createElement('div');
-    el.className = 'figure';
-    el.dataset.slot = String(f.slot);
-    el.style.top = `${f.top * PX}px`;
-    el.style.height = `${(f.bottom - f.top) * PX}px`;
-    const svg = f.shape === 'tower'
-      ? `<svg viewBox="0 0 40 100" preserveAspectRatio="none"><path d="M8 0h24l-6 88-6 12-6-12z" fill="rgba(251,191,36,0.14)" stroke="#fbbf24" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>`
-      : `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100L44 6l6 6 6-12 44 100z" fill="rgba(226,232,240,0.07)" stroke="rgba(226,232,240,0.55)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>`;
-    el.innerHTML = `${svg}<span class="figure__label" style="${f.at === 'bottom' ? 'top:calc(100% + 6px)' : 'bottom:calc(100% + 6px)'}">${f.label}</span>`;
-    if (f.shape === 'mountain') el.style.width = 'min(240px, 30vw)';
-    column.appendChild(el);
-    f.el = el;
-  });
-
-  function placeFigures() {
-    const narrow = window.innerWidth <= 720;
-    FIGURES.forEach((f) => {
-      if (f.shape !== 'tower') return;
-      const w = narrow ? 18 : 34;
-      f.el.style.width = `${w}px`;
-      f.el.style.right = narrow ? `${2 + f.slot * (w + 6)}px` : `calc(4% + ${f.slot * (w + 14)}px)`;
-    });
-  }
-
-  /* Lay out cards: each wants to sit at its true depth; if it would overlap the
-   * previous one it's pushed down, and a leader line keeps pointing at the true depth. */
-  function layoutColumn() {
-    placeFigures();
-    let lastBottom = -Infinity;
-    things.forEach((t) => {
-      const trueY = t.entry.d * PX;
-      if (t.entry.type === 'zone') {
-        const y = Math.max(trueY, lastBottom + 16);
-        t.el.style.top = `${trueY}px`;
-        t.flow.style.top = `${y - trueY + 10}px`;
-        lastBottom = y + 10 + t.flow.offsetHeight;
-        return;
-      }
-      if (t.entry.type === 'note') {
-        // Notes only take free space; never on top of a card
-        const h = t.el.offsetHeight || 40;
-        const y = Math.max(trueY, lastBottom + 18 + h / 2);
-        t.el.style.top = `${y}px`;
-        lastBottom = y + h / 2;
-        return;
-      }
-      const infoH = t.flow.offsetHeight || 120;
-      const wantTop = trueY - 44;
-      const top = Math.max(wantTop, lastBottom + 18);
-      const y = top + 44; // anchor of this card
-      t.el.style.top = `${y}px`;
-      lastBottom = top + Math.max(infoH, 110);
-      // Leader: from the true depth down to the card
-      const dy = trueY - y;
-      t.mark.style.top = `${dy}px`;
-      t.mark.style.height = `${Math.max(0, -dy) + 1}px`;
-      t.mark.style.borderLeft = dy < -2 ? '1px solid rgba(56,232,255,0.35)' : '0';
-      if (t.glow) {
-        const a = t.art;
-        t.glow.style.left = `${a.offsetLeft + a.offsetWidth * t.entry.glow[0]}px`;
-        t.glow.style.top = `${y + a.offsetTop + a.offsetHeight * t.entry.glow[1]}px`;
-      }
-    });
-  }
-
-  const seenObserver = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('is-seen'); });
-  }, { rootMargin: '0px 0px -10% 0px' });
-  things.forEach((t) => { if (t.entry.type === 'thing') seenObserver.observe(t.el); });
-
-  /* ---------- depth from scroll ---------- */
-  let columnTop = 0;
-  let vh = window.innerHeight;
-  function measure() {
-    vh = window.innerHeight;
-    columnTop = column.getBoundingClientRect().top + window.scrollY;
-  }
-  const depthAt = (scrollY) => (scrollY + vh * READ_LINE - columnTop) / PX;
-  const scrollFor = (d) => columnTop + d * PX - vh * READ_LINE;
-
-  /* ---------- HUD ---------- */
-  const hudDepth = document.getElementById('hud-depth');
-  const hudAtm = document.getElementById('hud-atm');
-  const hudTemp = document.getElementById('hud-temp');
-  const hudLight = document.getElementById('hud-light');
-  const hudZone = document.getElementById('hud-zone');
-  const railFill = document.getElementById('rail-fill');
-  const railPct = document.getElementById('rail-pct');
-  const sub = document.getElementById('sub');
-  const zPills = document.querySelectorAll('.z-pill');
-
-  let depth = 0; // clamped 0..MAX_D
-  let rawDepth = 0; // may be negative (above water)
-  let maxDepthReached = 0;
-
-  function updateHud() {
-    rawDepth = depthAt(window.scrollY);
-    depth = Math.max(0, Math.min(MAX_D, rawDepth));
-    const d = Math.round(depth);
-    hudDepth.textContent = `${d.toLocaleString('ko-KR')} m`;
-    hudAtm.textContent = `${Math.round(atm(depth)).toLocaleString('ko-KR')} 기압`;
-    hudTemp.textContent = `${temperature(depth).toFixed(1)}°C`;
-    hudLight.textContent = fmtLight(depth);
-    hudZone.textContent = zoneName(depth);
-    railFill.style.transform = `scaleY(${depth / MAX_D})`;
-    railPct.textContent = `${Math.round((depth / MAX_D) * 100)}%`;
-    sub.classList.toggle('is-on', rawDepth > 2);
-    if (d > maxDepthReached) maxDepthReached = d;
-
-    const marks = [...zPills].map((p) => Number(p.dataset.depth));
-    let active = 0;
-    marks.forEach((m, i) => { if (depth >= m - 5) active = i; });
-    zPills.forEach((p, i) => p.classList.toggle('is-active', i === active));
-  }
-
-  /* ---------- canvases ---------- */
-  const ocean = document.getElementById('ocean-canvas');
-  const octx = ocean.getContext('2d');
-  const dark = document.getElementById('dark-canvas');
-  const dctx = dark.getContext('2d');
-  let cw = 0;
-  let ch = 0;
-  function resizeCanvases() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cw = window.innerWidth;
-    ch = window.innerHeight;
-    [ocean, dark].forEach((c) => { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); });
-    octx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  // Per-channel attenuation: red goes first, blue lasts longest
-  const SURFACE = [46, 176, 214];
-  const ATTEN = [7, 34, 60]; // e-folding depth in metres per channel
-  function waterRgb(d) {
-    const dd = Math.max(0, d);
-    return SURFACE.map((c, i) => Math.round(2 + c * Math.pow(Math.exp(-dd / ATTEN[i]), 0.33)));
-  }
-  const rgb = (a) => `rgb(${a[0]},${a[1]},${a[2]})`;
-
-  const particles = Array.from({ length: 90 }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    z: 0.3 + Math.random() * 0.7,
-    r: 0.6 + Math.random() * 1.8,
-    ph: Math.random() * Math.PI * 2
-  }));
-
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function drawOcean(ts) {
-    const waterY = columnTop - window.scrollY; // screen y of the sea surface
-    // Sky above the water
-    if (waterY > 0) {
-      const sky = octx.createLinearGradient(0, 0, 0, waterY);
-      sky.addColorStop(0, '#bfe9ff');
-      sky.addColorStop(1, '#e8f7ff');
-      octx.fillStyle = sky;
-      octx.fillRect(0, 0, cw, Math.min(ch, waterY));
+/* ---------- 글자 ---------- */
+let capKey = '', noteKey = '';
+function captions(best) {
+  const floor = depth >= MAX_D - 3, key = floor ? 'floor' : best && session.has(best.d) && Math.abs(best.p) < 0.82 ? String(best.d) : '';
+  if (key !== capKey) {
+    capKey = key; const cap = $('#cap'); cap.hidden = true; cap.classList.toggle('is-floor', floor); $('#c-go').hidden = !floor;
+    if (key) {
+      const t = floor ? { depth: '10,935 m', kind: '챌린저 해연', name: '지구에서 가장 깊은 바닥에 닿았습니다', fact: '이곳의 수압은 약 1,070기압. 손톱(1cm²) 하나 위에 1톤이 넘게 얹힌 셈입니다. 1960년 트리에스테호 이후 이곳에 직접 내려온 사람은 아직 수십 명뿐입니다.', size: '' } : { depth: `${ko(best.d)} m`, kind: best.kind, name: best.name, fact: best.fact, size: best.size };
+      $('#c-depth').textContent = t.depth; $('#c-kind').textContent = t.kind; $('#c-name').textContent = t.name; $('#c-fact').textContent = t.fact; $('#c-size').textContent = t.size; void cap.offsetWidth; cap.hidden = false;
     }
-    const y0 = Math.max(0, waterY);
-    if (y0 < ch) {
-      const dTop = Math.max(0, (window.scrollY + y0 - columnTop) / PX);
-      const dBot = (window.scrollY + ch - columnTop) / PX;
-      const g = octx.createLinearGradient(0, y0, 0, ch);
-      for (let k = 0; k <= 4; k++) g.addColorStop(k / 4, rgb(waterRgb(dTop + ((dBot - dTop) * k) / 4)));
-      octx.fillStyle = g;
-      octx.fillRect(0, y0, cw, ch - y0);
-
-      // Sun rays in the first ~150 m
-      const rayA = Math.max(0, 1 - dTop / 150) * 0.14;
-      if (rayA > 0.005) {
-        for (let i = 0; i < 6; i++) {
-          const sway = reduceMotion ? 0 : Math.sin(ts * 0.0004 + i * 1.7) * 30;
-          const rx = (cw / 6) * i + cw * 0.06 + sway;
-          const beam = octx.createLinearGradient(rx, y0, rx + 60, y0 + ch * 0.9);
-          beam.addColorStop(0, `rgba(225,250,255,${rayA})`);
-          beam.addColorStop(1, 'rgba(225,250,255,0)');
-          octx.fillStyle = beam;
-          octx.beginPath();
-          octx.moveTo(rx - 24, y0); octx.lineTo(rx + 34, y0);
-          octx.lineTo(rx + 150, y0 + ch); octx.lineTo(rx - 4, y0 + ch);
-          octx.closePath(); octx.fill();
-        }
-      }
-
-      // Bubbles near the top, marine snow below; parallax with scroll so descending feels like motion
-      const deep = depth > 150;
-      particles.forEach((p) => {
-        const drift = reduceMotion ? 0 : ts * 0.00002 * (deep ? 0.4 : 1.6);
-        const sy = (((p.y - window.scrollY * 0.0009 * p.z - drift) % 1) + 1) % 1;
-        const py = sy * ch;
-        if (py < y0) return;
-        const px = p.x * cw + (reduceMotion ? 0 : Math.sin(ts * 0.0007 + p.ph) * 6);
-        if (deep) {
-          octx.fillStyle = `rgba(220,235,245,${0.22 * p.z})`;
-          octx.beginPath(); octx.arc(px, py, p.r * p.z, 0, Math.PI * 2); octx.fill();
-        } else {
-          octx.strokeStyle = `rgba(235,252,255,${0.35 * p.z})`;
-          octx.lineWidth = 1;
-          octx.beginPath(); octx.arc(px, py, p.r + 0.8, 0, Math.PI * 2); octx.stroke();
-        }
-      });
-    }
+    const sb = $('#scale'), m = !floor && key && sc && MODELS[best.art]; sb.hidden = true;
+    if (m && m.len) { const unit = win[3] / 2 / (sc.tan.y * best.D), real = m.len / (m.span * m.scale * best.fit); let n = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10].find((v) => v / real * unit > 46) || 10; sb.firstElementChild.style.width = `${n / real * unit}px`; $('#scale-t').textContent = n < 1 ? `약 ${n * 100}cm` : `약 ${n}m`; sb.hidden = false; }
   }
+  const n = NOTES.find((q) => depth >= q.d - 6 && depth < q.end), nk = n && !floor ? String(n.d) : ''; if (nk !== noteKey) { noteKey = nk; const o = $('#over'); o.hidden = !nk; if (nk) { $('#o-title').textContent = n.title; $('#o-title').hidden = !n.title; $('#o-desc').textContent = n.text; } }
+  $('#intro').classList.toggle('is-off', depth > 2);
+}
+function discover(t) { session.add(t.d); if (found.has(t.d)) return; found.add(t.d); saveFound(); $('#b-book').textContent = `기록 ${found.size}/${THINGS.length}`; lastTape = -1; haptic(18); const n = audio.now, r = 392 * 2 ** (-Math.floor(t.d / 2500) * 2 / 12); [1, 1.5, 2.25].forEach((k, i) => audio.tone({ freq: r * k, at: n + i * 0.09, dur: 1.4, gain: 0.06, send: 0.8, pan: i * 0.3 - 0.3 })); }
 
-  /* ---------- searchlight ---------- */
-  let lightOn = true;
-  let pointer = null; // {x,y,t}
-  let touching = false;
-  window.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse' || touching) pointer = { x: e.clientX, y: e.clientY, t: performance.now() };
-  }, { passive: true });
-  window.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse') { touching = true; pointer = { x: e.clientX, y: e.clientY, t: performance.now() }; }
-  }, { passive: true });
-  window.addEventListener('pointerup', () => { touching = false; }, { passive: true });
+/* ---------- 매 순간 ---------- */
+let glowT = -1, hudD = -1, srD = '', slow = 0, slowT = 0, wasAbove = true;
+function frame(_, dt) {
+  T += dt; const tt = reduced() ? T * 0.35 : T;
+  if (auto) { const near = THINGS.some((c) => Math.abs(c.d - depth) < 32); carry += dt * PX * (near ? 18 : 70); const s = Math.floor(carry); if (s > 0) { scrollBy(0, s); carry -= s; } if (depth >= MAX_D - 1) stop(); }
+  if (fly) { fly.t = Math.min(1, fly.t + dt / fly.s); const k = fly.t < 0.5 ? 4 * fly.t ** 3 : 1 - (-2 * fly.t + 2) ** 3 / 2; scrollTo(0, lerp(fly.a, fly.b, k)); if (fly.t >= 1) fly = null; }
+  depth = readDepth(); if (Math.round(depth) > deepest) deepest = Math.round(depth);
+  const pv = view; view = Math.abs(depth - view) > 1500 ? lerp(view, depth, 0.5) : damp(view, depth, reduced() ? 30 : 7, dt); if (Math.abs(view - depth) < 0.004) view = depth;
+  const v = dt ? (view - pv) / dt : 0, sv = Math.sign(v) * Math.min(9, Math.abs(v) * 0.35); vel = damp(vel, sv, 8, dt); fall = (fall + vel * dt) % 4000;
+  if ((view > 0.9) !== !wasAbove && bed) { wasAbove = view <= 0.9; audio.noise({ dur: 0.9, gain: 0.2, band: 'lowpass', freq: wasAbove ? 2200 : 900, slideTo: 260, send: 0.4 }); }
+  if (sc) sc.S.uWide.value = damp(sc.S.uWide.value, cur && MODELS[cur.art].wide && Math.abs(cur.p) < 0.9 ? 1 : 0, 3, dt);
+  lamp = damp(lamp, lampOn ? 1 : 0, lampOn ? 16 : 9, dt); if (ping < 60) ping += dt * 14; if (ping >= 40) ping = 99;
+  $('#b-sonar').classList.toggle('is-hot', ping < 20);
+  const best = place(dt); cur = best;
+  // 비추기: 손이 가리키는 곳, 가만히 두면 가까운 것을 천천히 찾아간다
+  let on = false, seenBy = false; const a = sc && best?.actor, pr = a && sc.project(a.g.position.clone());
+  if (ptr && T - ptr.t < (matchMedia('(hover:hover)').matches ? 5 : 3.5)) { aimT.x = ptr.x; aimT.y = ptr.y; } else if (pr && Math.abs(best.p) < 0.75 && T > 0.6) { const g = MODELS[best.art].ground; aimT.x = clamp(pr.x + (reduced() ? 0 : 0.05 * Math.sin(T * 0.7)), -0.9, 0.9); aimT.y = clamp(pr.y + (g ? 0.35 : 0), -0.85, 0.85); } else { aimT.x = reduced() ? 0.1 : 0.5 * Math.sin(T * 0.42); aimT.y = -0.12 + (reduced() ? 0 : 0.28 * Math.sin(T * 0.29 + 1)); }
+  aim.x = damp(aim.x, aimT.x, 7, dt); aim.y = damp(aim.y, aimT.y, 7, dt);
+  if (best && Math.abs(best.p) < 0.75) {
+    if (pr && a.u.uFade.value > 0.4 && Math.abs(pr.x) < 1.1) { const g = MODELS[best.art].ground, dx = (pr.x - aim.x) * fitW * 1, dy = (pr.y + (g ? 0.35 : 0) - aim.y) * (sc.tan.y); on = depth > 4 && lamp > 0.5 && Math.hypot(dx, dy) < 0.34; seenBy = on || (view < 150 && depth > 4) || (pinged > 5 && pinged < 16) || (!lampOn && !!MODELS[best.art].glow); } else if (!sc) seenBy = true;
+    held = seenBy ? held + dt : 0; if (held > 0.35 && !session.has(best.d)) discover(best);
+  } else held = 0;
+  if (pinged < 60) pinged += dt * 14;
+  // 바닥
+  const near = clamp((depth - (MAX_D - 60)) / 60); if (depth >= MAX_D - 1 && !landed) { landed = true; dust = 1.6; shake = reduced() ? 0 : 1; haptic(40); audio.tone({ freq: 62, slideTo: 34, dur: 0.7, gain: 0.5, attack: 0.005 }); audio.noise({ dur: 1.6, gain: 0.2, band: 'lowpass', freq: 420, slideTo: 90, send: 0.5 }); saveDepth(); } if (depth < MAX_D - 30) landed = false; dust = damp(dust, near * 0.35, 0.35, dt); shake = damp(shake, 0, 5, dt);
+  if (bed) { const k = 1 / (1 + depth / 260), q = audio.ctx.currentTime; bed.f.frequency.setTargetAtTime(110 + 900 * k + Math.min(500, Math.abs(vel) * 60), q, 0.25); bed.g.gain.setTargetAtTime(0.05 + 0.10 * k + Math.min(0.14, Math.abs(vel) * 0.02), q, 0.25); creakAt -= dt * (1 + Math.min(3, Math.abs(vel) * 0.4)); if (creakAt < 0) { creakAt = 9 + Math.random() * 14; if (depth > 250) creak(clamp(depth / 5000, 0.35, 1)); } if (best?.art === 'sperm' && Math.abs(best.p) < 0.8 && (clickAt -= dt) < 0) { clickAt = 0.55 + Math.random() * 0.1; audio.noise({ dur: 0.012, gain: 0.12, freq: 5200, q: 1.2, send: 0.5 }); } if (depth < 60 && Math.random() < dt * 0.8) audio.tone({ freq: 380 + Math.random() * 500, slideTo: 900 + Math.random() * 700, dur: 0.07, gain: 0.02, pan: Math.random() * 1.6 - 0.8, send: 0.3 }); }
+  // 계기
+  if (Math.abs(depth - hudD) > 0.01) { hudD = depth; count(depth); $('#zone').textContent = zoneName(Math.round(depth)); const s = `수심 ${Math.round(depth / 100) * 100}m, ${zoneName(depth)}`; if (s !== srD) { srD = s; $('#depth-sr').textContent = s; } drawTape(depth); for (const q of dials) { const t = q.v(depth); if (t !== q.t) { q.t = t; q.val.textContent = t; } } } else if (lastTape < 0) drawTape(depth);
+  for (const q of dials) { const x = damp(q.x, clamp(q.f(depth)), 6, dt); if (Math.abs(x - q.x) > 1e-4) { q.x = x; q.needle.setAttribute('transform', `rotate(${(-130 + 260 * (x + (landed ? shake * 0.03 * Math.sin(T * 50) : 0))).toFixed(2)} 50 50)`); } }
+  captions(best);
+  const dark = clamp(-Math.log10(Math.max(1e-12, lightFrac(view))) / 6); document.documentElement.style.setProperty('--glow', dark.toFixed(2));
+  if (sc) {
+    const S = sc.S, f = sc.fu; S.uTime.value = tt; S.uDepth.value = view; S.uLamp.value = lamp * clamp(0.12 + view / 90); S.uPing.value = ping; S.uBio.value = (1 - lamp) * clamp((view - 260) / 500); S.uDust.value = dust; f.uFall.value = fall; f.uVel.value = reduced() ? 0 : vel; f.uCabin.value = 0.26 + dark * 0.62;
+    const c = sc.cam, sw = reduced() ? 0 : 1; c.rotation.set(aim.y * 0.035 + shake * 0.012 * Math.sin(T * 41) * sw, -aim.x * 0.05, sw * (0.006 * Math.sin(T * 0.6) + shake * 0.01 * Math.sin(T * 37))); c.position.set(aim.x * 0.05, sw * 0.03 * Math.sin(T * 0.8) + shake * 0.05 * Math.sin(T * 33), 0);
+    sc.aim(sc.point(aim.x, aim.y, reach)); sc.render();
+    if (dt > 0 && dt < 0.25 && T > 2.5) { slow += dt; slowT++; if (slowT >= 80) { const ms = slow / slowT; if (ms > 0.029 && quality > 0.45) { quality *= 0.75; layout(); } slow = slowT = 0; } }
+  } else drawFlat();
+}
+function drawFlat() { const c = flat, g = c.createLinearGradient(0, win[1], 0, win[1] + win[3]), col = (d) => { const e = [46, 176, 214].map((k, i) => 2 + k * Math.exp(-Math.max(0, d) / [7, 34, 60][i]) ** 0.33); return `rgb(${e.map(Math.round)})`; }; c.fillStyle = '#5c7a70'; c.fillRect(0, 0, W, H); for (let i = 0; i <= 4; i++) g.addColorStop(i / 4, col(view + (i - 2) * 30)); c.save(); c.beginPath(); c.roundRect(win[0], win[1], win[2], win[3], 40); c.fillStyle = g; c.fill(); c.clip(); const X = win[0] + (aim.x + 1) / 2 * win[2], Y = win[1] + (1 - aim.y) / 2 * win[3]; if (lamp > 0.1 && view > 60) { const b = c.createRadialGradient(X, Y, 10, X, Y, win[3] * 0.4); b.addColorStop(0, 'rgba(190,225,235,.5)'); b.addColorStop(1, 'rgba(190,225,235,0)'); c.fillStyle = b; c.fillRect(0, 0, W, H); } c.fillStyle = 'rgba(230,240,245,.5)'; for (let i = 0; i < 60; i++) c.fillRect(win[0] + ((i * 97.3) % win[2]), win[1] + ((((i * 53.7 - fall * 40 * (0.4 + i % 5 / 5)) % win[3]) + win[3]) % win[3]), 1.6, 1.6); c.restore(); }
 
-  let ping = null; // {t0}
-  function darkness(d) {
-    // 0 at the surface → ~0.95 by 1,000 m, following the drop in light (log scale)
-    const stops = -Math.log10(Math.max(1e-12, lightFrac(d)));
-    return Math.min(0.95, Math.max(0, (stops - 0.6) / 7.4) * 0.95);
-  }
-
-  let beam = null;
-  function drawDark(ts) {
-    dctx.clearRect(0, 0, cw, ch);
-    beam = null;
-    const a = darkness(depth);
-    const narrow = cw <= 720;
-    // Beam comes from the craft's lamp (left side on desktop, top centre on phones)
-    const ox = narrow ? cw * 0.5 : 150;
-    const oy = narrow ? 70 : ch * READ_LINE + 8;
-
-    if (a > 0.01) {
-      dctx.fillStyle = `rgba(0,3,9,${a})`;
-      dctx.fillRect(0, 0, cw, ch);
-      dctx.save();
-      dctx.globalCompositeOperation = 'destination-out';
-
-      // Small halo around the craft
-      if (!narrow) {
-        const halo = dctx.createRadialGradient(ox - 44, oy - 8, 0, ox - 44, oy - 8, 90);
-        halo.addColorStop(0, 'rgba(0,0,0,0.55)');
-        halo.addColorStop(1, 'rgba(0,0,0,0)');
-        dctx.fillStyle = halo;
-        dctx.beginPath(); dctx.arc(ox - 44, oy - 8, 90, 0, Math.PI * 2); dctx.fill();
-      }
-
-      if (lightOn) {
-        // Aim at the pointer if it moved recently, otherwise sweep slowly
-        let tx;
-        let ty;
-        const fresh = pointer && performance.now() - pointer.t < 4000;
-        if (fresh) { tx = pointer.x; ty = pointer.y; } else {
-          const sw = reduceMotion ? 0 : Math.sin(ts * 0.00045);
-          tx = narrow ? cw * (0.5 + sw * 0.32) : cw * (0.52 + sw * 0.26);
-          ty = narrow ? ch * 0.6 : ch * (0.46 + Math.cos(ts * 0.0003) * 0.12);
-        }
-        const ang = Math.atan2(ty - oy, tx - ox);
-        const dist = Math.max(120, Math.hypot(tx - ox, ty - oy));
-        const reach = dist * 1.35;
-        const spread = 0.32;
-        const cone = dctx.createRadialGradient(ox, oy, 0, ox, oy, reach);
-        cone.addColorStop(0, 'rgba(0,0,0,0.95)');
-        cone.addColorStop(0.7, 'rgba(0,0,0,0.75)');
-        cone.addColorStop(1, 'rgba(0,0,0,0)');
-        dctx.fillStyle = cone;
-        dctx.beginPath();
-        dctx.moveTo(ox, oy);
-        dctx.arc(ox, oy, reach, ang - spread, ang + spread);
-        dctx.closePath();
-        dctx.fill();
-        beam = { ang, reach, spread, tx, ty };
-        const spot = dctx.createRadialGradient(tx, ty, 0, tx, ty, 150);
-        spot.addColorStop(0, 'rgba(0,0,0,1)');
-        spot.addColorStop(1, 'rgba(0,0,0,0)');
-        dctx.fillStyle = spot;
-        dctx.beginPath(); dctx.arc(tx, ty, 150, 0, Math.PI * 2); dctx.fill();
-      }
-
-      // Sonar ping: a ring that briefly reveals whatever it passes
-      if (ping) {
-        const k = Math.max(0, (ts - ping.t0) / 1800);
-        if (k >= 1) ping = null;
-        else {
-          const r = k * Math.hypot(cw, ch);
-          dctx.lineWidth = 70;
-          dctx.strokeStyle = `rgba(0,0,0,${0.85 * (1 - k)})`;
-          dctx.beginPath(); dctx.arc(ox, oy, r, 0, Math.PI * 2); dctx.stroke();
-        }
-      }
-      dctx.restore();
-
-      // Make the beam itself visible: faint scattered light in the water
-      if (beam) {
-        const k = Math.min(1, a * 1.2);
-        const glow = dctx.createRadialGradient(ox, oy, 0, ox, oy, beam.reach);
-        glow.addColorStop(0, `rgba(200,240,255,${0.16 * k})`);
-        glow.addColorStop(1, 'rgba(200,240,255,0)');
-        dctx.fillStyle = glow;
-        dctx.beginPath();
-        dctx.moveTo(ox, oy);
-        dctx.arc(ox, oy, beam.reach, beam.ang - beam.spread * 0.8, beam.ang + beam.spread * 0.8);
-        dctx.closePath();
-        dctx.fill();
-      }
-    }
-
-    if (ping) {
-      const k = Math.max(0, (ts - ping.t0) / 1800);
-      dctx.strokeStyle = `rgba(56,232,255,${0.5 * (1 - k)})`;
-      dctx.lineWidth = 1.5;
-      dctx.beginPath(); dctx.arc(ox, oy, k * Math.hypot(cw, ch), 0, Math.PI * 2); dctx.stroke();
-    }
-
-    drawRuler();
-  }
-
-  function drawRuler() {
-    // Depth ruler on the left edge, true scale
-    const narrow = cw <= 720;
-    const x = narrow ? 4 : 14;
-    const top = window.scrollY - columnTop; // px into the column at screen y=0
-    const dFrom = Math.max(0, Math.floor(top / PX / 50) * 50);
-    const dTo = Math.min(MAX_D, (top + ch) / PX);
-    dctx.save();
-    dctx.font = '600 10px "IBM Plex Mono", monospace';
-    dctx.textBaseline = 'middle';
-    for (let d = dFrom; d <= dTo; d += 50) {
-      const y = d * PX - top;
-      const major = d % 500 === 0;
-      const label = d % 100 === 0;
-      dctx.strokeStyle = major ? 'rgba(226,240,250,0.7)' : 'rgba(226,240,250,0.32)';
-      dctx.lineWidth = 1;
-      dctx.beginPath(); dctx.moveTo(x, y); dctx.lineTo(x + (major ? 16 : label ? 10 : 5), y); dctx.stroke();
-      if (label && !narrow) {
-        dctx.fillStyle = major ? 'rgba(226,240,250,0.9)' : 'rgba(226,240,250,0.5)';
-        dctx.fillText(`${d.toLocaleString('ko-KR')}`, x + 20, y);
-      } else if (major && narrow) {
-        dctx.fillStyle = 'rgba(226,240,250,0.8)';
-        dctx.fillText(`${d / 1000}k`, x + 18, y);
-      }
-    }
-    // Reading line marker (where the submersible is)
-    if (rawDepth > 0 && rawDepth < MAX_D) {
-      const y = ch * READ_LINE;
-      dctx.fillStyle = '#fbbf24';
-      dctx.beginPath(); dctx.moveTo(x, y); dctx.lineTo(x + 8, y - 5); dctx.lineTo(x + 8, y + 5); dctx.closePath(); dctx.fill();
-    }
-    dctx.restore();
-  }
-
-  /* ---------- controls ---------- */
-  function jumpTo(d, smooth = true) {
-    stopAuto();
-    const y = d <= 0 ? 0 : d >= MAX_D ? document.documentElement.scrollHeight : scrollFor(d);
-    window.scrollTo({ top: y, behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
-  }
-  zPills.forEach((p) => p.addEventListener('click', () => jumpTo(Number(p.dataset.depth))));
-  document.getElementById('btn-start-dive').addEventListener('click', () => jumpTo(30));
-  document.getElementById('btn-resurface').addEventListener('click', () => jumpTo(0));
-
-  const autoBtn = document.getElementById('btn-auto-dive');
-  let autoDive = false;
-  let autoCarry = 0;
-  function stopAuto() {
-    if (!autoDive) return;
-    autoDive = false;
-    autoBtn.setAttribute('aria-pressed', 'false');
-    autoBtn.textContent = '자동 잠수';
-  }
-  autoBtn.addEventListener('click', () => {
-    autoDive = !autoDive;
-    autoBtn.setAttribute('aria-pressed', String(autoDive));
-    autoBtn.textContent = autoDive ? '자동 잠수 멈춤' : '자동 잠수';
-    if (autoDive && rawDepth < 0) window.scrollTo({ top: scrollFor(0) });
-  });
-  window.addEventListener('wheel', stopAuto, { passive: true });
-  window.addEventListener('touchstart', stopAuto, { passive: true });
-  window.addEventListener('keydown', (e) => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) stopAuto(); });
-
-  const lightBtn = document.getElementById('btn-light');
-  lightBtn.addEventListener('click', () => {
-    lightOn = !lightOn;
-    lightBtn.setAttribute('aria-pressed', String(lightOn));
-  });
-
-  // Sonar: a ping sound, plus a ring that reveals the surroundings for a moment
-  const sonarBtn = document.getElementById('btn-sonar');
-  let audioCtx = null;
-  let sonarTimer = null;
-  function doPing() {
-    ping = { t0: performance.now() };
-    if (!audioCtx) return;
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(Math.max(420, 1250 - (depth / MAX_D) * 780), now);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.07, now + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0004, now + 1.5);
-    osc.connect(gain).connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 1.55);
-  }
-  sonarBtn.addEventListener('click', () => {
-    const on = sonarBtn.getAttribute('aria-pressed') !== 'true';
-    sonarBtn.setAttribute('aria-pressed', String(on));
-    if (on) {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-      } catch { audioCtx = null; }
-      doPing();
-      sonarTimer = setInterval(doPing, 3600);
-    } else {
-      clearInterval(sonarTimer);
-      sonarTimer = null;
-    }
-  });
-
-  /* ---------- share & record ---------- */
-  function shareDepth(d) {
-    const url = new URL(`./#${Math.round(d)}m`, window.location.href).href;
-    const text = d < 5
-      ? '해수면에서 마리아나 해구 바닥 10,935m까지, 실제 비율로 잠수해 보세요.'
-      : d >= MAX_D - 5
-        ? `마리아나 해구 바닥 10,935m에 닿았어요. 수압 약 1,070기압. 스크롤로 직접 내려가 보세요.`
-        : `지금 수심 ${Math.round(d).toLocaleString('ko-KR')}m, ${Math.round(atm(d)).toLocaleString('ko-KR')}기압 (${zoneName(d)}). 바닥까지 ${Math.round(MAX_D - d).toLocaleString('ko-KR')}m 남았어요.`;
-    window.WonderLab?.share({ title: '심해 잠수', text, url });
-  }
-  document.getElementById('btn-share').addEventListener('click', () => shareDepth(depth));
-  document.getElementById('btn-share-floor').addEventListener('click', () => shareDepth(MAX_D));
-
-  const saveDepth = () => {
-    if (maxDepthReached > 0) window.WonderLab?.record({ depth: maxDepthReached }, (best, cur) => cur.depth > best.depth);
-  };
-  window.addEventListener('pagehide', saveDepth);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveDepth(); });
-
-  /* ---------- main loop ---------- */
-  let lastTs = 0;
-  function tick(ts) {
-    const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0;
-    lastTs = ts;
-    if (autoDive) {
-      // ~70 m/s; slows to read near each encounter
-      const near = COLUMN.some((c) => c.type !== 'note' && Math.abs(c.d - depth) < 25);
-      autoCarry += dt * PX * (near ? 18 : 70);
-      const step = Math.floor(autoCarry);
-      if (step > 0) { window.scrollBy(0, step); autoCarry -= step; }
-      if (depth >= MAX_D - 1) stopAuto();
-    }
-    try {
-      updateHud();
-      drawOcean(ts);
-      drawDark(ts);
-    } finally {
-      // Keep the dive running even if one frame fails
-      requestAnimationFrame(tick);
-    }
-  }
-
-  function relayout() {
-    resizeCanvases();
-    layoutColumn();
-    measure();
-  }
-  relayout();
-  window.addEventListener('resize', relayout);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
-
-  // Deep link: ./#3800m
-  const m = window.location.hash.match(/^#(\d{1,5})m$/);
-  if (m) requestAnimationFrame(() => jumpTo(Math.min(MAX_D, Number(m[1])), false));
-
-  requestAnimationFrame(tick);
-})();
+layout(); addEventListener('resize', layout); new ResizeObserver(layout).observe(glass); document.fonts?.ready.then(() => { lastTape = -1; });
+const m = location.hash.match(/^#(\d{1,5})m$/); if (m) { history.scrollRestoration = 'manual'; const to = () => { go(Math.min(MAX_D, +m[1]), false); view = readDepth(); }; to(); if (document.readyState !== 'complete') addEventListener('load', to, { once: true }); }
+addEventListener('hashchange', () => { const k = location.hash.match(/^#(\d{1,5})m$/); if (k) go(+k[1]); });
+if (sc) { const ids = [...new Set(['school', ...THINGS.map((t) => t.art)])]; const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60)); const next = () => { const id = ids.shift(); if (id) { sc.build(id); idle(next); } }; idle(next); } // 미리 빚어 둔다
+loop({ render: frame });
+window.__lab = { go, THINGS, found, get depth() { return depth; }, get view() { return view; }, get cur() { return cur; }, get lampOn() { return lampOn; }, get quality() { return quality; }, session, sc, aim };

@@ -25,130 +25,63 @@
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="./styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <main class="wrap">
-    <header class="hero">
-      <span class="eyebrow mono">이상한 실험실 · 한 칸 = 한 주</span>
-      <h1>내 인생을 주 단위로.</h1>
-      <p class="lead">가로 한 줄이 한 살, 작은 네모 하나가 한 주예요. 지나온 주는 진하게, 이번 주는 반짝이게, 앞으로의 주는 비워 두었어요. 숫자는 겁주려는 게 아니라, 이번 주를 조금 더 아껴 보자는 뜻이에요.</p>
-    </header>
+<body class="k-stage">
+  <canvas id="desk" class="lay" aria-hidden="true"></canvas>
+  <canvas id="ink" class="lay" aria-hidden="true"></canvas>
+  <header class="head" id="head">
+    <div class="h1"><h1>인생 노트</h1><p id="sub">한 줄은 한 살, 한 칸은 한 주입니다.</p></div>
+    <div class="h2"><p class="weeks"><b id="s-weeks" class="k-num">0</b>주를 지나왔습니다</p><p id="s-now"></p></div>
+  </header>
+  <canvas id="fx" class="lay lay--in" tabindex="0" role="application" aria-describedby="help"></canvas>
+  <p class="k-sr" id="help">칸을 누르면 그 주에 메모를 적습니다. 화살표 키로 칸을 옮기고 Enter로 메모를 엽니다.</p>
+  <p class="k-sr" id="live" aria-live="polite"></p>
 
-    <section class="card setup" aria-labelledby="setup-title">
-      <h2 class="sr-only" id="setup-title">내 정보</h2>
-      <div class="setup__row">
-        <label class="field">
-          <span class="field__label">생년월일</span>
-          <input type="date" id="dob" min="1900-01-01" required>
-        </label>
+  <form class="slip" id="slip" hidden>
+    <p><b>예시 노트입니다.</b> 태어난 날을 적으면 내 노트가 됩니다.</p>
+    <div class="slip__r"><input type="date" id="dob0" min="1900-01-01" aria-label="태어난 날" required><button class="k-btn k-btn--go" type="submit">칠하기</button></div>
+    <p class="fine">이 기기에만 저장합니다.</p>
+  </form>
 
-        <fieldset class="seg">
-          <legend class="field__label">성별 <small>(기대여명에만 써요)</small></legend>
-          <label><input type="radio" name="sex" value="all" checked><span>선택 안 함</span></label>
-          <label><input type="radio" name="sex" value="female"><span>여자</span></label>
-          <label><input type="radio" name="sex" value="male"><span>남자</span></label>
-        </fieldset>
+  <div class="tools" id="tools">
+    <div class="pens" id="pens" role="radiogroup" aria-label="연필 고르기"></div>
+    <nav class="btns" aria-label="노트 펼치기">
+      <button class="k-btn" type="button" data-p="miles">이정표</button>
+      <button class="k-btn" type="button" data-p="count">세어 보기</button>
+      <button class="k-btn" type="button" data-p="keep">간직하기</button>
+      <button class="k-btn" type="button" data-p="set">설정</button>
+    </nav>
+  </div>
+  <div class="tip" id="tip" hidden></div>
 
-        <fieldset class="seg">
-          <legend class="field__label">달력 길이</legend>
-          <label><input type="radio" name="basis" value="stat" checked><span>통계 평균</span></label>
-          <label><input type="radio" name="basis" value="90"><span>90세</span></label>
-          <label><input type="radio" name="basis" value="100"><span>100세</span></label>
-        </fieldset>
+  <dialog class="memo" id="memo" aria-labelledby="memo-t">
+    <form method="dialog" id="memo-f">
+      <div class="memo__h"><button class="k-btn" type="button" id="memo-p" aria-label="한 주 앞으로">‹</button><h2 id="memo-t"></h2><button class="k-btn" type="button" id="memo-n" aria-label="한 주 뒤로">›</button></div><p id="memo-d"></p><ul id="memo-m"></ul>
+      <label><span id="memo-l">이 주에 있었던 일</span><input type="text" id="memo-i" maxlength="60" autocomplete="off"></label>
+      <div class="k-row"><button class="k-btn k-btn--go" value="ok">적어 두기</button><button class="k-btn" value="del" id="memo-x" formnovalidate>지우기</button><button class="k-btn" value="no" formnovalidate>닫기</button></div>
+      <p class="fine">메모는 이 기기에만 저장합니다.</p>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-t">
+    <div class="sheet__h"><h2 id="sheet-t"></h2><button class="k-btn" type="button" data-shut>닫기</button></div>
+    <section data-s="miles">
+      <div class="k-row layers" role="group" aria-label="표시할 이정표">
+        <button class="chip" type="button" data-layer="school">학교</button><button class="chip" type="button" data-layer="avg">통계 평균</button><button class="chip" type="button" data-layer="law">제도</button><button class="chip" type="button" data-layer="mine">내 이정표</button>
       </div>
-      <p class="setup__note">입력한 내용은 서버로 보내지 않고 <strong>이 기기의 브라우저에만</strong> 저장돼요. <button class="linkbtn" type="button" id="btn-forget" style="min-height:44px">저장한 내용 지우기</button></p>
+      <form class="add" id="add"><h3>내 이정표 더하기</h3><div class="add__r"><input type="date" id="add-d" aria-label="날짜" required><input type="text" id="add-t" maxlength="30" placeholder="예: 첫 출근" aria-label="무슨 날" required><button class="k-btn k-btn--go">더하기</button></div></form>
+      <div id="spans"></div>
+      <ol class="ms" id="ms"></ol>
+      <p class="fine">학교는 법이 정한 기본 입학 나이로 셌습니다. 평균은 요즘 사람들의 평균일 뿐, 그때 꼭 해야 한다는 뜻이 아닙니다.</p>
     </section>
-
-    <p class="example-banner" id="example-banner" hidden>지금은 <strong>예시(1990년 5월 1일생)</strong>를 보여 주고 있어요. 위에 생년월일을 넣으면 내 달력으로 바뀌어요.</p>
-
-    <section class="summary" aria-live="polite">
-      <div class="big">
-        <span class="big__label">지금까지 살아온 주</span>
-        <strong class="big__num mono" id="s-weeks">-</strong>
-        <span class="big__sub" id="s-now">-</span>
-      </div>
-      <div class="big big--soft">
-        <span class="big__label" id="s-left-label">평균대로라면 앞으로</span>
-        <strong class="big__num mono" id="s-left">-</strong>
-        <span class="big__sub" id="s-left-sub">-</span>
-      </div>
-      <div class="lifebar" aria-hidden="true"><i id="s-bar"></i></div>
-      <p class="basis" id="s-basis"></p>
-    </section>
-
-    <section class="card grid-card" aria-labelledby="grid-title">
-      <div class="grid-head">
-        <h2 id="grid-title">한 칸에 한 주</h2>
-        <div class="layers" role="group" aria-label="겹쳐 보기">
-          <button class="layer" type="button" data-layer="school" aria-pressed="true"><i style="--c:var(--school)"></i>학교</button>
-          <button class="layer" type="button" data-layer="avg" aria-pressed="true"><i style="--c:var(--avg)"></i>통계 평균</button>
-          <button class="layer" type="button" data-layer="law" aria-pressed="true"><i style="--c:var(--law)"></i>제도</button>
-          <button class="layer" type="button" data-layer="mine" aria-pressed="true"><i style="--c:var(--mine)"></i>내 이정표</button>
-        </div>
-      </div>
-      <ul class="legend" aria-hidden="true">
-        <li><i class="sw sw--lived"></i>지나온 주</li>
-        <li><i class="sw sw--now"></i>이번 주</li>
-        <li><i class="sw sw--future"></i>앞으로의 주</li>
-        <li><i class="sw sw--e1"></i>초등학교</li>
-        <li><i class="sw sw--e2"></i>중학교</li>
-        <li><i class="sw sw--e3"></i>고등학교</li>
-        <li><i class="sw sw--ring"></i>이정표</li>
-      </ul>
-      <div class="grid-wrap" id="grid-wrap">
-        <canvas id="grid" tabindex="0" role="img" aria-describedby="grid-help"></canvas>
-        <div class="tip" id="tip" role="tooltip" hidden></div>
-      </div>
-      <p class="grid-help" id="grid-help">칸 위에 마우스를 올리거나 눌러 보면 그 주의 날짜와 나이가 나와요. 키보드로는 달력을 선택한 뒤 화살표 키로 움직일 수 있어요.</p>
-      <p class="sr-only" id="grid-live" aria-live="polite"></p>
-    </section>
-
-    <section class="card" aria-labelledby="ms-title">
-      <h2 id="ms-title">인생의 이정표</h2>
-      <p class="card__lead">학교 일정은 법이 정한 기본 입학 나이로 계산했어요(조기·유예 입학, 재수 등은 반영하지 않아요). <span class="tag tag--avg">평균</span> 표시는 요즘 사람들의 평균일 뿐, 꼭 그때 해야 한다는 뜻이 아니에요.</p>
-      <ol class="ms-list" id="ms-list"></ol>
-
-      <form class="add" id="add-form" autocomplete="off">
-        <h3>내 이정표 더하기</h3>
-        <div class="add__row">
-          <label class="field">
-            <span class="field__label">날짜</span>
-            <input type="date" id="add-date" required>
-          </label>
-          <label class="field field--grow">
-            <span class="field__label">무슨 날인가요?</span>
-            <input type="text" id="add-label" maxlength="30" placeholder="예: 첫 출근, 강아지를 만난 날" required>
-          </label>
-          <button class="btn" type="submit">더하기</button>
-        </div>
-        <p class="add__note">내 이정표도 이 기기에만 저장되고, 공유할 때 포함되지 않아요.</p>
-      </form>
-    </section>
-
-    <section aria-labelledby="left-title">
-      <h2 class="section-title" id="left-title">앞으로 남은 것들</h2>
-      <p class="section-lead" id="left-lead"></p>
-      <div class="cards" id="left-cards"></div>
-    </section>
-
-    <section aria-labelledby="past-title">
-      <h2 class="section-title" id="past-title">지금까지 지나온 것들</h2>
-      <div class="cards" id="past-cards"></div>
-    </section>
-
-    <section class="card share" aria-labelledby="share-title">
-      <h2 id="share-title">이번 주를 기록해 두기</h2>
-      <p class="card__lead">공유 문구에는 살아온 주 수만 들어가요. 생년월일은 직접 고를 때만 넣어요.</p>
-      <label class="check"><input type="checkbox" id="share-dob"> 생년월일도 함께 넣기</label>
-      <p class="share__preview" id="share-preview"></p>
-      <button class="btn btn--accent" type="button" id="btn-share">공유하기</button>
-    </section>
-
-    <section class="sources" aria-labelledby="src-title">
-      <h2 id="src-title">근거와 가정</h2>
-      <ul>
+    <section data-s="count">
+      <h3>지나온 것</h3><div class="nums" id="past"></div>
+      <h3 id="left-h">앞으로 만날 것</h3><p id="left-p"></p><div class="nums" id="left"></div>
+      <p class="basis" id="basis"></p>
+      <details><summary>근거와 가정</summary><ul>
         <li><strong>기대여명</strong>: 국가데이터처, 「2025년 생명표」(2026년 12월 9일 공표), 완전 생명표의 연령별 기대여명(남녀 전체·남자·여자, 0~100세). 만 나이 사이의 값은 앞뒤 나이를 직선으로 이어 계산했어요. 기대여명은 2025년의 연령별 사망 수준이 앞으로도 그대로라고 가정한 <em>평균</em>이고, 한 사람의 수명을 예측하지 않아요.</li>
         <li><strong>평균 초혼 연령</strong>(남 33.9세, 여 31.6세): 국가데이터처, 「2025년 혼인·이혼 통계」(2026년 3월).</li>
         <li><strong>첫째 아이 출산 때 평균 나이</strong>(어머니 33.2세, 아버지 35.4세): 국가데이터처, 「2025년 출생 통계」(2026년 8월).</li>
@@ -158,11 +91,26 @@
         <li><strong>정년</strong>: 고령자고용법 제19조(사업주는 정년을 60세 이상으로 정해야 함). <strong>성년</strong>: 민법 제4조(만 19세, 2013년 7월부터). <strong>선거권</strong>: 공직선거법(만 18세, 2020년부터. 그 전에는 2005년부터 만 19세, 그 이전 만 20세). 생일이 언제였는지에 맞춰 그때 기준으로 표시했어요. <strong>경로우대</strong>: 노인복지법(만 65세).</li>
         <li><strong>설날·추석</strong>: 천문 계산(삭과 절기)으로 음력 날짜를 구했어요. 아주 드물게 하루 차이가 날 수 있어요. <strong>보름달</strong>: 삭망월 평균 29.53일로 나눈 값이에요.</li>
         <li><strong>심장 박동·호흡·잠</strong>: 평생 평균 분당 80회, 호흡 분당 16회, 하루 8시간 수면으로 가정한 어림값이에요. 실제로는 사람마다, 나이마다 크게 달라요.</li>
-      </ul>
+      </ul></details>
     </section>
-  </main>
-
+    <section data-s="keep">
+      <p>노트 한 장을 그림으로 저장하거나 종이에 인쇄합니다. 생년월일과 메모 글은 그림에 넣지 않습니다.</p>
+      <canvas id="poster" role="img" aria-label="저장할 그림 미리 보기"></canvas>
+      <div class="k-row"><button class="k-btn k-btn--go" type="button" id="b-png">그림 저장</button><button class="k-btn" type="button" id="b-print">인쇄하기</button></div>
+      <h3>친구에게 보내기</h3><p id="share-p"></p><label class="check"><input type="checkbox" id="share-dob"> 생년월일도 함께 넣기</label>
+      <div class="k-row"><button class="k-btn" type="button" id="b-share">보내기</button></div>
+    </section>
+    <section data-s="set">
+      <label class="field"><span>태어난 날</span><input type="date" id="dob" min="1900-01-01"></label>
+      <fieldset><legend>성별 (기대여명에만 씁니다)</legend><label><input type="radio" name="sex" value="all" checked>선택 안 함</label><label><input type="radio" name="sex" value="female">여자</label><label><input type="radio" name="sex" value="male">남자</label></fieldset>
+      <fieldset><legend>노트 길이</legend><label><input type="radio" name="basis" value="stat" checked>통계 평균</label><label><input type="radio" name="basis" value="90">90세</label><label><input type="radio" name="basis" value="100">100세</label></fieldset>
+      <div class="k-row"><button class="k-btn" type="button" id="b-mute">소리 켜짐</button><button class="k-btn" type="button" id="b-again">처음부터 다시 칠하기</button></div>
+      <h3>이 기기에만 있습니다</h3><p>생년월일, 이정표, 메모, 칠한 시기는 서버로 보내지 않고 이 브라우저에만 저장합니다.</p>
+      <div class="k-row"><button class="k-btn" type="button" id="b-forget">저장한 내용 모두 지우기</button></div>
+    </section>
+  </dialog>
+  <img id="print" alt="" hidden>
   <script src="../hub-back.js"></script>
-  <script src="./app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -22,144 +22,62 @@
   <meta name="twitter:title" content="100조 원 탕진기 — 진짜 가격으로 100조 원 써 보기">
   <meta name="twitter:description" content="김밥 한 줄부터 전투기, 항공모함, 서울시 1년 예산까지. 출처가 확인된 실제 가격으로 100조 원을 써 보고, 그게 나라 살림의 며칠치인지 영수증으로 확인해 보세요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/spend-100t.png">
-  <!-- /wl:meta -->
+  <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="./styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
+<!-- wl:preload (tools/preload.mjs가 생성) -->
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
+<link rel="modulepreload" href="../lib/kit.js">
+<link rel="modulepreload" href="data.js">
+<link rel="modulepreload" href="scene.js">
+<!-- /wl:preload -->
 </head>
-<body>
-  <!-- Sticky vault header: balance + progress -->
-  <header class="vault">
-    <div class="container vault__top">
-      <div class="vault__brand">
-        <span class="vault__mark" aria-hidden="true">₩</span>
-        <div>
-          <span class="vault__title">100조 탕진기</span>
-          <span class="vault__sub" id="vault-kr">남은 돈 100조 원</span>
-        </div>
-      </div>
-
-      <div class="vault__balance-wrap">
-        <div class="vault__balance mono" id="balance-display" aria-hidden="true">100,000,000,000,000원</div>
-        <div class="vault__progress">
-          <div class="vault__bar" role="progressbar" aria-label="쓴 비율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="spent-progress"><div class="vault__bar-fill" id="spent-bar"></div></div>
-          <span class="mono vault__pct" id="spent-pct">0% 씀</span>
-        </div>
-      </div>
-
-      <div class="vault__toggles">
-        <button class="pill-btn" type="button" id="sound-btn" aria-pressed="false">소리 꺼짐</button>
-      </div>
-    </div>
-
-    <div class="vault__subbar">
-      <div class="container subbar__inner">
-        <div class="cat-tabs" role="group" aria-label="상품 분류">
-          <button class="cat-tab" type="button" aria-pressed="true" data-cat="all">전체</button>
-          <button class="cat-tab" type="button" aria-pressed="false" data-cat="life">생활</button>
-          <button class="cat-tab" type="button" aria-pressed="false" data-cat="stuff">물건·차</button>
-          <button class="cat-tab" type="button" aria-pressed="false" data-cat="home">집</button>
-          <button class="cat-tab" type="button" aria-pressed="false" data-cat="nation">국가·우주</button>
-        </div>
-
-        <div class="mult-group" role="group" aria-label="+ 버튼 한 번에 담을 개수">
-          <span class="mult-label">한 번에</span>
-          <button class="mult-btn is-active" type="button" data-mult="1" aria-pressed="true">1개</button>
-          <button class="mult-btn" type="button" data-mult="10" aria-pressed="false">10개</button>
-          <button class="mult-btn" type="button" data-mult="100" aria-pressed="false">100개</button>
-          <button class="mult-btn" type="button" data-mult="10000" aria-pressed="false">1만 개</button>
-        </div>
-      </div>
-    </div>
+<body class="k-stage">
+  <canvas id="cv" class="k-fill" tabindex="0" aria-label="5만 원권 100조 원이 팔레트 천 개에 쌓인 창고. 끌어서 둘러보고, 방향키로 돌립니다."></canvas>
+  <header>
+    <h1>100조 원 탕진기</h1>
+    <p class="bal k-num" id="balance" aria-hidden="true">100,000,000,000,000원</p>
+    <div class="bar" role="progressbar" aria-label="쓴 비율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="fill"></i><span class="k-num" id="pct">0% 씀</span></div>
   </header>
+  <p class="cap" id="cap"><b id="cap-a"></b><span id="cap-b"></span></p>
+  <div class="tools"><button class="k-btn" id="b-view" type="button">천장에서 보기</button><button class="k-btn" id="b-mute" type="button"></button><button class="k-btn" id="b-src" type="button">가격 출처</button><button class="k-btn only-m" id="b-rec" type="button">영수증</button></div>
 
-  <main class="container">
-    <!-- Scale intro -->
-    <section class="intro" aria-labelledby="intro-title">
-      <div class="intro__copy">
-        <p class="intro__eyebrow mono">100,000,000,000,000원</p>
-        <h1 class="intro__title" id="intro-title">100조 원, 이게 얼마나 큰 돈일까요?</h1>
-        <p class="intro__lead">아래 물건값은 모두 공식 가격표·통계·공시에서 확인한 실제 금액입니다. 마음껏 담아 보면서 100조 원의 크기를 몸으로 느껴 보세요.</p>
-      </div>
-      <ul class="scale" id="scale-list" aria-label="100조 원의 크기 비교"></ul>
-    </section>
-
-    <div class="layout">
-      <section class="catalogue" aria-label="상품 목록">
-        <p class="catalogue__count" id="catalogue-count" aria-live="polite"></p>
-        <div class="catalogue__grid" id="item-grid"></div>
-      </section>
-
-      <aside class="receipt-col" aria-label="영수증">
-        <div class="receipt" id="desktop-receipt">
-          <div class="receipt__head">
-            <span class="receipt__store mono">WONDER LAB MART · 100조 지점</span>
-            <h2 class="receipt__title">탕진 영수증</h2>
-            <span class="receipt__rank" id="rank-badge">아직 지갑을 안 연 사람</span>
-          </div>
-
-          <div class="receipt__body" id="receipt-list"></div>
-
-          <div class="receipt__summary">
-            <div class="sum-row">
-              <span>담은 물건</span>
-              <strong class="mono" id="sum-count">0개</strong>
-            </div>
-            <div class="sum-row">
-              <span>쓴 돈</span>
-              <strong class="mono sum-spent" id="sum-spent">0원</strong>
-            </div>
-            <div class="sum-row sum-row--muted">
-              <span>남은 돈</span>
-              <span class="mono" id="sum-left">100조 원</span>
-            </div>
-          </div>
-
-          <div class="receipt__compare" id="receipt-compare" aria-live="polite"></div>
-
-          <div class="receipt__actions">
-            <button class="r-btn r-btn--gold" type="button" id="btn-save-png">영수증 이미지 저장</button>
-            <div class="receipt__sub-actions">
-              <button class="r-btn" type="button" id="btn-copy">결과 공유</button>
-              <button class="r-btn r-btn--danger" type="button" id="btn-reset">전부 환불</button>
-            </div>
-            <p class="receipt__msg" id="receipt-msg" aria-live="polite"></p>
-          </div>
-        </div>
-      </aside>
+  <section class="shelf" aria-label="살 물건">
+    <div class="shelf__top k-strip">
+      <div class="seg" id="cats" role="group" aria-label="물건 분류"><button type="button" data-cat="all" aria-pressed="true">전체</button><button type="button" data-cat="life" aria-pressed="false">생활</button><button type="button" data-cat="stuff" aria-pressed="false">물건·차</button><button type="button" data-cat="home" aria-pressed="false">집</button><button type="button" data-cat="nation" aria-pressed="false">국가·우주</button></div>
+      <div class="seg" id="mults" role="group" aria-label="한 번에 살 개수"><button type="button" data-m="1" aria-pressed="true">1개씩</button><button type="button" data-m="10" aria-pressed="false">10개씩</button><button type="button" data-m="100" aria-pressed="false">100개씩</button><button type="button" data-m="10000" aria-pressed="false">1만 개씩</button></div>
     </div>
+    <div class="goods k-strip" id="goods"></div>
+  </section>
 
-    <!-- Sources -->
-    <details class="sources" id="sources">
-      <summary>가격과 통계는 어디서 왔나요? <span class="sources__asof">2026년 12월 기준</span></summary>
-      <div class="sources__body">
-        <p>가격은 시간이 지나면 바뀝니다. 아파트값처럼 계속 움직이는 값은 기준 시점을 함께 적었고, 달러로 정해진 가격은 <strong id="fx-label">1달러 = 1,345원</strong>(2026년 12월 17일 서울 외환시장 종가 1,344.8원을 반올림)으로 바꿨습니다. 확인할 수 없는 가격(명품 가방, 슈퍼요트, 프로 구단 인수가 등)은 넣지 않았습니다.</p>
-        <ol class="sources__list" id="sources-list"></ol>
-      </div>
-    </details>
-  </main>
-
-  <!-- Mobile sticky bottom bar -->
-  <div class="mobile-bar" id="mobile-bar">
-    <div class="mobile-bar__info">
-      <span class="mobile-bar__k" id="m-rank">아직 지갑을 안 연 사람</span>
-      <strong class="mono mobile-bar__v" id="m-spent">0원 씀 · 0개</strong>
+  <aside class="receipt" id="receipt" aria-label="탕진 영수증">
+    <div class="paper">
+      <div class="paper__head"><h2>탕진 영수증</h2><span class="rank" id="rank">아직 지갑을 안 연 사람</span><button class="k-btn only-m" id="b-close" type="button">닫기</button></div>
+      <div class="lines" id="lines"></div>
+      <dl class="sum"><div><dt>담은 물건</dt><dd class="k-num" id="s-count">0개</dd></div><div class="big"><dt>쓴 돈</dt><dd class="k-num" id="s-spent">0원</dd></div><div><dt>남은 돈</dt><dd class="k-num" id="s-left">100조 원</dd></div></dl>
+      <div class="cmp" id="cmp" aria-live="polite"></div>
+      <div class="acts"><button class="k-btn k-btn--go" id="b-png" type="button">이미지 저장</button><button class="k-btn" id="b-share" type="button">결과 공유</button><button class="k-btn" id="b-reset" type="button">전부 환불</button></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
     </div>
-    <button class="mobile-bar__btn" type="button" id="m-open-receipt">영수증 보기</button>
-  </div>
+  </aside>
 
-  <dialog class="receipt-modal" id="receipt-modal" aria-labelledby="receipt-modal-title">
-    <div class="receipt-modal__top">
-      <strong id="receipt-modal-title">탕진 영수증</strong>
-      <button class="pill-btn pill-btn--dark" type="button" id="m-close-receipt">닫기</button>
-    </div>
-    <div class="receipt-modal__body" id="m-receipt-slot"></div>
-  </dialog>
-
-  <p class="sr-only" id="sr-status" aria-live="polite"></p>
-
-  <script src="../hub-back.js" defer></script>
-  <script src="./app.js" defer></script>
+  <aside class="sheet" id="sheet" role="dialog" aria-label="가격과 통계의 출처" hidden>
+    <div class="sheet__top"><h2>가격과 통계는 어디서 왔나요</h2><button class="k-btn" id="b-src-x" type="button">닫기</button></div>
+    <p class="dim">2026년 12월 기준</p>
+    <h3>100조 원의 크기</h3><ul class="scale" id="scale"></ul>
+    <h3>창고 속 돈은 이렇게 셈했어요</h3>
+    <p>5만 원권 크기(154×68 mm)는 한국은행 규격입니다. 100장 묶음 하나의 두께는 1cm로 <strong>가정</strong>했고, 가로세로 1.1m 팔레트에 묶음 2만 개를 쌓아 1,000억 원으로 잡았습니다. 그렇게 쌓으면 100조 원은 팔레트 1,000개, 무게는 약 2,000톤입니다. 지폐 그림은 그리지 않고 단순한 묶음으로 나타냈습니다.</p>
+    <h3>물건값</h3><ul class="plist" id="plist"></ul>
+    <p>가격은 시간이 지나면 바뀝니다. 아파트값처럼 계속 움직이는 값은 기준 시점을 함께 적었고, 달러로 정해진 가격은 <strong id="fx-label">1달러 = 1,345원</strong>(2026년 12월 17일 서울 외환시장 종가 1,344.8원을 반올림)으로 바꿨습니다. 확인할 수 없는 가격(명품 가방, 슈퍼요트, 프로 구단 인수가 등)은 넣지 않았습니다.</p>
+    <h3>출처</h3><ol class="srcs" id="srcs"></ol>
+  </aside>
+  <p id="nogl" hidden>이 브라우저에서는 3D 창고를 띄울 수 없어요. 물건 사기와 영수증은 그대로 쓸 수 있습니다.</p>
+  <p class="k-sr" id="sr" aria-live="polite"></p>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

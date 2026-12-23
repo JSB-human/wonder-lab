@@ -1,0 +1,15 @@
+export async function play({ page, check, mobile, shot }) {
+  const st = () => page.evaluate(() => ({ m: __lab.mode, t: __lab.run?.t, lit: __lab.run?.lit, heard: __lab.run?.heard, tEar: __lab.run?.tEar, N: __lab.run?.N, L0: __lab.state.L0, a: __lab.state.angle, gz: { ...__lab.state.gz }, zb: __lab.res.en.zb, rings: Object.fromEntries(__lab.res.rings.map((r) => [r.id, r.r])) }));
+  const tap = (x, y) => (mobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  let a = await st(); check(Math.abs(a.rings.p7 / 1000 - 43.6) < .2 && Math.abs(a.zb / 1000 - 7.6) < .1, `기본 조건 계산 ${a.rings.p7} ${a.zb}`);
+  const paper = await page.evaluate(async () => { const { Impact: I } = await import('./model.js'); return [I.scenario({ L0: 40, rho: 8000, v: 20, angle: 45, rhoT: 2500 }), I.scenario({ L0: 1750, rho: 2700, v: 20, angle: 45, rhoT: 2500 })].map((r) => [r.crater.Dfr, r.M]); }); check(Math.abs(paper[0][0] - 1180) < 40 && Math.abs(paper[0][1] - 4.9) < .1 && Math.abs(paper[1][0] / 1000 - 24) < 1.5, `논문 예시 ${JSON.stringify(paper)}`);
+  // 땅을 눌러 옮기고 돌을 끌어 각도를 바꾼다
+  const p = await page.evaluate(() => { const [x, z] = __lab.toXZ(37.5267, 126.8962); return __lab.scr(x, z); }); await tap(p.x, p.y); await page.waitForTimeout(250); const b = await st(); check(Math.hypot(b.gz.lat - 37.5267, b.gz.lon - 126.8962) < .012, `누른 자리로 옮긴다 ${JSON.stringify(b.gz)}`);
+  if (!mobile) { const r = await page.evaluate(() => __lab.rock()); await page.mouse.move(r.x, r.y); await page.mouse.down(); await page.mouse.move(r.x + 20, r.y - 90, { steps: 6 }); await page.mouse.up(); a = await st(); check(a.a > 50, `돌을 끌면 가팔라진다 ${a.a}`); }
+  await page.evaluate(() => { __lab.C.w.th = .32; }); await page.locator('#btn-launch').click(); await page.waitForTimeout(1500); await shot('fall'); for (let i = 0; i < 30 && !(await st()).lit; i++) await page.waitForTimeout(60); await page.waitForTimeout(120); await shot('flash'); a = await st(); check(a.m === 'run' && !a.heard, '섬광 뒤 소리는 아직'); await page.waitForTimeout(2600); await shot('wave');
+  await page.locator('#b-skip').click(); await page.waitForTimeout(1300); a = await st(); check(a.m === 'done', '결과가 나온다'); await shot('done');
+  const rec = await page.evaluate(() => JSON.parse(localStorage['wonderlab:v1']).asteroid); check(rec?.best?.mt > 5, `기록 ${JSON.stringify(rec)}`);
+  await page.locator('#b-info2').click(); await page.waitForTimeout(200); check((await page.locator('#rings li').count()) >= 5, '피해 반경 목록'); await shot('sheet'); await page.locator('#b-close').click(); await page.locator('#b-back').click();
+  await page.locator('#presets button').nth(2).click(); await page.locator('#btn-launch').click(); await page.waitForTimeout(400); await page.locator('#b-skip').click(); await page.waitForTimeout(2600); await shot('crater'); await page.locator('#b-back').click();
+  await page.locator('#presets button').nth(4).click(); await page.waitForTimeout(1800); await shot('big'); a = await st(); check(a.rings.crater > 6e4, `칙술루브 분화구 ${a.rings.crater}`); check(/p=chicxulub/.test(page.url()), '주소에 조건이 담긴다');
+}

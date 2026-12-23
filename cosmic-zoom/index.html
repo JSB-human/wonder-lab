@@ -22,79 +22,35 @@
   <meta name="twitter:title" content="우주 스케일 무한 줌: 양성자에서 관측 가능한 우주까지">
   <meta name="twitter:description" content="모든 것을 실제 크기 비율로 한 줄에 세웠습니다. 10⁻¹⁵m 양성자부터 사람, 롯데월드타워, 지구, 태양, 우리 은하, 930억 광년 우주까지 끊김 없이 줌인·줌아웃하는 스케일 체험 사이트입니다.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/cosmic-zoom.png">
-  <!-- /wl:meta -->
+  <!-- /wl:meta -->
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400..700&family=Song+Myung&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <!-- Full-Viewport Interactive Scale Canvas -->
-  <canvas id="scale-canvas" aria-label="로그 스케일 우주 크기 비교 인터랙티브 캔버스"></canvas>
-
-  <!-- Top Telemetry Bar -->
-  <header class="hud">
-    <div class="wrap hud__top">
-      <div class="hud__brand">
-        <span class="hud__dot" aria-hidden="true"></span>
-        <span class="hud__title">우주 스케일 줌</span>
-      </div>
-      <div class="hud__scale mono" aria-live="polite">
-        <span id="hud-exp">10⁰.² m</span>
-      </div>
-      <div class="hud__actions">
-        <button class="pill-btn" type="button" id="btn-share" title="지금 보고 있는 크기를 링크로 공유">공유</button>
-        <button class="pill-btn" type="button" id="btn-auto" aria-pressed="false">자동 여행</button>
-      </div>
-    </div>
-
-    <nav class="jump-nav" aria-label="스케일 빠른 이동">
-      <div class="wrap jump-nav__row">
-        <button class="j-pill" type="button" data-exp="-10">원자</button>
-        <button class="j-pill" type="button" data-exp="-5.1">세포</button>
-        <button class="j-pill is-active" type="button" data-exp="0.23">인간</button>
-        <button class="j-pill" type="button" data-exp="2.74">타워</button>
-        <button class="j-pill" type="button" data-exp="7.11">지구</button>
-        <button class="j-pill" type="button" data-exp="9.14">태양</button>
-        <button class="j-pill" type="button" data-exp="21.0">은하</button>
-        <button class="j-pill" type="button" data-exp="26.94">우주</button>
-      </div>
-    </nav>
-  </header>
-
-  <!-- Bottom Info Card + Logarithmic Zoom Slider -->
-  <section class="dock" aria-label="현재 객체 정보 및 줌 조절">
-    <div class="wrap dock__card">
-      <div class="dock__head">
-        <div class="dock__title-wrap">
-          <span class="dock__era" id="info-era">일상 세계</span>
-          <h1 class="dock__name" id="info-name">사람</h1>
-        </div>
-        <div class="dock__nums mono">
-          <strong id="info-size">1.7 m</strong>
-          <span id="info-ratio">기준 크기 (×1)</span>
-        </div>
-      </div>
-
-      <p class="dock__fact" id="info-fact">여기가 기준점입니다. 아래로 당기면 원자 속으로, 위로 밀면 우주 끝까지 갑니다.</p>
-
-      <div class="dock__slider-row">
-        <button class="step-btn" type="button" id="btn-prev" aria-label="이전 객체로 줌인">◀</button>
-        <label class="slider-wrap" for="zoom-slider">
-          <span class="sr-only">스케일 줌 슬라이더</span>
-          <input id="zoom-slider" type="range" min="-15" max="27.2" step="0.01" value="0.23" aria-label="크기 배율 (10의 거듭제곱 미터)">
-        </label>
-        <button class="step-btn" type="button" id="btn-next" aria-label="다음 객체로 줌아웃">▶</button>
-      </div>
-      <div class="dock__ticks mono">
-        <span>← 원자 속으로</span>
-        <span>우주 끝으로 →</span>
-      </div>
-    </div>
-  </section>
-
-  <script src="../hub-back.js" defer></script>
-
-  <script src="./app.js" defer></script>
+<body class="k-stage">
+  <canvas id="plate" class="k-fill" aria-hidden="true"></canvas>
+  <canvas id="stage" class="k-fill" aria-label="크기 도감. 휠이나 위아래로 끌기, 두 손가락 벌리기로 크기를 오갑니다."></canvas>
+  <header class="top"><h1>우주 스케일 줌</h1><div class="top__btns"><button class="k-btn" id="b-list" type="button">차례</button><button class="k-btn" id="b-auto" type="button" aria-pressed="false">자동 여행</button><button class="k-btn" id="b-share" type="button">공유</button><button class="k-btn" id="b-mute" type="button">소리 켜짐</button></div></header>
+  <article class="cap" id="cap" aria-live="polite">
+    <p class="cap__no"><span id="c-no">그림 10</span><span id="c-era">일상 세계</span></p>
+    <h2 id="c-name">사람</h2>
+    <p class="cap__size"><b id="c-size">1.7 m</b><span id="c-ratio">기준 크기 (×1)</span></p>
+    <p class="cap__fact" id="c-fact">여기가 기준점입니다. 아래로 당기면 원자 속으로, 위로 밀면 우주 끝까지 갑니다.</p>
+  </article>
+  <nav class="rule" aria-label="크기 자">
+    <button class="k-btn step" id="b-prev" type="button" aria-label="더 작은 그림으로"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+    <canvas id="rule" tabindex="0" role="slider" aria-label="크기 (10의 거듭제곱 미터)" aria-valuemin="-15" aria-valuemax="27.2" aria-valuenow="0.23"></canvas>
+    <button class="k-btn step" id="b-next" type="button" aria-label="더 큰 그림으로"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4 6 6-6 6"/></svg></button>
+  </nav>
+  <dialog class="list" id="list" aria-labelledby="list-t">
+    <header><h2 id="list-t">차례</h2><span id="list-n"></span><button class="k-btn" id="b-shut" type="button">닫기</button></header>
+    <ol id="items"></ol>
+    <p class="list__note">모든 그림은 실제 크기 비율대로 한 줄에 놓여 있습니다. 색은 알아보기 쉽게 칠했고, 원자 이하의 모습은 이해를 돕는 그림입니다. 궤도 그림의 행성과 보이저 1호, 거리 그림의 별은 보이도록 크게 그렸습니다. 블랙홀은 점선이 사건의 지평선이고, 그 둘레의 어두운 그림자는 휜 빛 때문에 더 크게 보입니다. 지도 자료는 Natural Earth와 통계청 행정구역 경계를 단순화한 것입니다.</p>
+  </dialog>
+  <script src="../hub-back.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -25,80 +25,71 @@
   <!-- /wl:meta -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="./styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../lib/kit.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-  <header class="topbar">
-    <div class="wrap topbar__row">
-      <div class="brand">
-        <span class="pulse-dot" id="live-dot" aria-hidden="true"></span>
-        <h1 class="brand__name">지금 이 순간</h1>
-      </div>
-      <div class="topbar__clock mono" id="hud-clock" aria-hidden="true">00:00</div>
-      <div class="topbar__btns">
-        <button class="t-btn" type="button" id="btn-pause" aria-pressed="false">멈춤</button>
-        <button class="t-btn" type="button" id="btn-reset">처음부터</button>
-      </div>
-    </div>
+<body class="k-stage">
+  <canvas class="scene" id="back" aria-hidden="true"></canvas>
+  <div class="train" id="train" aria-hidden="true"><canvas id="train-cv"></canvas></div>
+  <canvas class="scene" id="front" aria-hidden="true"></canvas>
+  <div class="glow" id="glow" aria-hidden="true"></div>
 
-    <nav class="topbar__cats" aria-label="묶음 보기">
-      <div class="wrap cat-row" role="group" aria-label="보여 줄 묶음">
-        <button class="c-pill" type="button" aria-pressed="true" data-group="all">전체</button>
-        <button class="c-pill" type="button" aria-pressed="false" data-group="body">내 몸</button>
-        <button class="c-pill" type="button" aria-pressed="false" data-group="korea">한국</button>
-        <button class="c-pill" type="button" aria-pressed="false" data-group="earth">지구</button>
-        <button class="c-pill" type="button" aria-pressed="false" data-group="space">우주</button>
-      </div>
-    </nav>
+  <header class="top">
+    <h1>당신이 이 페이지를 연 동안</h1>
+    <div class="top__btns">
+      <button class="key" type="button" id="btn-pause" aria-pressed="false">멈춤</button>
+      <button class="key" type="button" id="open-office">역무실</button>
+      <button class="key" type="button" id="mute">소리 켜짐</button>
+    </div>
   </header>
 
-  <main class="wrap main">
-    <section class="hero" aria-labelledby="hero-lead">
-      <p class="hero__lead" id="hero-lead">당신이 이 페이지에 머문 지</p>
-      <p class="hero__timer mono" id="hero-timer" role="timer" aria-live="off">0.0초</p>
-      <p class="hero__sub" id="hero-sub">그동안 당신의 몸과 한국, 지구, 우주에서는 이런 일이 일어났어요. 모든 수치는 공식 통계를 초 단위 평균으로 나눈 값입니다.</p>
-
-      <div class="time-jumps" role="group" aria-label="이 속도로 더 머문다면">
-        <span class="time-jumps__label">이 속도로 더 있으면?</span>
-        <button class="j-btn is-active" type="button" data-offset="0" aria-pressed="true">지금</button>
-        <button class="j-btn" type="button" data-offset="3600" aria-pressed="false">+1시간</button>
-        <button class="j-btn" type="button" data-offset="86400" aria-pressed="false">+하루</button>
-        <button class="j-btn" type="button" data-offset="31536000" aria-pressed="false">+1년</button>
-      </div>
-    </section>
-
-    <div id="groups"></div>
-
-    <section class="log" aria-labelledby="log-title">
-      <h2 class="log__title" id="log-title">당신이 머문 동안 지나간 순간들</h2>
-      <ol class="log__list" id="log-list">
-        <li class="log__empty">조금만 기다려 보세요. 평균으로 약 2분마다 한국에서 아기 한 명이 태어납니다.</li>
-      </ol>
-    </section>
-
-    <section class="share-box" aria-labelledby="share-title">
-      <div>
-        <h2 class="share-box__title" id="share-title">지금까지 머문 기록 나누기</h2>
-        <p class="share-box__desc" id="share-msg">머문 시간과 그동안 일어난 일을 글로 정리해 공유하거나 복사합니다.</p>
-      </div>
-      <button class="share-btn" type="button" id="btn-share">결과 공유</button>
-    </section>
-
-    <details class="sources" id="sources">
-      <summary>숫자는 어디서 왔나요? <span class="sources__asof">2026년 12월 기준</span></summary>
-      <div class="sources__body">
-        <p>연간 통계는 1년(365일)을 초로 나눈 <strong>평균</strong>입니다. 실제로는 시간대와 계절에 따라 많고 적음이 있으니, "평균으로 치면 지금쯤 이만큼"이라고 읽어 주세요. 확인할 수 없는 수치(전 세계 이메일·메신저 전송량, 한국 커피·배달 건수 등)는 뺐습니다.</p>
-        <ol class="sources__list" id="sources-list"></ol>
-      </div>
-    </details>
+  <main class="board" id="board" aria-label="안내판">
+    <canvas id="flaps" aria-hidden="true"></canvas>
+    <div class="rows" id="rows"></div>
+    <p class="say" id="say" aria-live="polite"></p>
+    <p class="k-sr" id="stay-sr" role="timer" aria-live="off"></p>
   </main>
 
-  <footer class="wrap footer">
-    <p>이 기록은 이 브라우저에만 저장됩니다. 다른 탭을 보고 있어도 시간은 계속 흐릅니다.</p>
-  </footer>
+  <section class="ticket" id="ticket" aria-labelledby="t-name">
+    <button class="ticket__x" type="button" id="t-close" aria-label="승차권 닫기"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <div class="ticket__l"><small id="t-dest">내 몸행</small><h2 id="t-name"></h2><p class="ticket__v"><b id="t-val"></b> <span id="t-unit"></span></p><p class="ticket__c" id="t-cmp"></p></div>
+    <div class="ticket__r"><p id="t-rate"></p><p id="t-note"></p>
+      <div class="bpm" id="bpm" role="group" aria-label="내 심박수"><button type="button" data-bpm="-5" aria-label="분당 5회 줄이기">−</button><b id="bpm-val" aria-live="polite">분당 70회</b><button type="button" data-bpm="5" aria-label="분당 5회 늘리기">+</button></div>
+      <button class="link" type="button" id="t-src"></button></div>
+  </section>
 
-  <script src="../hub-back.js" defer></script>
-  <script src="./app.js" defer></script>
+  <nav class="deck">
+    <div class="dests" role="group" aria-label="행선지">
+      <button type="button" data-group="body" aria-pressed="true">내 몸</button>
+      <button type="button" data-group="korea" aria-pressed="false">한국</button>
+      <button type="button" data-group="earth" aria-pressed="false">지구</button>
+      <button type="button" data-group="space" aria-pressed="false">우주</button>
+    </div>
+    <div class="jumps" role="group" aria-label="이 속도로 더 머문다면">
+      <button type="button" data-offset="0" aria-pressed="true">지금</button>
+      <button type="button" data-offset="3600" aria-pressed="false">+1시간</button>
+      <button type="button" data-offset="86400" aria-pressed="false">+하루</button>
+      <button type="button" data-offset="31536000" aria-pressed="false">+1년</button>
+    </div>
+  </nav>
+
+  <dialog class="office" id="office" aria-labelledby="of-h">
+    <div class="office__top"><h2 id="of-h">역무실</h2><button class="key" type="button" data-close>닫기</button></div>
+    <div class="office__in">
+      <div class="k-row"><button class="key key--go" type="button" id="btn-share">머문 기록 나누기</button><button class="key" type="button" id="btn-reset">처음부터 다시 재기</button></div>
+      <p class="fine" id="share-msg">머문 시간과 그동안 일어난 일을 글로 정리해요.</p>
+      <h3>지나간 순간들</h3>
+      <ol class="log" id="log-list"><li class="log__empty">조금만 기다려 보세요. 평균으로 약 2분마다 한국에서 아기 한 명이 태어나요.</li></ol>
+      <p class="fine">승강장의 노란 등은 한국에서 아기가 한 명 태어날 때마다 하나씩 켜져요. 이것도 평균으로 센 거예요.</p>
+      <h3 id="sources">숫자는 어디서 왔나요 <small>2026년 12월 기준</small></h3>
+      <p>연간 통계는 1년(365일)을 초로 나눈 <strong>평균</strong>입니다. 실제로는 시간대와 계절에 따라 많고 적음이 있으니, "평균으로 치면 지금쯤 이만큼"이라고 읽어 주세요. 확인할 수 없는 수치(전 세계 이메일·메신저 전송량, 한국 커피·배달 건수 등)는 뺐습니다.</p>
+      <ol class="srcs" id="sources-list"></ol>
+      <p class="fine">머문 시간은 이 브라우저에만 저장돼요. 다른 탭을 보고 있어도 시간은 계속 흘러요.</p>
+    </div>
+  </dialog>
+
+  <script src="../hub-back.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

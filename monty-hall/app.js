@@ -117,7 +117,8 @@ function merge(parts) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   return g;
 }
-const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const redraw = []; // 글꼴이 늦게 와도 무대를 먼저 보여 주고, 도착하면 글자만 다시 그린다
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; redraw.push(() => { const g = c.getContext('2d'); g.reset?.(); draw(g, w, h); t.needsUpdate = true; }); return t; };
 
 function goatParts() {
   const S = new THREE.SphereGeometry(1, 20, 14), cy = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 10), W = '#f6efe0', D = '#8a7460', K = '#3a2c24';
@@ -394,7 +395,8 @@ window.addEventListener('keydown', (e) => {
 });
 
 let stage = null;
-await Promise.race([Promise.all([document.fonts.load('40px "Bagel Fat One"', '문뒤에무엇이0123456789')]).catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
+const FONT = ['40px "Bagel Fat One"', '문뒤에무엇이0123456789'], fontReady = document.fonts.check(...FONT);
 try { stage = makeStage(); } catch (e) { console.warn(e); lab?.toast('3D 무대를 켤 수 없어 글과 버튼으로 진행합니다.', 5000); }
+if (!fontReady) document.fonts.load(...FONT).then(() => redraw.forEach((f) => f())).catch(() => {});
 window.__lab = { T, stats, pick, decide, get s() { return { n: G.n, car: G.car, picked: G.picked, other: G.other, phase: G.phase, opened: G.opened.size, sim: Q.bins.map((b) => b.length), total: Q.total, simDone: !$('#b-more').disabled }; } };
 newRound(3);
