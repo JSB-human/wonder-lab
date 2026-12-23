@@ -86,3 +86,6 @@ h1 { font: 400 33px/1.05 var(--wood); letter-spacing: .02em; }
   .out { width: 350px; display: flex; gap: 10px; text-align: left; padding: 12px; align-items: center; } .out__pic { min-height: 0; } .out__pic canvas { width: 116px; height: 116px; } .out__t { flex: 1; } .out h2 { font-size: 25px; } .out__d { font-size: 13px; line-height: 1.35; margin: 3px 0 6px; } .out .k-btn { min-height: 36px; } .seal { width: 40px; font-size: 14px; left: 8px; top: 8px; }
   .page { padding: 8px 16px; } .page h3 { font-size: 19px; } .slot span { font-size: 13px; } .foot { min-height: 56px; } .info { max-height: 50px; font-size: 13px; } .goals { grid-template-columns: 1fr 1fr; gap: 0 8px; } .goals li { min-height: 38px; font-size: 16px; } .goals canvas, .goals i { width: 32px; height: 32px; } .page p { margin-top: 4px; font-size: 14px; } .big { font-size: 32px; } .page .k-row { margin-top: 6px; }
 }
+/* 작은 폰을 가로로 들었을 때: 위 760px 규칙의 자리값을 푼다 */
+@media (max-width: 760px) and (max-height: 500px) and (min-width: 600px) { .top { width: calc(100% - var(--pw) - 20px); } .acts { top: auto; } .soban { left: auto; width: calc(var(--pw) - 14px); } .note { top: auto; left: calc((100% - var(--pw) - 6px) / 2); max-width: calc(100% - var(--pw) - 40px); } }
+@media (max-width: 730px) and (max-height: 500px) and (min-width: 600px) { .acts { bottom: 62px; } .note { bottom: 106px; } }

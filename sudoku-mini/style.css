@@ -40,7 +40,7 @@ h1 { font: 800 42px/1.24 var(--num); letter-spacing: -.03em; word-break: keep-al
 .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .key { position: relative; min-height: 62px; border: 0; background: var(--c, #fffdf6); color: #2b2937; font: 800 29px/1 var(--num); cursor: pointer; box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 2px 4px rgba(70, 45, 40, .3); touch-action: manipulation; }
 .key::after { content: ""; position: absolute; inset: 4px; border: 1px dashed rgba(50, 30, 40, .42); pointer-events: none; }
-.key small { position: absolute; right: 8px; bottom: 7px; font: 400 13px/1 var(--k-font); color: #4a3d45; } .key:active { transform: translateY(2px); } .key.done { opacity: .42; }
+.key small { position: absolute; right: 8px; bottom: 7px; font: 500 13px/1 var(--k-font); color: #2b2530; } .key:active { transform: translateY(2px); } .key.done { opacity: .42; }
 .key.key--x { font: 700 16px/1 var(--k-font); background: #fffdf6; } .pad[data-n="9"] .key--x { grid-column: 1 / -1; min-height: 46px; } .pad[data-n="6"] .key--x { grid-column: 1 / -1; min-height: 46px; } .pad[data-n="4"] .key--x { grid-column: span 2; }
 .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .k-btn { font-weight: 700; font-size: 15px; } #mute[aria-pressed="true"] { background: var(--k-panel); color: var(--k-ink); border-color: var(--k-line); }
 

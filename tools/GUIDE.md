@@ -103,3 +103,10 @@
 - 크기를 스크립트로 정하면(`--t` 등) 같은 식을 CSS 기본값으로도 둔다. 아니면 열릴 때 화면이 밀린다.
 - three.js 를 EffectComposer 로 그리면 `setRenderTarget(composer.readBuffer)` 상태에서 `compileAsync` 한다. 아니면 첫 프레임에 셰이더를 다시 만든다.
 - `node tools/cover.mjs` 는 덮이거나 잘린 버튼을, `node tools/cold.mjs <slug>` 는 첫 방문 때 굳는 시간을 잰다.
+
+## 가로로 든 폰, 키보드, 대비 (2026-12-23)
+
+- `node ease.mjs`: 흐린 글씨, 안 보이는 초점, 가로 폰(760×340)에서 잘린 단추를 찾는다. 단추가 화면 안에 있어도 판을 덮을 수 있으니 가로 화면은 사진으로도 본다.
+- 가로 배치가 없어 판이 가려지는 작품은 `hub-back.js`의 `UPRIGHT`에 넣는다. 끝에 `@`를 붙이면 가로 760px 이하의 작은 폰에서만 안내가 뜬다.
+- `@media (max-width: 760px)`는 작은 폰의 가로 화면(667×375)에도 걸린다. 가로용 규칙에서 `top`, `left`, `width`를 `auto`로 되돌려야 늘어나지 않는다.
+- 전체 화면 캔버스에 `outline: none`을 쓰면 `:focus-visible`에 안쪽 테(`outline-offset: -7px`)를 따로 준다.

@@ -12,3 +12,5 @@ html { overflow: hidden; } #cv { outline: none; cursor: pointer; }
   .foot { left: 10px; right: 10px; bottom: var(--k-dock); justify-items: center; gap: 8px; } .say { font-size: 14px; padding: 8px 14px; text-align: center; } .acts { width: 100%; } .acts .k-btn { flex: 1; padding: 0 4px; font-size: 14px; } .sheet { padding: 20px 16px; }
 }
 @media (min-width: 560px) and (max-height: 480px) { h1 { font-size: 22px; } .map canvas { width: 96px; } .foot { bottom: 12px; right: 12px; left: auto; justify-items: end; } .acts { width: auto; } .say { font-size: 13px; } }
+/* 키보드로 왔을 때만 보이는 초점 테 */
+#cv:focus-visible { outline: 3px dashed var(--k-accent); outline-offset: -7px; }

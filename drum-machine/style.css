@@ -88,3 +88,4 @@ h1 span { background: var(--k-accent); color: #fbf0da; padding: 1px 7px 0; borde
   .key { height: 46px; } .tone { display: none; } .machine { grid-template-rows: auto minmax(70px, 1fr) auto auto auto; gap: 6px; }
 }
 @media (max-width: 380px) { body h1 { font-size: 16px; } body header .k-btn { padding-left: 8px !important; padding-right: 8px !important; font-size: 12px; min-width: 0; } }
+.key:nth-child(-n+4) i { color: #fff4e6; }

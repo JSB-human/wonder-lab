@@ -97,9 +97,12 @@ async function verify(site) {
   if (live !== 200) bad.push(`${LIVE_URL} 응답 ${live}`);
   // Cloudflare 설정이 _headers의 캐시 규칙을 덮어쓰면 배포 직후 옛 코드가 섞인다
   for (const f of ['lib/kit.js', 'styles.css']) {
-    const res = await fetch(`${LIVE_URL}/${f}`, { signal: AbortSignal.timeout(10000) }), cc = res.headers.get('cache-control') || '';
+    // 새 배포가 실제 주소에 퍼지는 데 몇 초 걸려, 30초까지 다시 본다
+    let res, same = false;
+    for (let i = 0; i < 10 && !same; i++) { if (i) await new Promise((k) => setTimeout(k, 3000)); res = await fetch(`${LIVE_URL}/${f}`, { signal: AbortSignal.timeout(10000) }); same = Buffer.from(await res.arrayBuffer()).equals(readFileSync(join(site, f))); }
+    const cc = res.headers.get('cache-control') || '';
     if (!cc.includes('no-cache')) bad.push(`${f}: 캐시 규칙이 안 들어요 (${cc})`);
-    if (!Buffer.from(await res.arrayBuffer()).equals(readFileSync(join(site, f)))) bad.push(`${f}: 실제 주소가 아직 옛 파일을 줘요`);
+    if (!same) bad.push(`${f}: 실제 주소가 아직 옛 파일을 줘요`);
   }
 
   if (bad.length) fail(`올렸지만 확인에서 ${bad.length}건이 달라요.\n  ${bad.slice(0, 10).join('\n  ')}`);

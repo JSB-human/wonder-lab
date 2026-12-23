@@ -8,7 +8,7 @@ body { background: linear-gradient(#6d7d7e, #46555a); }
 h1 { font-size: 21px; font-weight: 600; } h2 { font-size: 15px; font-weight: 600; }
 .head__b { display: flex; gap: 6px; }
 .k-btn { border: 1px solid #7a8a8a; border-bottom-width: 3px; font-weight: 600; background: linear-gradient(#f1f4f0, #d5ddd8); }
-.k-btn--go { background: linear-gradient(#e4683d, #c94820); border-color: #8f3010; color: #fff; }
+.k-btn--go { background: linear-gradient(#cf5226, #b93f1a); border-color: #8f3010; color: #fff; }
 .k-btn[aria-pressed="true"] { background: #1f2c2e; color: #a9f2d6; border-color: #101819; }
 .crt { grid-column: 1 / -1; position: relative; min-height: 0; padding: 16px; border-radius: 26px; background: #2b3536; box-shadow: inset 0 3px 10px #000, 0 1px 0 #dfe7e2, 0 0 0 5px #97a5a3; }
 .crt canvas { width: 100%; height: 100%; border-radius: 16px / 18px; touch-action: none; }

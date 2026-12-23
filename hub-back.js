@@ -186,6 +186,7 @@
   .wl-turn button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   @keyframes wl-turn{0%,25%{transform:rotate(-90deg)}65%,100%{transform:none}}
   @media (max-height:500px) and (orientation:landscape) and (pointer:coarse){.wl-turn:not([hidden]){display:flex}}
+  @media (min-width:761px){.wl-turn--small.wl-turn--small{display:none!important}}
   @media (prefers-reduced-motion: reduce){.wl-turn i{animation:none}}
   .wl-note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10000;box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:18px;border-radius:16px;background:#fffdf9;color:#141413;border:1px solid #c2baa8;box-shadow:0 20px 50px rgba(0,0,0,.4);font:500 15px/1.55 "Pretendard","Noto Sans KR",system-ui,sans-serif;text-align:left}
   .wl-note b{display:block;margin-bottom:4px;font-size:17px;line-height:1.35}
@@ -465,12 +466,13 @@
 
   touchVisit();
   // 조작판이 세로 화면에 맞춰진 작품: 가로로 눕히면 돌려 달라고 알리고, 원하면 그대로 본다
-  const UPRIGHT = '2048-neon audio-illusions aurora-wind brick-breaker chaos-pendulum chladni-art color-blind dynamic-vision galaxy-collide gravity-sandbox hangman-dev lofi-mixer mars-terraform moon-phase n-back pitch-trainer pixel-flip quake-waves rhythm-tap snake-neon stroop-rush sundial-3d tetris-neon theremin-lab tornado-sim volcano-sim'.split(' ');
+  const UPRIGHT = '2048-neon ascii-art@ audio-illusions aurora-wind brick-breaker chaos-pendulum chladni-art cloud-maker color-blind drum-machine dynamic-vision galaxy-collide gravity-sandbox hangman-dev kaleidoscope kalimba@ lofi-mixer logic-gates mars-terraform monte-carlo moon-phase n-back neon-sign pangaea-drift pendulum-wave pitch-trainer pixel-flip pool-physics@ quake-waves ragdoll-play@ rhythm-tap snake-neon stroop-rush sundial-3d tetris-neon theremin-lab tornado-sim volcano-sim voronoi-art wave-lab weather-globe wireframe-3d'.split(' '); // @는 가로 760px 이하의 작은 폰에서만
   function mountTurn() {
     let seen = false; try { seen = !!sessionStorage.getItem('wl-turn'); } catch { /* 저장이 막힌 브라우저 */ }
-    if (seen || !UPRIGHT.includes(slug)) return;
+    const small = UPRIGHT.includes(slug + '@');
+    if (seen || !(small || UPRIGHT.includes(slug))) return;
     const el = document.createElement('div');
-    el.className = 'wl-turn';
+    el.className = small ? 'wl-turn wl-turn--small' : 'wl-turn';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '화면 돌리기 안내');
     el.innerHTML = '<i aria-hidden="true"></i><div><b>휴대폰을 세로로 돌려 주세요.</b>이 실험은 세로 화면에 맞춰져 있어요.<br><button type="button">그대로 볼게요</button></div>';
     for (const t of ['pointerdown', 'touchstart', 'mousedown', 'click']) el.addEventListener(t, (e) => e.stopPropagation());

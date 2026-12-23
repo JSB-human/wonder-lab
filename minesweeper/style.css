@@ -25,3 +25,5 @@ h1 { font: 400 50px/1.12 var(--t); color: #20262b; word-break: keep-all; text-sh
 }
 @media (min-width: 560px) and (max-height: 480px) { .room { grid-template: "head slot side" 100% / 130px minmax(0, 1fr) 190px; padding: 0 10px; gap: 0 12px; } .head { padding-top: 10px; display: block; } h1 { font-size: 25px; } .nums { display: grid; gap: 6px; margin-top: 10px; } #slot { margin: 8px 0; } .lead { display: none; } .acts { grid-template-columns: 1fr 1fr; } .acts #b-hint { grid-column: 1 / -1; } }
 @media (max-width: 480px) and (max-height: 620px) { .room { gap: 6px; padding-top: 5px; } .side { grid-template-columns: repeat(5, 1fr); gap: 5px; } .say { grid-column: 1 / -1; font-size: 13px; padding: 5px 9px; min-height: 3.6em; } .tool, .acts { display: contents; } .side .k-btn, .side .tool .k-btn { min-height: 46px; padding: 0 2px; font-size: 13px; white-space: normal; } }
+/* 키보드로 왔을 때만 보이는 초점 테 */
+#cv:focus-visible { outline: 3px dashed var(--k-accent); outline-offset: -7px; }

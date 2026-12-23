@@ -33,7 +33,7 @@ body.show .score { opacity: 1; }
   .desk { grid-template-columns: minmax(0, 1fr); padding: 14px 12px var(--k-dock); gap: 2px; }
   .score, .acts { grid-column: 1; } .acts { padding-left: 0; justify-content: flex-start; }
   .colors button { width: 32px; } .shell { width: 60px; } #track { height: 52px; }
-  body.show .shells, body.show .mix { opacity: .55; } body.show .desk { opacity: 1; }
+  body.show .shells, body.show .mix { opacity: .75; } body.show .desk { opacity: 1; }
 }
 @media (max-height: 700px) and (max-width: 860px) { .shell canvas { height: 28px; width: 28px; } .shell { min-height: 46px; } #hint { display: none; } }
 @media (max-width: 860px) { .mix:has(#word:not([hidden])) { gap: 4px; } .mix:has(#word:not([hidden])) .colors button { width: 27px; } #word-in { width: 84px; } }
