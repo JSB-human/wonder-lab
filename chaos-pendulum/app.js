@@ -288,16 +288,16 @@ $('#d-x').onclick = () => $('#diff').close();
 /* ================= 뒤집힘 지도: 화소마다 진자 하나를 GPU로 푼다 ================= */
 const mapc = $('#mapc'); let M = null; const mv = { cx: 0, cy: 0, span: 2 * Math.PI, u: .5 + pose.a1 / 6.2832, v: .5 + pose.a2 / 6.2832 };
 function initMap() {
-  if (M) return M; const m = shader(mapc); if (!m || !m.float) return (M = { bad: true });
-  const S = view.w <= 900 ? 400 : 600, g = m.gl; mapc.width = mapc.height = S;
-  const t32 = () => { const tex = g.createTexture(), fb = g.createFramebuffer(); g.bindTexture(g.TEXTURE_2D, tex); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA32F, S, S, 0, g.RGBA, g.FLOAT, null); for (const q of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER]) g.texParameteri(g.TEXTURE_2D, q, g.NEAREST); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, tex, 0); return { tex, fb, w: S, h: S }; };
+  if (M) return M; const m = shader(mapc); if (!m) return (M = { bad: true });
+  const S = view.w <= 900 ? 400 : 600, g = m.gl, F = m.full, get = (q) => (F ? q : q.replace('uniform sampler2D uS', 'uniform usampler2D uS').replace('texelFetch(uS,ivec2(gl_FragCoord.xy),0)', 'uintBitsToFloat(texelFetch(uS,ivec2(gl_FragCoord.xy),0))')); mapc.width = mapc.height = S;
+  const t32 = () => { const tex = g.createTexture(), fb = g.createFramebuffer(); g.bindTexture(g.TEXTURE_2D, tex); g.texImage2D(g.TEXTURE_2D, 0, F ? g.RGBA32F : g.RGBA32UI, S, S, 0, F ? g.RGBA : g.RGBA_INTEGER, F ? g.FLOAT : g.UNSIGNED_INT, null); for (const q of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER]) g.texParameteri(g.TEXTURE_2D, q, g.NEAREST); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, tex, 0); return { tex, fb, w: S, h: S }; };
   M = { m, S, a: t32(), b: t32(), t: 0, raf: 0,
-    init: m.program('uniform vec3 uV; void main(){ vec2 a=uV.xy+(uv-.5)*uV.z; a=mod(a+3.14159265,6.2831853)-3.14159265; o=2.*cos(a.x)+cos(a.y)>1.?vec4(-1000.,0.,0.,0.):vec4(a,0.,0.); }'),
-    step: m.program(`uniform sampler2D uS; uniform float uT,uG;
+    init: m.program('uniform vec3 uV; void main(){ vec2 a=uV.xy+(uv-.5)*uV.z; a=mod(a+3.14159265,6.2831853)-3.14159265; o=2.*cos(a.x)+cos(a.y)>1.?vec4(-1000.,0.,0.,0.):vec4(a,0.,0.); }', !F),
+    step: m.program(get(`uniform sampler2D uS; uniform float uT,uG;
       vec4 f(vec4 s){ float d=s.x-s.y,sn=sin(d),c=cos(d),q=4.-2.*c*c; return vec4(s.zw,(-3.*uG*sin(s.x)-uG*sin(s.x-2.*s.y)-2.*sn*(s.w*s.w+s.z*s.z*c))/q,2.*sn*(2.*s.z*s.z+2.*uG*cos(s.x)+s.w*s.w*c)/q); }
-      void main(){ vec4 s=texelFetch(uS,ivec2(gl_FragCoord.xy),0); if(abs(s.x)>50.){ o=s; return; } const float h=.01; for(int i=0;i<6;i++){ vec4 a=f(s),b=f(s+a*h*.5),c=f(s+b*h*.5),d=f(s+c*h); s+=h/6.*(a+2.*b+2.*c+d); if(abs(s.x)>3.14159265||abs(s.y)>3.14159265){ o=vec4(100.+uT+float(i+1)*h,0.,0.,0.); return; } } o=s; }`),
-    show: m.program(`uniform sampler2D uS; void main(){ vec4 s=texelFetch(uS,ivec2(gl_FragCoord.xy),0); if(s.x<-50.){ o=vec4(.03,.008,.006,1.); return; } if(s.x<50.){ o=vec4(.09,.02,.014,1.); return; }
-      float t=s.x-100.; float k=clamp(log(t/.45)/log(60.),0.,1.); vec3 c=mix(vec3(1.,.95,.86),vec3(.93,.62,.38),smoothstep(0.,.32,k)); c=mix(c,vec3(.62,.17,.08),smoothstep(.28,.62,k)); c=mix(c,vec3(.17,.035,.022),smoothstep(.6,1.,k)); o=vec4(c*(.9+.1*cos(k*42.)),1.); }`) };
+      void main(){ vec4 s=texelFetch(uS,ivec2(gl_FragCoord.xy),0); if(abs(s.x)>50.){ o=s; return; } const float h=.01; for(int i=0;i<6;i++){ vec4 a=f(s),b=f(s+a*h*.5),c=f(s+b*h*.5),d=f(s+c*h); s+=h/6.*(a+2.*b+2.*c+d); if(abs(s.x)>3.14159265||abs(s.y)>3.14159265){ o=vec4(100.+uT+float(i+1)*h,0.,0.,0.); return; } } o=s; }`), !F),
+    show: m.program(get(`uniform sampler2D uS; void main(){ vec4 s=texelFetch(uS,ivec2(gl_FragCoord.xy),0); if(s.x<-50.){ o=vec4(.03,.008,.006,1.); return; } if(s.x<50.){ o=vec4(.09,.02,.014,1.); return; }
+      float t=s.x-100.; float k=clamp(log(t/.45)/log(60.),0.,1.); vec3 c=mix(vec3(1.,.95,.86),vec3(.93,.62,.38),smoothstep(0.,.32,k)); c=mix(c,vec3(.62,.17,.08),smoothstep(.28,.62,k)); c=mix(c,vec3(.17,.035,.022),smoothstep(.6,1.,k)); o=vec4(c*(.9+.1*cos(k*42.)),1.); }`)) };
   mapc.addEventListener('webglcontextlost', () => { M = { bad: true }; });
   return M;
 }

@@ -1,4 +1,4 @@
-import { audio, reduced, haptic, $, rng, loop, fitCanvas, pointIn, clamp } from '../lib/kit.js';
+import { audio, soften, reduced, haptic, $, rng, loop, fitCanvas, pointIn, clamp } from '../lib/kit.js';
 import { level, daily, COUNT, adj, degree, trail, starts } from './roads.js';
 import { GLOW, kid, heap, windows, bubble } from './town.js';
 
@@ -33,7 +33,7 @@ function paintScene() {
   for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) F[y * (W + 1) + x] = N2(x * .011 + S, y * .014) * 26 + N2(x * .04 + S, y * .05) * 6 + N2(x * .2, y * .2) * .9;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = y * (W + 1) + x, z = F[q], dx = F[q + 1] - z, dy = F[q + W + 1] - z, l = (-dx * .62 - dy * .5 + .62) / Math.hypot(dx, dy, 1), s = clamp(.5 + (l - .62) * 1.25, 0, 1), i = (y * W + x) * 4, g = Pn[(x * 7 + y * 191) & 65535] > .9985 && s > .5 ? 18 : 0; D.data[i] = 188 + s * 63 + g; D.data[i + 1] = 206 + s * 45 + g; D.data[i + 2] = 232 + s * 20 + g; D.data[i + 3] = 255; }
   ig.putImageData(D, 0, 0); const c = (scene = mk(w * d, h * d)), g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, w, h); const r = Q.rw; g.lineCap = g.lineJoin = 'round';
-  for (const [ww, col, bl] of [[r * 1.7, 'rgba(122,152,196,.5)', 5], [r * 1.24, 'rgba(228,237,248,1)', 0]]) { g.save(); if (bl) g.filter = `blur(${bl}px)`; g.strokeStyle = g.fillStyle = col; g.lineWidth = ww; G.E.forEach((_, e) => { trace(g, e); g.stroke(); }); Q.V.forEach(([x, y]) => { g.beginPath(); g.arc(x, y, ww * .72, 0, TAU); g.fill(); }); g.restore(); }
+  for (const [ww, col, bl] of [[r * 1.7, 'rgba(122,152,196,.5)', 5], [r * 1.24, 'rgba(228,237,248,1)', 0]]) { g.save(); g.strokeStyle = g.fillStyle = col; if (bl) soften(g, bl, col); g.lineWidth = ww; G.E.forEach((_, e) => { trace(g, e); g.stroke(); }); Q.V.forEach(([x, y]) => { g.beginPath(); g.arc(x, y, ww * .72, 0, TAU); g.fill(); }); g.restore(); }
   for (const o of [-.27, .27]) { g.strokeStyle = 'rgba(128,156,196,.42)'; g.lineWidth = r * .13; G.E.forEach((_, e) => { g.beginPath(); for (let t = .08; t <= .93; t += .05) { const p = along(e, t), wob = Math.sin(t * 23 + e) * r * .03; g[t < .1 ? 'moveTo' : 'lineTo'](p.x - Math.sin(p.a) * (r * o + wob), p.y + Math.cos(p.a) * (r * o + wob)); } g.stroke(); }); }
   // 집과 나무: 길에서 떨어진 자리에만
   const un = clamp(r * 1.35, 18, 38), R = rng(S * 91 + G.E.length * 7 + Math.round(id === 'd' ? today : id * 13)), pts = Q.curves.flatMap((q) => q.pts), put = [], side = view.w > 860, free = (x, y, m) => pts.every((p) => Math.hypot(p[0] - x, p[1] - y) > m + r * .85 && Math.hypot(p[0] - x, p[1] - y + un * .75) > m * .8 + r * .8) && put.every((p) => Math.hypot(p.x - x, p.y - y) > (p.m + m) * .95) && !(side && x < Q.x0 - 60 && x < 330 && y < h);

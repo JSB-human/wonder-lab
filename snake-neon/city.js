@@ -1,5 +1,5 @@
 // 밤 골목 그림: 낮 색으로 한 번 그려 두고, 매 프레임 빛 지도를 곱해 밤으로 만든다.
-import { rng } from '../lib/kit.js';
+import { rng, soften } from '../lib/kit.js';
 const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 const ROOFS = ['#5f8088', '#a3604c', '#6d7192', '#8a705a', '#7f8f86'];
 
@@ -81,7 +81,7 @@ export function carSprites(cell, dpr, line) {
   };
 }
 export function glowSprite(rgb) { const c = sheet(64, 64), g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, `rgba(${rgb},1)`); r.addColorStop(.35, `rgba(${rgb},.42)`); r.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c; }
-export function coneSprite() { const c = sheet(220, 160), g = c.getContext('2d'); g.filter = 'blur(7px)'; const r = g.createRadialGradient(10, 80, 4, 10, 80, 205); r.addColorStop(0, 'rgba(255,236,180,1)'); r.addColorStop(.5, 'rgba(255,222,150,.62)'); r.addColorStop(1, 'rgba(255,220,160,0)'); g.fillStyle = r; g.beginPath(); g.moveTo(8, 72); g.lineTo(215, 12); g.lineTo(215, 148); g.lineTo(8, 88); g.fill(); return c; }
+export function coneSprite() { const c = sheet(220, 160), g = c.getContext('2d'); soften(g, 7, 'rgba(255,226,160,1)'); const r = g.createRadialGradient(10, 80, 4, 10, 80, 205); r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(.5, 'rgba(0,0,0,.62)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.beginPath(); g.moveTo(8, 72); g.lineTo(215, 12); g.lineTo(215, 148); g.lineTo(8, 88); g.fill(); return c; }
 /** 손님: 비스듬히 내려다본 작은 사람 */
 export function person(g, coat, gold, t, wave) {
   const b = Math.abs(Math.sin(t * 4)) * .05, a = wave ? Math.sin(t * 9) * .5 : .2;

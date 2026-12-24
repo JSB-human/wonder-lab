@@ -1,4 +1,4 @@
-import { audio, reduced, haptic, $, loop, fitCanvas, pointIn, clamp, damp } from '../lib/kit.js';
+import { audio, soften, reduced, haptic, $, loop, fitCanvas, pointIn, clamp, damp } from '../lib/kit.js';
 import { fx } from '../lib/fx.js';
 import { ORDERS, distances, startOf, can, step, top, encode, bestMove, moves } from './tower.js';
 
@@ -55,7 +55,7 @@ function paintScene() {
   f = g.createLinearGradient(0, 0, w * .8, h); f.addColorStop(0, 'rgba(255,250,224,.34)'); f.addColorStop(.45, 'rgba(255,250,224,0)'); g.fillStyle = f; g.fillRect(0, 0, w, h); if (L.mob) { f = g.createLinearGradient(0, L.base + 20, 0, h); f.addColorStop(0, 'rgba(84,46,20,0)'); f.addColorStop(.35, 'rgba(84,46,20,.55)'); f.addColorStop(1, 'rgba(84,46,20,.7)'); g.fillStyle = f; g.fillRect(0, L.base + 20, w, h); } else { f = g.createLinearGradient(0, h - 110, 0, h); f.addColorStop(0, 'rgba(70,38,16,0)'); f.addColorStop(1, 'rgba(70,38,16,.62)'); g.fillStyle = f; g.fillRect(0, h - 110, w, 110); }
 }
 function table(g, x, y, r, goal) { // 작은 소반
-  const ry = r * RY, t = r * .13, leg = r * .26; g.save(); g.filter = 'blur(9px)'; g.fillStyle = 'rgba(60,28,8,.5)'; g.beginPath(); g.ellipse(x + r * .1, y + leg + r * .02, r * 1.04, ry * .9, 0, 0, TAU); g.fill(); g.restore();
+  const ry = r * RY, t = r * .13, leg = r * .26; g.save(); soften(g, 9, 'rgba(60,28,8,.5)'); g.beginPath(); g.ellipse(x + r * .1, y + leg + r * .02, r * 1.04, ry * .9, 0, 0, TAU); g.fill(); g.restore();
   const A = goal ? ['#d8493c', '#8d211b', '#f08a72'] : ['#a9693a', '#653516', '#d9a068'];
   for (const [dx, dy] of [[-.62, .34], [.62, .34], [-.2, .8], [.24, .8]]) { g.fillStyle = A[1]; g.beginPath(); const lx = x + dx * r, ly = y + dy * ry; g.moveTo(lx - r * .07, ly); g.quadraticCurveTo(lx - r * .02 + dx * r * .12, ly + leg * .5, lx - r * .06, ly + leg); g.lineTo(lx + r * .05, ly + leg); g.quadraticCurveTo(lx + r * .06 + dx * r * .12, ly + leg * .5, lx + r * .07, ly); g.fill(); }
   let f = g.createLinearGradient(x - r, 0, x + r, 0); f.addColorStop(0, A[1]); f.addColorStop(.3, A[0]); f.addColorStop(1, A[1]); g.fillStyle = f; g.beginPath(); g.ellipse(x, y, r, ry, 0, 0, Math.PI); g.lineTo(x - r, y - t); g.ellipse(x, y - t, r, ry, 0, Math.PI, 0, true); g.lineTo(x + r, y); g.fill();
