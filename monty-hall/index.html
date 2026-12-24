@@ -36,6 +36,7 @@
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/kit.js">
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
+<link rel="modulepreload" href="../lib/fx.js">
 <!-- /wl:preload -->
 </head>
 <body class="k-stage">
@@ -92,7 +93,7 @@
   </section>
 
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">문을 바꾸면 자동차를 받을 확률이 정말 오를까요?</b><span>문 하나를 고르세요. 사회자가 염소가 든 문을 열고 바꿀지 물어봐요.</span><button type="button">문 고르기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">문을 바꾸면 자동차를 받을 확률이 정말 오를까요?</b><span>문 하나를 고르세요. 사회자가 염소 문을 열면 바꿀지 정해요. 나온 염소는 톡 쳐도 돼요.</span><button type="button">문 고르기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
@@ -101,7 +102,7 @@
     <h2>원리와 규칙</h2>
     <p>처음 고른 문이 맞을 확률은 1/3이고, 사회자는 답을 알기 때문에 언제나 염소 문만 열어요. 그래서 열린 문을 보아도 내 문의 확률은 1/3 그대로이고, 남은 문이 2/3를 가져요. 둘 중 하나니까 반반이라는 느낌이 틀리는 까닭이에요. 사회자가 모르고 열었는데 우연히 염소가 나왔다면 그때는 정말 반반이에요.</p>
     <h2>조작</h2>
-    <p>무대의 문이나 아래 버튼을 눌러요. 문이 세 개일 때는 숫자 키 1, 2, 3으로 고르고 바꿀 수도 있어요. 내 전적은 바꾸기와 지키기로 나뉘어 쌓여요.</p>
+    <p>무대의 문이나 아래 버튼을 눌러요. 문이 세 개일 때는 숫자 키 1, 2, 3으로 고르고 바꿀 수도 있어요. 무대에 나온 염소를 톡 치면 울며 뛰고, 자동차를 치면 경적이 울려요. 내 전적은 바꾸기와 지키기로 나뉘어 쌓여요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../monte-carlo/">곡식으로 재는 파이</a></li><li><a href="../spin-wheel/">공정한 돌림판</a></li><li><a href="../minesweeper/">꽃게 갯벌</a></li></ul>
   </div>

@@ -36,6 +36,7 @@
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
 <link rel="modulepreload" href="../lib/kit.js">
+<link rel="modulepreload" href="pics.js">
 <!-- /wl:preload -->
 </head>
 <body class="k-stage">
@@ -49,16 +50,16 @@
   <div class="tag" id="tag" hidden><button type="button" id="t-flip">뒤집기</button><button type="button" id="t-del">치우기</button></div>
   <dialog id="tasks" aria-labelledby="tasks-h"><h2 id="tasks-h">나침반 과제</h2><ol id="list"></ol><p>나침반마다 붉은 화살표가 있어요. 자석을 옮기고 돌려 바늘의 붉은 끝을 모두 맞추면 돼요. 멀리 두면 지구 자기장이 바늘을 북쪽으로 당겨요.</p><p>자극을 점으로 나눠 계산한 근사이고, 자석끼리 당기는 힘은 뺐어요. 도선은 종이를 꿰뚫는 500 A 다발이에요.</p><button type="button" id="tasks-x">닫기</button></dialog>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">자석 둘레에 쇳가루가 줄을 서요</b><span>자석을 끌어 옮기고 종이를 톡톡 두드려 보세요.</span><button type="button">움직여 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">자석 둘레에 쇳가루가 줄을 서요</b><span>자석을 끌거나 톡 눌러 돌려 보세요. 종이를 다섯 번 두드리면 그림이 돼요.</span><button type="button">움직여 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">자기장 시뮬레이터</p>
-    <p>쇳가루를 뿌린 종이에 막대자석, 말굽자석, 전류 도선, 나침반을 올리고 옮겨 봐요. 나침반 과제 다섯 개에서는 자석의 자리와 방향을 바꿔 바늘을 모두 정해진 쪽으로 돌려놓아요.</p>
+    <p>쇳가루를 뿌린 종이에 막대자석, 말굽자석, 전류 도선, 나침반을 올리고 옮겨 봐요. 종이를 두드리면 쇳가루가 물결처럼 튀어 오르고, 다섯 번 두드리면 나비나 고래 같은 그림이 돼요. 나침반 과제 다섯 개에서는 자석의 자리와 방향을 바꿔 바늘을 모두 정해진 쪽으로 돌려놓아요.</p>
     <h2>원리와 규칙</h2>
-    <p>쇳가루는 자기장 속에서 작은 자석이 되어 자기장 방향으로 눕고 서로 이어져 줄을 이뤄요. 자석 가까이에서는 힘이 마찰을 이겨 무늬가 뚜렷하고, 멀리서는 흐트러진 채 남아요. 여기서는 자극을 여러 점으로 나눠 지구 자기장과 더하는 근사로 계산하며, 자석끼리 당기는 힘은 넣지 않았어요.</p>
+    <p>쇳가루는 자기장 속에서 작은 자석이 되어 자기장 방향으로 눕고 서로 이어져 줄을 이뤄요. 자석 가까이에서는 힘이 마찰을 이겨 무늬가 뚜렷하고, 멀리서는 흐트러진 채 남아요. 여기서는 자극을 여러 점으로 나눠 지구 자기장과 더하는 근사로 계산하며, 자석끼리 당기는 힘은 넣지 않았어요. 움직인 쇳가루에 도는 붉은색과 푸른색은 어느 극에 가까운지 보여 주려고 입힌 색이고, 쇳가루 그림은 상상이에요.</p>
     <h2>조작</h2>
-    <p>자석을 끌어 옮기고 손잡이나 휠, 두 손가락으로 돌려요. 빈 종이를 두드리면 쇳가루가 다시 줄을 맞춰요. 키보드는 N으로 고르고 화살표로 옮기고 [ ]로 돌려요.</p>
+    <p>자석을 끌어 옮기고 손잡이나 휠, 두 손가락으로 돌려요. 자석을 톡 누르면 한 바퀴 돌아 제자리에 서요. 빈 종이를 두드리거나 문지르면 쇳가루가 튀었다가 다시 줄을 맞춰요. 키보드는 N으로 고르고 화살표로 옮기고 [ ]로 돌려요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../laser-mirrors/">광학 실험대</a></li><li><a href="../aurora-wind/">오늘 밤 오로라</a></li><li><a href="../fluid-ink/">물결통</a></li></ul>
   </div>

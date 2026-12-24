@@ -1,17 +1,18 @@
 :root {
-  --k-bg: #d9cdb8; --k-ink: #35261a; --k-dim: #5e4c39; --k-line: #a8937a; --k-panel: #f6eedd; --k-accent: #a63d22; --k-on-accent: #fff6e8; --k-radius: 9px;
+  --k-bg: #232a5c; --k-ink: #35261a; --k-dim: #5e4c39; --k-line: #a8937a; --k-panel: #f6eedd; --k-accent: #a63d22; --k-on-accent: #fff6e8; --k-radius: 9px;
   --k-font: "Gowun Dodum", "Noto Sans KR", sans-serif;
 }
 #stage { outline-offset: -4px; }
 .top { position: fixed; inset: max(12px, env(safe-area-inset-top)) 16px auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
 h1 { font: 700 27px/1.1 "Gaegu", sans-serif; }
-#say { font-size: 15px; color: var(--k-dim); margin-top: 2px; max-width: min(26em, max(14em, calc(50vw - 400px))); }
+h1, #say { color: #fff8ea; text-shadow: 0 1px 2px rgba(20, 14, 40, .75), 0 0 12px rgba(20, 14, 40, .55); }
+#say { font-size: 15px; margin-top: 2px; max-width: min(26em, max(14em, calc(50vw - 400px))); }
 .top__b { display: flex; gap: 6px; pointer-events: auto; }
 .foot { position: fixed; left: calc(50% + 34px); transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 14px; align-items: center; }
 .seg { display: flex; background: #4a3323; border-radius: 11px; padding: 4px; }
 .seg button { min-height: 42px; padding: 0 16px; border: 0; border-radius: 8px; background: none; color: #f1e4cc; font-weight: 700; font-size: 15px; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
 .seg button[aria-checked="true"] { background: #f6eedd; color: #35261a; }
-.acts { display: flex; gap: 6px; }
+.acts { display: flex; gap: 6px; } .acts:empty { display: none; } .acts .k-btn { box-shadow: 0 3px 10px rgba(30, 14, 4, .35); }
 .sheet { position: fixed; z-index: 10001; right: 16px; top: 70px; width: min(370px, calc(100vw - 20px)); max-height: calc(100dvh - 86px); overflow: auto; display: grid; gap: 12px; padding: 18px; background: #f6eedd; border-radius: 12px; box-shadow: 0 20px 60px rgba(60, 38, 18, .45); overscroll-behavior: contain; }
 .sheet__h { display: flex; justify-content: space-between; align-items: center; } h2 { font: 700 22px/1.2 "Gaegu", sans-serif; }
 #songs { display: grid; gap: 6px; }

@@ -1,5 +1,6 @@
 import { $, clamp, lerp, rng, reduced, fitCanvas, pointIn, haptic, audio, loop } from '../lib/kit.js';
 import * as S from './sim.js';
+import { HUE, plan, paintTown, drawWin } from './town.js';
 
 /* ---------- 악보 ---------- */
 // 배치는 tools가 아니라 손으로 적은 선율을 물리로 풀어 얻은 좌표다. 가로 화면과 세로 화면이 따로 있다.
@@ -22,17 +23,19 @@ const cv = $('#stage'), g = cv.getContext('2d');
 const cam = { x: 0, y: 500, s: 1, cx: 0, cy: 0 };
 const X = (x) => cam.cx + (x - cam.x) * cam.s, Y = (y) => cam.cy + (y - cam.y) * cam.s;
 const inv = (p) => ({ x: (p.x - cam.cx) / cam.s + cam.x, y: (p.y - cam.cy) / cam.s + cam.y });
-let bg = null, view;
+let bg = null, bgClear = null, town = null, view, VF = S.FLOOR; // VF: 화면에 보이는 바닥의 높이
 function fit() {
   if (!view?.w || !score) return;
-  const small = view.w <= 760, top = small ? 58 : 44, bottom = small ? 140 : 84, H = view.h - top - bottom;
+  const land = view.w >= 600 && view.w <= 1000 && view.h <= 500, small = view.w <= 760, top = land ? 34 : small ? 58 : 44, bottom = land ? 70 : small ? 140 : 84, H = view.h - top - bottom;
   let ex = small ? 312 : 500;
   for (const b of score.boards) ex = Math.max(ex, Math.abs(b.x1) + 14, Math.abs(b.x2) + 14);
   for (const f of score.feeders) ex = Math.max(ex, Math.abs(f.x) + 30);
   for (const r of score.rings) ex = Math.max(ex, Math.abs(r.ax) + 34, Math.abs(r.bx) + 34);
-  cam.s = Math.min(H / S.FLOOR, view.w / 2 / ex);
-  cam.cx = view.w / 2; cam.cy = top + H - (S.FLOOR - cam.y) * cam.s; // 바닥을 늘 같은 자리에
-  if (cam.s * S.FLOOR < H * 0.9) cam.cy -= (H - cam.s * S.FLOOR) * 0.35;
+  // 악보가 차지하는 만큼만 비춰 악기를 크게 보여 준다
+  const low = Math.max(...score.boards.flatMap((b) => [b.y1, b.y2]), ...score.rings.flatMap((r) => [r.ay, r.by]), 420) + 190;
+  VF = clamp(low, 640, S.FLOOR); cam.s = Math.min(H / VF, view.w / 2 / ex); VF = clamp(H / cam.s, VF, S.FLOOR);
+  cam.cx = view.w / 2; cam.cy = top + H - (VF - cam.y) * cam.s; // 바닥을 늘 같은 자리에
+  if (cam.s * VF < H * 0.9) cam.cy -= (H - cam.s * VF) * 0.35;
   paintBackdrop();
 }
 
@@ -40,70 +43,25 @@ function fit() {
 const ctx2 = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return [c, c.getContext('2d')]; };
 let floorY = 0;
 function paintBackdrop() {
-  const { w, h, dpr } = view, [c, x] = ctx2(w * dpr, h * dpr), r = rng(41);
-  x.scale(dpr, dpr);
-  floorY = Math.min(h - 40, Y(S.FLOOR) - 6);
-  let q = x.createLinearGradient(0, 0, 0, floorY);
-  q.addColorStop(0, '#0f1b25'); q.addColorStop(0.55, '#1c323c'); q.addColorStop(0.85, '#3d4a47'); q.addColorStop(1, '#6b5c45');
-  x.fillStyle = q; x.fillRect(0, 0, w, h);
-  // 낮게 깔린 비구름
-  for (let i = 0; i < 26; i++) {
-    const cx = r() * w, cy = r() * floorY * 0.6, R = 90 + r() * 240;
-    q = x.createRadialGradient(cx, cy, 0, cx, cy, R);
-    q.addColorStop(0, `rgba(${110 + r() * 50 | 0},${130 + r() * 30 | 0},${135 + r() * 20 | 0},.07)`); q.addColorStop(1, 'rgba(120,140,140,0)');
-    x.fillStyle = q; x.fillRect(cx - R, cy - R, R * 2, R * 2);
-  }
-  // 먼 산과 탑
-  const base = floorY;
-  x.fillStyle = '#2b3b40'; x.beginPath(); x.moveTo(0, base);
-  for (let i = 0; i <= 40; i++) { const u = i / 40; x.lineTo(u * w, base - 150 - 70 * Math.exp(-(((u - 0.72) / 0.16) ** 2)) - 34 * Math.sin(u * 7) * Math.sin(u * 3)); }
-  x.lineTo(w, base); x.fill();
-  const tx = w * 0.72, ty = base - 212; x.fillRect(tx - 1.5, ty - 46, 3, 60); x.fillRect(tx - 6, ty - 16, 12, 9); x.fillStyle = '#e8b06a'; x.fillRect(tx - 5, ty - 13, 10, 2.5);
-  // 아파트와 다세대 주택 (겹겹이)
-  const layer = (n, hMin, hMax, col, lit, ww) => {
-    let px = -20;
-    while (px < w + 20) {
-      const bw = ww * (0.6 + r()), bh = hMin + r() * (hMax - hMin), y = base - bh;
-      x.fillStyle = col; x.fillRect(px, y, bw, bh);
-      if (r() < 0.5) x.fillRect(px + bw * 0.3, y - 9, bw * 0.24, 9);
-      for (let wy = y + 9; wy < base - 8; wy += 13) for (let wx = px + 7; wx < px + bw - 9; wx += 13) {
-        const on = r() < lit; if (!on && n) continue;
-        x.fillStyle = on ? (r() < 0.75 ? `rgba(244,190,112,${0.35 + r() * 0.5})` : 'rgba(190,216,214,.45)') : 'rgba(10,18,22,.35)';
-        x.fillRect(wx, wy, 6, 7);
-      }
-      px += bw + (r() < 0.4 ? r() * 26 : 2);
-    }
-  };
-  layer(1, 60, 190, '#25353b', 0.08, 60); layer(0, 34, 120, '#19262c', 0.11, 84);
-  // 가운데는 악기가 잘 보이게 가라앉힌다
-  q = x.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, Math.max(w, h) * 0.62);
-  q.addColorStop(0, 'rgba(12,22,28,.42)'); q.addColorStop(1, 'rgba(12,22,28,0)'); x.fillStyle = q; x.fillRect(0, 0, w, base);
-  // 난간
-  x.fillStyle = '#0e171b'; x.fillRect(0, base - 34, w, 5);
-  for (let i = 0; i < w; i += 23) x.fillRect(i, base - 32, 2.5, 34);
-  // 물탱크와 안테나 (넓은 화면)
-  if (w > 760) {
-    const gx = w - 118, gy = base; x.fillStyle = '#10191d'; for (const d of [-52, -18, 18, 50]) x.fillRect(gx + d, gy - 74, 5, 76);
-    q = x.createLinearGradient(gx - 64, 0, gx + 64, 0); q.addColorStop(0, '#1d2c33'); q.addColorStop(0.3, '#5b7378'); q.addColorStop(0.45, '#6e8586'); q.addColorStop(1, '#17242a');
-    x.fillStyle = q; x.beginPath(); x.roundRect(gx - 62, gy - 184, 124, 112, 10); x.fill();
-    x.fillStyle = 'rgba(10,18,22,.4)'; for (const d of [150, 118, 92]) x.fillRect(gx - 62, gy - d - 12, 124, 3);
-    x.beginPath(); x.ellipse(gx, gy - 184, 62, 11, 0, 0, 7); x.fillStyle = '#6b8080'; x.fill();
-    x.strokeStyle = '#0e171b'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(92, base); x.lineTo(92, base - 176); for (const d of [170, 152, 134]) { x.moveTo(92 - 30 + (170 - d) * 0.5, base - d); x.lineTo(122 - (170 - d) * 0.5, base - d); } x.stroke();
-  }
-  // 초록 방수 페인트 바닥과 물웅덩이
-  q = x.createLinearGradient(0, base, 0, h); q.addColorStop(0, '#2f5a4b'); q.addColorStop(0.35, '#234a40'); q.addColorStop(1, '#122a28');
-  x.fillStyle = q; x.fillRect(0, base, w, h - base);
-  x.fillStyle = 'rgba(210,235,215,.16)'; x.fillRect(0, base, w, 1.5);
-  x.save(); x.beginPath(); x.rect(0, base, w, h - base); x.clip();
-  for (let i = 0; i < 46; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '190,220,200' : '8,22,20'},${0.03 + r() * 0.05})`; x.beginPath(); x.ellipse(r() * w, base + r() * (h - base), 20 + r() * 90, 2 + r() * 6, 0, 0, 7); x.fill(); }
-  for (let i = 0; i < 9; i++) {
-    const px = r() * w, py = base + 14 + r() * (h - base - 14), rw = 60 + r() * 150, rh = 5 + r() * 11;
-    q = x.createLinearGradient(px - rw, 0, px + rw, 0); q.addColorStop(0, 'rgba(110,146,142,.10)'); q.addColorStop(0.5, 'rgba(196,186,150,.26)'); q.addColorStop(1, 'rgba(90,126,126,.10)');
-    x.fillStyle = q; x.beginPath(); x.ellipse(px, py, rw, rh, 0, 0, 7); x.fill();
-  }
-  x.restore();
-  bg = c;
+  const { w, h, dpr } = view; floorY = Math.min(h - 40, Y(VF) - 6); const id = `${w}/${h}/${dpr}/${Math.round(floorY)}`; if (town?.id === id) return;
+  const lit = town ? town.wins.filter((v) => v.on > 0).length / town.wins.length : 0; town = plan(w, h, floorY); town.id = id; bg = paintTown(w, h, dpr, town, 0); bgClear = paintTown(w, h, dpr, town, 1); for (let n = Math.floor(lit * town.wins.length); n > 0; n--) lightOne(Math.floor(Math.random() * 14), 0);
 }
+/* ---------- 동네: 소리가 날 때마다 창문이 켜지고, 다 켜지면 비가 그친다 ---------- */
+let sky = 0, cleared = false, clearT = -1, thrill = 0;
+const litShare = () => town.wins.reduce((a, v) => a + (v.on > 0 ? 1 : 0), 0) / town.wins.length;
+function lightOne(n, b) { const L = town.list, dark = (q) => q.wins.filter((v) => !v.on); let c = b ? dark(b) : []; if (!c.length) { const rest = L.filter((q) => dark(q).length); if (!rest.length) return null; c = dark(rest[Math.floor(Math.random() * rest.length)]); } const v = c[Math.floor(Math.random() * c.length)]; v.on = 0.86 + Math.random() * 0.14; v.pop = 1; v.hue = n; return v; }
+/** 음 하나: 그 음의 자리에 선 건물이 아래에서 위로 번쩍이고 창문이 켜진다 */
+function sing(n, vel, x) {
+  if (!town) return; const L = town.list, b = L[clamp(Math.floor((x ?? (n + 0.5) / 14 * view.w) / view.w * L.length), 0, L.length - 1)]; b.v = Math.min(1.15, 0.5 + vel * 0.7); b.hue = n; thrill = Math.min(1, thrill + 0.16 + vel * 0.2);
+  if (cleared) { for (const v of b.wins) if (Math.random() < 0.3) { v.hue = n; v.pop = 1; } return; }
+  for (let k = Math.ceil(town.wins.length / 150); k > 0; k--) lightOne(n, k > 1 ? null : b); if (litShare() >= 1) letClear();
+}
+function letClear() {
+  cleared = true; clearT = 0; rainSound(); hint('비가 그쳤어요. 온 동네가 듣고 있어요.'); setTimeout(() => hint(null), 6000); haptic([12, 50, 24]);
+  if (a0 === null && !audio.ctx) return; const N = S.SCALES[score.scale].notes, t = audio.now + 0.05; for (let i = 0; i < 14; i++) strike(audio.ctx, audio.master, audio.wet, { m: i % 3 === 2 ? 2 : 1, midi: N[i] + (i % 3 === 2 ? 12 : 12), vel: 0.35 + i * 0.03, at: t + i * 0.075, pan: (i - 6.5) / 9 });
+  for (const [i, k] of [0, 2, 3, 5].entries()) audio.tone({ freq: 440 * 2 ** ((N[k] - 69) / 12), type: 'triangle', at: t + 0.9, attack: 0.5, dur: 4, gain: 0.035, cutoff: 1100, send: 0.7, pan: (i - 1.5) * 0.3 }); audio.noise({ at: t, dur: 1.6, gain: 0.03, freq: 700, slideTo: 5200, q: 0.8, send: 0.5 });
+}
+function dim() { cleared = false; clearT = -1; if (town?.wins) for (const v of town.wins) v.on = v.pop = 0; if (rainNode) rainSound(); }
 
 /* 미리 그린 빛 */
 const glow = (() => { const [c, x] = ctx2(128, 128), q = x.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,214,150,1)'); q.addColorStop(0.25, 'rgba(255,190,110,.42)'); q.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = q; x.fillRect(0, 0, 128, 128); return c; })();
@@ -117,7 +75,7 @@ const beadSprites = ['#7fc4c9', '#e9a35c', '#c98aa6'].map((col) => {
 });
 
 /* ---------- 발판 그리기 ---------- */
-function drawBoard(x, len, m, th, lit, seed = 1) {
+function drawBoard(x, len, m, th, lit, seed = 1, hue = null) {
   // (0,0)에서 오른쪽으로 len, 두께 th. x는 이미 옮기고 돌린 컨텍스트
   const h = th / 2, r = rng(seed * 97 + m), rad = m === 1 ? 2 : m === 0 ? 1.5 : h;
   x.lineWidth = 1;
@@ -140,7 +98,7 @@ function drawBoard(x, len, m, th, lit, seed = 1) {
   } else {
     x.strokeStyle = 'rgba(255,190,170,.28)'; x.beginPath(); for (let k = 6; k < len - 4; k += 6) { x.moveTo(k, -h + 1.5); x.lineTo(k, h - 1.5); } x.stroke();
   }
-  if (lit > 0.01) { x.globalAlpha = lit * 0.65; x.globalCompositeOperation = 'lighter'; x.fillStyle = m === 1 ? '#a8fff0' : '#ffd79a'; x.beginPath(); x.roundRect(0, -h, len, th, rad); x.fill(); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; }
+  if (lit > 0.01) { x.globalAlpha = lit * 0.85; x.globalCompositeOperation = 'lighter'; x.fillStyle = hue || (m === 1 ? '#a8fff0' : '#ffd79a'); x.beginPath(); x.roundRect(0, -h, len, th, rad); x.fill(); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; }
 }
 
 /* ---------- 소리 ----------
@@ -169,10 +127,11 @@ export function renderNote(m, midi, sr) {
   for (let i = 0; i < n; i++) out[i] /= pk;
   return out;
 }
-const bank = new Map();
+const bank = new Map(), raw = new Map(); // raw: 소리 장치가 열리기 전에 미리 계산해 둔 음
+const rawNote = (m, midi) => { const k = m * 200 + midi; if (!raw.has(k)) raw.set(k, renderNote(m, midi, 48000)); return raw.get(k); };
 function noteBuf(ctx, m, midi) {
   const k = m * 200 + midi; let b = bank.get(k);
-  if (!b) { const d = renderNote(m, midi, ctx.sampleRate); b = ctx.createBuffer(1, d.length, ctx.sampleRate); b.copyToChannel(d, 0); bank.set(k, b); }
+  if (!b) { const d = rawNote(m, midi); b = ctx.createBuffer(1, d.length, 48000); b.copyToChannel(d, 0); bank.set(k, b); }
   return b;
 }
 function strike(ctx, out, wet, { m, midi, vel, at, pan }) {
@@ -184,21 +143,22 @@ function strike(ctx, out, wet, { m, midi, vel, at, pan }) {
 const midiOf = (b) => S.SCALES[score.scale].notes[S.idxOf(S.boardLen(b))] + S.MATS[b.m].oct;
 const label = (b) => DO[S.SCALES[score.scale].notes[S.idxOf(S.boardLen(b))] % 12];
 let rainNode = null;
+/* 빗소리는 첫 터치 때 멈칫하지 않게 화면이 한가할 때 조금씩 만들어 둔다 */
+const RN = 48000 * 6, rainData = [0, 1].map(() => new Float32Array(RN)), rainJobs = rainData.flatMap((d) => [
+  () => { let a = 0; for (let i = 0; i < RN; i++) { const u = Math.random() * 2 - 1; a += (u - a) * 0.12; d[i] += a * 0.5; } },
+  ...Array.from({ length: 5 }, () => () => { for (let k = 0; k < 140; k++) { const s = Math.floor(Math.random() * (RN - 900)), f = 1800 + Math.random() * 4200, amp = 0.05 + Math.random() ** 3 * 0.4; for (let i = 0; i < 800; i++) d[s + i] += Math.sin(i * f * 6.283 / 48000) * amp * Math.exp(-i / 90); } }),
+  () => { const fade = 14400; for (let i = 0; i < fade; i++) { d[i] *= i / fade; d[RN - 1 - i] *= i / fade; } } // 이음매는 두 층이 번갈아 덮는다
+]);
+setTimeout(function next() { rainJobs.shift()?.(); if (rainJobs.length) setTimeout(next, 45); }, 500);
 function rainSound() {
   const c = audio.ctx; if (!c) return;
   if (!rainNode) {
-    const sr = c.sampleRate, n = sr * 6, buf = c.createBuffer(2, n, sr);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = buf.getChannelData(ch); let a = 0;
-      for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1; a += (u - a) * 0.12; d[i] = a * 0.5; }
-      for (let k = 0; k < 700; k++) { const s = Math.floor(Math.random() * (n - 900)), f = 1800 + Math.random() * 4200, amp = 0.05 + Math.random() ** 3 * 0.4; for (let i = 0; i < 800; i++) d[s + i] += Math.sin(i * f * 6.283 / sr) * amp * Math.exp(-i / 90); }
-      const fade = sr * 0.3 | 0; for (let i = 0; i < fade; i++) { d[i] = d[i] * (i / fade); d[n - 1 - i] *= i / fade; } // 이음매는 두 층이 번갈아 덮는다
-    }
+    while (rainJobs.length) rainJobs.shift()(); const buf = c.createBuffer(2, RN, 48000); for (let ch = 0; ch < 2; ch++) buf.copyToChannel(rainData[ch], ch);
     rainNode = c.createGain(); rainNode.gain.value = 0;
     for (const off of [0, 3]) { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(rainNode); s.start(0, off); }
     rainNode.connect(audio.master);
   }
-  rainNode.gain.setTargetAtTime(rainOn ? 0.05 : 0, c.currentTime, 0.5);
+  rainNode.gain.setTargetAtTime(rainOn ? (cleared ? 0.006 : 0.05) : 0, c.currentTime, 0.5);
 }
 
 /* ---------- 시계 ----------
@@ -215,7 +175,7 @@ const flash = new Map(); // 발판 → 빛 세기
 function runSim() {
   while (simT < visT + LOOK) {
     if (stepNo % (nSub * 2) === 0) { // 반 박마다 홈통 확인
-      const half = stepNo / (nSub * 2);
+      const half = stepNo / (nSub * 2); backing(half);
       score.feeders.forEach((f, i) => { if (f.e && (((half - f.o * 2) % (f.e * 2)) + f.e * 2) % (f.e * 2) === 0) drop(f, i); });
     }
     for (let i = beads.length - 1; i >= 0; i--) {
@@ -226,6 +186,14 @@ function runSim() {
     }
     simT += hStep; stepNo++;
   }
+}
+/** 동네가 밝아질수록 베이스, 셰이커, 화음이 한 겹씩 더해진다 */
+const ROOTS = [[0, -3, 5, -5], [0, 0, 0, 0], [0, -4, 3, -2], [0, -4, 0, -4], [0, 0, 0, 0]];
+function backing(half) {
+  if (a0 === null || !playing || !town || !score.boards.length) return; const at = a0 + simT; if (at < audio.ctx.currentTime - 0.02) return; const p = cleared ? 1 : litShare(), bar = Math.floor(half / 8), k = half % 8, base = S.SCALES[score.scale].notes[0], root = base + ROOTS[score.scale][bar % 4], hz = (m) => 440 * 2 ** ((m - 69) / 12);
+  if (p > 0.12 && (k === 0 || k === 3 || k === 6)) audio.tone({ freq: hz(root - 12 + (k === 6 ? 7 : 0)), type: 'triangle', at, dur: 0.42, gain: k ? 0.05 : 0.08, cutoff: 520 });
+  if (p > 0.36) audio.noise({ at, dur: 0.035, gain: (k % 2 ? 0.014 : 0.007) * (0.8 + Math.random() * 0.4), band: 'highpass', freq: 6800, pan: k % 4 < 2 ? 0.25 : -0.25 });
+  if (p > 0.6 && k === 0) for (const [i, d] of [0, 7, 16].entries()) audio.tone({ freq: hz(root + (d === 16 && score.scale >= 2 ? 15 : d)), type: 'sine', at, attack: 0.25, dur: h16 * 14, gain: 0.02, cutoff: 900, send: 0.5, pan: (i - 1) * 0.4 });
 }
 function drop(f, i) {
   // 고리를 돌아온 구슬이 마침 그 자리에 있으면 하나로 둔다
@@ -296,8 +264,8 @@ function tapNote(b, vel = 0.4) { if (audio.ctx) strike(audio.ctx, audio.master, 
 let act = null;
 const unlock = () => { const first = !audio.ctx; audio.ensure(); if (first && audio.ctx) { rainSound(); warm(); } };
 function warm() { // 음을 조금씩 미리 만든다
-  const jobs = []; for (const b of score.boards) jobs.push([b.m, midiOf(b)]);
-  const run = () => { const j = jobs.shift(); if (!j) return; noteBuf(audio.ctx, ...j); setTimeout(run, 4); }; run();
+  const jobs = []; for (const b of score.boards) jobs.push([b.m, midiOf(b)]); for (const n of S.SCALES[score.scale].notes) jobs.push([1, n + 12 * (n < 72)]);
+  const run = () => { const j = jobs.shift(); if (!j) return; rawNote(...j); setTimeout(run, 12); }; run();
 }
 function hitTest(p, touch) {
   const px = touch ? 1.35 : 1, w = inv(p), near = (x, y) => Math.hypot(X(x) - p.x, Y(y) - p.y);
@@ -309,8 +277,10 @@ function hitTest(p, touch) {
   if (best) { if (near(best.x1, best.y1) < 12 * px) return { k: 'end', o: best, end: 1 }; if (near(best.x2, best.y2) < 12 * px) return { k: 'end', o: best, end: 2 }; return { k: 'board', o: best }; }
   return null;
 }
+let firstTouch = 0;
 cv.addEventListener('pointerdown', (e) => {
   if (act || e.button > 0) return;
+  if (!firstTouch) { firstTouch = 1; setTimeout(() => { if (!cleared && litShare() < 1) hint('소리가 날 때마다 창문이 켜져요. 다 켜지면 비가 그쳐요.'); setTimeout(() => { if (!cleared) hint(null); }, 6500); }, 1800); }
   unlock(); closeSheet();
   try { cv.setPointerCapture(e.pointerId); } catch { /* 이미 끝난 포인터 */ }
   const p = pointIn(cv, e), w = inv(p), h = hitTest(p, e.pointerType !== 'mouse');
@@ -342,7 +312,7 @@ function endPointer(e, cancel) {
   if (a.draw) {
     if (!a.moved) { // 톡 누르면 구슬 하나
       if (sel) { sel = null; hidePop(); return; }
-      if (a.w0.y < S.FLOOR - 10) { const b = addBead(a.w0.x, a.w0.y, Math.floor(Math.random() * 3)); b.vy = 0; haptic(6); }
+      if (a.w0.y < VF - 6) { const b = addBead(a.w0.x, a.w0.y, Math.floor(Math.random() * 3)); b.vy = 0; plink(a.p0, a.w0); haptic(6); }
       return;
     }
     if (a.draw.k === 'ring') { if (score.rings.length >= 3) { toast('고리는 세 쌍까지 놓을 수 있어요.'); return; } const { ax, ay, bx, by } = a.draw; if (Math.hypot(ax - bx, ay - by) < 60) return; pushCode(a.before); score.rings.push({ ax, ay, bx, by }); sel = { k: 'ring', o: score.rings.at(-1) }; }
@@ -350,6 +320,7 @@ function endPointer(e, cancel) {
       if (score.boards.length >= 48) { toast('발판은 48개까지 놓을 수 있어요.'); return; }
       pushCode(a.before); const { x1, y1, x2, y2, m } = a.draw, b = { x1, y1, x2, y2, m };
       score.boards.push(b); sel = { k: 'board', o: b }; settle(b);
+      { const q = addBead((b.x1 + b.x2) / 2, Math.max(40, Math.min(b.y1, b.y2) - 130), 1); q.vy = 0; } // 놓자마자 구슬 하나가 쳐 본다
     }
     hint(null); touchSong();
   } else if (!a.moved) { if (a.h.k === 'end') a.h = { k: 'board', o: a.h.o }; sel = a.h; if (sel.k === 'board') tapNote(sel.o); }
@@ -358,6 +329,8 @@ function endPointer(e, cancel) {
 }
 cv.addEventListener('pointerup', (e) => endPointer(e, false));
 cv.addEventListener('pointercancel', (e) => endPointer(e, true));
+/** 빈 곳을 톡 누른 자리: 높을수록 높은 음의 빗방울 소리가 난다 */
+function plink(p, w) { const n = clamp(Math.round((1 - w.y / VF) * 13), 0, 13), midi = S.SCALES[score.scale].notes[n]; if (audio.ctx) strike(audio.ctx, audio.master, audio.wet, { m: 1, midi: midi + 12 * (midi < 72), vel: 0.45 + Math.random() * 0.2, at: audio.ctx.currentTime, pan: w.x / 700 }); fx.rings.push({ x: w.x, y: w.y, a: 1, v: 1.6, c: HUE[n] }); if (!reduced()) for (let k = 0; k < 14; k++) { const q = Math.random() * 6.3, v = 90 + Math.random() * 190; fx.drops.push({ x: w.x, y: w.y, vx: Math.cos(q) * v, vy: Math.sin(q) * v - 90, a: 1, c: HUE[n] }); } sing(n, 0.7, p.x); bulbs[n] = 1; }
 function settle(b) { const e = snapToBeat(b); flash.set(b, 1); tapNote(b, 0.5); haptic(10); if (e === 0 || e < 0.012) sparks(b); }
 function touchSong() { if (songIdx >= 0) { songIdx = -1; $('#now').textContent = '내 악보'; paintSheet(); } if (location.hash) history.replaceState(null, '', location.pathname); }
 const toast = (t) => window.WonderLab?.toast(t);
@@ -427,7 +400,7 @@ TOOLS.forEach((name, i) => {
 function hint(t) { const h = $('#hint'); if (t) h.textContent = t; h.classList.toggle('is-off', !t); }
 function setPlaying(p) { playing = p; $('#b-play').textContent = p ? '멈추기' : '이어서 재생'; if (p) a0 = null; }
 function load(i) { const s = SONGS[i], c = S.decode(view.w > view.h * 0.95 ? s.wide : s.tall); songIdx = i; use(c, s.name); undo = []; refresh(); }
-function use(c, name) { score = c; sel = null; hidePop(); setTempo(); resetClock(); refresh(); fit(); $('#now').textContent = name; paintSheet(); if (audio.ctx) warm(); }
+function use(c, name) { dim(); score = c; sel = null; hidePop(); setTempo(); resetClock(); refresh(); fit(); $('#now').textContent = name; paintSheet(); setTimeout(warm, audio.ctx ? 0 : 700); }
 function paintSheet() {
   $('#songs').replaceChildren(...SONGS.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'song' + (i === songIdx ? ' is-on' : ''); b.innerHTML = '<b></b><span></span>'; b.children[0].textContent = s.name; b.children[1].textContent = s.desc; b.onclick = () => { unlock(); if (songIdx < 0) { const mine = S.encode(score); load(i); undo = [mine]; $('#b-undo').disabled = false; } else load(i); if (view.w <= 760) closeSheet(); }; return b; }));
   $('#scales').replaceChildren(...S.SCALES.map((s, i) => { const b = btn(s.name, () => { unlock(); push(); score.scale = i; refresh(); paintSheet(); warm(); }); b.title = s.desc; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(score.scale === i)); return b; }));
@@ -474,25 +447,44 @@ function drawPipe(f, t) { // 녹청 앉은 구리 홈통
   g.restore();
 }
 function boardAt(b, lit, ghost) {
-  const L = S.boardLen(b), jig = lit > 0.02 && !reduced() ? Math.sin(visT * (b.m === 3 ? 60 : 110)) * lit * 1.6 : 0;
+  const L = S.boardLen(b), jig = lit > 0.02 && !reduced() ? Math.sin(visT * (b.m === 3 ? 60 : 110)) * lit * 3.4 : 0;
   g.save(); g.translate(X(b.x1), Y(b.y1)); g.rotate(Math.atan2(b.y2 - b.y1, b.x2 - b.x1)); g.translate(0, jig); if (ghost) g.globalAlpha = 0.85;
-  const s = cam.s; g.scale(s, s); g.translate(-S.T, 0); drawBoard(g, L + S.T * 2, b.m, S.T * 2, lit, Math.round(L)); g.restore();
+  const s = cam.s; g.scale(s, s); g.translate(-S.T, 0); drawBoard(g, L + S.T * 2, b.m, S.T * (view.w <= 760 ? 2.9 : 2.3), lit, Math.round(L), HUE[S.idxOf(L)]); g.restore();
+}
+/** 바닥에 고인 빗물에 퐁 빠진다 */
+function splash(x, c) { const col = ['#8fe0e4', '#ffc078', '#f0a4c4'][c || 0]; fx.splash.push({ x, a: 1, c: col }); if (!reduced()) for (let k = 0; k < 12; k++) fx.drops.push({ x, y: VF, vx: (Math.random() - 0.5) * 220, vy: -120 - Math.random() * 210, a: 1, c: col }); if (a0 !== null) { const v = 0.9 + Math.random() * 0.25; audio.tone({ freq: 420 * v, slideTo: 860 * v, dur: 0.09, gain: 0.022, send: 0.45, pan: clamp(x / 700, -1, 1) }); audio.noise({ freq: 1500, slideTo: 420, dur: 0.09, gain: 0.018, q: 2.5, send: 0.3, pan: clamp(x / 700, -1, 1) }); } }
+const tints = new Map(); function tint(c) { let k = tints.get(c); if (k) return k; const [cc, x] = ctx2(128, 128), q = x.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, c); q.addColorStop(0.28, c + '77'); q.addColorStop(1, c + '00'); x.fillStyle = q; x.fillRect(0, 0, 128, 128); tints.set(c, cc); return cc; }
+function drawTown(w, h, dt, calm) {
+  const T = town, beat = beatNow(), wave = clearT >= 0 ? clearT * 1.1 : -1;
+  if (clearT >= 0) { // 구름이 걷히고 달이 뜬다
+    const u = 1 - (1 - clamp(clearT / 3)) ** 3, R = T.small ? 44 : 74, mx = T.small ? w * 0.3 : w * 0.24, my = lerp(T.base - 40, T.small ? T.base - h * 0.36 : h * 0.3, u); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * u; g.drawImage(glow, mx - R * 4, my - R * 4, R * 8, R * 8); g.globalCompositeOperation = 'source-over'; g.globalAlpha = u; const q = g.createRadialGradient(mx - R * 0.3, my - R * 0.3, 0, mx, my, R); q.addColorStop(0, '#fffdf0'); q.addColorStop(1, '#ffe2a4'); g.fillStyle = q; g.beginPath(); g.arc(mx, my, R, 0, 7); g.fill(); g.fillStyle = 'rgba(190,150,100,.22)'; for (const [a, b, c] of [[0.35, -0.35, 0.2], [-0.45, 0.3, 0.17], [0.42, 0.38, 0.12], [-0.1, -0.55, 0.1]]) { g.beginPath(); g.arc(mx + a * R, my + b * R, c * R, 0, 7); g.fill(); } g.globalAlpha = 1;
+  }
+  for (let i = 0; i < T.list.length; i++) {
+    const b = T.list[i]; b.v = Math.max(0, b.v - dt * 1.9); const cx = b.x + b.w / 2;
+    if (b.v > 0.03) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, b.v) * 0.6; const k = tint(HUE[b.hue]), R = b.h * 0.95; g.drawImage(k, cx - R * 0.8, b.y - R * 0.35, R * 1.6, R * 1.7); g.globalAlpha = Math.min(1, b.v) * 0.7; g.drawImage(k, cx - b.w * 0.9, T.base - 6, b.w * 1.8, (h - T.base) * 1.1); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+    for (const v of b.wins) { v.pop = Math.max(0, v.pop - dt * 3); const meter = b.v > 0.05 && v.u < b.v ? 0.9 : 0, sweep = wave > 0 ? Math.max(0, 1 - Math.abs(wave - Math.abs(cx / w - 0.5) * 1.6 - (1 - v.u) * 0.2) * 4) : 0, a = Math.max(v.on * (0.9 + thrill * 0.1), meter, sweep); if (a < 0.03) continue; if (meter && !v.on) v.hue = b.hue; drawWin(g, v, a, beat, calm); }
+  }
+  // 켜진 창문이 많을수록 골목과 고인 물이 환해진다
+  if (sky > 0.05) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = sky * (0.34 + thrill * 0.2); g.drawImage(tint('#ffb070'), -w * 0.2, T.base - h * 0.2, w * 1.4, h * 0.42); g.globalCompositeOperation = 'source-over'; }
+  g.globalAlpha = 1;
 }
 function render(_, dt) {
   if (!score || !bg) return;
   tickClock(dt);
   const { w, h } = view, s = cam.s, calm = reduced();
-  g.drawImage(bg, 0, 0, w, h);
+  thrill = Math.max(0, thrill - dt * 1.4); sky += ((cleared ? 1 : litShare() * 0.55) - sky) * Math.min(1, dt * (cleared ? 1.5 : 1)); if (clearT >= 0) clearT += dt;
+  g.drawImage(bg, 0, 0, w, h); if (sky > 0.004) { g.globalAlpha = sky; g.drawImage(bgClear, 0, 0, w, h); g.globalAlpha = 1; }
+  drawTown(w, h, dt, calm);
   // 비
-  g.strokeStyle = 'rgba(200,222,224,.16)'; g.lineWidth = 1; g.beginPath();
+  g.strokeStyle = `rgba(214,226,248,${(0.3 * (1 - Math.min(1, clearT < 0 ? 0 : clearT * 0.8))).toFixed(3)})`; g.lineWidth = 1.2; g.beginPath();
   for (const d of drops) { if (!calm) { d.y += dt * (1.1 + d.z) * 0.9; if (d.y > 1) { d.y = -0.05; d.x = Math.random(); } } const x = d.x * w + d.y * 16, y = d.y * floorY; g.moveTo(x, y); g.lineTo(x + 1.6, y + 9 + d.z * 13); } g.stroke();
   for (const r of ripples) { if (!calm) { r.t += dt * 1.4; if (r.t > 1) { r.t = 0; r.x = Math.random(); r.y = Math.random(); } } g.strokeStyle = `rgba(206,226,216,${0.28 * (1 - r.t)})`; g.beginPath(); g.ellipse(r.x * w, floorY + 6 + r.y * (h - floorY - 8), 3 + r.t * 20, 1 + r.t * 5, 0, 0, 7); g.stroke(); }
   // 전구 줄: 음 하나에 전구 하나
-  const small = w <= 760, by = small ? 104 : 64, sag = small ? 14 : 26, bx0 = small ? -10 : w * 0.2, bx1 = small ? w + 10 : w * 0.8;
+  const small = w <= 760, by = small ? 88 : 64, sag = small ? 14 : 26, bx0 = small ? -10 : w * 0.2, bx1 = small ? w + 10 : w * 0.8;
   const wire = (u) => [lerp(bx0, bx1, u), by - 16 + sag * 4 * u * (1 - u)];
   g.strokeStyle = '#0c1417'; g.lineWidth = 1.6; g.beginPath(); for (let i = 0; i <= 30; i++) g.lineTo(...wire(i / 30)); g.stroke();
   for (let i = 0; i < 14; i++) {
-    bulbs[i] = Math.max(0, bulbs[i] - dt * 1.7); const [x, y] = wire((i + 0.8) / 14.6), v = bulbs[i];
+    bulbs[i] = Math.max(cleared ? 0.42 + 0.12 * Math.sin(visT * 2 + i) : 0, bulbs[i] - dt * 1.7); const [x, y] = wire((i + 0.8) / 14.6), v = bulbs[i];
     g.fillStyle = '#0c1417'; g.fillRect(x - 2, y, 4, 5); g.fillStyle = v > 0.03 ? `rgb(255,${200 + v * 50 | 0},${120 + v * 90 | 0})` : '#7a5f3a'; g.beginPath(); g.arc(x, y + 9, 4.6, 0, 7); g.fill();
     if (v > 0.03) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = v * 0.8; g.drawImage(glow, x - 36, y - 27, 72, 72); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
   }
@@ -509,33 +501,33 @@ function render(_, dt) {
   for (let i = 0; i < events.length; i++) {
     const e = events[i]; if (e.t > visT) continue; events.splice(i--, 1);
     if (e.k === 'hit') {
-      flash.set(e.bd, 0.45 + e.vel * 0.55); const n = S.idxOf(S.boardLen(e.bd)); bulbs[n] = 0.55 + e.vel * 0.45;
-      fx.rings.push({ x: e.x, y: e.y, a: 1, v: e.vel }); fx.notes.push({ x: e.x, y: e.y - 16, t: label(e.bd), a: 1 });
-      if (!calm) for (let k = 0; k < 3 + e.vel * 6; k++) fx.drops.push({ x: e.x, y: e.y - 4, vx: (Math.random() - 0.5) * 210, vy: -40 - Math.random() * 170 * (0.4 + e.vel), a: 0.9 });
-    } else if (e.k === 'splash') { fx.splash.push({ x: e.x, a: 1 }); if (!calm) for (let k = 0; k < 7; k++) fx.drops.push({ x: e.x, y: S.FLOOR, vx: (Math.random() - 0.5) * 160, vy: -90 - Math.random() * 130, a: 0.8 }); if (a0 !== null) audio.noise({ freq: 1500, slideTo: 420, dur: 0.09, gain: 0.02, q: 2.5, send: 0.3, pan: clamp(e.x / 700, -1, 1) }); }
+      flash.set(e.bd, 0.45 + e.vel * 0.55); const n = S.idxOf(S.boardLen(e.bd)); bulbs[n] = 0.55 + e.vel * 0.45; sing(n, e.vel);
+      fx.rings.push({ x: e.x, y: e.y, a: 1, v: e.vel, c: HUE[n] }); fx.notes.push({ x: e.x, y: e.y - 16, t: label(e.bd), a: 1 });
+      if (!calm) for (let k = 0; k < 3 + e.vel * 6; k++) fx.drops.push({ x: e.x, y: e.y - 4, vx: (Math.random() - 0.5) * 210, vy: -40 - Math.random() * 170 * (0.4 + e.vel), a: 0.9, c: HUE[n] });
+    } else if (e.k === 'splash' && VF >= S.FLOOR) splash(e.x, e.c);
     else if (e.k === 'warp') { flash.set(e.r, 1); if (a0 !== null) audio.tone({ freq: 392, slideTo: 1175, dur: 0.13, gain: 0.018, send: 0.5 }); }
   }
   for (const [k, v] of flash) { const n = v - dt * 2.6; n <= 0 ? flash.delete(k) : flash.set(k, n); }
   // 불빛은 발판 뒤에
   g.globalCompositeOperation = 'lighter';
-  for (const b of score.boards) { const v = flash.get(b); if (v) { const R = (120 + S.boardLen(b) * 0.5) * s, x = X((b.x1 + b.x2) / 2), y = Y((b.y1 + b.y2) / 2); g.globalAlpha = v * 0.34; g.drawImage(glow, x - R, y - R, R * 2, R * 2); } }
+  for (const b of score.boards) { const v = flash.get(b); if (v) { const R = (120 + S.boardLen(b) * 0.5) * s, x = X((b.x1 + b.x2) / 2), y = Y((b.y1 + b.y2) / 2); g.globalAlpha = v * 0.6; g.drawImage(tint(HUE[S.idxOf(S.boardLen(b))]), x - R, y - R, R * 2, R * 2); } }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   for (const r of score.rings) { g.strokeStyle = 'rgba(243,226,190,.18)'; g.setLineDash([2, 7]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(r.ax), Y(r.ay)); g.lineTo(X(r.bx), Y(r.by)); g.stroke(); g.setLineDash([]); drawRing(g, X(r.ax), Y(r.ay), 27 * s, true, flash.get(r) || 0); drawRing(g, X(r.bx), Y(r.by), 27 * s, false, flash.get(r) || 0); }
   for (const b of score.boards) boardAt(b, flash.get(b) || 0);
   // 구슬
   for (const b of beads) {
-    if (b.dead && visT > b.dead) continue; const p = posAt(b, visT); if (!p) continue;
-    const R = S.R * s * 1.15; g.globalCompositeOperation = 'lighter';
-    if (!calm) for (let k = 5; k > 0; k--) { const q = posAt(b, visT - k * 0.016); if (q && Math.hypot(q[0] - p[0], q[1] - p[1]) < 160) { g.globalAlpha = 0.07 * (6 - k); g.drawImage(beadSprites[b.c], X(q[0]) - R * 0.8, Y(q[1]) - R * 0.8, R * 1.6, R * 1.6); } }
-    g.globalAlpha = 0.3; g.drawImage(glow, X(p[0]) - R * 3, Y(p[1]) - R * 3, R * 6, R * 6); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    if (b.wet || (b.dead && visT > b.dead)) continue; const p = posAt(b, visT); if (!p) continue; if (VF < S.FLOOR && p[1] > VF) { b.wet = 1; splash(p[0], b.c); continue; }
+    const R = S.R * s * (small ? 1.55 : 1.3); g.globalCompositeOperation = 'lighter';
+    if (!calm) for (let k = 5; k > 0; k--) { const q = posAt(b, visT - k * 0.016); if (q && Math.hypot(q[0] - p[0], q[1] - p[1]) < 160) { g.globalAlpha = 0.1 * (6 - k); g.drawImage(beadSprites[b.c], X(q[0]) - R * 0.8, Y(q[1]) - R * 0.8, R * 1.6, R * 1.6); } }
+    g.globalAlpha = 0.55; g.drawImage(glow, X(p[0]) - R * 3.4, Y(p[1]) - R * 3.4, R * 6.8, R * 6.8); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     g.drawImage(beadSprites[b.c], X(p[0]) - R, Y(p[1]) - R, R * 2, R * 2);
   }
   score.feeders.forEach((f) => drawPipe(f));
-  for (let i = fx.rings.length - 1; i >= 0; i--) { const r = fx.rings[i]; r.a -= dt * 2.8; if (r.a <= 0) { fx.rings.splice(i, 1); continue; } g.strokeStyle = `rgba(255,226,170,${r.a * 0.7})`; g.lineWidth = 1.6; g.beginPath(); g.arc(X(r.x), Y(r.y), (8 + (1 - r.a) * (30 + r.v * 34)) * s, 0, 7); g.stroke(); }
-  for (let i = fx.splash.length - 1; i >= 0; i--) { const r = fx.splash[i]; r.a -= dt * 1.4; if (r.a <= 0) { fx.splash.splice(i, 1); continue; } g.strokeStyle = `rgba(222,238,226,${r.a * 0.7})`; g.lineWidth = 1.4; for (const k of [1, 0.55]) { g.beginPath(); g.ellipse(X(r.x), floorY + 9, (1 - r.a) * 46 * k + 4, ((1 - r.a) * 46 * k + 4) * 0.24, 0, 0, 7); g.stroke(); } }
+  for (let i = fx.rings.length - 1; i >= 0; i--) { const r = fx.rings[i]; r.a -= dt * 2.8; if (r.a <= 0) { fx.rings.splice(i, 1); continue; } g.globalAlpha = r.a * 0.9; g.strokeStyle = r.c || '#ffe2aa'; g.lineWidth = 1 + 4 * r.a; g.beginPath(); g.arc(X(r.x), Y(r.y), (8 + (1 - r.a) * (52 + r.v * 62)) * s, 0, 7); g.stroke(); } g.globalAlpha = 1;
+  for (let i = fx.splash.length - 1; i >= 0; i--) { const r = fx.splash[i]; r.a -= dt * 1.4; if (r.a <= 0) { fx.splash.splice(i, 1); continue; } g.globalAlpha = r.a * 0.9; g.strokeStyle = r.c; g.lineWidth = 2.2; for (const k of [1, 0.6, 0.3]) { g.beginPath(); g.ellipse(X(r.x), floorY + 14, (1 - r.a) * 76 * k + 5, ((1 - r.a) * 76 * k + 5) * 0.24, 0, 0, 7); g.stroke(); } } g.globalAlpha = 1;
   g.fillStyle = '#d6ebe6';
-  for (let i = fx.drops.length - 1; i >= 0; i--) { const d = fx.drops[i]; d.vy += 700 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.a -= dt * 1.9; if (d.a <= 0) { fx.drops.splice(i, 1); continue; } g.globalAlpha = d.a; g.fillStyle = d.gold ? '#ffd27a' : '#d6ebe6'; g.fillRect(X(d.x) - 1, Y(d.y) - 1, 2, 2 + Math.abs(d.vy) * 0.008); }
-  g.font = `${small ? 14 : 16}px "Gowun Dodum", sans-serif`; g.textAlign = 'center';
+  for (let i = fx.drops.length - 1; i >= 0; i--) { const d = fx.drops[i]; d.vy += 700 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.a -= dt * 1.9; if (d.a <= 0) { fx.drops.splice(i, 1); continue; } g.globalAlpha = d.a; g.fillStyle = d.gold ? '#ffd27a' : d.c || '#d6ebe6'; const z = small ? 3 : 3.6; g.fillRect(X(d.x) - z / 2, Y(d.y) - z / 2, z, z + Math.abs(d.vy) * 0.01); }
+  g.font = `700 ${small ? 17 : 20}px "Gowun Dodum", sans-serif`; g.textAlign = 'center';
   for (let i = fx.notes.length - 1; i >= 0; i--) { const n = fx.notes[i]; n.a -= dt * 1.5; if (n.a <= 0) { fx.notes.splice(i, 1); continue; } g.globalAlpha = Math.min(1, n.a * 1.6); g.fillStyle = '#fff3d6'; g.fillText(n.t, X(n.x), Y(n.y) - (1 - n.a) * 22); }
   g.globalAlpha = 1;
   // 그리는 중 / 고른 것
@@ -556,7 +548,7 @@ setTool(0);
   try { saved = S.decode(localStorage.getItem(SAVE) || ''); } catch { /* 없음 */ }
   const same = saved && SONGS.findIndex((s) => [s.wide, s.tall].includes(S.encode(saved)));
   if (shared) { songIdx = -1; use(shared, '받은 악보'); } else if (saved && same < 0) { songIdx = -1; use(saved, '내 악보'); } else load(Math.max(0, same ?? 0));
-  hint('빈 곳을 그으면 발판이 돼요. 길게 그을수록 낮은 음이 나요.');
+  hint('빈 곳을 톡 누르면 구슬이, 그으면 발판이 돼요.');
 }
 loop({ render }).start();
 
@@ -570,4 +562,4 @@ async function bounce(sec = 8) {
   const b = await o.startRendering(), d = b.getChannelData(0); let pk = 0, e = 0; for (const v of d) { pk = Math.max(pk, Math.abs(v)); e += v * v; }
   return { peak: pk, rms: Math.sqrt(e / d.length) };
 }
-window.__lab = { get score() { return score; }, get beads() { return beads.length; }, log, load, bounce, renderNote, X, Y, S, midiOf, get h16() { return h16; }, get audioClock() { return a0; }, get undo() { return undo.length; } };
+window.__lab = { get score() { return score; }, get beads() { return beads.length; }, log, load, bounce, renderNote, X, Y, S, midiOf, get floor() { return VF; }, get lit() { return litShare(); }, get cleared() { return cleared; }, sing, get h16() { return h16; }, get audioClock() { return a0; }, get undo() { return undo.length; } };

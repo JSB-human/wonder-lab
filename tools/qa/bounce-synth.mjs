@@ -15,9 +15,10 @@ export async function play({ page, check, mobile, shot }) {
   }
   await page.evaluate(() => window.__lab.load(0)); await page.waitForTimeout(3200);
   await shot('play');
+  check(await page.evaluate(() => window.__lab.lit) > 0, '소리가 나도 창문이 켜지지 않음');
   const before = await page.evaluate(() => window.__lab.score.boards.length);
   // 빈 곳에 발판 긋기
-  const free = await page.evaluate(() => { const L = window.__lab; for (let y = 900; y > 500; y -= 20) for (let x = -230; x < 200; x += 20) if (L.score.boards.every((b) => L.S.segDist(x, y, b).d > 60 && L.S.segDist(x + 90, y, b).d > 60)) return [L.X(x), L.Y(y), L.X(x + 90), L.Y(y + 12)]; });
+  const free = await page.evaluate(() => { const L = window.__lab; for (let y = Math.min(900, L.floor - 80); y > 420; y -= 20) for (let x = -230; x < 200; x += 20) if (L.score.boards.every((b) => L.S.segDist(x, y, b).d > 60 && L.S.segDist(x + 90, y, b).d > 60)) return [L.X(x), L.Y(y), L.X(x + 90), L.Y(y + 12)]; });
   await page.mouse.move(free[0], free[1]); await page.mouse.down(); await page.mouse.move((free[0] + free[2]) / 2, free[1] + 2, { steps: 4 }); await page.mouse.move(free[2], free[3], { steps: 4 });
   await shot('draw'); await page.mouse.up();
   check(await page.evaluate(() => window.__lab.score.boards.length) === before + 1, '발판이 그려지지 않음');
@@ -27,6 +28,8 @@ export async function play({ page, check, mobile, shot }) {
   await page.locator('#stage').focus(); await page.keyboard.press('Delete');
   check(await page.evaluate(() => window.__lab.score.boards.length) === before, '지우기 실패');
   await page.click('#b-undo'); check(await page.evaluate(() => window.__lab.score.boards.length) === before + 1, '되돌리기 실패');
+  // 창문이 다 켜지면 비가 그친다
+  await page.evaluate(() => { const L = window.__lab; for (let i = 0; i < 1200 && !L.cleared; i++) L.sing(i % 14, 0.6); }); check(await page.evaluate(() => window.__lab.cleared && window.__lab.lit === 1), '창문을 다 켜도 비가 안 그침'); await page.waitForTimeout(700); await shot('clear');
   // 저장과 링크
   const code = await page.evaluate(() => window.__lab.S.encode(window.__lab.score));
   await page.evaluate((c) => { location.hash = 's=' + c; }, code); await page.reload(); await page.waitForTimeout(500);

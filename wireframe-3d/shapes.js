@@ -22,3 +22,14 @@ export const SHAPES = [
 ];
 /** 그림자 맞추기: 도형, 말, 빛이 지나가는 방향(도형 기준) */
 export const PUZZLES = [['cube', '정육면체로 정사각형 그림자를', [0, 0, 1]], ['tetra', '정사면체로 정사각형 그림자를', [0, 0, 1]], ['cube', '정육면체로 정육각형 그림자를', [1, 1, 1]], ['octa', '정팔면체로 정육각형 그림자를', [1, 1, 1]], ['knot', '매듭으로 세 잎 무늬 그림자를', [0, 0, 1]], ['ico', '정이십면체로 정십각형 그림자를', [0, 1, P]], ['dode', '정십이면체로 정십각형 그림자를', [1, 0, P].map((_, i) => [0, P, 1][i])], ['c8', '4차원 정육면체로 육각형 속 육각형을', [1, 1, 1]]];
+
+/** 유리를 끼울 면들. 입체는 겉면, 4차원 도형은 2차원 면, 뫼비우스의 띠는 띠 자체 */
+export function faces(s) {
+  const { V, E } = s, n = V.length, A = Array.from({ length: n }, () => new Set()); for (const [a, b] of E) { A[a].add(b); A[b].add(a); } let F = [];
+  if (s.id === 'mob') F = Array.from({ length: n / 2 }, (_, i) => [i, i + 1, (i + 1 + n / 2) % n, i + n / 2]);
+  else if (s.id === 'c8') { for (let i = 0; i < n; i++) for (const a of A[i]) for (const b of A[i]) if (a < b && i < a) { const d = [...A[a]].find((k) => k !== i && A[b].has(k)); if (d > i) F.push([i, a, d, b]); } }
+  else if (s.d4) { if (n < 100) for (const [a, b] of E) for (const c of A[a]) if (c > Math.max(a, b) && A[b].has(c)) F.push([a, b, c]); }
+  else if (!s.curve) { const seen = new Set(), sub = (a, b) => a.map((v, i) => v - b[i]), crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; for (let i = 0; i < n; i++) for (const a of A[i]) for (const b of A[i]) { if (a >= b) continue; let q = crs(sub(V[a], V[i]), sub(V[b], V[i])); const l = Math.hypot(...q); if (l < 1e-6) continue; q = q.map((v) => v / l); let h = dot(q, V[i]); if (h < 0) { q = q.map((v) => -v); h = -h; } if (V.some((v) => dot(v, q) > h + 1e-6)) continue; const on = V.map((v, k) => (dot(v, q) > h - 1e-6 ? k : -1)).filter((k) => k >= 0), key = on.join(); if (seen.has(key)) continue; seen.add(key); const m = V[on[0]].map((_, c) => on.reduce((t, k) => t + V[k][c], 0) / on.length), x = sub(V[on[0]], m), y = crs(q, x); F.push(on.sort((g, k) => Math.atan2(dot(sub(V[g], m), y), dot(sub(V[g], m), x)) - Math.atan2(dot(sub(V[k], m), y), dot(sub(V[k], m), x)))); } }
+  // 모서리를 나눈 면끼리는 다른 색
+  const own = new Map(), col = []; return F.map((f, i) => { const near = new Array(6).fill(0); f.forEach((a, k) => { const b = f[(k + 1) % f.length], id = Math.min(a, b) * 1e3 + Math.max(a, b); for (const j of own.get(id) || []) near[col[j]]++; own.set(id, [...(own.get(id) || []), i]); }); let c = s.id === 'ball' ? (f.length === 5 ? 0 : 1 + (i % 2)) : i % 6; if (s.id === 'mob') c = Math.floor(i / F.length * 6); else for (let k = 0; k < 6; k++) { const t = (i + k) % 6; if (near[t] < near[c]) c = t; } col.push(c); return { v: f, c }; });
+}

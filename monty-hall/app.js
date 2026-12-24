@@ -1,11 +1,14 @@
 import { $, clamp, lerp, damp, loop, fitCanvas, audio, reduced, rng, haptic } from '../lib/kit.js';
 import * as THREE from '../lib/three.js';
+import { fx } from '../lib/fx.js';
 
 const lab = window.WonderLab, nf = (n) => n.toLocaleString('ko-KR');
 
 /* ═════ 놀이 규칙 ═════
  * 사회자는 답을 알고, 고르지 않은 문 가운데 염소 문만 연다. 문이 n개면 n-2개를 연다. */
 const deal = (n) => ({ n, car: Math.floor(Math.random() * n), picked: -1, other: -1, opened: new Set(), phase: 'pick' });
+/** 사회자의 규칙. 자동차 문을 골랐으면 남길 염소 문을 고르게 뽑고, 아니면 자동차 문을 남긴다 */
+function host(g, i) { const rest = Array.from({ length: g.n }, (_, k) => k).filter((k) => k !== i && k !== g.car), other = i === g.car ? rest[Math.floor(Math.random() * rest.length)] : g.car; return { other, toOpen: rest.filter((k) => k !== other) }; }
 let G = deal(3), token = 0;
 const saved = lab?.load()['monty-hall']?.stats || {};
 const stats = { 3: { sw: [], st: [] }, 100: { sw: [], st: [] }, ...saved };
@@ -18,7 +21,7 @@ function acts(list) {
     const b = document.createElement('button'); b.type = 'button'; b.className = `k-btn${go ? ' k-btn--go' : ''}`; b.textContent = label;
     b.addEventListener('click', () => { audio.ensure(); fn(); }); return b;
   }));
-  $('#tools').hidden = G.phase === 'busy';
+  $('#tools').style.visibility = G.phase === 'busy' ? 'hidden' : '';
 }
 const say = (t) => { $('#cap').textContent = t; };
 function board() {
@@ -40,18 +43,16 @@ function newRound(n = G.n) {
 async function pick(i) {
   if (G.phase !== 'pick') return;
   const my = ++token, g = G; g.picked = i; g.phase = 'busy'; $('#cv').classList.remove('is-pick');
-  const rest = Array.from({ length: g.n }, (_, k) => k).filter((k) => k !== i && k !== g.car);
-  g.other = i === g.car ? rest[Math.floor(Math.random() * rest.length)] : g.car;
-  const toOpen = rest.filter((k) => k !== g.other);
+  const H = host(g, i), toOpen = H.toOpen; g.other = H.other;
   sfx.pick(); stage?.focus(i); acts([]);
-  say(`${i + 1}번 문을 고르셨습니다.`); await sleep(1000); if (my !== token) return;
-  say(g.n === 3 ? '저는 답을 압니다.\n염소가 있는 문을 하나 열어 드리죠.' : '저는 답을 압니다.\n염소가 있는 문 98개를 열어 드리죠.');
-  sfx.roll(g.n === 3 ? 1.1 : 1.2); await sleep(1200); if (my !== token) return;
-  if (g.n === 3) { g.opened.add(toOpen[0]); stage?.open(toOpen[0]); sfx.creak(); await sleep(450); sfx.bleat(); await sleep(700); }
+  say(`${i + 1}번 문을 고르셨습니다.`); await sleep(700); if (my !== token) return;
+  stage?.drum(1.1); say(g.n === 3 ? '저는 답을 압니다.\n염소가 있는 문을 하나 열어 드리죠.' : '저는 답을 압니다.\n염소가 있는 문 98개를 열어 드리죠.');
+  sfx.roll(1.05); await sleep(1100); if (my !== token) return;
+  if (g.n === 3) { g.opened.add(toOpen[0]); stage?.open(toOpen[0]); sfx.creak(); await sleep(260); sfx.bleat(); await sleep(850); }
   else {
     const c = [i % 10, Math.floor(i / 10)], d = (k) => Math.hypot((k % 10) - c[0], Math.floor(k / 10) - c[1]);
     toOpen.sort((a, b) => d(b) - d(a));
-    for (let k = 0; k < toOpen.length; k++) { g.opened.add(toOpen[k]); stage?.open(toOpen[k]); sfx.clack(k); if (k % 2) await sleep(46); if (my !== token) return; }
+    for (let k = 0; k < toOpen.length; k++) { g.opened.add(toOpen[k]); stage?.open(toOpen[k]); sfx.clack(k); if (k % 6 === 3) sfx.bleat(300 + k * 4, 0, 0.22, 0.1); if (k % 2) await sleep(46); if (my !== token) return; }
     sfx.bleat(); await sleep(600);
   }
   if (my !== token) return;
@@ -63,14 +64,14 @@ async function decide(sw) {
   if (G.phase !== 'decide') return;
   const my = ++token, g = G, last = sw ? g.other : g.picked, win = last === g.car; g.phase = 'busy'; acts([]);
   sfx.pick(); stage?.focus(last);
-  say(sw ? `${last + 1}번으로 바꾸셨습니다.` : `${last + 1}번을 지키셨습니다.`); sfx.roll(1.5); await sleep(1600); if (my !== token) return;
+  say(sw ? `${last + 1}번으로 바꾸셨습니다.` : `${last + 1}번을 지키셨습니다.`); sfx.roll(1.4); stage?.drum(1.5); await sleep(1500); if (my !== token) return;
   const other = sw ? g.picked : g.other;
   stage?.open(last); sfx.creak(); await sleep(380); if (my !== token) return;
   stats[g.n][sw ? 'sw' : 'st'].push(win ? 1 : 0); for (const k of ['sw', 'st']) stats[g.n][k] = stats[g.n][k].slice(-500);
   lab?.record({ stats }); board();
   if (win) { stage?.win(last); sfx.win(); haptic(50); say('자동차입니다.'); } else { stage?.lose(last); sfx.lose(); say('염소입니다.'); }
-  await sleep(win ? 1500 : 1300); if (my !== token) return;
-  stage?.open(other);
+  await sleep(win ? 1500 : 1700); if (my !== token) return;
+  stage?.open(other); stage?.finale(win, last, other);
   g.phase = 'done';
   const all = stats[g.n].sw.length + stats[g.n].st.length;
   say(`${win ? '자동차를 받으셨습니다.' : `자동차는 ${g.car + 1}번에 있었습니다.`}\n${sw ? '바꾸기' : '지키기'}로 이길 확률은 ${g.n === 3 ? (sw ? '2/3' : '1/3') : sw ? '99/100' : '1/100'}입니다.`);
@@ -82,15 +83,17 @@ $('#b-mode').onclick = () => { audio.ensure(); if (G.phase !== 'busy') newRound(
 const sfx = {
   pick() { audio.tone({ freq: 660, type: 'square', dur: 0.08, gain: 0.05, cutoff: 2400 }); audio.tone({ freq: 990, type: 'square', at: audio.now + 0.08, dur: 0.16, gain: 0.05, cutoff: 2400, send: 0.3 }); haptic(8); },
   roll(s) { const n = Math.round(s * 24); for (let i = 0; i < n; i++) audio.noise({ at: audio.now + (i / n) * s * (T.fast ? 0.25 : 1), dur: 0.05, freq: 260 + (i % 2) * 40, gain: 0.05 + (0.16 * i) / n, q: 0.8 }); audio.noise({ at: audio.now + s * (T.fast ? 0.25 : 1), dur: 0.9, band: 'highpass', freq: 5200, gain: 0.12, send: 0.3 }); },
+  knock(p = 0) { for (const a of [0, 0.13]) { audio.tone({ freq: 190, slideTo: 120, at: audio.now + a, dur: 0.09, gain: 0.22, pan: p }); audio.noise({ at: audio.now + a, dur: 0.03, freq: 900, gain: 0.14, q: 1.2, pan: p }); } haptic(6); },
+  honk() { const t = audio.now; for (const a of [0, 0.2]) for (const f of [415, 523]) audio.tone({ freq: f, type: 'square', at: t + a, dur: a ? 0.34 : 0.12, gain: 0.045, cutoff: 1700, send: 0.2 }); haptic(14); },
   creak() { audio.noise({ dur: 0.4, freq: 700, slideTo: 1500, q: 14, gain: 0.35 }); audio.tone({ freq: 90, dur: 0.25, gain: 0.25 }); },
   clack(k) { if (k % 2 === 0) audio.noise({ dur: 0.04, freq: 1100 + (k % 7) * 160, q: 5, gain: 0.2 }); },
-  bleat() {
-    const c = audio.ctx; if (!c) return; const t = c.currentTime + 0.05, o = c.createOscillator(), v = c.createOscillator(), vg = c.createGain(), am = c.createGain(), g = c.createGain(), f = c.createBiquadFilter(), f2 = c.createBiquadFilter();
-    o.type = 'sawtooth'; o.frequency.setValueAtTime(330, t); o.frequency.linearRampToValueAtTime(430, t + 0.12); o.frequency.linearRampToValueAtTime(340, t + 0.8);
-    v.frequency.value = 9.5; vg.gain.value = 0.42; am.gain.value = 0.55; v.connect(vg).connect(am.gain);
-    f.type = 'bandpass'; f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(1500, t + 0.15); f.Q.value = 2.2; f2.type = 'lowpass'; f2.frequency.value = 3200;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.32, t + 0.05); g.gain.setValueAtTime(0.3, t + 0.55); g.gain.linearRampToValueAtTime(0, t + 0.85);
-    o.connect(am).connect(f).connect(f2).connect(g).connect(audio.master); const s = c.createGain(); s.gain.value = 0.25; g.connect(s).connect(audio.wet); o.start(t); v.start(t); o.stop(t + 0.9); v.stop(t + 0.9);
+  bleat(f0 = 340, at = 0, len = 0.8, gain = 0.3) {
+    const c = audio.ctx; if (!c) return; const t = c.currentTime + 0.03 + at, o = c.createOscillator(), v = c.createOscillator(), vg = c.createGain(), am = c.createGain(), g = c.createGain(), f = c.createBiquadFilter(), f2 = c.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * 0.94, t); o.frequency.linearRampToValueAtTime(f0 * 1.08, t + Math.min(0.12, len * 0.3)); o.frequency.linearRampToValueAtTime(f0, t + len);
+    v.frequency.value = 9.5 + Math.random() * 2; vg.gain.value = 0.42; am.gain.value = 0.55; v.connect(vg).connect(am.gain);
+    f.type = 'bandpass'; f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(1500, t + Math.min(0.15, len * 0.4)); f.Q.value = 2.2; f2.type = 'lowpass'; f2.frequency.value = 3200;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.04); g.gain.setValueAtTime(gain * 0.92, t + len * 0.65); g.gain.linearRampToValueAtTime(0, t + len);
+    o.connect(am).connect(f).connect(f2).connect(g).connect(audio.master); const s = c.createGain(); s.gain.value = 0.25; g.connect(s).connect(audio.wet); o.start(t); v.start(t); o.stop(t + len + 0.05); v.stop(t + len + 0.05);
   },
   brass(f, at, dur, gain = 0.05) { for (const d of [-7, 6]) audio.tone({ freq: f, type: 'sawtooth', at, dur, gain, attack: 0.03, cutoff: 2300, detune: d, send: 0.35 }); },
   win() {
@@ -101,6 +104,25 @@ const sfx = {
   },
   lose() { const t = audio.now + 0.02; [[0, 311], [0.3, 294], [0.6, 277]].forEach(([a, f]) => this.brass(f, t + a, 0.24, 0.05)); audio.tone({ freq: 262, type: 'sawtooth', at: t + 0.9, dur: 0.8, slideTo: 190, gain: 0.09, cutoff: 1300, attack: 0.03, send: 0.3 }); setTimeout(() => this.bleat(), 600); }
 };
+
+/* 끝난 뒤의 한마당: 이기면 축하 연주, 지면 염소가 부르는 노래. 여덟 마디씩 두 번 돌고 잦아든다 */
+const BEAT = 0.5, band = { on: 0, step: 0, next: 0 }; let beatT = 0;
+const hz = (m) => 440 * 2 ** ((m - 69) / 12), SONG = { // 여덟 칸 한 마디
+  win: { bass: [48, 48, 55, 48, 53, 53, 55, 55], lead: [72, 0, 76, 79, 0, 76, 79, 0, 77, 0, 81, 84, 0, 81, 79, 0, 72, 0, 76, 79, 0, 84, 83, 81, 79, 0, 77, 76, 0, 74, 72, 0], ch: [[60, 64, 67], [65, 69, 72], [60, 64, 67], [55, 62, 65]], root: [0, 5, 0, 7] },
+  goat: { lead: [57, 0, 60, 62, 0, 62, 60, 62, 64, 0, 62, 60, 57, 0, 55, 0, 57, 0, 60, 62, 0, 64, 67, 64, 62, 60, 62, 0, 57, 0, 0, 0], ch: [[57, 60, 64], [55, 59, 62], [53, 57, 60], [52, 56, 59]], root: [-3, -5, -7, -8] }
+};
+function play(kind) { band.on = kind; band.step = 0; band.next = audio.now + 0.08; beatT = 0; }
+function music() {
+  if (!band.on) return; if (G.phase !== 'done' && G.phase !== 'busy') { band.on = 0; return; } if (!audio.ctx) return; if (band.next < audio.now - 0.3) band.next = audio.now + 0.02;
+  while (band.next < audio.now + 0.09) {
+    const S = SONG[band.on], i = band.step, k = i % 32, bar = Math.floor(k / 8), at = band.next, v = i < 96 ? 1 : 1 - (i - 96) / 32, r = S.root[bar];
+    if (i >= 128) { band.on = 0; return; }
+    audio.tone({ freq: hz(36 + r + 12 + (k % 2 ? 12 : 0)), type: 'triangle', at, dur: 0.2, gain: 0.11 * v, cutoff: 900 }); if (k % 2 === 0) audio.tone({ freq: 130, slideTo: 46, at, dur: 0.13, gain: 0.2 * v }); if (k % 4 === 2) audio.noise({ at, dur: 0.1, freq: 1900, q: 0.8, gain: 0.11 * v, send: 0.2 }); audio.noise({ at: at + BEAT / 4, dur: 0.03, band: 'highpass', freq: 7600, gain: 0.03 * v });
+    if (k % 8 === 3 || k % 8 === 6) for (const m of S.ch[bar]) audio.tone({ freq: hz(m + 12), type: 'sawtooth', at, dur: 0.12, gain: 0.018 * v, cutoff: 2400, send: 0.3 });
+    const m = S.lead[k]; if (m && band.on === 'goat') sfx.bleat(hz(m), Math.max(0, at - audio.now), S.lead[(k + 1) % 32] ? 0.24 : 0.42, 0.24 * v); else if (m) sfx.brass(hz(m), at, 0.2, 0.032 * v);
+    band.step++; band.next += BEAT / 2;
+  }
+}
 
 /* ═════ 무대 (three.js) ═════ */
 const SP = 2.2, DW = 1.72, DH = 3.05, COL = { orange: '#e8641b', mustard: '#f2a51e', cream: '#fbe6b8', brown: '#4a1c12', teal: '#2c8b86', red: '#b3261e' };
@@ -129,7 +151,10 @@ function goatParts() {
     head.push([S, W, [-0.03, 0.02, s * 0.2], [s * 0.35, 0, -0.2], [0.06, 0.045, 0.15]], [S, '#fffbe8', [0.13, 0.055, s * 0.105], [0, 0, 0], 0.045], [S, '#1d1510', [0.155, 0.055, s * 0.125], [0, 0, 0], [0.026, 0.03, 0.026]], [S, '#7a4a3c', [0.32, -0.06, s * 0.035], [0, 0, 0], 0.014]);
     head.push([new THREE.TorusGeometry(0.17, 0.032, 8, 14, 2.0), '#a98f6a', [-0.12, 0.09, s * 0.075], [0, 0, 0.35]]);
   }
-  return { body, head };
+  // 나비넥타이와 춤출 때 쓰는 색안경
+  for (const s of [1, -1]) body.push([new THREE.ConeGeometry(0.075, 0.13, 4), '#c3161c', [0.565, 0.83, s * 0.07], [s * Math.PI / 2, 0, 0]]); body.push([S, '#ffcf4a', [0.575, 0.83, 0], [0, 0, 0], 0.035]);
+  const shades = []; for (const s of [1, -1]) shades.push([new THREE.BoxGeometry(0.17, 0.1, 0.02), '#0c0a10', [0.12, 0.062, s * 0.155], [0, s * 0.25, -0.2]], [new THREE.BoxGeometry(0.02, 0.1, 0.13), '#0c0a10', [0.205, 0.055, s * 0.095], [0, 0, -0.2]]); shades.push([new THREE.BoxGeometry(0.02, 0.03, 0.12), '#ffcf4a', [0.215, 0.08, 0], [0, 0, 0]]);
+  return { body, head, shades };
 }
 function makeStage() {
   const canvas = $('#cv');
@@ -177,7 +202,9 @@ function makeStage() {
   for (let i = -1; i <= 1; i++) { const p = new THREE.Path(), a = i * SP - DW / 2, b = a + DW; p.moveTo(a, 0); p.lineTo(a, DH); p.lineTo(b, DH); p.lineTo(b, 0); wall.holes.push(p); }
   add(new THREE.ShapeGeometry(wall), std('#fff', { map: wallT, roughness: 0.8 }), [0, 0, 0], trio);
   const goatG = goatParts(), goatMat = std('#fff', { vertexColors: true, roughness: 0.85 }), bodyGeo = merge(goatG.body), headGeo = merge(goatG.head);
-  function makeGoat() { const g = new THREE.Group(), b = add(bodyGeo, goatMat, [0, 0, 0], g), h = add(headGeo, goatMat, [0.56, 1.24, 0], g); void b; g.userData.head = h; return g; }
+  const shadeGeo = merge(goatG.shades), shadeMat = std('#fff', { vertexColors: true, roughness: 0.15, metalness: 0.3 });
+  /** 뒷발을 축으로 일어설 수 있게 rig 안에 넣는다 */
+  function makeGoat() { const g = new THREE.Group(), rig = new THREE.Group(), inn = new THREE.Group(); rig.position.x = -0.27; inn.position.x = 0.27; g.add(rig); rig.add(inn); add(bodyGeo, goatMat, [0, 0, 0], inn); const h = add(headGeo, goatMat, [0.56, 1.24, 0], inn), sh = add(shadeGeo, shadeMat, [0, 0, 0], h, false); sh.visible = false; Object.assign(g.userData, { head: h, rig, shades: sh }); return g; }
 
   const doorCols = [COL.orange, COL.mustard, COL.teal], doors = [];
   for (let i = 0; i < 3; i++) {
@@ -195,8 +222,8 @@ function makeStage() {
     const plain = std(doorCols[i], { roughness: 0.4 }), panel = add(new THREE.BoxGeometry(DW, DH, 0.1), [plain, plain, plain, plain, std('#fff', { map: face, roughness: 0.4 }), plain], [DW / 2, DH / 2, 0], hinge);
     panel.userData.door = i; add(new THREE.SphereGeometry(0.085, 18, 12), fr, [DW - 0.17, 1.28, 0.12], hinge);
     const pts = []; for (let k = 0; k <= 9; k++) pts.push([-DW / 2 - 0.17, 0.15 + k * 0.34, 0.24]); for (let k = 1; k < 7; k++) pts.push([-DW / 2 - 0.17 + (k * (DW + 0.34)) / 7, DH + 0.2, 0.24]); for (let k = 9; k >= 0; k--) pts.push([DW / 2 + 0.17, 0.15 + k * 0.34, 0.24]);
-    const goat = makeGoat(); goat.position.set(0.05, 0, -1.25); goat.rotation.y = -1.05; goat.scale.setScalar(1.18); g.add(goat);
-    doors.push({ g, hinge, panel, lamp, goat, row: bulbRow(pts, g, i * 5), a: 0, want: 0, v: 0, walk: 0, walkTo: 0 });
+    const goat = makeGoat(); goat.position.set(0.05, 0, -1.25); goat.rotation.y = -1.05; goat.scale.setScalar(1.18); trio.add(goat);
+    doors.push({ g, hinge, panel, lamp, goat, row: bulbRow(pts, g, i * 5), a: 0, want: 0, v: 0, shake: 0, act: { mode: 'in', t: 0 }, hop: 0, hopT: 9, sq: 0, rear: 0, size: 1.18 });
   }
 
   /* 간판 */
@@ -218,6 +245,12 @@ function makeStage() {
     for (const [x, z] of [[0.86, 0.6], [0.86, -0.6], [-0.88, 0.6], [-0.88, -0.6]]) { const w = add(new THREE.CylinderGeometry(0.27, 0.27, 0.2, 26), rub, [x, 0.27, z], car); w.rotation.x = Math.PI / 2; const c = add(new THREE.CylinderGeometry(0.15, 0.17, 0.215, 18), chrome, [x, 0.27, z], car); c.rotation.x = Math.PI / 2; }
   }
   scene.add(car);
+  const glowT = canvasTex(64, 64, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, '#fff'); g.addColorStop(0.35, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.clearRect(0, 0, w, w); x.fillStyle = g; x.fillRect(0, 0, w, w); });
+  const lampMat = new THREE.SpriteMaterial({ map: glowT, color: '#ffe9a8', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }); for (const z of [0.47, -0.47]) { const s = new THREE.Sprite(lampMat); s.position.set(1.62, 0.6, z); s.scale.setScalar(0.95); car.add(s); }
+  /* 거울 공: 결과가 나오면 내려와 벽과 바닥에 색점을 뿌린다 */
+  const ball = new THREE.Group(); scene.add(ball); { const g = new THREE.IcosahedronGeometry(0.5, 3); add(g, new THREE.MeshStandardMaterial({ color: '#f4f0ff', metalness: 1, roughness: 0.18, flatShading: true, envMapIntensity: 5 }), [0, 0, 0], ball); add(new THREE.CylinderGeometry(0.012, 0.012, 8, 6), std('#d8b46a', { metalness: 0.8 }), [0, 4.4, 0], ball, false); }
+  const DN = 72, dots = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }), DN); dots.frustumCulled = false; dots.visible = false; scene.add(dots); { const c = ['#ff4f8a', '#ffd04a', '#3fd6ff', '#7dff8a', '#c08bff', '#ff8a3d']; for (let i = 0; i < DN; i++) dots.setColorAt(i, tmpC.set(c[i % 6]).multiplyScalar(0.8)); }
+  const dotDir = Array.from({ length: DN }, (_, i) => { const y = 1 - (i + 0.5) / DN * 1.75, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996; return [Math.cos(a) * r, y - 0.1, Math.sin(a) * r]; });
 
   /* 백 개의 문 */
   const cent = new THREE.Group(); scene.add(cent); cent.visible = false;
@@ -254,39 +287,60 @@ function makeStage() {
   const comp = new THREE.EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
   comp.addPass(new THREE.RenderPass(scene, cam)); const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(4, 4), 0.3, 0.5, 1.15); comp.addPass(bloom); comp.addPass(new THREE.OutputPass());
   let vw = 1, vh = 1;
-  const base0 = { pos: new THREE.Vector3(), at: new THREE.Vector3() }, look = new THREE.Vector3(0, 2, 0), wantP = new THREE.Vector3(), wantL = new THREE.Vector3(); let zoom = 0, zoomTo = 0, zx = 0;
+  const base0 = { pos: new THREE.Vector3(), at: new THREE.Vector3() }, look = new THREE.Vector3(0, 2, 0), wantP = new THREE.Vector3(), wantL = new THREE.Vector3(); let zoom = 0, zoomTo = 0, zx = 0, signY = 5;
   function frame() {
     const as = vw / vh, t = Math.tan((cam.fov * Math.PI) / 360), port = as < 0.8, big = G.n === 100;
     const halfW = big ? 3.75 : port ? 3.3 : 5.6, halfH = big ? (port ? 5 : 5.7) : port ? 4.6 : 4.3;
     const d = Math.max(halfW / (t * as), halfH / t);
     const midY = big ? (port ? 2.7 : 2.75) : port ? 1.75 : 1.75;
     base0.at.set(0, midY, 0); base0.pos.set(0, midY + (port ? 1.6 : 1.1), d);
-    sign.position.set(0, port ? 5.15 : 4.85, 0.3); sign.scale.setScalar(port ? 0.92 : 0.66); sign.visible = !big && !(port && as > 0.53); /* 짧은 폰에서는 점수판에 반쯤 가린다 */
+    const low = port && as > 0.53; signY = low ? 4.5 : port ? 5.15 : 4.85; sign.position.set(0, signY, 0.3); sign.scale.setScalar(low ? 0.6 : port ? 0.92 : 0.66); sign.visible = !big;
     cL.position.x = -(port ? 5.4 : 8.2); cR.position.x = -cL.position.x; key.position.x = 4;
     scene.fog.near = d + 6; scene.fog.far = d + 26;
   }
   const view = fitCanvas(canvas, { maxDpr: 1.75, adapt: true, onResize: (w, h, dpr) => { vw = w; vh = h; R.setPixelRatio(dpr); R.setSize(w, h, false); comp.setPixelRatio(dpr); comp.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); frame(); } });
   void view;
 
-  const carS = { z: 0, turn: 0, on: false };
-  let party = 0, jump = 0, first = true;
+  const carS = { z: 0, turn: 0, on: false, away: false, bounce: 0 };
+  let party = 0, jump = 0, first = true, disco = 0, discoTo = 0, punch = 0, drumT = 0, drumN = 1, tease = 1.6, star = -1, poke = 0;
+  const pxOf = (x, y, z) => { v3.set(x, y, z).project(cam); return [((v3.x + 1) / 2) * vw, ((1 - v3.y) / 2) * vh]; };
+  /** 염소가 펄쩍 뛰어 자리를 옮긴다 */
+  function leap(d, to, o = {}) { const g = d.goat; d.act = { mode: 'leap', t: 0, dur: 0.62, h: 1.3, spin: 1, then: 'idle', face: -1.05, size: 1.18, ...o, from: g.position.clone(), to, f0: g.rotation.y }; }
+  const puff = (x, y, z, n = 10) => { const [a, b] = pxOf(x, y, z); fx.burst(a, b, { kind: 'dust', colors: ['#ffe2ac', '#fff4dc'], n }); };
   const api = {
     reset(changed) {
       trio.visible = G.n === 3; cent.visible = G.n === 100; party = 0; jump = 0; zoomTo = 0; carS.on = false; carS.t = 0; conf.visible = false;
-      doors.forEach((d, i) => { d.want = 0; d.walkTo = 0; d.goat.visible = i !== G.car; d.row.want = 0; }); small.forEach((s) => { s.want = 0; });
-      api.placed = false; frame(); if (changed || first) { zoom = 0; cam.position.copy(base0.pos); look.copy(base0.at); } first = false;
+      doors.forEach((d, i) => { d.want = 0; d.goat.visible = i !== G.car; d.act = { mode: 'in', t: 0 }; d.rear = 0; d.size = 1.18; d.goat.userData.shades.visible = false; d.row.want = 0; }); api.car = G.car; small.forEach((s) => { s.want = 0; });
+      api.placed = false; discoTo = 0; star = -1; carS.away = false; band.on = 0; frame(); if (changed || first) { zoom = 0; cam.position.copy(base0.pos); look.copy(base0.at); } first = false;
       $('#tag-me').hidden = $('#tag-other').hidden = true;
     },
-    focus(i) { zx = G.n === 3 ? (i - 1) * SP : X(i) * 0.5; zoomTo = 1; api.lit = i; doors.forEach((d, k) => { d.row.want = k === i ? 1 : 0; }); },
+    focus(i) { zx = G.n === 3 ? (i - 1) * SP : X(i) * 0.5; zoomTo = 1; api.lit = i; punch = 0.5; doors.forEach((d, k) => { d.row.want = k === i ? 1 : 0; }); if (G.n === 3) { doors[i].shake = 1; } else small[i].v = 3; const [a, b] = G.n === 3 ? pxOf((i - 1) * SP, 1.7, 0.2) : pxOf(X(i), Y(i), 0.2); fx.ring(a, b, { color: '#ffd25e', r: 130 }); fx.burst(a, b, { kind: 'star', colors: ['#ffd25e', '#fff3cf', '#ff8a3d'], n: 16 }); },
+    /** 북소리 동안 남은 문이 모두 똑같이 덜컹거린다. 답을 알려 주지 않는다 */
+    drum(s) { drumT = drumN = s * (T.fast ? 0.25 : 1); },
     offer(o) { zoomTo = 0; if (G.n === 3) { doors[o].row.want = 1; doors[G.picked].row.want = 1; } api.lit = -1; },
-    open(i) { if (G.n === 3) { doors[i].want = 1.95; doors[i].lamp.userData.on = 1; } else small[i].want = 1.45; },
-    win(i) { party = 1; jump = 1; carS.on = true; carS.t = 0; zoomTo = 0.4; void i; conf.visible = true; bits.forEach((b) => { b.p.set((Math.random() - 0.5) * 9, 7.5 + Math.random() * 6, Math.random() * 4 + 0.4); b.v.set((Math.random() - 0.5) * 1.4, -1 - Math.random(), (Math.random() - 0.5)); }); if (reduced()) conf.visible = false; },
-    lose(i) { if (G.n === 3) doors[i].walkTo = 1; zoomTo = 0.6; }
+    open(i) {
+      drumT = 0; if (G.n !== 3) { small[i].want = 1.45; return; } const d = doors[i]; d.want = 1.95; d.v = 5; punch = 1; const x = (i - 1) * SP, [a, b] = pxOf(x, 1.5, 0.3); fx.ring(a, b, { color: '#fff3cf', r: 170, w: 8 });
+      if (i !== G.car) setTimeout(() => { if (d.want && d.act.mode === 'in') leap(d, new THREE.Vector3(vw < vh ? clamp(x, -1.6, 1.6) : x, 0, 1.0), { size: 1.25 }); }, T.fast ? 60 : 240);
+    },
+    /** 두 문이 다 열린 뒤: 이기면 염소들이 자동차 곁에서 춤추고, 지면 염소가 자동차를 몰고 간다 */
+    finale(win, last, other) {
+      discoTo = 1; api.lit = -1; if (audio.ctx) setTimeout(() => { if (G.phase === 'done') play(win ? 'win' : 'goat'); }, win ? 200 : 100); if (G.n !== 3) { if (!win) star = last; return; }
+      const gs = doors.filter((d, i) => i !== G.car); if (win) { leap(gs.find((d) => d.act.mode !== 'in') || gs[0], new THREE.Vector3(0, 1.3, 2.3), { dur: 0.85, h: 2, then: 'roof', size: 1.0 }); setTimeout(() => { const d = doors[other]; if (G.phase === 'done' && d.want) leap(d, new THREE.Vector3((other - 1) * SP * 0.75, 0, vw < vh ? 1.6 : 2.6), { then: 'dance', size: 1.25 }); }, 650); }
+      else { doors[last].act.mode = 'dance'; carS.away = true; carS.t = 0; sfx.honk(); const d = gs.find((q) => q !== doors[last]); if (d) leap(d, new THREE.Vector3((G.car - 1) * SP, 1.3, 1), { dur: 0.7, h: 2, then: 'roof', size: 1.0 }); }
+    },
+    win(i) { party = 1; jump = 1; discoTo = 1; sfx.honk(); fx.cheer({ kind: 'paper', colors: ['#ffd25e', '#ff8a3d', '#fff3cf', '#7fd0c4', '#ff5f86'] }); carS.on = true; carS.t = 0; zoomTo = 0.4; void i; conf.visible = true; bits.forEach((b) => { b.p.set((Math.random() - 0.5) * 9, 7.5 + Math.random() * 6, Math.random() * 4 + 0.4); b.v.set((Math.random() - 0.5) * 1.4, -1 - Math.random(), (Math.random() - 0.5)); }); if (reduced()) conf.visible = false; },
+    lose(i) { zoomTo = 0.45; discoTo = 1; jump = 0.6; api.lit = -1; if (G.n !== 3) { star = i; return; } const d = doors[i]; d.goat.userData.shades.visible = true; setTimeout(() => { if (d.want) leap(d, new THREE.Vector3((i - 1) * SP * 0.45, 0, vw < vh ? 1.7 : 2.6), { dur: 0.85, h: 2.1, spin: 2, then: 'dance', size: vw < vh ? 1.45 : 1.6 }); }, T.fast ? 60 : 260); }
   };
-  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let hover = -1;
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let hover = -1, starT = 0;
   function hit(e) { ptr.set((e.clientX / vw) * 2 - 1, 1 - (e.clientY / vh) * 2); ray.setFromCamera(ptr, cam); const h = ray.intersectObjects(G.n === 3 ? doors.map((d) => d.panel) : small.map((s) => s.m), false)[0]; return h ? h.object.userData.door : -1; }
   canvas.addEventListener('pointermove', (e) => { hover = e.pointerType === 'mouse' && G.phase === 'pick' ? hit(e) : -1; });
-  canvas.addEventListener('pointerdown', (e) => { audio.ensure(); const i = hit(e); if (i < 0) return; if (G.phase === 'pick') pick(i); else if (G.phase === 'decide' && (i === G.picked || i === G.other)) decide(i === G.other); });
+  /** 염소를 톡 치면 울며 뛰고, 자동차를 치면 경적이 울린다 */
+  function prod(e) {
+    if (G.n === 3) for (const d of doors) { if (!d.goat.visible || d.act.mode === 'in' || d.act.mode === 'leap') continue; const p = d.goat.position, [a, b] = pxOf(p.x, p.y + 0.85, p.z), [, c] = pxOf(p.x, p.y, p.z); if (Math.hypot(e.clientX - a, e.clientY - b) > Math.max(34, Math.abs(c - b) * 1.15)) continue; d.hopT = 0; poke++; const n = [0, 2, 4, 7, 9, 12, 14, 16][poke % 8]; sfx.bleat(hz(60 + n), 0, 0.5, 0.32); haptic(12); fx.pop(a, b - 60, '매애', { color: '#fff3cf' }); return true; }
+    if (car.visible && (carS.on || carS.away)) { const [a, b] = pxOf(car.position.x, car.position.y + 0.6, car.position.z), [c] = pxOf(car.position.x + 1.4, car.position.y + 0.6, car.position.z); if (Math.hypot(e.clientX - a, e.clientY - b) < Math.max(44, Math.abs(c - a))) { carS.bounce = 1; sfx.honk(); fx.ring(a, b, { color: '#ffd25e', r: 110 }); return true; } }
+    return false;
+  }
+  canvas.addEventListener('pointerdown', (e) => { audio.ensure(); const i = hit(e); if (G.phase !== 'pick' && prod(e)) return; if (i < 0) { const p = clamp(e.clientX / vw * 2 - 1, -1, 1); jump = Math.max(jump, 0.35); audio.noise({ dur: 0.05, freq: 1500, q: 1, gain: 0.12, pan: p, send: 0.3 }); fx.burst(e.clientX, e.clientY, { kind: 'star', colors: ['#ffd25e', '#fff3cf'], n: 7 }); return; } if (G.n === 3 && (G.phase === 'busy' || G.phase === 'done') && doors[i].want === 0) { doors[i].shake = 1; sfx.knock((i - 1) * 0.5); } if (G.phase === 'pick') pick(i); else if (G.phase === 'decide' && (i === G.picked || i === G.other)) decide(i === G.other); });
 
   const spring = (o, dt) => { o.v += ((o.want - o.a) * 34 - o.v * 7.5) * dt; o.a = Math.max(0, o.a + o.v * dt); };
   const v3 = new THREE.Vector3();
@@ -297,35 +351,51 @@ function makeStage() {
     render(_, dt, t) {
       const still = reduced();
       // 문·염소
+      music(); beatT += dt; const bt = band.on && audio.ctx ? (band.next - audio.now > 0 ? band.step / 2 - (band.next - audio.now) / BEAT : beatT / BEAT) : beatT / BEAT, bounce = Math.abs(Math.sin(bt * Math.PI));
+      if (G.phase === 'pick' && G.n === 3 && !still) { tease -= dt; if (tease < 0) { tease = 1.5 + Math.random() * 1.6; doors[Math.floor(Math.random() * 3)].shake = 0.7; } } // 아무 문이나 덜컹. 자동차 자리와 상관없다
+      drumT = Math.max(0, drumT - dt); const roll = drumT > 0 ? 1 - drumT / drumN : 0;
       doors.forEach((d, i) => {
-        d.hinge.rotation.y = -d.a + (hover === i && G.phase === 'pick' ? -0.07 : 0); d.lamp.intensity = clamp(d.a) * 9;
-        d.walk = damp(d.walk, d.walkTo, 2.2, dt); const w = d.walk, bob = Math.abs(Math.sin(t * 11)) * 0.05 * (w > 0.02 && w < 0.95 ? 1 : 0);
-        d.goat.position.set(0.05 - w * 0.12, bob, -1.25 + w * 2.35); d.goat.userData.head.rotation.z = Math.sin(t * 2.3 + i) * 0.09 + Math.max(0, Math.sin(t * 0.7 + i * 2)) * -0.12; d.goat.userData.head.rotation.y = Math.sin(t * 0.9 + i * 1.7) * 0.4;
+        d.shake = Math.max(0, d.shake - dt * 2.2); const rat = still || d.want ? 0 : (d.shake + (roll ? 0.25 + roll * 0.9 : 0)) * 0.03; d.g.position.x = (i - 1) * SP + Math.sin(t * 62 + i) * rat; d.g.rotation.z = Math.sin(t * 51 + i * 2) * rat * 0.35;
+        d.hinge.rotation.y = -d.a + (hover === i && G.phase === 'pick' ? -0.07 : 0) - Math.max(0, Math.sin(t * 40 + i)) * rat * 1.4; d.lamp.intensity = clamp(d.a) * 11;
+        const g = d.goat, u = g.userData, A = d.act; A.t += dt; d.hopT += dt; d.sq = Math.max(0, d.sq - dt * 4); let rear = 0, y = 0, face = -1.05, size = d.size;
+        if (A.mode === 'in') { g.position.set((i - 1) * SP + 0.05, 0, -1.25); g.rotation.y = -1.05; }
+        else if (A.mode === 'leap') { const k = clamp(A.t / A.dur), e2 = k * k * (3 - 2 * k); if (A.then === 'roof') A.to.copy(car.position).add(v3.set(0, 1.3 * car.scale.y, 0)); g.position.lerpVectors(A.from, A.to, e2); y = Math.sin(k * Math.PI) * (still ? 0 : A.h); g.rotation.y = lerp(A.f0, A.face, e2) + (still ? 0 : A.spin * Math.PI * 2 * e2); rear = Math.sin(k * Math.PI) * 0.7; d.size = lerp(d.size, A.size, 1 - Math.exp(-6 * dt)); if (k >= 1) { d.act = { mode: A.then, t: 0, at: A.to.clone() }; g.rotation.y = A.face; d.sq = 1; if (!still) puff(g.position.x, g.position.y, g.position.z + 0.2); audio.tone({ freq: 120, slideTo: 60, dur: 0.12, gain: 0.2 }); } }
+        else { if (A.mode === 'roof') { g.position.copy(car.position).add(v3.set(0, 1.3 * car.scale.y, 0)); if (A.t > 0.1) u.shades.visible = true; } if (A.mode === 'idle') { face = -1.05 + Math.sin(t * 0.8 + i) * 0.25; } else { rear = still ? 0.6 : 0.95 + Math.sin(bt * Math.PI) * 0.16; y = still ? 0 : bounce * 0.24; face = -1.3 + (still ? 0 : Math.sin(bt * Math.PI / 2) * 0.55) + (Math.floor(bt / 8) % 2 && bt % 8 < 1 && !still ? (bt % 1) * Math.PI * 2 : 0); } g.rotation.y = lerp(g.rotation.y, face, 1 - Math.exp(-14 * dt)); if (Math.abs(g.rotation.y - face) > 3) g.rotation.y = face; }
+        if (d.hopT < 0.6) { const k = d.hopT / 0.6; y += Math.sin(k * Math.PI) * 1.05; u.rig.rotation.x = 0; if (!still) g.rotation.y += dt * Math.PI * 2 / 0.6; }
+        d.rear = lerp(d.rear, rear, 1 - Math.exp(-13 * dt)); u.rig.rotation.z = d.rear; const sq = 1 - d.sq * 0.22 * Math.cos(d.sq * 9); g.scale.set(d.size * (2 - sq), d.size * sq, d.size * (2 - sq)); g.position.y = (A.mode === 'roof' ? car.position.y + 1.3 * car.scale.y : A.mode === 'leap' ? g.position.y : 0) + y;
+        u.head.rotation.z = Math.sin(t * 2.3 + i) * 0.09 - d.rear * 1.12 + Math.max(0, Math.sin(t * 5 + i)) * 0.05; u.head.rotation.y = d.rear > 0.4 ? Math.sin(bt * Math.PI) * 0.3 : Math.sin(t * 0.9 + i * 1.7) * 0.4;
       });
       small.forEach((s, i) => { s.m.rotation.y = s.a; s.m.position.z = -0.03 + (hover === i && G.phase === 'pick' ? 0.12 : 0) + (i === G.picked && G.n === 100 ? 0.14 : 0); });
-      if (G.n === 100) for (let i = 0; i < 100; i++) { dummy.position.set(X(i) - 0.02, Y(i) - 0.33, -0.36); dummy.rotation.set(0, -1.1 + Math.sin(t + i) * 0.15, 0); dummy.scale.setScalar(i === G.car || small[i].a < 0.02 ? 0.0001 : 0.4); dummy.updateMatrix(); herd.setMatrixAt(i, dummy.matrix); } herd.instanceMatrix.needsUpdate = true;
+      if (star >= 0) starT = Math.min(1, starT + dt / 0.9); else starT = 0;
+      if (G.n === 100) for (let i = 0; i < 100; i++) { const pop = clamp(small[i].a / 0.9), jig = disco > 0.05 && !still ? Math.max(0, Math.sin(bt * Math.PI * 2 - (i % 10) * 0.5 - Math.floor(i / 10) * 0.35)) * 0.12 * disco : 0; dummy.rotation.order = 'YZX'; dummy.position.set(X(i) - 0.02, Y(i) - 0.33 + jig, -0.36 + pop * 0.12); dummy.rotation.set(0, -1.1 + Math.sin(t + i) * 0.15, 0); dummy.scale.setScalar(i === G.car || small[i].a < 0.02 ? 0.0001 : 0.4 * (0.6 + 0.4 * pop));
+        if (i === star) { const k = 1 - (1 - starT) ** 3; dummy.position.set(lerp(X(i), 0, k), lerp(Y(i) - 0.33, 0.05, k) + Math.sin(starT * Math.PI) * 1.4 + (still ? 0 : bounce * 0.35 * k), lerp(-0.36, 3.4, k)); dummy.rotation.set(0, -1.3 + (1 - k) * 9 + Math.sin(bt * Math.PI / 2) * 0.5 * k, 0.5 * k); dummy.scale.setScalar(lerp(0.4, 1.8, k)); } dummy.updateMatrix(); herd.setMatrixAt(i, dummy.matrix); dummy.rotation.order = 'XYZ'; } herd.instanceMatrix.needsUpdate = true;
       // 자동차
-      const big = G.n === 100; if (carS.on) carS.t = (carS.t || 0) + dt; const k = clamp((carS.t || 0) / 1.5), e = 1 - (1 - k) ** 3;
-      if (!big) { car.scale.setScalar(1.12); car.position.set((G.car - 1) * SP * (1 - e * (vw < vh ? 0.7 : 0.25)), 0, -2 + e * 4.3); car.rotation.y = -Math.PI / 2 + e * 0.75; car.visible = doors[G.car].a > 0.03; }
+      const big = G.n === 100; if (carS.on || carS.away) carS.t = (carS.t || 0) + dt; const k = clamp((carS.t || 0) / 1.5), e = 1 - (1 - k) ** 3;
+      if (!big) { car.scale.setScalar(1.12); car.position.set((G.car - 1) * SP * (1 - e * (vw < vh ? 0.7 : 0.25)), 0, -2 + e * 4.3); car.rotation.y = -Math.PI / 2 + e * 0.75; car.visible = doors[G.car].a > 0.03; car.rotation.z = 0; if (carS.on && k >= 1 && !still) { const b = Math.max(0, Math.sin(bt * Math.PI)) * 0.13 * disco; car.position.y = b; car.rotation.z = Math.sin(bt * Math.PI) * 0.035 * disco; car.rotation.y += Math.sin(t * 0.7) * 0.18; }
+        if (carS.away) { const q = carS.t, x0 = (G.car - 1) * SP, z1 = vw < vh ? 0.9 : 1.6; if (q < 0.9) { const s = q / 0.9, m = s * s * (3 - 2 * s); car.position.set(x0, 0, -2 + m * (z1 + 2)); car.rotation.y = -Math.PI / 2; } else if (still) { car.position.set(x0, 0, z1); } else { const L = vw < vh ? 5.6 : 9.5, w = q - 0.9, sp = 3.4, tr = x0 + Math.max(0, w - 0.35) * sp * Math.min(1, w * 0.8), span = L * 2, x = tr > L ? -L + ((tr - L) % span) : tr; car.position.set(x, Math.abs(Math.sin(q * 9)) * 0.03, z1); car.rotation.y = lerp(-Math.PI / 2, 0, clamp(w * 2.2)); } } }
       else { const s = lerp(0.19, 1.15, e); car.scale.setScalar(s); car.position.set(lerp(X(G.car), 0, e), lerp(Y(G.car) - 0.33, 0.02, e) + Math.sin(k * Math.PI) * 1.2, lerp(-0.4, 3, e)); car.rotation.y = -Math.PI / 2 + 0.55; car.visible = small[G.car].a > 0.03; }
+      carS.bounce = Math.max(0, carS.bounce - dt * 1.7); if (carS.bounce > 0) { car.position.y += Math.abs(Math.sin(carS.bounce * 9)) * 0.3 * carS.bounce; car.rotation.z += Math.sin(carS.bounce * 14) * 0.08 * carS.bounce; } lampMat.opacity = damp(lampMat.opacity, carS.on || carS.away ? 0.75 + (carS.bounce > 0 ? 0.25 : 0) : 0, 6, dt);
+      // 거울 공
+      disco = damp(disco, still ? 0 : discoTo, discoTo ? 2.2 : 5, dt); const port = vw / vh < 0.8, by = (big ? (port ? 8.6 : 7.2) : port ? 4.35 : 3.9) + (1 - disco) * 5; ball.visible = dots.visible = disco > 0.02; sign.position.y = signY + (port ? disco * 5 : 0); ball.position.set(big ? 0 : port ? 0 : 3.9, by, 1.5); ball.scale.setScalar(port ? 0.8 : 1); ball.rotation.y = t * 0.9;
+      if (dots.visible) { const cs = Math.cos(t * 0.45), sn = Math.sin(t * 0.45), wz = big ? 0.35 : 0.3; for (let i = 0; i < DN; i++) { const [a, b, c] = dotDir[i], x = a * cs - c * sn, z = a * sn + c * cs; let s = 0.0001, px = 0, py = -50, pz = 0, rx = 0; if (z < -0.12) { const q = (ball.position.z - wz) / -z; px = ball.position.x + x * q; py = ball.position.y + b * q; pz = wz; s = 0.34 + q * 0.07; if (py < 0.05) { s = 0.0001; } } if (s < 0.01 && b < -0.1) { const q = ball.position.y / -b; px = ball.position.x + x * q; pz = ball.position.z + z * q; py = 0.03; rx = -Math.PI / 2; s = pz > wz && pz < 8 ? 0.5 + q * 0.05 : 0.0001; } dummy.position.set(px, py, pz); dummy.rotation.set(rx, 0, 0); dummy.scale.setScalar(s * Math.min(1, disco * 1.2)); dummy.updateMatrix(); dots.setMatrixAt(i, dummy.matrix); } dots.instanceMatrix.needsUpdate = true; }
       // 전구
       party = damp(party, 0, 0.35, dt);
       for (const b of bulbs) { b.hot = damp(b.hot, b.want, 8, dt); if (!b.m.parent.visible) continue; const sp = still ? 0 : 3 + party * 10; for (let i = 0; i < b.n; i++) { const on = ((i + b.phase - Math.floor(t * sp)) % 3 + 3) % 3 === 0 ? 1 : 0.22, v = lerp(on, 1, b.hot * 0.6) * (0.8 + b.hot * 0.35 + party * 0.25); b.m.setColorAt(i, tmpC.setRGB(1.7 * v, 1.05 * v, 0.4 * v)); } b.m.instanceColor.needsUpdate = true; }
       // 조명·카메라
-      spot.intensity = damp(spot.intensity, api.lit >= 0 && G.phase !== 'pick' ? 34 : 0, 5, dt); if (api.lit >= 0) { const lx = G.n === 3 ? (api.lit - 1) * SP : X(api.lit), ly = G.n === 3 ? 1.5 : Y(api.lit); spot.target.position.x = damp(spot.target.position.x, lx, 7, dt); spot.target.position.y = damp(spot.target.position.y, ly, 7, dt); }
+      spot.intensity = damp(spot.intensity, api.lit >= 0 && G.phase !== 'pick' ? 34 : 0, 5, dt); if (api.lit >= 0) { const lx = G.n === 3 ? (api.lit - 1) * SP : X(api.lit), ly = G.n === 3 ? 1.5 : Y(api.lit); const sweep = drumT > 0 && G.n === 3 && G.opened.size === 0 ? Math.sin(t * 6) * SP * 1.2 : 0; spot.target.position.x = damp(spot.target.position.x, sweep ? sweep : lx, 9, dt); spot.target.position.y = damp(spot.target.position.y, ly, 7, dt); }
       key.intensity = damp(key.intensity, G.phase === 'busy' && !party ? 0.95 : 1.7, 4, dt);
       zoom = damp(zoom, still ? 0 : zoomTo, 1.8, dt);
-      wantP.copy(base0.pos); wantL.copy(base0.at); wantP.z *= 1 - zoom * 0.16; wantP.x += zx * zoom * 0.55; wantL.x += zx * zoom * 0.5;
+      wantP.copy(base0.pos); wantL.copy(base0.at); punch = damp(punch, 0, 7, dt); wantP.z *= 1 - zoom * 0.16 - (still ? 0 : punch * 0.05 + roll * 0.05); wantP.x += zx * zoom * 0.55; wantL.x += zx * zoom * 0.5;
       if (!still) { wantP.x += Math.sin(t * 0.23) * 0.35; wantP.y += Math.sin(t * 0.31) * 0.12; }
       cam.position.lerp(wantP, 1 - Math.exp(-4 * dt)); look.lerp(wantL, 1 - Math.exp(-4 * dt)); cam.lookAt(look);
       // 방청객
-      jump = damp(jump, 0, 0.5, dt); seats.forEach((s, i) => { dummy.position.set(s.x, -1.15 + Math.abs(Math.sin(t * 9 + s.p)) * jump * 0.55 + Math.sin(t * 1.1 + s.p) * 0.02, base0.pos.z - (s.z > 9 ? 5.2 : 6.8)); dummy.rotation.set(0, 0, Math.sin(t * 0.8 + s.p) * 0.03); dummy.scale.setScalar(s.s * 0.8); dummy.updateMatrix(); ppl.setMatrixAt(i, dummy.matrix); }); ppl.instanceMatrix.needsUpdate = true;
+      jump = damp(jump, disco > 0.5 && !still ? 0.35 : 0, 0.5, dt); seats.forEach((s, i) => { dummy.position.set(s.x, -1.15 + Math.abs(Math.sin(t * 9 + s.p)) * jump * 0.55 + Math.sin(t * 1.1 + s.p) * 0.02, base0.pos.z - (s.z > 9 ? 5.2 : 6.8)); dummy.rotation.set(0, 0, Math.sin(t * 0.8 + s.p) * 0.03); dummy.scale.setScalar(s.s * 0.8); dummy.updateMatrix(); ppl.setMatrixAt(i, dummy.matrix); }); ppl.instanceMatrix.needsUpdate = true;
       if (conf.visible) { bits.forEach((b, i) => { b.r += b.w * dt; if (b.p.y > 0.03) { b.v.y = Math.max(-1.7, b.v.y - 3 * dt); b.p.addScaledVector(b.v, dt); b.p.x += Math.sin(b.r) * dt * 0.5; dummy.rotation.set(b.r, b.r * 0.7, 0); } else { b.p.y = 0.03; dummy.rotation.set(-Math.PI / 2, 0, b.w); } dummy.position.copy(b.p); dummy.scale.setScalar(1); dummy.updateMatrix(); conf.setMatrixAt(i, dummy.matrix); }); conf.instanceMatrix.needsUpdate = true; }
       cam.updateMatrixWorld(); tag($('#tag-me'), G.picked, G.picked >= 0 && G.phase !== 'done'); tag($('#tag-other'), G.other, G.phase === 'decide');
-      if ($('#sim').hidden) comp.render(dt);
+      api.disco = disco; if ($('#sim').hidden) comp.render(dt);
     }
   });
-  return api;
+  Object.assign(api, { doors, carS, car, pxOf }); return api;
 }
 
 /* ═════ 1,000판 전광판 ═════ */
@@ -398,5 +468,5 @@ let stage = null;
 const FONT = ['40px "Bagel Fat One"', '문뒤에무엇이0123456789'], fontReady = document.fonts.check(...FONT);
 try { stage = makeStage(); } catch (e) { console.warn(e); lab?.toast('3D 무대를 켤 수 없어 글과 버튼으로 진행합니다.', 5000); }
 if (!fontReady) document.fonts.load(...FONT).then(() => redraw.forEach((f) => f())).catch(() => {});
-window.__lab = { T, stats, pick, decide, get s() { return { n: G.n, car: G.car, picked: G.picked, other: G.other, phase: G.phase, opened: G.opened.size, sim: Q.bins.map((b) => b.length), total: Q.total, simDone: !$('#b-more').disabled }; } };
+window.__lab = { T, stats, pick, decide, deal, host, get stage() { return stage; }, get s() { return { n: G.n, car: G.car, picked: G.picked, other: G.other, phase: G.phase, opened: G.opened.size, sim: Q.bins.map((b) => b.length), total: Q.total, simDone: !$('#b-more').disabled }; } };
 newRound(3);
