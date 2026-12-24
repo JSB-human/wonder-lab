@@ -36,13 +36,13 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/mars-terraform/#app","name":"화성에 물 한 컵","alternateName":["화성 테라포밍 시뮬레이터"],"description":"화성의 기압과 온도를 바꾸며 물 한 컵이 얼고, 끓고, 마침내 고이는 순간을 찾아보세요. 실제 물의 상태 식과 알려진 이산화탄소 양으로 계산해요.","url":"https://lab.jsbean.art/mars-terraform/","image":"https://lab.jsbean.art/og/mars-terraform.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"화성에 물 한 컵","item":"https://lab.jsbean.art/mars-terraform/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="stone">
   <section class="view">
     <canvas id="land" aria-hidden="true"></canvas>
-    <canvas id="cups" role="img" aria-label="적도, 중위도, 극에 놓은 물컵 세 개"></canvas>
+    <canvas id="cups" role="img" aria-label="화성의 땅과 하늘, 적도와 중위도와 극에 놓은 물컵 세 개. 땅을 문지르면 데워지고 하늘을 누르면 공기가 늘어요."></canvas>
     <header>
       <h1>화성에 물 한 컵</h1>
-      <p id="say" aria-live="polite">지금의 화성이에요. 공기가 지구의 0.6%뿐이라 물은 1°C도 되기 전에 끓어요. 컵 속 물이 고이게 해 보세요.</p>
+      <p id="say" aria-live="polite">지금의 화성이에요. 공기가 지구의 0.6%뿐이고 적도도 영하예요. 컵 속 얼음을 녹여 볼까요?</p>
     </header>
   </section>
   <section class="desk">
@@ -57,16 +57,16 @@
     <div class="foot"><p><span class="long">한 해 평균 기온만 어림한 식(주브린·매케이 1993)이에요. 낮밤 차이와 산소는 빠졌고, 풍경은 그려 낸 분지예요.</span><span class="short">평균 기온만 어림한 값이고, 풍경은 그림이에요.</span></p><button class="k-btn" id="b-reset" type="button">지금 화성으로</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
   </section>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">화성에서 물 한 컵이 얼지 않게 할 수 있을까요?</b><span>두 막대를 밀어 공기와 온기를 더해 보세요. 얼음이 녹으면 성공이에요.</span><button type="button">녹여 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">화성에서 물 한 컵이 얼지도 끓지도 않게 할 수 있을까요?</b><span>땅을 문지르면 따뜻해지고, 하늘을 누르면 공기를 품은 얼음 덩이가 떨어져요. 컵 셋에 물이 고이면 성공이에요.</span><button type="button">데워 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">화성 테라포밍 시뮬레이터</p>
-    <p>화성의 적도, 중위도, 극에 물컵을 하나씩 놓고 기압과 기온을 바꿔요. 화성에 있다고 알려진 이산화탄소를 모두 풀어 본 다음, 모자란 공기와 열을 상상으로 더해 세 컵에 물이 고이는 조건을 찾아요.</p>
+    <p>화성의 적도, 중위도, 극에 물컵을 하나씩 놓고 기압과 기온을 바꿔요. 땅을 문질러 데우면 얼음이 녹자마자 끓고, 하늘을 눌러 얼음 덩이를 떨구면 공기가 짙어져 물이 버텨요. 세 컵에 모두 물이 고이면 비가 내리고 호수가 차올라요. 화성에 있다고 알려진 이산화탄소를 모두 풀면 어디까지 되는지도 볼 수 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>기압이 낮으면 물은 낮은 온도에서도 끓어요. 지금 화성의 기압은 지구의 0.6%라 얼음이 녹아도 1°C가 되기 전에 끓어 버려요. 알려진 이산화탄소를 가장 많게 잡아 다 풀어도 지구 기압의 15%쯤이고 적도는 여전히 영하예요. 기온은 한 해 평균을 어림한 식으로 구하고, 낮밤 차이는 넣지 않았어요.</p>
     <h2>조작</h2>
-    <p>이산화탄소 버튼 네 개를 켜고 끄고, 막대 두 개로 공기와 열을 더해요. 물의 상태 그림을 직접 끌거나 화살표 키로 움직여도 돼요. ‘지금 화성으로’를 누르면 처음으로 돌아가요.</p>
+    <p>땅을 문지르거나 누르고 있으면 거울로 모은 햇빛이 데워요. 하늘을 누르면 얼음 덩이가 떨어져 공기가 늘어요. 컵과 호수를 톡 쳐 볼 수도 있어요. 막대 두 개로 공기와 열을 정확히 맞추고, 이산화탄소 버튼 네 개를 켜고 끄고, 물의 상태 그림을 끌거나 화살표 키로 움직여도 돼요. 컵 옆 온도계의 푸른 칸이 물로 있을 수 있는 온도예요. ‘지금 화성으로’를 누르면 처음으로 돌아가요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../solar-system/">태양계 실시간 오러리</a></li><li><a href="../cloud-maker/">뭉게구름 공작소</a></li><li><a href="../volcano-sim/">화산 단면도</a></li></ul>
   </div>

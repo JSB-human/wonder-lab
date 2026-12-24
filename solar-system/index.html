@@ -38,22 +38,25 @@
 <link rel="modulepreload" href="../lib/kit.js">
 <!-- /wl:preload -->
 </head>
-<body class="k-stage">
-<canvas class="k-fill" id="cv" aria-label="태양계 3차원 모형. 끌어서 돌리고, 행성 이름을 눌러 가까이 가요."></canvas>
+<body class="k-stage" data-tap="metal">
+<canvas class="k-fill" id="cv" aria-label="태양계 3차원 모형. 끌어서 돌리고, 행성을 누르면 가까이 가고, 궤도를 누르면 줄처럼 울려요."></canvas>
 <div id="labels"></div>
 
 <header class="head">
   <h1>태양계 실시간 오러리</h1>
   <p class="date k-num" id="date"></p>
+  <p id="meet" class="off"></p>
 </header>
 
 <section class="scale" aria-label="거리 비율">
   <button class="k-btn" id="b-real" aria-pressed="false">실제 비율로 보기</button>
+  <button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   <p id="real-note" hidden></p>
 </section>
 
 <aside class="info" id="info" hidden aria-live="polite">
   <button class="close" id="b-close" aria-label="전체 보기로 돌아가기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <button class="next" id="i-next" type="button">다음 행성으로</button>
   <h2 id="i-name"></h2>
   <p class="desc" id="i-desc"></p>
   <p class="sky" id="i-sky"></p>
@@ -90,16 +93,16 @@
 </dialog>
 <p class="fallback" id="fallback" hidden>이 브라우저에서는 3D 화면을 열 수 없어요. 브라우저의 하드웨어 가속을 켜거나 다른 브라우저로 열어 주세요.</p>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">지금 이 순간 행성들이 있는 자리예요</b><span>손가락으로 돌려 보고, 행성을 누르면 어떤 곳인지 알려 줘요.</span><button type="button">둘러보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">오늘 행성들이 있는 자리에서 출발해요</b><span>행성을 누르면 가까이 날아가고, 궤도를 누르면 줄처럼 울려요. 해도 한번 눌러 보세요.</span><button type="button">둘러보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">태양계 행성 위치 보기</p>
-    <p>오늘 날짜의 행성 자리에서 시작해 1900년부터 2050년까지 시간을 돌려 봐요. 태어난 날의 태양계를 볼 수 있고, 행성을 고르면 1년의 길이와 온도, 그곳에서 센 내 나이가 나와요.</p>
+    <p>오늘의 지구 곁에서 시작해 태양계 전체로 물러나요. 시간이 흐르면 행성이 ‘소리 줄’을 지날 때마다 음이 울려, 공전 주기의 비율이 박자로 들려요. 1900년부터 2050년까지 시간을 돌리고, 태어난 날로 되감아 그날의 태양계를 볼 수 있어요. 행성을 고르면 1년의 길이와 온도, 그곳에서 센 내 나이가 나와요.</p>
     <h2>원리와 규칙</h2>
-    <p>행성은 태양을 한 초점에 둔 타원을 돌며, 태양에 가까울수록 빨리 움직여요. 이 페이지는 JPL이 공개한 근사 궤도 값으로 날짜마다 자리를 계산해요. 기본 화면은 보기 쉽도록 거리를 줄이고 행성을 키운 모습이에요. ‘실제 비율로 보기’를 누르면 거리 비율이 진짜로 바뀌어 태양계가 얼마나 비어 있는지 드러나요. 배경 별은 실제 별자리가 아니에요.</p>
+    <p>행성은 태양을 한 초점에 둔 타원을 돌며, 태양에 가까울수록 빨리 움직여요. 이 페이지는 JPL이 공개한 근사 궤도 값으로 날짜마다 자리를 계산해요. 소리 줄은 해에서 춘분점 쪽으로 그은 줄이에요. 울리는 박자는 실제 공전 주기의 비율이고, 음높이는 바깥 행성일수록 낮게 골라 붙인 것이에요. 실제 우주 공간은 조용해요. 기본 화면은 보기 쉽도록 거리를 줄이고 행성을 키운 모습이에요. ‘실제 비율로 보기’를 누르면 거리 비율이 진짜로 바뀌어 태양계가 얼마나 비어 있는지 드러나요. 배경 별은 실제 별자리가 아니에요.</p>
     <h2>조작</h2>
-    <p>화면을 끌어 돌리고, 휠이나 두 손가락으로 확대해요. 행성이나 이름을 누르면 설명이 열리고 숫자 1~8로도 고를 수 있어요. 아래 막대를 밀어 날짜를 옮기고, 스페이스로 시간을 멈춰요.</p>
+    <p>화면을 끌어 돌리고, 휠이나 두 손가락으로 확대해요. 궤도를 누르거나 훑으면 울리고, 해를 누르면 물결이 번지며 모든 궤도가 차례로 울려요. 행성이나 이름을 누르면 설명이 열리고 숫자 1~8로도 고를 수 있어요. 가까이 본 행성을 톡 치면 물결이 번지고, 빈 곳을 누르면 다음 행성으로 가요. 아래 막대를 밀어 날짜를 옮기고, 스페이스로 시간을 멈춰요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../gravity-sandbox/">중력 항해도</a></li><li><a href="../moon-phase/">달과 바다</a></li><li><a href="../cosmic-zoom/">우주 스케일 무한 줌</a></li></ul>
   </div>

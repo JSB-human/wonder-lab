@@ -47,7 +47,7 @@ float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 q=i.xy+vec2(37.,239.)*i.z+f.xy;vec2 r=textureLod(uN,(q+.5)/256.,0.).rg;return mix(r.x,r.y,f.z);}
 float fbm(vec3 p){return .5*vn(p)+.25*vn(p*2.03+7.1)+.125*vn(p*4.12+3.)+.0625*vn(p*8.3+9.)+.03;}
 `;
-const SCENE = `uniform vec2 uRes,uMoon;uniform float uR,uHor,uKz,uCx,uLevel,uTime,uZoom,uLit,uMob;uniform vec3 uL;uniform mat3 uRot;uniform sampler2D uMap;uniform vec4 uSh;uniform vec2 uTexel,uRoll;
+const SCENE = `uniform vec2 uRes,uMoon;uniform float uR,uHor,uKz,uCx,uLevel,uTime,uZoom,uLit,uMob;uniform vec3 uL;uniform mat3 uRot;uniform sampler2D uMap;uniform vec4 uSh,uFx;uniform vec2 uTexel,uRoll;
 ` + TN + `const float PI=3.14159265;
 vec2 toUv(vec3 p){return vec2(atan(p.x,p.z)/(2.*PI)+.5,asin(clamp(p.y,-1.,1.))/PI+.5);}
 float hgt(vec3 p,float l){return textureLod(uMap,toUv(p),l).r;}
@@ -65,14 +65,18 @@ vec3 moonCol(vec2 q,out float a){float r2=dot(q,q);float aa=1.6/uR;a=smoothstep(
  I=I*(.55/(max(m0,0.)+mu*.8+.12)+.42);                       // 가장자리가 어두워지지 않는 달 특유의 반사
  vec3 base=vec3(1.,.965,.89)*t.g;vec3 c=base*I*(1.02+.30*(1.-uLit));
  c+=base*vec3(.38,.52,.72)*.17*pow(1.-uLit,1.6)*(.55+.45*v.z);   // 지구조
+ c+=base*vec3(1.,.74,.34)*uFx.w*1.5*exp(-g0*g0*90.)*smoothstep(0.,.25,v.z);   // 손으로 쥔 빛의 경계
+ {float w=(sqrt(r2)-uFx.z*1.7)*9.;c+=base*vec3(1.,.86,.6)*.55*exp(-w*w)*exp(-uFx.z*2.);} c*=1.+uFx.x*.35;
  if(uSh.z>0.){float d=length(q-uSh.xy);float pen=smoothstep(uSh.w+1.*0.,uSh.z,d);float um=smoothstep(uSh.z+.10,uSh.z-.16,d);
   vec3 cu=mix(vec3(.95,.30,.11),vec3(.36,.05,.035),smoothstep(uSh.z,.2,d));cu=mix(cu,vec3(.55,.62,.72)*.55,smoothstep(uSh.z-.35,uSh.z,d)*.55);
   float all=smoothstep(uSh.z+1.,uSh.z-1.2,length(uSh.xy));
   c=mix(c*(1.-.72*pen),base*cu*mix(.10,.72,all),um);}
- return c*vec3(1.42,1.38,1.30);}
-vec3 sky(vec2 px,float up){float y=clamp(up,0.,1.);vec3 c=mix(vec3(.105,.155,.185),vec3(.022,.040,.062),pow(y,.62));
+ return c*vec3(1.50,1.40,1.22);}
+vec3 sky(vec2 px,float up){float y=clamp(up,0.,1.);vec3 c=mix(vec3(.082,.142,.215),vec3(.014,.027,.066),pow(y,.60));
  float d=length((px-uMoon)/uR);float b=pow(uLit,1.4)*(uSh.z>0.?mix(.06,1.,smoothstep(uSh.z-1.2,uSh.z+1.2,length(uSh.xy))):1.);
- c+=vec3(.95,.88,.70)*b*(.115*exp(-max(d-1.,0.)*1.5)+.055*exp(-max(d-1.,0.)*.38));
+ c+=vec3(1.,.84,.56)*b*(.17*exp(-max(d-1.,0.)*1.9)+.06*exp(-max(d-1.,0.)*.40));
+ {float w=(d-1.-2.6*(1.-uFx.x))*2.6;c+=vec3(1.,.86,.55)*uFx.x*(.42*exp(-max(d-1.,0.)*1.5)+.16*exp(-w*w));}
+ float dk=pow(1.-uLit,3.);if(dk>.01){vec2 mp=px/uRes.y;float u=dot(mp-vec2(uCx/uRes.y,.24),vec2(.62,.78)),v=dot(mp,vec2(.78,-.62));float mw=exp(-u*u*52.)*(.35+1.1*vn(vec3(v*9.,u*16.,5.))*vn(vec3(v*21.,u*34.,9.))*2.);mw*=1.-.55*exp(-pow((u+.02*sin(v*14.))*34.,2.));c+=vec3(.15,.17,.27)*mw*dk*(1.+1.4*uFx.y)*smoothstep(0.,.35,y);}
  vec3 q=vec3(px/uRes.y*vec2(2.,7.)+vec2(uTime*.010,0),uTime*.012);float cl=smoothstep(.50,.80,fbm(q)+.18*(1.-y)-.10);
  c=mix(c,c*.80+vec3(.42,.42,.38)*(.03+.20*b*exp(-d*.45)),cl*.75*smoothstep(1.,.35,y));
  return c;}
@@ -81,7 +85,7 @@ float creek(float x,float z){float a=sin(z*2.6+1.)*1.7+sin(z*5.3)*.6+3.2,b=sin(z
 float bed(float x,float z){float t=clamp(log(z/.16)/log(3.8/.16),0.,1.2);return 4.25-8.5*t+(vn(vec3(x*.35,z*2.,1.))*.7+vn(vec3(x*.9,z*5.,4.))*.3-.5)*1.3-1.0*creek(x,z);}
 void main(){vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);vec3 c;
  if(px.y<uHor){float up=(uHor-px.y)/uHor;c=sky(px,up);
-  vec2 g=floor(px/(uRes.y/420.));float s=h31(vec3(g,3.));if(s>.9968){vec2 f=fract(px/(uRes.y/420.))-.5;c+=vec3(.75,.8,.85)*exp(-dot(f,f)*22.)*fract(s*900.)*(1.-.6*uLit)*smoothstep(0.,.3,up);}
+  vec2 g=floor(px/(uRes.y/420.));float s=h31(vec3(g,3.)),sd=pow(1.-uLit,2.5);if(s>.9955-.016*sd){vec2 f=fract(px/(uRes.y/420.))-.5;float tw=.72+.28*sin(uTime*(1.+3.*fract(s*7e3))+s*4e4);c+=mix(vec3(.75,.85,1.),vec3(1.,.86,.68),fract(s*5e3))*exp(-dot(f,f)*20.)*(.25+fract(s*900.))*tw*(1.15-.75*uLit)*(1.+1.6*uFx.y)*smoothstep(0.,.3,up);}
   float a;vec2 q=(px-uMoon)/uR;q.y=-q.y;q=vec2(q.x*uRoll.x+q.y*uRoll.y,-q.x*uRoll.y+q.y*uRoll.x);if(dot(q,q)<1.05){vec3 m=moonCol(q,a);c=c*(1.-a*.93)+m*a;}
   // 먼 섬
   float x=(px.x-uCx)/uRes.y;float isl=-.004+.024*exp(-pow((x+.52)*6.,2.))+.030*exp(-pow((x-.62)*4.5,2.))+.016*exp(-pow((x-.32)*8.,2.))+.014*exp(-pow((x+.18)*9.,2.))+.0016*sin(x*71.)+.001*sin(x*163.);float k=smoothstep(.0015,-.0015,(uHor-px.y)/uRes.y-isl);c=mix(c,vec3(.040,.062,.078)+.02*uLit,k*.92);
@@ -94,9 +98,9 @@ void main(){vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);vec3 c;
   if(zw<hit){z=zw;float x=(px.x-uCx)/uKz*z;float dep=clamp((uLevel-bed(x,z))*.5,0.,1.);
    vec2 wv=vec2(x*.55,log(z)*13.);float n1=vn(vec3(wv*vec2(1.,1.)+vec2(uTime*.12,uTime*.75),uTime*.3)),n2=vn(vec3(wv*vec2(3.1,2.7)+vec2(-uTime*.3,uTime*1.3),uTime*.5)),n3=vn(vec3(wv*vec2(8.,5.6),uTime*1.1));
    float w=n1*.5+n2*.33+n3*.17;
-   c=mix(vec3(.088,.128,.152),vec3(.026,.052,.070),pow(yy,.45))*(.75+.55*w);
-   float wid=.030+.17*yy;float col=exp(-pow(mx/wid,2.));float gl=smoothstep(.56-.13*col,.72,w+.10*col);
-   c+=mc*b*(col*(.13+1.15*gl)+.10*exp(-pow(mx/(wid*3.),2.))*gl);
+   c=mix(vec3(.066,.122,.178),vec3(.012,.044,.078),pow(yy,.45))*(.75+.55*w);c+=vec3(.5,.6,.8)*pow(1.-uLit,2.5)*smoothstep(.80,.98,n3)*.22*(1.+uFx.y*2.);
+   float wid=(.030+.17*yy)*(1.+1.3*uFx.x);float col=exp(-pow(mx/wid,2.));float gl=smoothstep(.56-.13*col,.72,w+.10*col);
+   c+=mc*vec3(1.04,.97,.82)*b*(1.+.8*uFx.x)*(col*(.13+1.3*gl)+.10*exp(-pow(mx/(wid*3.),2.))*gl);
    c=mix(vec3(.115,.115,.105)*(.6+.5*b),c,.35+.65*smoothstep(0.,.18,dep));
    float sw=.5+.5*sin(uTime*.9+x*.5);float fo=smoothstep(.10+.05*sw,.0,dep)*smoothstep(.35,.6,n2*.6+n3*.5);c+=vec3(.40,.44,.44)*fo*(.25+.75*b)*.8;
   }else{z=hit;float x=(px.x-uCx)/uKz*z;float e=.03*z;vec3 N=normalize(vec3(bed(x-.25,z)-bed(x+.25,z),1.1,(bed(x,z-e)-bed(x,z+e))*.6));

@@ -8,7 +8,7 @@ float ln(float u,float sp,float w,float px){float d=abs(fract(u/sp-.5)-.5)*sp;re
 float hatch(float u,float px,float gap,float w){float k=log2(px*gap),s=exp2(floor(k)),f=fract(k);return mix(ln(u,s,w,px),ln(u,s*2.,w,px),f);}`;
 const VS = 'varying vec3 vP;varying vec3 vN;void main(){vP=position;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const INK = 'const vec3 INK=vec3(.115,.09,.12);';
-const FACE = `precision highp float;varying vec3 vP;uniform float uT,uD,uW,uG;uniform vec2 uA,uB;${INK}${N}
+const FACE = `precision highp float;varying vec3 vP;uniform float uT,uD,uW,uG;uniform vec2 uA,uB;uniform vec4 uK;${INK}${N}
 void main(){vec2 p=vP.xy;float r=length(p);float px=max(1e-6,.5*(length(dFdx(p))+length(dFdy(p))));
  if(r>1.)discard; if(uD>0.&&fract((p.x-p.y)*34.)<uD)discard;
  float an=atan(p.y,p.x),R1=.99617,R2=.89484,R3=.54622,R4=.19173,ro,wob;vec3 a,b;
@@ -20,6 +20,7 @@ void main(){vec2 p=vP.xy;float r=length(p);float px=max(1e-6,.5*(length(dFdx(p))
  vec3 n=vec3(p/ro,0.);n.z=sqrt(max(0.,1.-dot(n.xy,n.xy)));float lam=clamp(dot(n,normalize(vec3(-.5,.62,.75))),0.,1.);
  float sh=1.-lam;sh+=.35*(1.-smoothstep(0.,.05,r-(r<R4?-1.:r<R3?R4:r<R2?R3:R2)))*step(R4,r);sh=clamp(sh,0.,1.);
  vec3 c=mix(a,b,smoothstep(.1,.85,sh));c*=.96+.07*ns(p*60.);
+ float kd=length(p-uK.xy),kw=0.;if(uK.w>0.){float z=(kd-uK.z*.85)*7.;kw=exp(-z*z)*exp(-uK.z*1.5)*uK.w;wob+=kw*.035*sin((kd-uK.z*.85)*46.);c=mix(c,vec3(1.,.93,.70),clamp(kw*.75,0.,.8));}
  float I=hatch(r+wob,px,7.,px*(.25+1.5*sh));I=max(I,hatch(dot(p,vec2(.71,.71)),px,7.,px*1.1*smoothstep(.45,1.,sh))*.8);
  c=mix(c,INK,I*.74);
  float e=1e3;e=min(e,abs(r-R4));e=min(e,abs(r-R3));e=min(e,abs(r-R2));c=mix(c,INK,1.-smoothstep(px*1.1,px*2.1,e));
@@ -70,7 +71,7 @@ function capsule(col, dark) { // 길이 1, +x가 앞
 export function build(cv) {
   const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
   const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .01, 50), pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new THREE.RoomEnvironment(), .03).texture; const sun = new THREE.DirectionalLight('#fff0cc', 3); sun.position.set(-3, 4, 5); S.add(sun);
-  const tex = landTex(R), Q = { value: new THREE.Matrix3() }, U = { uT: { value: 0 }, uA: { value: new THREE.Vector2(0, 1) }, uB: { value: new THREE.Vector2(0, -1) }, uW: { value: .03 }, uG: { value: 1 } };
+  const tex = landTex(R), Q = { value: new THREE.Matrix3() }, U = { uT: { value: 0 }, uA: { value: new THREE.Vector2(0, 1) }, uB: { value: new THREE.Vector2(0, -1) }, uW: { value: .03 }, uG: { value: 1 }, uK: { value: new THREE.Vector4(0, 0, 9, 0) } };
   const sg = new THREE.SphereGeometry(1, 256, 128), dg = new THREE.PlaneGeometry(2, 2); const half = (s) => { const g = new THREE.Group(), D = { value: 0 }, ball = new THREE.Mesh(sg, new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: GLOBE, uniforms: { uQ: Q, uM: { value: tex }, uD: D, uS: { value: s } } })), face = new THREE.Mesh(dg, new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FACE, uniforms: { ...U, uD: D }, side: THREE.DoubleSide })); g.add(ball, face); return { g, D, ball, face }; };
   const back = half(1), front = half(-1), hinge = new THREE.Group(); hinge.position.x = -1; front.g.position.x = 1; hinge.add(front.g); S.add(back.g, hinge);
   const caps = { u: capsule('#d5dde2', '#7f8d98'), p: capsule('#e7a83a', '#9a5b1c') }; S.add(caps.u, caps.p);

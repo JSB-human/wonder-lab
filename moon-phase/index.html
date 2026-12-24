@@ -33,9 +33,9 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/moon-phase/#app","name":"달과 바다","alternateName":["달 모양 달력"],"description":"날짜를 밀면 달이 차고 기울고, 아래 바다의 물때가 따라 바뀌어요. 오늘 달과 다음 보름, 내 생일의 달을 찾아보세요.","url":"https://lab.jsbean.art/moon-phase/","image":"https://lab.jsbean.art/og/moon-phase.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"달과 바다","item":"https://lab.jsbean.art/moon-phase/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="glass">
 <canvas id="scene" class="k-fill" aria-hidden="true"></canvas>
-<canvas id="over" class="k-fill" tabindex="0" aria-label="밤바다 위의 달. 좌우로 끌거나 화살표 키로 날짜를 옮겨요."></canvas>
+<canvas id="over" class="k-fill" tabindex="0" aria-label="밤바다 위의 달. 달을 좌우로 문지르거나 화살표 키로 날짜를 옮겨요."></canvas>
 <header>
   <h1>달과 바다</h1>
 </header>
@@ -62,16 +62,16 @@
 </footer>
 <p class="k-sr" id="live" aria-live="polite"></p>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">오늘 밤 달은 어떤 모양일까요?</b><span>아래 날짜를 밀면 달 모양과 바닷물 높이가 함께 바뀌어요.</span><button type="button">달 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">달을 문지르면 모양이 바뀌고 바다가 따라와요</b><span>달을 좌우로 문질러 보세요. 보름을 지날 때 물도 크게 차올라요.</span><button type="button">달 문지르기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">달 모양 달력</p>
-    <p>날짜를 밀며 달이 차고 기우는 모습과 바다의 물때를 함께 봐요. 다음 보름과 서울에서 보이는 다음 개기월식으로 바로 갈 수 있고, 1900년부터 2050년 사이 생일의 달도 찾아볼 수 있어요.</p>
+    <p>달을 손으로 문지르면 빛의 경계가 따라 움직이며 차고 기울어요. 보름에는 달빛이 물 위로 번지고, 삭에는 은하수가 드러나요. 다음 보름과 서울에서 보이는 다음 개기월식으로 바로 갈 수 있고, 1900년부터 2050년 사이 생일의 달도 찾아볼 수 있어요.</p>
     <h2>원리와 규칙</h2>
-    <p>달은 늘 절반이 햇빛을 받지만, 지구를 도는 동안 우리 쪽에서 보이는 밝은 면이 달라져요. 보름과 삭에는 해와 달이 끄는 힘이 한 줄로 겹쳐 물이 크게 드나들고, 서해에서는 이틀쯤 늦게 사리가 와요. 물높이는 인천 앞바다를 본뜬 어림값이고, 밀물과 썰물은 한 번 오가는 데 11초로 줄여 보여 줘요.</p>
+    <p>달은 늘 절반이 햇빛을 받지만, 지구를 도는 동안 우리 쪽에서 보이는 밝은 면이 달라져요. 보름과 삭에는 해와 달이 끄는 힘이 한 줄로 겹쳐 물이 크게 드나들고, 서해에서는 이틀쯤 늦게 사리가 와요. 물높이는 인천 앞바다를 본뜬 어림값이고, 밀물과 썰물은 한 번 오가는 데 11초로 줄여 보여 줘요. 날짜를 옮기는 동안에는 그날의 만조 높이를 보여 줘요. 별똥별과 물고기, 게는 꾸밈이에요.</p>
     <h2>조작</h2>
-    <p>하늘이나 아래 날짜 띠를 좌우로 끌고 휠도 쓸 수 있어요. 좌우 화살표는 하루, 위아래는 이레씩 움직여요. 달을 누르면 바다 이름과 방아 찧는 토끼 무늬가 차례로 나와요.</p>
+    <p>달을 좌우로 문지르면 달 지름만큼 끌 때 보름쯤 흘러요. 하늘이나 아래 날짜 띠를 끌면 하루씩 천천히 옮겨요. 좌우 화살표는 하루, 위아래는 이레씩 움직여요. 달을 누르면 바다 이름과 방아 찧는 토끼 무늬가 차례로 나와요. 바다와 갯벌, 밤하늘도 톡 눌러 보세요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../sundial-3d/">앙부일구</a></li><li><a href="../constellations/">서울 밤하늘</a></li><li><a href="../solar-system/">태양계 실시간 오러리</a></li></ul>
   </div>

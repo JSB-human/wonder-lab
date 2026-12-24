@@ -32,9 +32,9 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/quake-waves/#app","name":"진앙을 찾아서","alternateName":["지진 진앙 찾기"],"description":"지진 기록 세 장에서 P파와 S파를 짚어 거리를 재고, 지도 위 세 원이 만나는 곳에서 진앙을 찾아보세요.","url":"https://lab.jsbean.art/quake-waves/","image":"https://lab.jsbean.art/og/quake-waves.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"진앙을 찾아서","item":"https://lab.jsbean.art/quake-waves/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="paper">
   <main class="desk">
-    <section class="map"><canvas id="map" tabindex="0" role="application" aria-label="관측소 지도. 누르거나 화살표 키로 진앙 핀을 옮겨요."></canvas></section>
+    <section class="map"><canvas id="map" tabindex="0" role="application" aria-label="관측소 지도. 땅을 누르거나 화살표 키로 핀을 옮기면 물결이 퍼지고, 관측소마다 기록과 맞는지 알려 줘요."></canvas></section>
     <section class="work">
       <header class="head">
         <h1>진앙을 찾아서</h1>
@@ -56,16 +56,16 @@
     </section>
   </main>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">땅이 흔들린 기록으로 지진이 난 곳을 찾아요</b><span>세 곳의 기록에서 처음 떨린 때와 크게 떨린 때를 짚으면 지도에 거리가 그려져요.</span><button type="button">찾아보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">땅을 두드려 지진이 난 곳을 찾아요</b><span>지도를 톡 두드리면 물결이 퍼져요. 관측소 세 곳의 떨림이 기록과 모두 맞는 자리를 찾아보세요.</span><button type="button">두드려 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">지진 진앙 찾기</p>
-    <p>관측소 세 곳의 지진 기록에서 P파와 S파가 도착한 때를 짚고, 지도 위에 진앙을 찍어 발표해요. 지진은 모두 다섯 번이고, 마지막은 2016년 9월 12일 경주 지진이 난 자리예요.</p>
+    <p>어딘가에서 땅이 흔들리면 관측소 세 곳에 기록이 남아요. 지도를 두드려 물결을 퍼뜨리고, 두 물결이 닿는 틈이 기록과 똑같아지는 자리를 찾아 발표해요. 지진은 모두 다섯 번이고, 마지막은 2016년 9월 12일 경주 지진이 난 자리예요.</p>
     <h2>원리와 규칙</h2>
     <p>P파는 S파보다 빨라서 멀리 갈수록 두 파의 도착 시간이 벌어져요. 그 차이에 약 8.55km/s를 곱하면 관측소에서 진앙까지의 거리가 나와요. 거리 하나로는 원 위의 어딘가라는 것만 알 수 있고, 원 세 개가 만나야 한 점으로 정해져요. 여기서는 파가 깊이 0에서 일정한 빠르기로 곧게 퍼진다고 단순하게 잡았고, 기록도 계산으로 만들었어요.</p>
     <h2>조작</h2>
-    <p>기록 위를 누르거나 끌어 P와 S 선을 맞추면 돋보기가 나타나요. 지도에 핀을 놓고 ‘여기로 발표’를 누르면 몇 km 빗나갔는지 알려 줘요. 키보드는 P와 S로 선을 고르고 화살표로 옮겨요.</p>
+    <p>지도를 누르면 그 자리에서 파란 P파와 빨간 S파가 퍼지고, 관측소마다 더 먼지 더 가까운지 알려 줘요. 맞은 관측소에는 원이 그려지니 원을 따라 좁혀 가세요. 기록 종이를 누르거나 끌어 P와 S 선을 직접 맞춰도 거리가 나오고, 그때는 돋보기가 나타나요. ‘여기로 발표’를 누르면 몇 km 빗나갔는지 알려 줘요. 키보드는 지도에서 화살표로 핀을 옮기고, 기록에서는 P와 S로 선을 골라 화살표로 옮겨요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../volcano-sim/">화산 단면도</a></li><li><a href="../pangaea-drift/">판게아에서 지금까지</a></li><li><a href="../lightning-lab/">번개와 천둥 사이</a></li></ul>
   </div>
