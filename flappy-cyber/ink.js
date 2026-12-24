@@ -53,6 +53,16 @@ export const DOODLE = [ // 배경 낙서
   (p) => { p.path([[-30, 20], [-30, -6], [0, -30], [30, -6], [30, 20]], 1, 2).path([[-7, 20], [-7, 2], [7, 2], [7, 20]], 0, 2); },
   (p) => { const q = []; for (let i = 0; i < 10; i++) { const a = i * .628 - 1.57, r = i & 1 ? 10 : 25; q.push([Math.cos(a) * r, Math.sin(a) * r]); } p.path(q, 1, 2); }
 ];
+/* 살아난 낙서: 같은 그림에 색연필을 칠하고 얼굴을 그려 준다 */
+const face = (p, x = 0, y = 0) => { const c = '#26304a'; p.dot(x - 8, y - 3, 2.8, c).dot(x + 8, y - 3, 2.8, c).path([[x - 7, y + 5], [x, y + 11], [x + 7, y + 5]], 0, 2.4, c); };
+export const ALIVE = [
+  (p, C) => { for (let i = 0; i < 9; i++) { const a = i * .7; p.path([[Math.cos(a) * 34, Math.sin(a) * 34], [Math.cos(a) * 47, Math.sin(a) * 47]], 0, 5, C[0]); } p.shape(p.round(0, 0, 27, 27), C[0]); face(p); },
+  (p, C) => { p.shape([[-40, 10], [-34, -8], [-14, -12], [0, -26], [22, -16], [40, -8], [42, 12], [-40, 12]], C[3]); face(p, 2, -3); },
+  (p, C) => { p.shape([[-16, -10], [-20, -34], [-2, -18]], C[1]).shape([[16, -10], [20, -34], [2, -18]], C[1]).shape(p.round(0, 0, 24, 21), C[1]); face(p); for (const s of [-1, 1]) for (const k of [0, 5]) p.path([[s * 16, 3 + k], [s * 36, 1 + k * 1.6]], 0, 1.6); },
+  (p, C) => { p.shape([[-34, 24], [-36, 10], [-18, 6], [22, 8], [38, -14], [44, -8], [34, 24]], C[2]); p.shape(p.round(2, -4, 26, 24), C[4]); const s = []; for (let i = 0; i < 20; i++) s.push([2 + Math.cos(i * .6) * i * 1.05, -4 + Math.sin(i * .6) * i]); p.path(s, 0, 2.2); p.dot(38, -2, 2.6, '#26304a'); },
+  (p, C) => { p.shape([[-30, 22], [-30, -6], [30, -6], [30, 22]], C[0]).shape([[-38, -4], [0, -34], [38, -4]], C[1]); face(p, 0, 6); },
+  (p, C) => { const q = []; for (let i = 0; i < 10; i++) { const a = i * .628 - 1.57, r = i & 1 ? 16 : 36; q.push([Math.cos(a) * r, Math.sin(a) * r]); } p.shape(q, C[0]); face(p, 0, 0); }
+];
 /* 접은 종이비행기. 기준점 가운데, 오른쪽을 본다 */
 export function plane(x, roll, crumple, tape) {
   const t = roll * 9, q = (a, b, k = 1) => [a + (crumple ? Math.sin(a * 9 + b) * crumple * 9 * k : 0), b + (crumple ? Math.cos(b * 7 + a) * crumple * 9 * k : 0)], P = (p, f) => { x.beginPath(); p.forEach((v, i) => (i ? x.lineTo(...v) : x.moveTo(...v))); x.closePath(); x.fillStyle = f; x.fill(); }, nose = q(34, 2, .4), tail = q(-24, 5);

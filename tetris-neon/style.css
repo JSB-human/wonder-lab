@@ -22,33 +22,41 @@ h1 { font-size: 46px; letter-spacing: -.02em; }
 .k-btn[aria-pressed="true"] { background: var(--k-panel); color: var(--k-ink); border-color: var(--k-line); }
 .pad { display: none; }
 .pad svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.card { position: fixed; z-index: 3; left: calc(var(--bx) + var(--bw) / 2); top: calc(var(--by) + var(--bh) * .42); transform: translate(-50%, -50%); width: min(340px, calc(100vw - 32px)); max-height: calc(100dvh - 96px); overflow: auto; padding: 24px 22px 22px; background: #fffaf0; text-align: center; box-shadow: 0 18px 44px rgba(70, 45, 20, .3); outline: 1px dashed rgba(168, 50, 63, .55); outline-offset: -8px; }
+.card { position: fixed; z-index: 3; left: calc(var(--bx) + var(--bw) / 2); top: calc(var(--by) + var(--bh) * .5); transform: translate(-50%, -50%); width: min(340px, calc(100vw - 32px)); max-height: calc(100dvh - 96px); overflow: auto; padding: 24px 22px 22px; background: #fffaf0; text-align: center; box-shadow: 0 18px 44px rgba(70, 45, 20, .3); outline: 1px dashed rgba(168, 50, 63, .55); outline-offset: -8px; }
 .card h2 { font-size: 31px; }
 .card p { margin: 8px 0 0; font-size: 15px; color: #57493b; white-space: pre-line; }
 .card .k-row { justify-content: center; margin-top: 16px; }
 .card canvas { margin: 14px auto 0; max-width: 100%; box-shadow: 0 6px 16px rgba(70, 45, 20, .25); }
+#b-pause svg { display: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 @media (max-width: 860px) {
   h1, .say, .nums .opt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .left { left: 74px; right: 122px; width: auto; top: 6px; }
-  .nums { display: flex; justify-content: center; gap: 14px; text-align: center; }
+  .left { left: 2px; width: var(--mw); top: calc(var(--by) + var(--pc) * 2 + 48px); }
+  .nums { display: grid; grid-template-columns: 1fr; gap: 6px; text-align: center; }
   .nums dt { font-size: 13px; line-height: 1.2; }
-  .nums dd, .nums div:first-child dd { font-size: 23px; }
+  .nums dd, .nums div:first-child dd { font-size: clamp(14px, 4.4vw, 26px); letter-spacing: -.03em; white-space: nowrap; }
   .lbl { font-size: 13px; line-height: 1.2; }
-  .nums dd { white-space: nowrap; }
-  .lbl--hold { top: 6px; } .lbl--next { top: 6px; left: auto; right: 12px; } .lbl--cloth { display: none; }
-  .tools { left: 0; right: 0; top: 52px; width: auto; justify-content: center; gap: 6px; pointer-events: none; }
-  .tools .k-btn { pointer-events: auto; padding: 0 9px; font-size: 13px; background: none; border-color: transparent; box-shadow: none; text-decoration: underline; text-decoration-color: rgba(70, 52, 34, .35); text-underline-offset: 4px; }
-  .pad { position: fixed; display: grid; grid-template-columns: 1fr 1fr 1.1fr 1fr 1.3fr; gap: 6px; left: 10px; right: 10px; bottom: var(--k-dock); }
-  .pad .k-btn { min-height: 52px; padding: 0; touch-action: none; }
+  .lbl--hold { display: none; } .lbl--next { left: auto; right: 2px; top: calc(var(--by) + 3px); width: var(--mw); text-align: center; } .lbl--cloth { display: none; }
+  .tools { left: auto; right: 10px; top: auto; bottom: calc(15px + env(safe-area-inset-bottom, 0px)); width: auto; flex-wrap: nowrap; gap: 6px; }
+  .tools .k-btn { width: 44px; padding: 0; font-size: 0; gap: 0; background: #fffaf0; }
+  #b-pause svg { display: block; } #b-pause span, #b-help { display: none; }
+  .pad { position: fixed; display: grid; grid-template-columns: 1fr 1fr 1fr 1.35fr; gap: 6px; left: 8px; right: 8px; bottom: var(--k-dock); }
+  .pad .k-btn { min-height: 52px; padding: 0; touch-action: none; background: #fffaf0; }
+  .pad .k-btn--go { background: var(--k-accent); }
+  .pad .k-btn[data-k="hold"] { position: fixed; left: 2px; top: calc(var(--by) - 2px); width: var(--mw); height: calc(var(--pc) * 2 + 36px); background: none; border: 0; box-shadow: none; align-items: flex-start; padding-top: 5px; font-size: 13px; font-weight: 400; color: var(--k-dim); }
+  [data-mode="demo"] .pad .k-btn:not([data-k="hold"]), [data-mode="end"] .pad .k-btn:not([data-k="hold"]), [data-mode="pause"] .pad .k-btn:not([data-k="hold"]) { visibility: hidden; }
+  /* 판이 보이도록 안내는 아래쪽에 낮게 */
+  .card { top: auto; bottom: calc(var(--k-dock) - 2px); left: 50%; transform: translateX(-50%); width: min(420px, calc(100vw - 16px)); max-height: 60dvh; padding: 15px 16px 14px; outline-offset: -5px; }
+  .card h2 { font-size: 25px; } .card p { margin-top: 3px; } .card .k-row { margin-top: 10px; gap: 6px; } .card .k-btn { flex: 1 1 40%; padding: 0 8px; }
+  .card canvas { display: none; }
 }
-@media (max-width: 860px) and (max-height: 640px) { .pad .k-btn { min-height: 44px; } }
+@media (max-width: 860px) and (max-height: 600px) { .card { padding: 12px 12px 10px; } .card h2 { font-size: 22px; } }
 @media (min-width: 861px) and (max-height: 720px) { .say { display: none; } h1 { font-size: 38px; margin-bottom: 14px; } .nums { gap: 8px 12px; } }
 /* app.js layout()과 같은 식. 스크립트가 오기 전에도 자리가 같아 화면이 밀리지 않는다 */
-@media (max-width: 860px) { :root { --cell: min((100dvh - 238px) / 20, (100vw - 24px) / 10); --bw: calc(var(--cell) * 10); --bh: calc(var(--cell) * 20); --bx: calc((100vw - var(--bw)) / 2); --by: calc(104px + (100dvh - 238px - var(--bh)) / 2); --hx: 12px; --hy: 24px; --nx: calc(100vw - 120px); } }
+@media (max-width: 860px) { :root { --cell: min((100dvh - 146px) / 20, (100vw - 120px) / 10); --bw: calc(var(--cell) * 10); --bh: calc(var(--cell) * 20); --bx: calc((100vw - var(--bw)) / 2); --by: calc(14px + min(40px, (100dvh - 146px - var(--bh)) / 2)); --mw: calc(var(--bx) - 9px); --pc: min(26px, (var(--mw) - 6px) / 4.1); } }
 
 /* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
 @media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
   .left { left: 14px; right: auto; top: 8px; width: auto; } .nums { display: flex; justify-content: flex-start; gap: 18px; } .nums dt { font-size: 13px; line-height: 1.2; } .nums dd, .nums div:first-child dd { font-size: 23px; } .nums .opt, h1, .say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .lbl--hold { left: 14px; top: 70px; } .lbl--next { left: var(--nx); right: auto; top: 10px; } .lbl--cloth { display: none; } .tools { left: 14px; right: auto; top: 158px; width: calc(var(--bx) - 28px); justify-content: flex-start; flex-wrap: wrap; gap: 4px 6px; } .tools .k-btn { padding: 0 9px; font-size: 13px; }
-  .pad { position: fixed; display: grid; left: calc(var(--bx) + var(--bw) + 16px); right: 12px; bottom: 12px; grid-template: 62px 62px / repeat(6, 1fr); gap: 8px; } .pad .k-btn { grid-column: span 2; min-height: 0; height: 62px; padding: 0; } .pad .k-btn:nth-child(n+4) { grid-column: span 3; } .card { top: 50%; max-height: calc(100dvh - 12px); padding: 14px 18px; } .card h2 { font-size: 24px; } .card p { margin-top: 4px; font-size: 14px; } .card .k-row { margin-top: 10px; }
+  .lbl--hold { display: block; left: 14px; top: 70px; } .lbl--next { left: var(--nx); right: auto; top: 10px; width: auto; } .lbl--cloth { display: none; } .tools { left: 14px; right: auto; top: 140px; bottom: auto; width: calc(var(--bx) - 28px); justify-content: flex-start; flex-wrap: wrap; gap: 4px 6px; }
+  .pad { position: fixed; display: grid; left: calc(var(--bx) + var(--bw) + 16px); right: 12px; bottom: 12px; grid-template: 62px 62px / repeat(6, 1fr); gap: 8px; } .pad .k-btn { grid-column: span 2; min-height: 0; height: 62px; padding: 0; } .pad .k-btn:nth-child(n+4) { grid-column: span 3; } .pad .k-btn[data-k="hold"] { position: static; width: auto; height: 62px; background: #fffaf0; border: 1px solid var(--k-line); align-items: center; padding: 0; font-size: 14px; } [data-mode="demo"] .pad .k-btn[data-k="hold"], [data-mode="end"] .pad .k-btn[data-k="hold"] { visibility: hidden; } .card { left: calc(var(--bx) + var(--bw) / 2); top: 50%; bottom: auto; transform: translate(-50%, -50%); width: min(340px, 60vw); max-height: calc(100dvh - 12px); padding: 14px 18px; } .card h2 { font-size: 24px; } .card p { margin-top: 4px; font-size: 14px; } .card .k-row { margin-top: 10px; }
 }

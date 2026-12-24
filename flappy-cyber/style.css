@@ -8,5 +8,19 @@
 .card h1 { font: 400 58px/1 var(--pen); color: #1f3f94; }
 .card p { font: 400 25px/1.25 var(--pen); margin-top: 8px; white-space: pre-line; }
 .card .k-row { justify-content: center; margin-top: 16px; }
-@media (max-width: 560px) { .tools { top: 38px; right: 10px; } .card h1 { font-size: 50px; } .card p { font-size: 23px; } }
-@media (max-height: 520px) { .card { top: 46%; padding: 16px 18px; } .card h1 { font-size: 40px; } .card p { font-size: 20px; margin-top: 4px; } .card .k-row { margin-top: 10px; } }
+/* 첫 화면: 공책에 그냥 써 놓은 제목 */
+[data-mode="demo"] .card { top: 33%; background: none; box-shadow: none; padding: 0; width: min(620px, calc(100vw - 24px)); pointer-events: none; } [data-mode="demo"] .card::before { content: none; } [data-mode="demo"] .card button { pointer-events: auto; }
+[data-mode="demo"] .card h1 { font-size: clamp(76px, 11vw, 124px); line-height: .92; } [data-mode="demo"] .card p { font-size: 30px; margin-top: 2px; }
+[data-mode="demo"] .card h1, [data-mode="demo"] .card p { -webkit-text-stroke: 12px #fbf8ee; paint-order: stroke fill; }
+/* 떨어지면: 도로 펴진 날리기 시험지 */
+[data-mode="over"] .card { top: 42%; width: min(340px, calc(100vw - 36px)); padding: 16px 18px 20px; transform: translate(-50%, -50%) rotate(-1.2deg); color: #2a3558; background: linear-gradient(90deg, transparent 49.8%, rgba(70, 90, 130, .2) 50%, transparent 50.5%), linear-gradient(to bottom right, transparent 49.8%, rgba(70, 90, 130, .13) 50%, transparent 50.4%) 100% 0 / 50% 50% no-repeat, linear-gradient(to bottom left, transparent 49.8%, rgba(70, 90, 130, .13) 50%, transparent 50.4%) 0 0 / 50% 50% no-repeat, #fffefa; }
+[data-mode="over"] .card::before { content: "날리기 시험"; position: static; display: block; height: auto; background: none; font: 400 22px/1 var(--pen); text-align: left; border-bottom: 2px solid #1f3f94; padding-bottom: 6px; color: #1f3f94; }
+[data-mode="over"] .card h1 { display: inline-block; font-size: 92px; line-height: .95; color: #d8362f; margin-top: 8px; padding: 0 14px 4px; transform: rotate(-5deg); border-bottom: 5px solid #d8362f; border-radius: 0 0 40% 10% / 0 0 14px 6px; box-shadow: 0 7px 0 -4px #d8362f; }
+[data-mode="over"] .card p { font-size: 22px; margin-top: 16px; } [data-mode="over"] .card p::first-line { font-size: 29px; color: #d8362f; }
+#b-pause svg { display: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+@media (max-width: 760px), (max-height: 500px) {
+  .tools { top: auto; right: 10px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); gap: 6px; } .tools button { width: 44px; min-height: 44px; padding: 0; font-size: 0; gap: 0; } #b-pause svg { display: block; } #b-pause span { display: none; }
+}
+@media (max-width: 560px) { .card h1 { font-size: 50px; } .card p { font-size: 23px; } [data-mode="demo"] .card h1 { font-size: clamp(68px, 21vw, 88px); } }
+@media (max-width: 340px) { .tools { right: 8px; gap: 4px; } .tools button { width: 42px; } }
+@media (max-height: 520px) { .card { top: 46%; padding: 16px 18px; } .card h1 { font-size: 40px; } .card p { font-size: 20px; margin-top: 4px; } .card .k-row { margin-top: 10px; } [data-mode="demo"] .card { top: 40%; } [data-mode="demo"] .card h1 { font-size: 64px; } [data-mode="demo"] .card p { font-size: 24px; } [data-mode="over"] .card { top: 44%; padding: 10px 16px 14px; } [data-mode="over"] .card h1 { font-size: 58px; margin-top: 2px; } [data-mode="over"] .card p { font-size: 20px; margin-top: 10px; } [data-mode="over"] .card p::first-line { font-size: 24px; } }

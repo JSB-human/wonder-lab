@@ -32,9 +32,9 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/flappy-cyber/#app","name":"낙서장 비행","alternateName":["종이비행기 피하기 게임"],"description":"공책에 그린 낙서 사이로 진짜 종이비행기를 날려 보세요. 열 칸을 지나면 다음 장으로 넘어가요.","url":"https://lab.jsbean.art/flappy-cyber/","image":"https://lab.jsbean.art/og/flappy-cyber.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"낙서장 비행","item":"https://lab.jsbean.art/flappy-cyber/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="paper" data-mode="demo">
   <canvas id="cv" class="k-fill" aria-label="공책 위를 나는 종이비행기. 누를 때마다 살짝 떠올라요."></canvas>
-  <div class="tools"><button class="k-btn" id="b-pause">멈춤</button><button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
+  <div class="tools"><button class="k-btn" id="b-pause" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>멈춤</span></button><button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
   <section class="card" id="card" aria-live="polite">
     <h1 id="c-title">낙서장 비행</h1>
     <p id="c-body"></p>
@@ -44,11 +44,11 @@
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">종이비행기 피하기 게임</p>
-    <p>공책 낙서 사이로 종이비행기를 날려요. 연필과 자, 기린과 구름 사이 틈을 열 번 지나면 공책이 한 장 넘어가고, 줄공책에서 모눈종이, 원고지, 검은 도화지로 바뀌어요.</p>
+    <p>공책 낙서 사이로 종이비행기를 날려요. 연필과 자, 기린과 구름 사이 틈을 지날 때마다 뒤에 있던 낙서가 색을 입고 깨어나요. 열 번 지나면 공책이 한 장 넘어가고, 줄공책에서 모눈종이, 원고지, 검은 도화지로 바뀌어요.</p>
     <h2>원리와 규칙</h2>
-    <p>비행기는 가만두면 계속 떨어지고, 누를 때마다 똑같은 힘으로 한 번 떠올라요. 그래서 세게 누르기보다 누르는 때를 맞추는 게 전부예요. 갈수록 틈은 좁아지고 빨라지며, 두 번째 장부터는 위아래로 움직이는 틈도 섞여요. 한 장에서 별 스티커를 세 개 이상 모으면 테이프를 얻어 부딪혀도 한 번은 이어 날아요.</p>
+    <p>비행기는 가만두면 계속 떨어지고, 누를 때마다 똑같은 힘으로 한 번 떠올라요. 그래서 세게 누르기보다 누르는 때를 맞추는 게 전부예요. 틈 한가운데를 이어 지나면 꼬리에 색연필 줄이 하나씩 늘어요. 갈수록 틈은 좁아지고 빨라지며, 두 번째 장부터는 위아래로 움직이는 틈도 섞여요. 한 장에서 별 스티커를 세 개 이상 모으면 테이프를 얻어 부딪혀도 한 번은 이어 날아요.</p>
     <h2>조작</h2>
-    <p>화면을 누르거나 스페이스, ↑, W를 누르면 떠올라요. 바닥에 닿아도 끝이니 떨어지기 전에 짧게 여러 번 눌러 보세요. P나 Esc를 누르면 잠시 멈춰요.</p>
+    <p>공책을 누르면 바로 날아올라요. 화면을 누르거나 스페이스, ↑, W를 누를 때마다 떠올라요. 바닥에 닿아도 끝이니 떨어지기 전에 짧게 여러 번 눌러 보세요. P나 Esc를 누르면 잠시 멈춰요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../dino-jump/">백구 달린다</a></li><li><a href="../space-invaders/">여름밤 개구리</a></li><li><a href="../pixel-flip/">종이 플립북</a></li></ul>
   </div>

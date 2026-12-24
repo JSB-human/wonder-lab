@@ -32,7 +32,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/tetris-neon/#app","name":"모시 조각보","alternateName":["테트리스형 블록 게임"],"description":"떨어지는 모시 조각을 돌려 맞추면 한 줄씩 바느질돼요. 이은 줄은 햇빛에 비치는 조각보가 돼요.","url":"https://lab.jsbean.art/tetris-neon/","image":"https://lab.jsbean.art/og/tetris-neon.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"모시 조각보","item":"https://lab.jsbean.art/tetris-neon/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="soft" data-mode="demo">
   <canvas id="cv" class="k-fill" aria-label="조각을 맞추는 판. 좌우로 끌면 옮기고, 두드리면 돌리고, 아래로 튕기면 바로 놓아요."></canvas>
   <header class="left">
     <h1>모시 조각보</h1>
@@ -48,20 +48,20 @@
   <p class="lbl lbl--next">다음</p>
   <p class="lbl lbl--cloth" id="cloth-lbl">지금까지 28줄</p>
   <div class="tools">
-    <button class="k-btn" id="b-pause">잠깐 멈춤</button>
+    <button class="k-btn" id="b-pause" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>잠깐 멈춤</span></button>
     <button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
     <button class="k-btn" id="b-help">조작법</button>
   </div>
   <div class="pad" id="pad">
     <button class="k-btn" data-k="left" aria-label="왼쪽으로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="k-btn" data-k="right" aria-label="오른쪽으로"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    <button class="k-btn" data-k="hold">맡기기</button>
+    <button class="k-btn" data-k="hold" aria-label="맡기기"><span>맡기기</span></button>
     <button class="k-btn" data-k="drop" aria-label="바로 놓기"><svg viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 21h14"/></svg></button>
     <button class="k-btn k-btn--go" data-k="cw" aria-label="돌리기"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3v5h-5"/></svg></button>
   </div>
   <section class="card" id="card" aria-live="polite">
     <h2 id="c-title">한 조각씩 이어 볼까요?</h2>
-    <p id="c-body"></p>
+    <p id="c-body">판을 톡 누르면 바로 시작해요.</p>
     <canvas id="c-cloth" hidden aria-label="완성한 조각보"></canvas>
     <div class="k-row" id="c-acts"><button class="k-btn k-btn--go">이어 짓기</button><button class="k-btn">마흔 줄 빨리 잇기</button></div>
   </section>
@@ -69,11 +69,11 @@
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">테트리스형 블록 게임</p>
-    <p>가로 10칸, 세로 20칸 판에 일곱 가지 조각을 쌓아 가로줄을 채워요. 오래 버티는 ‘이어 짓기’와 40줄까지 걸린 시간을 재는 ‘마흔 줄 빨리 잇기’가 있어요. 지운 줄은 모여서 조각보 그림이 돼요.</p>
+    <p>가로 10칸, 세로 20칸 판에 일곱 가지 조각을 쌓아 가로줄을 채워요. 채운 줄은 바늘로 꿰매져 조각보에 이어 붙어요. 폰에서는 그 조각보가 판 뒤의 벽을 채워요. 오래 버티는 ‘이어 짓기’와 40줄까지 걸린 시간을 재는 ‘마흔 줄 빨리 잇기’가 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>조각은 일곱 가지를 한 벌씩 섞어 나눠 주기 때문에 같은 조각만 계속 나오지는 않아요. 한쪽 끝을 한 칸 비워 두고 긴 조각으로 네 줄을 한꺼번에 지우면 점수가 커요. 쓰기 애매한 조각은 맡겨 두었다가 꺼내세요. 열 줄마다 떨어지는 속도가 빨라져요.</p>
     <h2>조작</h2>
-    <p>키보드는 ←→ 이동, ↑ 돌리기, ↓ 빨리 내리기, Space 바로 놓기, C 맡기기, P 멈춤이에요. 터치로는 끌어서 옮기고 톡 눌러 돌리며, 아래로 튕기면 놓고 위로 튕기면 맡겨요.</p>
+    <p>판을 누르면 바로 시작해요. 키보드는 ←→ 이동, ↑ 돌리기, ↓ 빨리 내리기, Space 바로 놓기, C 맡기기, P 멈춤이에요. 터치로는 끌어서 옮기고 톡 눌러 돌리며, 아래로 튕기면 놓고 위로 튕기면 맡겨요. 처음 한 판에는 한 동작씩 알려 줘요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../2048-neon/">도자기 2048</a></li><li><a href="../brick-breaker/">색종이 벽돌깨기</a></li><li><a href="../sudoku-mini/">조각보 스도쿠</a></li></ul>
   </div>

@@ -32,12 +32,12 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/whack-mole/#app","name":"두더지네 텃밭","alternateName":["두더지 잡기 게임"],"description":"두더지가 캐 올린 채소를 받아 저녁 반찬을 차리는 점토 텃밭. 잠든 두더지는 깨우지 마세요.","url":"https://lab.jsbean.art/whack-mole/","image":"https://lab.jsbean.art/og/whack-mole.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"두더지네 텃밭","item":"https://lab.jsbean.art/whack-mole/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="soft" data-mode="demo">
   <canvas id="cv" class="k-fill" aria-label="두더지 텃밭. 두더지가 든 채소를 눌러 받으세요. 숫자와 글자 키로도 칸을 고를 수 있어요."></canvas>
   <header class="top">
     <div class="stat"><b class="k-num" id="score">0</b><span id="streak"></span></div>
     <div class="want" id="want" aria-live="polite"><h2 id="dish"></h2><div class="slots" id="slots"></div></div>
-    <div class="right"><b class="k-num" id="time">70</b><button class="k-btn" id="b-pause">멈춤</button><button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
+    <div class="right"><b class="k-num" id="time">70</b><button class="k-btn" id="b-pause" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>멈춤</span></button><button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
   </header>
   <section class="card" id="card" aria-live="polite">
     <h1 id="c-title">두더지네 텃밭</h1>
@@ -48,11 +48,11 @@
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">두더지 잡기 게임</p>
-    <p>두더지가 들고 나온 채소 가운데 지금 만들 반찬에 필요한 것만 거둬요. 70초로 시작하고, 된장찌개와 깍두기 등 반찬 열 가지를 차릴 때마다 시간이 조금 늘어요.</p>
+    <p>두더지가 들고 나온 채소 가운데 지금 만들 반찬에 필요한 것만 뺏어요. 70초로 시작하고, 된장찌개와 깍두기 등 반찬 열 가지를 차릴 때마다 시간이 조금 늘어요. 다 끝나면 차린 반찬이 상에 놓여요.</p>
     <h2>원리와 규칙</h2>
-    <p>아무거나 누르면 손해예요. 필요한 채소를 이어서 받으면 점수가 네 배까지 오르지만, 필요 없는 채소를 받으면 이어 온 기록이 끊겨요. 잠든 두더지를 깨우면 모두 잠깐 숨어 버려요. 꽉 쥔 두더지는 세 번 당겨야 하고, 아기 두더지는 시간을 보태 줘요. 금빛 채소는 어느 재료 자리에든 들어가요.</p>
+    <p>아무거나 누르면 손해예요. 필요한 채소를 이어서 받으면 점수가 네 배까지 오르고 두더지도 더 자주 올라오지만, 필요 없는 채소를 받으면 이어 온 기록이 끊겨요. 열두 번 이을 때마다 풍년이 들어, 온 밭에서 올라온 채소를 쓸어 담을 수 있어요. 잠든 두더지를 깨우면 모두 잠깐 숨어 버려요. 꽉 쥔 두더지는 세 번 당겨야 하고, 아기 두더지는 시간을 보태 줘요. 금빛 채소는 어느 재료 자리에든 들어가요.</p>
     <h2>조작</h2>
-    <p>구멍 열두 개를 누르거나 톡톡 쳐요. 키보드는 1~4, Q~R, A~F가 구멍 자리에 맞춰져 있고 P나 Esc로 멈춰요. 최고 점수와 차려 본 반찬은 브라우저에 남아요.</p>
+    <p>밭을 누르면 바로 시작해요. 구멍 열두 개를 누르거나 톡톡 쳐요. 풍년일 때는 손가락이나 마우스로 쓸어도 돼요. 키보드는 1~4, Q~R, A~F가 구멍 자리에 맞춰져 있고 P나 Esc로 멈춰요. 최고 점수와 차려 본 반찬은 브라우저에 남아요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../space-invaders/">여름밤 개구리</a></li><li><a href="../dynamic-vision/">지나가는 기차</a></li><li><a href="../dino-jump/">백구 달린다</a></li></ul>
   </div>

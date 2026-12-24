@@ -9,24 +9,29 @@
 .board i.me { transform: translateX(-31px) translateY(40px); } .board i.you { transform: translateX(31px) translateY(40px); }
 .call { position: fixed; z-index: 2; left: 0; right: 0; top: 15%; text-align: center; font: 400 clamp(34px, 5.6vw, 58px)/1.15 var(--disp); color: #fffbe9; -webkit-text-stroke: 7px #20312b; paint-order: stroke fill; pointer-events: none; opacity: 0; transition: opacity .2s; padding: 0 12px; }
 .call.on { opacity: 1; }
-.rally { position: fixed; z-index: 2; left: 50%; top: 92px; transform: translateX(-50%); font: 400 18px var(--disp); color: #20312b; background: rgba(251, 247, 234, .85); border-radius: 4px; padding: 2px 10px; opacity: 0; transition: opacity .3s; pointer-events: none; white-space: nowrap; } .rally.on { opacity: 1; }
+.rally { --n: 0; position: fixed; z-index: 2; left: 50%; top: 88px; transform: translateX(-50%); display: flex; align-items: baseline; gap: 4px; font: 400 18px var(--disp); color: #20312b; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; } .rally.on { opacity: 1; }
+.rally b { font-weight: 400; font-size: calc(34px + var(--n) * 44px); line-height: 1; color: color-mix(in srgb, #20312b calc(100% - var(--n) * 100%), #c8372d); -webkit-text-stroke: 5px #fbf7ea; paint-order: stroke fill; } .rally span { -webkit-text-stroke: 4px #fbf7ea; paint-order: stroke fill; }
+#b-menu svg { display: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 .tools { position: fixed; z-index: 2; right: 16px; top: 16px; display: flex; gap: 6px; }
 .k-btn[aria-pressed="true"] { background: var(--k-panel); color: var(--k-ink); border-color: var(--k-line); }
 .k-btn--go { background: var(--k-accent) !important; color: #fff !important; }
 .card { position: fixed; z-index: 3; left: 4vw; top: 46%; transform: translateY(-50%); width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 90px); overflow: auto; padding: 24px 24px 18px; background: rgba(251, 247, 234, .96); border-radius: 8px; box-shadow: 0 20px 50px rgba(40, 25, 10, .4); border-top: 9px solid #17694b; }
 .card h1 { font: 400 44px/1.1 var(--disp); } .card p { margin-top: 8px; font-size: 16px; font-weight: 500; white-space: pre-line; }
 .foes { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 16px; } .foes:empty { display: none; }
-.foes button { border: 1px solid var(--k-line); border-radius: 6px; background: #fffdf5; padding: 10px 14px; text-align: left; cursor: pointer; display: grid; grid-template-columns: 92px 1fr; align-items: center; column-gap: 8px; }
-.foes button:hover { border-color: #17694b; box-shadow: inset 0 0 0 1px #17694b; } .foes b { display: block; font: 400 23px/1.1 var(--disp); color: #17694b; } .foes span { font-size: 14px; line-height: 1.4; } .foes em { display: block; font-style: normal; font-size: 13px; color: var(--k-dim); margin-top: 2px; grid-column: 2; }
+.foes button { border: 1px solid var(--k-line); border-radius: 6px; background: #fffdf5; padding: 10px 14px; text-align: left; cursor: pointer; color: #20312b; font-family: inherit; display: grid; grid-template-columns: 92px 1fr; align-items: center; column-gap: 8px; }
+.foes button:hover { border-color: #17694b; box-shadow: inset 0 0 0 1px #17694b; } .foes button.on { background: #17694b; border-color: #17694b; color: #fff; } .foes button.on b, .foes button.on em { color: #fff; } .foes b { display: block; font: 400 23px/1.1 var(--disp); color: #17694b; } .foes span { font-size: 14px; line-height: 1.4; } .foes em { display: block; font-style: normal; font-size: 13px; color: var(--k-dim); margin-top: 2px; grid-column: 2; }
 .card .k-row { margin-top: 14px; } .card .k-row:empty { display: none; } .card .fine { font-size: 13px; color: var(--k-dim); }
 @media (max-width: 760px) {
-  .board { top: 58px; } .tools { top: 8px; right: 10px; left: 10px; justify-content: space-between; } .side b { font-size: 36px; line-height: 48px; width: 48px; } .side { font-size: 17px; gap: 6px; } .rally { top: 126px; } .call { top: 71%; -webkit-text-stroke-width: 6px; }
-  .board i.me { transform: translateX(-26px) translateY(32px); } .board i.you { transform: translateX(26px) translateY(32px); }
-  .card { left: 12px; top: auto; bottom: calc(var(--k-dock) + 4px); transform: none; padding: 14px 16px 12px; } .card h1 { font-size: 32px; } .card p { font-size: 14px; margin-top: 4px; } .foes { gap: 6px; margin-top: 10px; } .foes button { padding: 8px 12px; } .card .k-row { margin-top: 10px; }
+  .board { top: 10px; } .side b { font-size: 34px; line-height: 46px; width: 46px; } .side { font-size: 17px; gap: 6px; } .rally { top: 66px; } .call { top: 69%; -webkit-text-stroke-width: 6px; font-size: 32px; }
+  .board i.me { transform: translateX(-26px) translateY(31px); } .board i.you { transform: translateX(26px) translateY(31px); }
+  .tools { top: auto; right: 10px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); } .tools button { width: 44px; min-height: 44px; padding: 0; font-size: 0; gap: 0; } #b-menu svg { display: block; } #b-menu span { display: none; }
+  .card { left: 12px; top: auto; bottom: calc(var(--k-dock) + 4px); transform: none; padding: 10px 12px 12px; border-top-width: 6px; } .card h1 { font-size: 27px; } .card p { font-size: 14px; line-height: 1.4; margin-top: 2px; } .card .fine { display: none; } .card .k-row { margin-top: 10px; }
+  .foes { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 9px; } .foes button { display: block; padding: 7px 4px 8px; text-align: center; min-height: 52px; } .foes span { display: none; } .foes b { font-size: 21px; } .foes em { margin: 0; }
 }
-@media (max-width: 340px) { .side span { padding: 3px 6px; font-size: 15px; } }
-@media (max-height: 600px) { .card { top: auto; bottom: calc(var(--k-dock) + 2px); transform: none; padding: 10px 14px; max-height: calc(100dvh - 84px); } .card h1 { font-size: 26px; } .card p { font-size: 14px; margin-top: 2px; } .foes button { padding: 6px 10px; } .foes { margin-top: 8px; } }
-@media (max-height: 600px) { .foes em { display: none; } .foes button { min-height: 44px; } }
+@media (max-width: 340px) { .side span { padding: 3px 6px; font-size: 15px; } .tools { right: 8px; gap: 4px; } .tools button { width: 42px; } }
+@media (min-width: 761px) and (max-height: 600px) { .card { padding: 12px 16px; max-height: calc(100dvh - 84px); } .card h1 { font-size: 30px; } .foes button { padding: 6px 10px; } }
 @media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
-  .board { top: 10px; } .rally { top: 72px; } .tools { left: auto; right: 10px; top: 10px; justify-content: flex-end; } .card { left: 12px; top: 10px; bottom: auto; padding: 10px 14px; max-height: calc(100dvh - 82px); } .card h1 { font-size: 24px; } .card p { font-size: 13px; line-height: 1.4; } .foes { gap: 5px; margin-top: 6px; } .foes button { padding: 3px 10px; } .foes b { font-size: 19px; } .foes span { font-size: 13px; }
+  .board { top: 8px; } .rally { top: 62px; } .card { left: 12px; top: 10px; bottom: auto; transform: none; width: min(320px, 44vw); padding: 8px 12px 10px; max-height: calc(100dvh - 82px); } .card h1 { font-size: 24px; } .card p { font-size: 13px; line-height: 1.4; } .card .fine { display: none; }
+  .foes { grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 6px; } .foes button { display: block; text-align: center; padding: 5px 4px; min-height: 48px; } .foes span { display: none; } .foes b { font-size: 19px; } .foes em { margin: 0; }
+  .tools { top: auto; bottom: 14px; right: 10px; } .tools button { width: 44px; min-height: 44px; padding: 0; font-size: 0; gap: 0; } #b-menu svg { display: block; } #b-menu span { display: none; }
 }

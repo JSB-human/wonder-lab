@@ -75,3 +75,13 @@ export function quilt(rows, size = 900) { // 줄이 많으면 여러 폭으로 �
   const g = x.createLinearGradient(0, 0, cv.width, cv.height); g.addColorStop(0, 'rgba(255,248,215,.32)'); g.addColorStop(.5, 'rgba(255,248,215,0)'); g.addColorStop(1, 'rgba(70,40,20,.16)'); x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height);
   x.strokeStyle = 'rgba(168,50,63,.8)'; x.lineWidth = Math.max(1, size / 420); x.setLineDash([size / 90, size / 130]); x.strokeRect(m * .5, m * .5, cv.width - m, cv.height - m); return cv;
 }
+/* 더미에서 고개를 내미는 삼색 고양이. 머리에 자투리 천을 하나 얹었다 */
+export function cat(x, X, Y, r, t, rag) {
+  const blink = Math.sin(t * 1.3) > .96 || (t * .37) % 1 < .03, tilt = Math.sin(t * 1.6) * .06; x.save(); x.translate(X, Y); x.rotate(tilt); x.lineJoin = 'round';
+  for (const s of [-1, 1]) { x.fillStyle = s < 0 ? '#4a3a33' : '#e39a4d'; x.beginPath(); x.moveTo(s * r * .92, -r * .28); x.lineTo(s * r * .78, -r * 1.28); x.lineTo(s * r * .18, -r * .82); x.fill(); x.fillStyle = '#f3b6ad'; x.beginPath(); x.moveTo(s * r * .78, -r * .5); x.lineTo(s * r * .7, -r * 1.05); x.lineTo(s * r * .36, -r * .78); x.fill(); }
+  x.fillStyle = '#fbf6ea'; x.beginPath(); x.ellipse(0, 0, r * 1.08, r * .92, 0, 0, 7); x.fill(); x.save(); x.clip(); x.fillStyle = '#e39a4d'; x.beginPath(); x.ellipse(r * .72, -r * .62, r * .62, r * .55, .4, 0, 7); x.fill(); x.fillStyle = '#4a3a33'; x.beginPath(); x.ellipse(-r * .8, -r * .55, r * .5, r * .52, -.3, 0, 7); x.fill(); x.restore();
+  for (const s of [-1, 1]) { if (blink) { x.strokeStyle = '#33291f'; x.lineWidth = r * .07; x.beginPath(); x.arc(s * r * .42, 0, r * .15, .2, Math.PI - .2); x.stroke(); } else { x.fillStyle = '#6f8f3a'; x.beginPath(); x.ellipse(s * r * .42, -r * .02, r * .19, r * .22, 0, 0, 7); x.fill(); x.fillStyle = '#1d1712'; x.beginPath(); x.ellipse(s * r * .42, -r * .02, r * .09, r * .18, 0, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(s * r * .42 - r * .06, -r * .1, r * .045, 0, 7); x.fill(); } }
+  x.fillStyle = '#e98a86'; x.beginPath(); x.moveTo(-r * .09, r * .22); x.lineTo(r * .09, r * .22); x.lineTo(0, r * .33); x.fill(); x.strokeStyle = '#5b4636'; x.lineWidth = r * .045; x.lineCap = 'round'; x.beginPath(); x.arc(-r * .12, r * .36, r * .12, 0, 2.6); x.stroke(); x.beginPath(); x.arc(r * .12, r * .36, r * .12, .5, Math.PI); x.stroke();
+  x.strokeStyle = 'rgba(91,70,54,.55)'; x.lineWidth = r * .03; for (const s of [-1, 1]) for (const k of [-1, 0, 1]) { x.beginPath(); x.moveTo(s * r * .5, r * (.3 + k * .07)); x.lineTo(s * r * 1.3, r * (.26 + k * .17)); x.stroke(); }
+  if (rag) { x.save(); x.translate(r * .06, -r * .98); x.rotate(-.22); x.drawImage(rag, -r * .42, -r * .36, r * .84, r * .84); x.restore(); } x.restore();
+}

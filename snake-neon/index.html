@@ -46,7 +46,7 @@
     <p><span>최고</span><b class="k-num" id="best">0</b></p>
   </div>
   <div class="acts">
-    <button class="k-btn" id="b-lines">노선도</button>
+    <button class="k-btn" id="b-lines" aria-label="노선도"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v9a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4V9"/><circle cx="5" cy="5" r="2.4"/><circle cx="12" cy="18" r="2.4"/><circle cx="19" cy="7" r="2.4"/></svg><span>노선도</span></button>
     <button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   </div>
   <div class="pad" id="pad">
@@ -69,22 +69,23 @@
       <div class="opts">
         <div><span id="o-s">빠르기</span><div class="k-row" role="group" aria-labelledby="o-s" id="speeds"></div></div>
         <div><span id="o-w">동네 끝</span><div class="k-row" role="group" aria-labelledby="o-w" id="walls"></div></div>
+        <div class="opts__pad"><span id="o-p">화살표 단추</span><div class="k-row" role="group" aria-labelledby="o-p" id="pads"></div></div>
       </div>
       <button class="k-btn k-btn--go" id="b-close">닫기</button>
     </div>
   </div>
   <p class="k-sr" id="live" aria-live="polite">감나무 골목. 방향을 정하면 출발해요.</p>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">밤 골목을 도는 막차를 몰아요</b><span>화면을 밀어 방향을 바꾸고 승객을 태우세요. 꼬리에 부딪히면 끝나요.</span><button type="button">운전하기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">밤 골목을 도는 막차를 몰아요</b><span>화면을 밀면 그쪽으로 꺾어요. 손님을 태울 때마다 집에 불이 켜져요. 꼬리나 집에 부딪히면 끝나요.</span><button type="button">운전하기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">스네이크 게임</p>
-    <p>밤 골목을 도는 막차를 몰고 손님을 태워요. 한 명 태울 때마다 칸이 하나씩 늘어나고, 정해진 수를 채우면 차고지가 열려 다음 노선으로 넘어가요. 노선 다섯 개를 마치면 끝없이 도는 순환선이 나와요.</p>
+    <p>밤 골목을 도는 막차를 몰고 손님을 태워요. 한 명 태울 때마다 칸이 하나씩 늘고 기다리던 집 창문에 불이 들어와요. 정해진 수를 채우면 온 동네가 환해지면서 차고지가 열려 다음 노선으로 넘어가요. 노선 다섯 개를 마치면 끝없이 도는 순환선이 나와요.</p>
     <h2>원리와 규칙</h2>
-    <p>규칙은 꼬리가 길어지는 스네이크 그대로라서, 내 꼬리나 건물에 부딪히면 끝나요. 손님을 태울수록 열차가 길고 빨라지니 뒤로 갈수록 돌아 나올 자리를 먼저 봐 두어야 해요. 쉬지 않고 잇달아 태우면 덤 점수가 붙고, 잠깐 나타나는 금빛 손님은 30점이에요. 어렵다면 빠르기를 ‘느긋’으로 낮추고 동네 끝을 반대편으로 통과하게 바꿔 보세요.</p>
+    <p>규칙은 꼬리가 길어지는 스네이크 그대로라서, 내 꼬리나 건물에 부딪히면 끝나요. 손님을 태울수록 열차가 길고 빨라지니 뒤로 갈수록 돌아 나올 자리를 먼저 봐 두어야 해요. 부딪히기 바로 전에 꺾으면 아슬아슬하게 살아나기도 해요. 쉬지 않고 잇달아 태우면 덤 점수가 붙고, 잠깐 나타나는 금빛 손님은 30점이에요. 어렵다면 빠르기를 ‘느긋’으로 낮추고 동네 끝을 반대편으로 통과하게 바꿔 보세요.</p>
     <h2>조작</h2>
-    <p>방향키나 WASD로 방향을 바꾸고, 휴대폰에서는 화면을 밀거나 화살표 버튼을 눌러요. 손을 떼지 않고 이어서 밀어도 돼요. Esc나 P를 누르면 노선과 빠르기를 고르는 창이 열려요.</p>
+    <p>방향키나 WASD로 방향을 바꾸고, 휴대폰에서는 화면을 밀어요. 손을 떼지 않고 이어서 밀어도 되고, 톡 누르면 경적을 울리며 그쪽으로 꺾어요. 화살표 단추가 편하면 노선도에서 켤 수 있어요. Esc나 P를 누르면 노선과 빠르기를 고르는 창이 열려요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../tetris-neon/">모시 조각보</a></li><li><a href="../dino-jump/">백구 달린다</a></li><li><a href="../maze-runner/">아침 정원 미로</a></li></ul>
   </div>

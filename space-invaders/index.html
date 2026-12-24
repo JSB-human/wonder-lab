@@ -32,13 +32,13 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/space-invaders/#app","name":"여름밤 개구리","alternateName":["벌레 잡는 슈팅 게임"],"description":"줄지어 내려오는 모기떼를 긴 혀로 낚아채는 여름밤 연못. 저녁 여덟 시부터 동틀 때까지 버텨 보세요.","url":"https://lab.jsbean.art/space-invaders/","image":"https://lab.jsbean.art/og/space-invaders.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"여름밤 개구리","item":"https://lab.jsbean.art/space-invaders/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="water" data-mode="demo">
   <canvas id="cv" class="k-fill" aria-label="여름밤 연못. 좌우로 움직여 혀로 모기를 잡으세요."></canvas>
   <header class="top">
     <p class="sc"><span class="k-num" id="score">0</span><small id="mult"></small></p>
     <p class="hour" id="hour"></p>
     <div class="right"><p class="lives" id="lives" role="img"></p>
-      <button class="k-btn" id="b-pause" aria-label="잠깐 멈춤">멈춤</button><button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
+      <button class="k-btn" id="b-pause" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>멈춤</span></button><button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
   </header>
   <section class="card" id="card" aria-live="polite">
     <h1 id="c-title">여름밤 개구리</h1>
@@ -49,11 +49,11 @@
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">벌레 잡는 슈팅 게임</p>
-    <p>연못의 개구리가 되어 줄지어 내려오는 모기와 나방, 풍뎅이를 혀로 잡아요. 저녁 여덟 시부터 새벽 네 시까지 다섯 무리를 막아 내면, 동틀 녘에 커다란 달나방이 나타나요.</p>
+    <p>연못의 개구리가 되어 줄지어 내려오는 모기와 나방, 풍뎅이를 혀로 잡아요. 이어 잡으면 물속에서 친구 개구리가 하나씩 올라와 함께 불러요. 저녁 여덟 시부터 새벽 네 시까지 다섯 무리를 막아 내면, 동틀 녘에 커다란 달나방이 나타나요.</p>
     <h2>원리와 규칙</h2>
-    <p>스페이스 인베이더처럼 무리가 좌우로 오가며 내려오고, 남은 벌레가 적을수록 빨라져요. 빗나가지 않고 이어 잡으면 점수가 5배까지 오르니 서두르기보다 확실히 맞히는 편이 이득이에요. 연잎은 날아오는 것을 막아 주지만 맞을 때마다 구멍이 나요. 노란 반딧불을 먹으면 혀가 벌레를 꿰뚫고, 분홍 반딧불은 연잎을 되살려요.</p>
+    <p>스페이스 인베이더처럼 무리가 좌우로 오가며 내려오고, 남은 벌레가 적을수록 빨라져요. 다섯 번 이어 잡을 때마다 노래하는 개구리가 늘어 점수가 5배까지 오르고, 빗나가면 모두 물속으로 숨어요. 연잎은 날아오는 것을 막아 주지만 맞을 때마다 구멍이 나요. 노란 반딧불을 먹으면 혀가 벌레를 꿰뚫고, 분홍 반딧불은 연잎을 되살려요.</p>
     <h2>조작</h2>
-    <p>마우스나 ←→ 키로 움직이고, 클릭하거나 스페이스를 누르면 혀를 내밀어요. 휴대폰에서는 좌우로 끌기만 하면 벌레 아래에서 혀가 저절로 나가요. P나 Esc로 잠시 멈출 수 있어요.</p>
+    <p>연못을 누르면 시작해요. 마우스나 ←→ 키로 움직이고, 클릭하거나 스페이스를 누르면 혀를 내밀어요. 휴대폰에서는 좌우로 끌면 벌레 아래에서 혀가 저절로 나가고, 톡 누르면 바로 내밀어요. P나 Esc로 잠시 멈출 수 있어요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../brick-breaker/">색종이 벽돌깨기</a></li><li><a href="../flappy-cyber/">낙서장 비행</a></li><li><a href="../whack-mole/">두더지네 텃밭</a></li></ul>
   </div>
