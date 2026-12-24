@@ -17,14 +17,20 @@ function calc() { const raw = kpRaw(st.v, st.n, st.b), kp = Math.min(9, raw), ph
 const cv = $('#gl'), gl = shader(cv, { preserveDrawingBuffer: true }); let W = 1, H = 1, T = null, P = null, q = 1, first = true;
 const N3 = 'float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return n2(p)*.5+n2(p*2.03+9.)*.25+n2(p*4.1+3.)*.125+n2(p*8.3)*.0625;}';
 // 위에서 내려다본 빛의 바닥 무늬. 가로 ±900km, 세로는 띠 남쪽 끝에서 −150~+750km
-const MAP = `${N3}uniform float uT,uAct,uStorm,uBr;uniform vec4 uS[8];
-void main(){vec2 p=vec2(uv.x*1800.-900.,uv.y*900.-150.);float I=0.,E=0.;float sw=0.,push=0.;for(int k=0;k<8;k++){float a=uS[k].z;if(a<0.)continue;float dx=p.x-(uS[k].x-a*46.),w=60.+a*42.,g=exp(-dx*dx/(w*w))*exp(-a*.36)*smoothstep(0.,.35,a);float gy=exp(-pow((p.y-uS[k].y)/210.,2.));sw+=g*gy;push+=g*gy*(26.*sin(dx*.055-a*3.1)+18.*sin(dx*.021+a*1.7));}
+const MAP = `${N3}uniform float uT,uAct,uStorm,uBr;uniform vec4 uS[8];uniform sampler2D uW;
+void main(){vec4 wq=texture(uW,uv);vec2 p=vec2(uv.x*1800.-900.,uv.y*900.-150.)-wq.xy*100.;float I=0.,E=0.;float sw=clamp(length(wq.zw)*.40+length(wq.xy)*.26-.05,0.,1.4),push=0.;for(int k=0;k<8;k++){float a=uS[k].z;if(a<0.)continue;float dx=p.x-(uS[k].x-a*46.),w=60.+a*42.,g=exp(-dx*dx/(w*w))*exp(-a*.36)*smoothstep(0.,.35,a);float gy=exp(-pow((p.y-uS[k].y)/210.,2.));sw+=g*gy;push+=g*gy*(26.*sin(dx*.055-a*3.1)+18.*sin(dx*.021+a*1.7));}
 float f=.35+uAct*.9;p.x+=f*(34.*sin(p.y*.021+uT*.11)+22.*sin(p.y*.043-uT*.17));p.y+=push;
 for(int i=0;i<4;i++){float fi=float(i),on=i==0?1.:smoothstep(.12+.17*fi,.34+.17*fi,uAct+sw*.3);float c=28.+fi*(62.+fi*30.)+f*(62.*(n2(vec2(p.x*.0042+fi*7.,uT*.035))-.5)*2.+20.*sin(p.x*.031+4.*n2(vec2(p.x*.009+fi*3.,uT*.07))+uT*.23+fi*2.));
 float d=p.y-c,w=9.+fi*2.;float sh=exp(-d*d/(w*w))+.20*exp(-abs(d)/34.)*(.4+uAct);float arc=p.x+p.y*.4;
 float ray=n2(vec2(arc*.052+fi*31.,uT*.5))*.55+n2(vec2(arc*.15+fi*17.,uT*.9))*.45;ray=mix(.72,pow(ray*1.45,2.1),clamp(.25+uAct*1.1+sw,0.,1.));float env=.35+1.05*smoothstep(.25,.75,n2(vec2(p.x*.0031+fi*5.,uT*.045+fi)));
 float v=sh*ray*env*on*(1.-fi*.14);I+=v*(1.+sw*3.2);E+=v*(sw*1.35+uStorm*.18);}
 I+=.028*uAct*smoothstep(-60.,60.,p.y)*smoothstep(520.,200.,p.y);o=vec4(I*uBr*smoothstep(900.,650.,abs(p.x)),E/max(I,.001),0,1);}`;
+// 손으로 민 커튼: 늘어난 만큼 되돌아오며 옆으로 번지는 물결. xy는 밀린 거리(100km), zw는 그 빠르기
+const WAV = `uniform sampler2D uW;uniform float uDt;uniform vec4 uA;uniform vec3 uP,uK;
+void main(){vec2 e=vec2(1./192.,1./96.);vec4 s=texture(uW,uv);vec2 L=texture(uW,uv+vec2(e.x,0.)).xy+texture(uW,uv-vec2(e.x,0.)).xy+texture(uW,uv+vec2(0.,e.y)).xy+texture(uW,uv-vec2(0.,e.y)).xy-4.*s.xy;s.zw+=(L*330.-s.xy*4.2)*uDt;s.zw*=exp(-1.15*uDt);s.xy+=s.zw*uDt;
+vec2 p=vec2(uv.x*1800.-900.,uv.y*900.-150.);if(uP.z>0.){vec2 b=uA.zw-uA.xy;float t=clamp(dot(p-uA.xy,b)/max(dot(b,b),1.),0.,1.),d=length(p-uA.xy-b*t);float g=exp(-d*d/(uP.z*uP.z));s.xy+=uP.xy*g;s.zw+=uP.xy*g*1.6;}
+if(uK.z>0.){vec2 d=p-uK.xy;float r=length(d)+1.;s.zw-=d/r*uK.z*exp(-r*r/9000.)*min(1.,r/30.);}
+s.xy=clamp(s.xy,-2.4,2.4);s.zw=clamp(s.zw,-9.,9.);o=s;}`;
 const CAM = `uniform vec2 uRes;uniform mat3 uCam;uniform float uF,uOff;vec3 dirOf(vec2 u){vec2 s=(u*2.-1.)*vec2(uRes.x/uRes.y,1.)-vec2(0.,uOff);return uCam*normalize(vec3(s,uF));}`;
 const AUR = `${N3}${CAM}uniform sampler2D uMap,uOld;uniform float uY0,uStorm,uSeed,uMix;const float R=6371.;
 float ch(float z){return exp(1.-z-exp(-z));}
@@ -38,7 +44,7 @@ vec3 aur(vec2 u){return texture(uA,u).rgb;}
 vec3 proj(vec3 d){vec3 q=transpose(uCam)*d;vec2 s=q.xy/max(q.z,.001)*uF+vec2(0.,uOff);s/=vec2(uRes.x/uRes.y,1.);return vec3(s*.5+.5,q.z);}
 float ridge(float a){return .035+.052*fb(vec2(a*3.1+4.,1.))+.026*n2(vec2(a*9.+2.,4.))+.055*exp(-pow((a+.62)*2.6,2.))+.012*n2(vec2(a*31.,7.));}
 float tree(float a,float e,float c,float w,float hh,float s){float y=(e+.034)/hh;if(y<0.||y>1.)return 0.;float x=abs(a-c)/w,k=(1.-y);float z=fract(y*9.+h2(vec2(s,floor(y*9.)))*.3);float b=k*(.55+.45*(1.-z))+.02;b*=.82+.3*h2(vec2(floor(y*42.),s));return smoothstep(b,b-.10,x);}
-void main(){vec3 d=dirOf(uv);float e=asin(clamp(d.y,-1.,1.)),a=atan(d.x,d.z);vec3 A=texture(uA,uv).rgb+texture(uB,uv).rgb*.35;vec3 skyc=mix(vec3(.012,.034,.058),vec3(.0025,.008,.022),smoothstep(0.,1.,d.y))+vec3(.012,.020,.024)*exp(-max(d.y,0.)*9.);
+void main(){vec3 d=dirOf(uv);float e=asin(clamp(d.y,-1.,1.)),a=atan(d.x,d.z);vec3 A=texture(uA,uv).rgb+texture(uB,uv).rgb*.35;A=max(mix(vec3(dot(A,vec3(.33,.40,.27))),A,1.42),0.);float mx=max(A.r,max(A.g,A.b));A/=sqrt(1.+mx*mx/1.15);vec3 skyc=mix(vec3(.012,.034,.058),vec3(.0025,.008,.022),smoothstep(0.,1.,d.y))+vec3(.012,.020,.024)*exp(-max(d.y,0.)*9.);
 // 별
 vec3 sc=vec3(0);{vec3 ab=abs(d);float m=max(ab.x,max(ab.y,ab.z));vec3 qd=d/m;vec2 uvv=ab.x==m?qd.yz+vec2(3.,0.)*sign(d.x):ab.y==m?qd.xz+vec2(0.,7.):qd.xy+vec2(0.,13.)*sign(d.z);for(int l=0;l<2;l++){float s=l==0?26.:62.;vec2 g=uvv*s,id=floor(g),f=fract(g);float r=h2(id+float(l)*51.);if(r>.80){vec2 c=.25+.5*vec2(h2(id+7.),h2(id+11.));float mg=pow(h2(id+3.),11.)*2.6+.05;float px=1.5/(uRes.y*uF)*s*(.8+pow(h2(id+3.),9.)*.8);float dd=length(f-c);sc+=mg*exp(-dd*dd/(px*px))*mix(vec3(1.,.86,.7),vec3(.75,.88,1.),h2(id+19.))*(.85+.15*sin(uT*3.+r*60.));}}}
 sc*=smoothstep(.02,.35,d.y);vec3 col=skyc+A+sc*(1.-clamp(dot(A,vec3(.6)),0.,.8));
@@ -65,7 +71,7 @@ float L=dot(col,vec3(.25,.62,.13));vec3 ey=mix(vec3(L)*vec3(.80,.92,.98),col,smo
 col=1.-exp(-col*1.6);col=pow(col,vec3(1./2.05));col=mix(col,col*col*(3.-2.*col),.72);col=max(mix(vec3(dot(col,vec3(.3,.55,.15))),col,1.14),0.)*(1.-.22*dot(uv-.5,uv-.5)*2.);col+=(h2(gl_FragCoord.xy+fract(uT)*77.)-.5)*.016;o=vec4(col,1);}`;
 const BLUR = 'uniform sampler2D uTex;uniform vec2 uD;void main(){vec3 c=vec3(0);float w=0.;for(int i=-6;i<=6;i++){float k=exp(-float(i*i)/14.);c+=k*texture(uTex,uv+uD*float(i)).rgb;w+=k;}o=vec4(c/w,1);}';
 const view = fitCanvas(cv, { maxDpr: 1.75, onResize: (w, h) => { W = w; H = h; mk(); } });
-function mk() { if (!gl) return; P ||= { m: gl.program(MAP), a: gl.program(AUR), b: gl.program(BLUR), f: gl.program(FIN) }; const G = gl.gl; if (T) for (const t of [T.o1, T.o2, T.b1, T.b2]) { G.deleteTexture(t.tex); G.deleteFramebuffer(t.fb); } const s = Math.min(0.6, Math.sqrt(420000 / (W * H))) * q, w = Math.round(W * s), h = Math.round(H * s), o = { f: gl.float }; T = { m: T?.m || gl.target(1024, 512, o), av: T?.av || gl.target(8, 4, o), o1: gl.target(w, h, o), o2: gl.target(w, h, o), b1: gl.target(w >> 2, h >> 2, o), b2: gl.target(w >> 2, h >> 2, o) }; first = true; }
+function mk() { if (!gl) return; P ||= { w: gl.program(WAV), m: gl.program(MAP), a: gl.program(AUR), b: gl.program(BLUR), f: gl.program(FIN) }; const G = gl.gl; if (T) for (const t of [T.o1, T.o2, T.b1, T.b2]) { G.deleteTexture(t.tex); G.deleteFramebuffer(t.fb); } const s = Math.min(0.6, Math.sqrt(420000 / (W * H))) * q, w = Math.round(W * s), h = Math.round(H * s), o = { f: gl.float }; T = { w1: T?.w1 || gl.target(192, 96, o), w2: T?.w2 || gl.target(192, 96, o), m: T?.m || gl.target(1024, 512, o), av: T?.av || gl.target(8, 4, o), o1: gl.target(w, h, o), o2: gl.target(w, h, o), b1: gl.target(w >> 2, h >> 2, o), b2: gl.target(w >> 2, h >> 2, o) }; first = true; }
 
 /* ---------- 시선 ---------- */
 const cam = { yaw: -0.02, pitch: 0.36, ty: -0.02, tp: 0.36 }; let tm = 12, surges = [], still = 0, eye = false, ek = 0;
@@ -76,8 +82,23 @@ function dirAt(x, y) { const m = mat(), sx = (2 * x - W) / H, sy = (H - 2 * y) /
 /** 누른 방향이 높이 115km에서 만나는 곳에 부풀어 오르는 빛을 놓는다 */
 function surge(x, y) {
   const d = dirAt(x, y); if (d[1] < 0.02) return false; const e = Math.asin(d[1]), s = RE * (Math.acos(RE * Math.cos(e) / (RE + 115)) - e), l = Math.hypot(d[0], d[2]) || 1, gx = d[0] / l * s, gy = clamp(d[2] / l * s - sky.base, 0, 420); if (sky.raw < 1.2) { msg('태양풍이 너무 잔잔해요. 자기장을 남쪽으로 바꿔 보세요.'); return false; }
-  surges.push({ x: clamp(gx, -800, 800), y: gy, t: 0 }); if (surges.length > 8) surges.shift(); haptic(10); const p = clamp(d[0], -1, 1); [0, 7, 12, 16].forEach((n, i) => audio.tone({ freq: 196 * 2 ** ((n + (x / W * 5 | 0) * 2) / 12), at: audio.now + i * 0.11, dur: 2.6, attack: 0.5, gain: 0.03, type: 'sine', send: 0.8, pan: p })); return true;
+  surges.push({ x: clamp(gx, -800, 800), y: gy, t: 0 }); if (surges.length > 8) surges.shift(); kick = [clamp(gx, -800, 800), d[2] / l * s - sky.base, 5]; charge = Math.min(1, charge + 0.12); buzz(10); const p = clamp(d[0], -1, 1); [0, 7, 12, 16].forEach((n, i) => audio.tone({ freq: 196 * 2 ** ((n + (x / W * 5 | 0) * 2) / 12), at: audio.now + i * 0.11, dur: 2.6, attack: 0.5, gain: 0.05, type: 'sine', send: 0.8, pan: p })); audio.noise({ dur: 1.1, gain: 0.10, freq: 700, slideTo: 2600, q: 0.8, send: 0.6, pan: p }); return true;
 }
+const buzz = (m) => { if (navigator.userActivation?.hasBeenActive !== false) haptic(m); };
+
+/* ---------- 문지르기: 커튼이 손끝을 따라 휜다 ---------- */
+let kick = null, stroke = null, charge = 0, blow = 0, rub = 0, said = 0; const PENTA = [0, 2, 4, 7, 9];
+/** 화면의 한 점을 지나는 눈길이 높이 h(km)에서 만나는 바닥 자리 */
+function spot(x, y, h) { const d = dirAt(x, y), e = Math.asin(Math.max(d[1], 0.03)), s = RE * (Math.acos(RE * Math.cos(e) / (RE + h)) - e), l = Math.hypot(d[0], d[2]) || 1; return [d[0] / l * s, d[2] / l * s - sky.base]; }
+const canRub = (x, y) => { const d = dirAt(x, y); return d[1] > 0.03 && sky.raw >= 1.2; };
+function rubTo(p, q2) {
+  const a = spot(p.x, p.y, 115), b = spot(q2.x, q2.y, 115), c = spot(q2.x, q2.y, 330); let dx = b[0] - a[0], dy = b[1] - a[1]; const m = Math.hypot(dx, dy), k = Math.min(1, 120 / (m || 1)); dx *= k; dy *= k; const px = Math.hypot(q2.x - p.x, q2.y - p.y); stroke = stroke ? { a: [...b, ...c], d: [stroke.d[0] + dx, stroke.d[1] + dy] } : { a: [...b, ...c], d: [dx, dy] };
+  rub += px; charge = Math.min(1, charge + px / Math.min(2200, W * 2.6)); if (!said) { said = 1; msg('빛의 커튼이 손끝을 따라 휘어요. 화면 끝으로 끌면 그쪽 하늘이 더 보여요.'); } else if (said === 1 && charge > 0.5) { said = 2; msg('하늘이 점점 밝아져요. 계속 문질러 보세요.'); }
+  if (rub > 46) { rub = 0; const u = clamp(q2.x / W), n = Math.floor(u * 10), f = 294 * 2 ** ((PENTA[n % 5] + 12 * (n / 5 | 0)) / 12), pn = u * 1.6 - 0.8, v = 1 - clamp(q2.y / H) * 0.6; audio.tone({ freq: f, type: 'sine', dur: 1.7, attack: 0.03, gain: 0.075 * v, send: 0.9, pan: pn }); audio.tone({ freq: f * 2.005, type: 'sine', dur: 0.9, attack: 0.02, gain: 0.028 * v, send: 0.9, pan: pn }); buzz(4); }
+  if (charge >= 1 && blow <= 0) breakup();
+}
+/** 잔뜩 밝아진 띠가 한꺼번에 터지며 하늘을 덮는다 */
+function breakup() { charge = 0; blow = 9; said = 3; buzz([20, 40, 60]); msg('하늘이 한꺼번에 밝아졌어요. 진짜 오로라도 조용하던 띠가 갑자기 터지듯 춤출 때가 있어요.'); for (let i = 0; i < 4; i++) surges.push({ x: -520 + i * 340 + Math.random() * 80, y: 60 + Math.random() * 260, t: -i * 0.22 }); while (surges.length > 8) surges.shift(); if (!audio.ctx) return; [73.4, 110, 146.8, 220, 293.7, 370, 440, 587.3].forEach((f, i) => audio.tone({ freq: f, type: i < 3 ? 'triangle' : 'sine', at: audio.now + i * 0.13, dur: 6.5 - i * 0.3, attack: 0.9, gain: 0.10 / (1 + i * 0.16), send: 0.8, pan: (i % 2 ? 1 : -1) * i * 0.09 })); audio.noise({ dur: 4.5, gain: 0.22, freq: 260, slideTo: 1900, q: 0.6, send: 0.7 }); }
 
 /* ---------- 사진 여섯 장 ---------- */
 const deg = () => cam.pitch / D, facing = () => Math.cos(cam.yaw) > 0.35, seen = () => sky.raw > 1.2 && (sky.y0 < 0 || sky.el > 1), hot = () => surges.some((s) => s.t > 0.2 && s.t < 3.6);
@@ -111,24 +132,27 @@ PLACES.forEach((p, i) => $('#place').add(new Option(p.n, i))); $('#place').value
 $('#b-eye').onclick = (e) => { eye = !eye; e.currentTarget.setAttribute('aria-pressed', eye); msg(eye ? '약한 오로라는 맨눈에 희끄무레하게 보여요. 색을 느끼는 세포가 어두운 곳에서 둔하거든요.' : '카메라가 오래 모은 빛으로 봐요.'); };
 $('#b-shot').onclick = shoot; audio.bindMute($('#b-mute'));
 let dr = null, wind = null; function breeze() { const c = audio.ctx; if (!c || wind) return; const b = c.createBuffer(1, c.sampleRate * 4, c.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = l * 0.985 + (Math.random() * 2 - 1) * 0.05; d[i] = l * 1.6; } for (let i = 0; i < 4000; i++) d[i] = lerp(d[d.length - 4000 + i], d[i], i / 4000); const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), o = c.createOscillator(), og = c.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = 0.8; g.gain.value = 0; g.gain.setTargetAtTime(0.22, c.currentTime, 2); o.frequency.value = 0.07; og.gain.value = 190; o.connect(og).connect(f.frequency); s.connect(f).connect(g).connect(audio.master); s.start(); o.start(); wind = g; }
-cv.addEventListener('pointerdown', (e) => { audio.ensure(); breeze(); if (dr) return; try { cv.setPointerCapture(e.pointerId); } catch { /* 끝난 포인터 */ } dr = { id: e.pointerId, p: pointIn(cv, e), m: 0 }; });
+cv.addEventListener('pointerdown', (e) => { audio.ensure(); breeze(); if (dr) return; try { cv.setPointerCapture(e.pointerId); } catch { /* 끝난 포인터 */ } const p = pointIn(cv, e); dr = { id: e.pointerId, p, m: 0, rub: canRub(p.x, p.y) }; });
 const lim = () => { cam.tp = clamp(cam.tp, -0.12, 1.53); };
-cv.addEventListener('pointermove', (e) => { if (dr?.id !== e.pointerId) return; const p = pointIn(cv, e), dx = p.x - dr.p.x, dy = p.y - dr.p.y; dr.m += Math.abs(dx) + Math.abs(dy); dr.p = p; if (dr.m > 6) { cam.ty -= dx * 2 / H / F() / Math.max(0.45, Math.cos(cam.pitch)); cam.tp += dy * 2 / H / F(); lim(); } });
+cv.addEventListener('pointermove', (e) => { if (dr?.id !== e.pointerId) return; const p = pointIn(cv, e), dx = p.x - dr.p.x, dy = p.y - dr.p.y; dr.m += Math.abs(dx) + Math.abs(dy); const p0 = dr.p; dr.p = p; if (dr.m > 6 && dr.rub) rubTo(p0, p); else if (dr.m > 6) { cam.ty -= dx * 2 / H / F() / Math.max(0.45, Math.cos(cam.pitch)); cam.tp += dy * 2 / H / F(); lim(); } });
 cv.addEventListener('pointerup', (e) => { if (dr?.id !== e.pointerId) return; if (dr.m <= 6) surge(dr.p.x, dr.p.y); dr = null; }); cv.addEventListener('pointercancel', () => { dr = null; });
 cv.addEventListener('keydown', (e) => { const m = { ArrowLeft: [-0.09, 0], ArrowRight: [0.09, 0], ArrowUp: [0, 0.07], ArrowDown: [0, -0.07] }[e.key]; if (m) { e.preventDefault(); cam.ty += m[0]; cam.tp += m[1]; lim(); } else if (e.key === 'Enter') { audio.ensure(); surge(W / 2, H * 0.4); } else if (e.key === ' ') { e.preventDefault(); shoot(); } });
 
 /* ---------- 그리기 ---------- */
 let sm = null, ms = 0, slow = 0, seed = 0, av = [0.02, 0.06, 0.04];
 function render(_, dt) {
-  const calm = reduced(); tm += dt * (calm ? 0.25 : 0.6 + sky.act * 1.3); for (const s of surges) s.t += dt; surges = surges.filter((s) => s.t < 9); const p0 = [cam.yaw, cam.pitch]; cam.yaw = damp(cam.yaw, cam.ty, 12, dt); cam.pitch = damp(cam.pitch, cam.tp, 12, dt); const mv = Math.hypot(cam.yaw - p0[0], cam.pitch - p0[1]); still = mv > 0.0008 ? 0 : still + 1;
+  const calm = reduced(); tm += dt * (calm ? 0.25 : 0.6 + sky.act * 1.3 + (blow > 0 ? 1.1 * clamp(blow / 5) : 0)); for (const s of surges) s.t += dt; surges = surges.filter((s) => s.t < 9); const p0 = [cam.yaw, cam.pitch]; cam.yaw = damp(cam.yaw, cam.ty, 12, dt); cam.pitch = damp(cam.pitch, cam.tp, 12, dt); const mv = Math.hypot(cam.yaw - p0[0], cam.pitch - p0[1]); still = mv > 0.0008 || stroke || blow > 0 ? 0 : still + 1;
+  if (dr?.rub && dr.m > 6) { const u = dr.p.x / W, v = dr.p.y / H, e = (t) => clamp(t) ** 1.3 * 0.95 * dt; cam.ty += e((u - 0.84) / 0.16) - e((0.16 - u) / 0.16); cam.tp += e((0.20 - v) / 0.20) - e((v - (W < 721 ? 0.54 : 0.70)) / 0.12) * 0.8; lim(); }
+  charge = Math.max(0, charge - dt * 0.035); blow = Math.max(0, blow - dt); const bl = blow > 0 ? clamp((9 - blow) / 0.9) * clamp(blow / 5) : 0, glow = charge * 0.45 + bl * (calm ? 0.5 : 1);
   const tg = { y0: sky.base, act: sky.act, storm: sky.storm, bright: sky.raw < 1.2 ? 0.02 : sky.bright }; sm ||= { ...tg }; for (const k in tg) sm[k] = first ? tg[k] : damp(sm[k], tg[k], 2.2, dt); ek = damp(ek, eye ? 1 : 0, 5, dt); if (!gl) return;
-  const S = new Float32Array(32).fill(-1); surges.forEach((s, i) => S.set([s.x, s.y, s.t, 0], i * 4)); gl.draw(P.m, { uT: tm, uAct: sm.act, uStorm: sm.storm, uBr: sm.bright, uS: S }, T.m);
-  const c = { uRes: [W, H], uCam: mat(), uF: F(), uOff: OFF() }; seed = (seed + 1) % 64; const mix = first ? 1 : still < 2 ? clamp(0.35 + mv * 30, 0.35, 1) : 0.16; gl.draw(P.a, { ...c, uMap: T.m, uOld: T.o1, uY0: sm.y0, uStorm: sm.storm, uSeed: seed, uMix: mix }, T.o2); [T.o1, T.o2] = [T.o2, T.o1]; first = false;
+  for (let i = 0; i < 2; i++) { const s = i ? null : stroke, ds = s ? s.d.map((v) => v / 100) : [0, 0]; gl.draw(P.w, { uW: T.w1, uDt: Math.min(dt, 0.034) / 2 * (calm ? 0.6 : 1), uA: s ? s.a : [0, 0, 0, 0], uP: s ? [ds[0], ds[1], 105] : [0, 0, -1], uK: !i && kick ? kick : [0, 0, -1] }, T.w2); [T.w1, T.w2] = [T.w2, T.w1]; } stroke = kick = null;
+  const S = new Float32Array(32).fill(-1); surges.forEach((s, i) => S.set([s.x, s.y, s.t, 0], i * 4)); gl.draw(P.m, { uW: T.w1, uT: tm, uAct: clamp(sm.act + bl * 0.3), uStorm: clamp(sm.storm + bl * 0.5), uBr: sm.bright * (1 + glow * 0.6), uS: S }, T.m);
+  const c = { uRes: [W, H], uCam: mat(), uF: F(), uOff: OFF() }; seed = (seed + 1) % 64; const mix = first ? 1 : still < 2 ? clamp(0.42 + mv * 30, 0.42, 1) : 0.16; gl.draw(P.a, { ...c, uMap: T.m, uOld: T.o1, uY0: sm.y0, uStorm: clamp(sm.storm + bl * 0.55), uSeed: seed, uMix: mix }, T.o2); [T.o1, T.o2] = [T.o2, T.o1]; first = false;
   gl.draw(P.b, { uTex: T.o1, uD: [1.4 / T.b1.w, 0] }, T.b2); gl.draw(P.b, { uTex: T.b2, uD: [0, 1.4 / T.b1.h] }, T.b1);
   // 눈밭을 비추는 빛: 하늘 밝기를 어림한다
-  const near = sm.y0 < 900 ? clamp(1.05 - Math.max(0, sm.y0) / 900) : 0, sg = surges.reduce((s, q2) => s + Math.exp(-q2.t * 0.4), 0), k = sm.bright * near, tv = [k * (0.05 + 0.20 * sm.storm + sg * 0.05), k * (0.26 + sg * 0.13), k * (0.13 + sg * 0.10)]; av = av.map((v, i) => damp(v, tv[i], 4, dt));
+  const near = sm.y0 < 900 ? clamp(1.05 - Math.max(0, sm.y0) / 900) : 0, sg = surges.reduce((s, q2) => s + Math.exp(-q2.t * 0.4), 0), k = sm.bright * near * (1 + glow * 0.7), tv = [k * (0.05 + 0.20 * sm.storm + sg * 0.05), k * (0.26 + sg * 0.13), k * (0.13 + sg * 0.10)]; av = av.map((v, i) => damp(v, tv[i], 4, dt));
   gl.draw(P.f, { ...c, uA: T.o1, uB: T.b1, uT: calm ? 5 : tm, uEye: ek, uAv: av, uWarm: 0.95 + 0.05 * Math.sin(tm * 2.3) });
   ms = lerp(ms, dt * 1000, 0.05); if (ms > 25) { slow += dt; if (slow > 1.5 && q > 0.5) { q *= 0.8; mk(); slow = 0; } } else slow = 0;
 }
-paint(); surges.push({ x: -40, y: 130, t: 0.1 }, { x: 220, y: 300, t: 0.8 }); msg('끌어서 하늘을 둘러보고, 오로라를 눌러 보세요. 누른 자리에서 빛이 부풀어요.'); if (!gl) msg('이 브라우저에서는 밤하늘을 그릴 수 없어요.'); loop({ render }).start();
-window.__lab = { kpRaw, edge, magLat, elevOf, PLACES, cam, st, set(o) { Object.assign(st, o); $('#place').value = st.place; paint(); }, look(y, p) { cam.ty = y; cam.tp = p; }, get state() { return { ...sky, got: [...got], surges: surges.length, ms, q, pitch: deg() }; } };
+paint(); surges.push({ x: -40, y: 130, t: 0.1 }, { x: 220, y: 300, t: 0.8 }); msg('오로라를 손끝으로 문질러 보세요. 빛의 커튼이 따라 휘고, 톡 누르면 부풀어요.'); if (!gl) msg('이 브라우저에서는 밤하늘을 그릴 수 없어요.'); loop({ render }).start();
+window.__lab = { kpRaw, edge, magLat, elevOf, PLACES, cam, st, set(o) { Object.assign(st, o); $('#place').value = st.place; paint(); }, look(y, p) { cam.ty = y; cam.tp = p; }, get state() { return { ...sky, got: [...got], surges: surges.length, charge, blow, ms, q, pitch: deg() }; } };

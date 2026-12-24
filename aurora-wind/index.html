@@ -36,7 +36,7 @@
   <!-- /wl:ld -->
 </head>
 <body class="k-stage">
-<canvas id="gl" class="k-fill" tabindex="0" aria-label="밤하늘. 끌어서 둘러보고, 누르면 그 자리의 오로라가 부풀어요. 화살표 키로 둘러보고 스페이스로 사진을 찍어요."></canvas>
+<canvas id="gl" class="k-fill" tabindex="0" aria-label="밤하늘. 문지르면 오로라가 손끝을 따라 휘고, 누르면 그 자리가 부풀어요. 땅을 끌거나 화살표 키로 둘러보고 스페이스로 사진을 찍어요."></canvas>
   <header class="top"><div><h1>오늘 밤 오로라</h1><p id="msg" aria-live="polite"></p></div><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></header>
   <aside class="line" id="line" role="group" aria-label="찍을 사진 여섯 장"></aside>
   <section class="desk">
@@ -51,16 +51,16 @@
     </div>
   </section>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">북쪽 나라 밤하늘에 뜨는 오로라예요</b><span>하늘을 끌어 둘러보고, 밝은 곳을 누르면 빛이 부풀어요.</span><button type="button">올려다보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">북쪽 나라 밤하늘에 뜨는 오로라예요</b><span>오로라를 손끝으로 문질러 보세요. 빛의 커튼이 따라 휘고, 계속 문지르면 하늘이 한꺼번에 밝아져요.</span><button type="button">올려다보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">오로라 시뮬레이터</p>
-    <p>태양풍의 속도와 입자 수, 자기장 방향을 바꾸며 밤하늘의 오로라가 어떻게 달라지는지 봐요. 트롬쇠, 옐로나이프, 강원도 화천 등 다섯 곳에서 올려다보며 사진 여섯 장을 모을 수 있어요.</p>
+    <p>오로라를 손끝으로 문지르면 빛의 커튼이 따라 휘고, 계속 문지르면 하늘 전체가 한꺼번에 밝아져 눈밭까지 물들어요. 태양풍의 속도와 입자 수, 자기장 방향을 바꾸며 밤하늘의 오로라가 어떻게 달라지는지도 봐요. 트롬쇠, 옐로나이프, 강원도 화천 등 다섯 곳에서 올려다보며 사진 여섯 장을 모을 수 있어요.</p>
     <h2>원리와 규칙</h2>
-    <p>태양에서 온 바람의 자기장이 남쪽을 향하면 지구 자기장과 이어져 에너지가 잘 들어와요. 여기서는 경험식으로 지자기 활동의 세기를 어림하고, 그 값이 클수록 오로라 띠를 남쪽으로 내려요. 초록빛과 높은 곳의 붉은빛은 산소가, 아랫단의 분홍빛은 질소가 내요. ‘맨눈으로’를 켜면 약한 빛이 희끄무레해지는데, 어두운 곳에서는 눈이 색을 잘 못 느끼기 때문이에요.</p>
+    <p>태양에서 온 바람의 자기장이 남쪽을 향하면 지구 자기장과 이어져 에너지가 잘 들어와요. 여기서는 경험식으로 지자기 활동의 세기를 어림하고, 그 값이 클수록 오로라 띠를 남쪽으로 내려요. 초록빛과 높은 곳의 붉은빛은 산소가, 아랫단의 분홍빛은 질소가 내요. ‘맨눈으로’를 켜면 약한 빛이 희끄무레해지는데, 어두운 곳에서는 눈이 색을 잘 못 느끼기 때문이에요. 손을 따라 휘는 움직임은 놀이로 넣은 것이고, 진짜 오로라는 손으로 움직일 수 없어요.</p>
     <h2>조작</h2>
-    <p>하늘을 끌거나 화살표 키로 둘러보고, 오로라를 누르면 그 자리의 빛이 부풀어요. ‘찍기’나 스페이스로 사진을 찍고, 찍은 사진을 누르면 저장돼요.</p>
+    <p>오로라를 문지르면 휘고, 톡 누르면 그 자리의 빛이 부풀어요. 문지르던 손을 화면 끝으로 가져가거나, 땅을 끌거나, 화살표 키를 누르면 다른 쪽 하늘이 보여요. ‘찍기’나 스페이스로 사진을 찍고, 찍은 사진을 누르면 저장돼요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../lightning-lab/">번개와 천둥 사이</a></li><li><a href="../constellations/">서울 밤하늘</a></li><li><a href="../weather-globe/">마을이 든 스노우볼</a></li></ul>
   </div>

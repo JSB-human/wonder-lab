@@ -1,6 +1,6 @@
 :root { --k-bg: #39424d; --k-ink: #fff5e2; --k-dim: #e3d8c5; --k-line: rgba(255, 240, 214, .38); --k-panel: rgba(36, 41, 49, .84); --k-accent: #ffc45c; --k-on-accent: #2b1c05; --k-radius: 6px; --k-font: "Noto Sans KR", sans-serif; }
 #ov { cursor: pointer; } #ov:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -4px; }
-.top { position: fixed; inset: 0 0 auto; padding: 22px 28px 50px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; pointer-events: none; background: linear-gradient(rgba(28, 33, 40, .6), transparent); } .top button { pointer-events: auto; flex: none; }
+.top { position: fixed; inset: 0 0 auto; padding: 22px 28px 50px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; pointer-events: none; background: linear-gradient(rgba(20, 23, 32, .72), transparent); } .top button { pointer-events: auto; flex: none; }
 h1 { font: 400 34px/1.15 "Do Hyeon", sans-serif; } #msg { margin-top: 5px; max-width: 33em; font-size: 16px; text-shadow: 0 1px 6px rgba(20, 24, 30, .9); }
 .k-btn { font-size: 15px; } #b-mute[aria-pressed="true"] { background: var(--k-panel); color: var(--k-ink); border-color: var(--k-line); }
 .clock { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); font: 400 76px/1 "Do Hyeon", sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 2px 16px rgba(20, 24, 30, .9); pointer-events: none; min-width: 3em; text-align: center; } .clock small { font-size: 26px; }

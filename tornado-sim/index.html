@@ -43,25 +43,25 @@
 </head>
 <body class="k-stage">
 <canvas id="gl" class="k-fill" tabindex="0" aria-label="밀밭. 끌거나 화살표 키로 토네이도를 움직여요."></canvas>
-  <header class="top"><div><h1>토네이도 몰기</h1><p id="msg" aria-live="polite">들판을 끌어 토네이도를 몰고, 손잡이로 가늘게 조여 보세요. 숫자는 뜨는 데 필요한 초속으로, 어림값이에요.</p></div><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></header>
+  <header class="top"><div><h1>토네이도 몰기</h1><p id="msg" aria-live="polite">토네이도를 끌어 빨간 헛간으로 몰아 보세요. 막대를 오른쪽으로 밀수록 바람이 세져요.</p></div><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></header>
   <p class="ef" id="ef" aria-live="off">EF1<small>바람 초속 49m · 위로 초속 31m<br>가장 센 고리까지 24m</small></p>
   <section class="pad">
     <ul class="things" id="things" aria-label="떠오르는 데 필요한 바람"></ul>
     <label class="sq"><span class="sq__t"><b>넓고 느리게</b><b>가늘고 빠르게</b></span><input id="sq" type="range" min="0" max="100" value="38" aria-label="토네이도 조이기"></label>
-    <p class="note">위로 부는 바람은 도는 바람의 약 0.62배로 어림했어요.</p>
+    <p class="note">칸의 숫자는 뜨는 데 필요한 초속이에요. 위로 부는 바람은 도는 바람의 약 0.62배로 어림했고, 물건은 잘 보이게 조금 크게 그렸어요.</p>
     <div class="btns"><button class="k-btn" id="b-follow" type="button" aria-pressed="false">따라 날기</button><button class="k-btn" id="b-reset" type="button">들판 되돌리기</button></div>
   </section>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">토네이도를 몰고 다녀요</b><span>들판을 끌면 따라와요. 막대를 오른쪽으로 밀면 가늘고 세져서 트럭도 떠올라요.</span><button type="button">몰아 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">토네이도를 몰고 다녀요</b><span>토네이도를 끌어 빨간 헛간으로 몰아 보세요. 널빤지가 한 장씩 뜯기다 통째로 날아가요.</span><button type="button">몰아 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">토네이도 시뮬레이터</p>
-    <p>밀밭에서 토네이도를 끌고 다니며 의자, 드럼통, 트럭 같은 물건을 날려요. 굵기를 조이면 바람이 빨라지고, 버티던 물건도 하나씩 떠올라요. 가장 멀리 날아간 거리가 기록돼요.</p>
+    <p>밀밭에서 토네이도를 끌고 다니며 의자, 드럼통, 트럭 같은 물건을 날려요. 빨간 헛간 곁에 붙잡아 두면 널빤지와 지붕이 한 장씩 뜯기다가 통째로 무너져요. 굵기를 조이면 바람이 빨라지고, 버티던 물건도 하나씩 떠올라요. 가장 멀리 날아간 거리가 기록돼요.</p>
     <h2>원리와 규칙</h2>
-    <p>피겨 선수가 팔을 모으면 빨리 돌듯이, 도는 공기도 좁게 모이면 빨라져요. 이 모형은 가장 센 바람과 반지름의 곱을 일정하게 두어, 반지름이 약 40m에서 11m로 줄면 바람은 초속 30m에서 105m쯤으로 세져요. 물건은 위로 부는 바람이 무게를 이길 때 떠요. 위로 부는 바람과 물건의 값은 어림한 것이에요.</p>
+    <p>피겨 선수가 팔을 모으면 빨리 돌듯이, 도는 공기도 좁게 모이면 빨라져요. 이 모형은 가장 센 바람과 반지름의 곱을 일정하게 두어, 반지름이 약 40m에서 11m로 줄면 바람은 초속 30m에서 105m쯤으로 세져요. 물건은 위로 부는 바람이 무게를 이길 때 떠요. 위로 부는 바람과 물건의 값, 헛간이 뜯기는 차례는 어림한 것이고, 물건은 잘 보이게 조금 크게 그렸어요.</p>
     <h2>조작</h2>
-    <p>들판을 끌거나 화살표 키로 옮기고, 막대를 ‘가늘고 빠르게’ 쪽으로 밀어 조여요. ‘따라 날기’를 켜면 떠오른 물건을 뒤쫓으며 보여 주고, ‘들판 되돌리기’는 처음으로 돌려요.</p>
+    <p>들판을 끌거나 화살표 키로 옮기고, 막대를 ‘가늘고 빠르게’ 쪽으로 밀어 조여요. ‘따라 날기’를 켜면 떠오른 물건을 뒤쫓으며 보여 주고, ‘들판 되돌리기’를 누르면 날아간 조각이 돌아와 다시 붙어요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../wind-tunnel/">소용돌이 풍동</a></li><li><a href="../lightning-lab/">번개와 천둥 사이</a></li><li><a href="../cloud-maker/">뭉게구름 공작소</a></li></ul>
   </div>

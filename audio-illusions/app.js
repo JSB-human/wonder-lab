@@ -6,22 +6,26 @@ import { makeArt } from './art.js';
 const TAU = Math.PI * 2;
 const st = (sr, sec) => [new Float32Array(Math.round(sr * sec)), new Float32Array(Math.round(sr * sec))];
 /** 셰퍼드-리세 글리산도. 한 옥타브 오르는 8초를 끝과 처음이 정확히 이어지게 만든다. */
-export function genShepard(sr, down) {
+export function* shepardSteps(sr, down) { // 무거워서 조각조각 만든다. 여는 동안 미리 만들고, 덜 됐을 때 누르면 남은 만큼만 마저 만든다
   const T = 8, n = Math.round(sr * T), V = 9, f0 = 27.5, out = new Float32Array(n), ph = new Float64Array(V);
   // 성부 i의 끝 위상이 성부 i+1의 시작 위상이 되면 이음매가 사라진다
   const turns = (f) => f * n / sr / Math.LN2; // 한 바퀴 동안 쌓이는 위상(회전수)
   for (let i = 1; i < V; i++) ph[i] = (ph[i - 1] + turns(f0 * 2 ** (i - 1))) % 1;
+  const grow = 2 ** (1 / n);
   for (let v = 0; v < V; v++) {
-    let p = ph[v]; const base = f0 * 2 ** v;
+    let p = ph[v], step = f0 * 2 ** v / sr;
     for (let i = 0; i < n; i++) {
+      if (!(i & 8191)) yield;
       const u = i / n, x = (v + u) / V, a = Math.exp(-(((x - 0.47) / 0.17) ** 2) / 2) * Math.min(1, x * 9, (1 - x) * 9);
-      out[i] += Math.sin(TAU * p) * a; p += base * 2 ** u / sr;
+      out[i] += Math.sin(TAU * p) * a; p += step; step *= grow;
     }
   }
   for (let i = 0; i < n; i++) out[i] *= 0.12;
   if (down) out.reverse(); // 거꾸로 틀면 그대로 내려가는 소리가 된다
   return [out, out];
 }
+const finish = (it) => { let r; do r = it.next(); while (!r.done); return r.value; };
+export const genShepard = (sr, down) => finish(shepardSteps(sr, down));
 /** 리세 리듬: 두 배씩 빠른 층이 겹쳐, 한 바퀴 뒤 정확히 처음으로 돌아온다. */
 export const RIS = { N: 16, layers: [-1, 0, 1, 2], T: 16 * Math.LN2 };
 export function risBeats(k) { // 층 k의 박 시각들
@@ -153,7 +157,10 @@ function wave(d, t, span, y, h, col, sr = audio.ctx?.sampleRate || 44100, x0 = 1
 const S = { dir: 1, diff: 10, mono: false, noise: 1, hz: 8000, ear: null, tri: null, trial: -1, taps: [], beat: null, colour: 0, toneOn: false, sweep: null, listen: 0, heard: false };
 const PC = ['도', '도♯', '레', '레♯', '미', '파', '파♯', '솔', '솔♯', '라', '라♯', '시'];
 const btnGo = (label, off, key, fn) => ({ label: () => (on(key) ? off : label), pressed: () => on(key), go: true, run: () => (on(key) ? (stop(), paintCtl()) : fn()) });
-const shep = () => play('shep' + S.dir, (sr) => genShepard(sr, S.dir < 0)), ris = () => play('ris' + S.dir, (sr) => genRisset(sr, S.dir < 0));
+const early = { it: null, out: null }; // 첫 방의 소리를 여는 동안 미리 만든다
+function prepare() { const t = performance.now(); while (early.it && performance.now() - t < 5) { const r = early.it.next(); if (r.done) { early.out = r.value; early.it = null; } } if (early.it) window.requestIdleCallback ? requestIdleCallback(prepare, { timeout: 200 }) : setTimeout(prepare, 30); }
+const shepData = (sr) => { if (S.dir > 0 && sr === 48000) { if (early.it) { early.out = finish(early.it); early.it = null; } if (early.out) return early.out; } return genShepard(sr, S.dir < 0); };
+const shep = () => play('shep' + S.dir, shepData), ris = () => play('ris' + S.dir, (sr) => genRisset(sr, S.dir < 0));
 const biPlay = () => play(`bi${S.diff}${S.mono ? 'm' : ''}`, (sr) => genBinaural(sr, S.diff, S.mono));
 const conPlay = () => play('con' + S.noise, (sr) => genContinuity(sr, S.noise));
 const nzPlay = (i) => { S.colour = i; play('nz' + i, (sr) => genNoise(sr, i)); };
@@ -323,7 +330,7 @@ addEventListener('hashchange', () => { const i = ROOMS.findIndex((r) => '#' + r.
 /* 이름표가 그림을 덮는 만큼 그림이 위로 모인다 */
 const cover = () => { const c = cv.getBoundingClientRect(), p = plate.getBoundingClientRect(); return p.left < c.right - 8 && p.right > c.left + 8 && p.top < c.bottom ? clamp(c.bottom - p.top, 0, c.height * 0.72) : 0; };
 new ResizeObserver(() => { over = cover(); }).observe(plate); addEventListener('resize', () => { over = cover(); fresh = true; });
-go(Math.max(0, ROOMS.findIndex((r) => '#' + r.id === location.hash))); over = cover();
+go(Math.max(0, ROOMS.findIndex((r) => '#' + r.id === location.hash))); over = cover(); if (cur === ROOMS[0]) { early.it = shepardSteps(48000, false); prepare(); }
 
 const probe = new Float32Array(1024); let lit = 0, litWas = -1, slot = 0;
 loop({ render(_, dt) {
