@@ -4,6 +4,9 @@ export async function play({ page, check, shot, mobile }) {
   const s0 = await get(() => __lab.S.stir);
   await page.mouse.move(cx, cy); await page.mouse.down(); for (let i = 0; i < 6; i++) await page.mouse.move(cx + (i % 2 ? -90 : 90), cy - 30, { steps: 3 }); await shot('shake'); await page.mouse.up();
   check(await get(() => __lab.S.stir) > s0, '흔들면 물이 도는지');
+  await get(() => { __lab.S.stir = 0; __lab.storm.left = 0; __lab.storm.after = 0; }); const s1 = await get(() => __lab.S.stir); await page.mouse.click(cx + 20, cy); await page.waitForTimeout(120); check(await get(() => __lab.S.stir) > s1 + .2, '유리를 두드리면 눈이 일어난다');
+  await get(() => { __lab.kick(4, 4); __lab.kick(-4, 4); }); await page.waitForTimeout(1200); check(await get(() => __lab.storm.haze > .5), '세게 흔들면 눈보라가 친다'); await shot('storm');
+  check(await page.waitForFunction(() => __lab.storm.n >= 6 && __lab.LIT.every((v) => v === 1), null, { timeout: 15000 }).then(() => true, () => false), '그친 뒤 창에 불이 모두 돌아온다'); await page.waitForTimeout(1200); await shot('after');
   await page.click('[data-s="spring"]'); await get(() => { __lab.hour = 10; }); await page.waitForTimeout(1300); await shot('spring');
   await page.click('[data-s="autumn"]'); await get(() => { __lab.hour = 17.6; }); await page.waitForTimeout(1300); await shot('autumn');
   await page.click('[data-s="summer"]'); await get(() => { __lab.hour = 14; }); await page.waitForTimeout(1800); await shot('summer');

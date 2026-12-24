@@ -1,6 +1,7 @@
 import * as THREE from '../lib/three.js';
 import { $, $$, clamp, lerp, damp, loop, audio, reduced, savePNG, haptic, rng } from '../lib/kit.js';
 import { buildVillage, groundY, Bucket } from './village.js';
+import { buildTrain } from './train.js';
 
 const V3 = THREE.Vector3, cv = $('#cv'), small = matchMedia('(max-width: 860px), (pointer: coarse)').matches;
 const SEASONS = ['winter', 'spring', 'summer', 'autumn'], KEY = 'wonderlab:snowglobe';
@@ -41,15 +42,18 @@ function start() {
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.22,wet*smoothstep(.3,.9,wn.y)*(.5+.5*nn));`);
     }; mat.customProgramCacheKey = () => kind; return mat;
   }
+  /* 집집마다 따로 켜지는 창: 눈보라에 꺼졌다가 하나씩 돌아온다 */
+  const LIT = new Float32Array(6).fill(1), glowM = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: hex('#ffb35c'), emissiveIntensity: 1 }); glowM.onBeforeCompile = (sh) => { sh.uniforms.uLit = { value: glowM.userData.lit }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float lk;uniform float uLit[6];varying float vLit;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit=uLit[int(lk+.5)];'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLit;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vLit;diffuseColor.rgb*=.35+.65*min(vLit,1.);'); };
   const std = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86, ...o });
   const vil = buildVillage(), parts = {};
-  for (const [k, m] of [['ground', seasonal(std({ roughness: .95 }), 'ground')], ['matte', seasonal(std({ side: THREE.DoubleSide }), 'matte')], ['gloss', seasonal(std({ roughness: .28 }), 'gloss')], ['cap', seasonal(std({ roughness: .8, side: THREE.DoubleSide }), 'cap')], ['glow', new THREE.MeshStandardMaterial({ vertexColors: true, emissive: hex('#ffb35c'), emissiveIntensity: 1 })]]) { const q = vil[k].mesh(m); q.castShadow = k !== 'glow' && k !== 'ground'; q.receiveShadow = true; inner.add(q); parts[k] = q; }
+  for (const [k, m] of [['ground', seasonal(std({ roughness: .95 }), 'ground')], ['matte', seasonal(std({ side: THREE.DoubleSide }), 'matte')], ['gloss', seasonal(std({ roughness: .28 }), 'gloss')], ['cap', seasonal(std({ roughness: .8, side: THREE.DoubleSide }), 'cap')], ['glow', glowM]]) { const q = vil[k].mesh(m); q.castShadow = k !== 'glow' && k !== 'ground'; q.receiveShadow = true; inner.add(q); parts[k] = q; }
+  { const p = parts.glow.geometry.attributes.position, k = new Float32Array(p.count); for (let i = 0; i < p.count; i++) { let m = 9; vil.lamps.forEach((l, j) => { const d = Math.hypot(p.getX(i) - l.x, p.getY(i) - l.y, p.getZ(i) - l.z); if (d < m) { m = d; k[i] = j; } }); } parts.glow.geometry.setAttribute('lk', new THREE.BufferAttribute(k, 1)); }
   // 계절 잎
   const rf = rng(5), leaf = new Bucket(), fruit = new Bucket();
   for (const t of vil.tips) for (let i = 0; i < 4; i++) { const s = .011 + rf() * .013, g = new THREE.IcosahedronGeometry(s, 0), k = .72 + rf() * .5; leaf.add(g, new THREE.Color(k, k, k), new THREE.Matrix4().makeTranslation(t.x + (rf() - .5) * .062, t.y + (rf() - .4) * .05, t.z + (rf() - .5) * .062)); }
   vil.tips.forEach((t, i) => { if (i % 7 === 0) fruit.add(new THREE.SphereGeometry(.0085, 10, 8), '#e4661c', new THREE.Matrix4().makeTranslation(t.x, t.y - .012, t.z)); });
   const leaves = leaf.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: true })), fruits = fruit.mesh(std({ roughness: .35 })); leaves.castShadow = true; inner.add(leaves, fruits);
-  const man = vil.man.userData.b.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 })), manAt = vil.man.userData.at; man.geometry.translate(-manAt.x, -manAt.y, -manAt.z); man.position.copy(manAt); man.scale.setScalar(0); man.castShadow = true; inner.add(man);
+  const man = vil.man.userData.b.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 })), manAt = vil.man.userData.at; man.geometry.translate(-manAt.x, -manAt.y, -manAt.z); man.position.copy(manAt); man.scale.setScalar(0); man.k0 = 0; man.castShadow = true; inner.add(man);
   const hemi = new THREE.HemisphereLight('#bcd0ff', '#5b4636', 1), sun = new THREE.DirectionalLight('#fff', 2), rimL = new THREE.DirectionalLight('#9fc0ff', .5); rimL.position.set(-1, .8, -1.6);
   sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1, near: .1, far: 6 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .006; inner.add(hemi, sun, rimL);
   const lights = vil.lamps.slice(0, small ? 3 : 5).map((p, i) => { const l = new THREE.PointLight('#ffb765', 0, i ? .5 : .75, 1.6); l.position.copy(p); inner.add(l); return l; });
@@ -140,27 +144,31 @@ function start() {
   }
   // 태엽 열쇠
   const key = new THREE.Group(); { const stem = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .15, 12), brass); stem.rotation.z = Math.PI / 2; stem.position.x = .05; key.add(stem); for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.TorusGeometry(.046, .015, 10, 24), brass); w.position.set(.13, s * .052, 0); w.rotation.y = 0; key.add(w); } key.position.set(.86, -1.03, .16); } globe.add(key);
+  const train = buildTrain(brass, base.material); globe.add(train.group);
 
   /* ---------- 유리 ---------- */
   const rtSize = small ? 900 : 1280, rt = new THREE.WebGLRenderTarget(rtSize, rtSize, { type: THREE.HalfFloatType, samples: 4 }), icam = new THREE.PerspectiveCamera(30, 1, .5, 20);
-  const GU = { uTex: { value: rt.texture }, uCam: { value: new V3() }, uVP: { value: new THREE.Matrix4() }, uTop: { value: hex('#0') }, uBot: { value: hex('#0') }, uNight: { value: 0 }, uAur: { value: 0 }, uTime: { value: 0 }, uWin: { value: hex('#fff') }, uRoom: { value: hex('#fff') }, uRot: { value: new THREE.Matrix3() }, uSun: { value: new V3() }, uSunC: { value: hex('#fff') } };
+  const GU = { uTex: { value: rt.texture }, uCam: { value: new V3() }, uVP: { value: new THREE.Matrix4() }, uTop: { value: hex('#0') }, uBot: { value: hex('#0') }, uNight: { value: 0 }, uAur: { value: 0 }, uTime: { value: 0 }, uWin: { value: hex('#fff') }, uRoom: { value: hex('#fff') }, uRot: { value: new THREE.Matrix3() }, uSun: { value: new V3() }, uSunC: { value: hex('#fff') }, uHaze: { value: 0 }, uHazeC: { value: hex('#fff') }, uBow: { value: 0 }, uFlash: { value: 0 }, uTap: { value: new THREE.Vector4(0, 0, 1, 9) } };
   const glass = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.ShaderMaterial({ uniforms: GU, vertexShader: 'varying vec3 vL;void main(){vL=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `
-    uniform sampler2D uTex;uniform vec3 uCam,uTop,uBot,uWin,uRoom,uSun,uSunC;uniform mat4 uVP;uniform mat3 uRot;uniform float uNight,uAur,uTime;varying vec3 vL;${NOISE}
+    uniform sampler2D uTex;uniform vec3 uCam,uTop,uBot,uWin,uRoom,uSun,uSunC;uniform mat4 uVP;uniform mat3 uRot;uniform float uNight,uAur,uTime,uHaze,uBow,uFlash;uniform vec3 uHazeC;uniform vec4 uTap;varying vec3 vL;${NOISE}
     vec3 skyAt(vec3 d,vec2 q){float y=q.y*.5+.5;vec3 c=mix(uBot,uTop,smoothstep(.22,.95,y));
       vec2 g=q*34.;float s=h2(floor(g)+7.);vec2 f=fract(g)-.5;c+=vec3(.9,.95,1.)*step(.955,s)*exp(-dot(f,f)*60.)*uNight*(.6+.4*sin(uTime*2.+s*90.))*1.4;
       vec2 m=q-uSun.xy;c+=uSunC*(smoothstep(.088,.080,length(m))*(1.-.18*n2(m*26.)*uNight)+.20*exp(-dot(m,m)*16.));
       for(int i=0;i<3;i++){float k=float(i);float a=q.y-.34-.13*k-.10*sin(q.x*3.2+uTime*.23+k*1.9)-.05*sin(q.x*8.+uTime*.4);float r=smoothstep(0.,.02,a)*exp(-a*7.)*(.55+.45*n2(vec2(q.x*26.+k*9.,uTime*.5)));c+=mix(vec3(.10,.85,.50),vec3(.45,.30,.95),clamp(a*3.5,0.,1.))*r*uAur*.34;}
+      float bw=(length(q-vec2(-.05,-.52))-.90)/.17;c+=(.5+.5*cos(6.283*(.98-bw*.82+vec3(0.,.67,.33))))*smoothstep(0.,.16,bw)*smoothstep(1.,.84,bw)*uBow*.62;c+=vec3(.75,.82,1.)*uFlash*(.35+.65*n2(q*3.));
       return c;}
     float pane(vec3 r,vec3 dir,vec2 sz){vec3 w=normalize(dir),u=normalize(cross(vec3(0,1,0),w)),v=cross(w,u);float k=dot(r,w);if(k<.1)return 0.;vec2 p=vec2(dot(r,u),dot(r,v))/k/sz;vec2 a=abs(p);float m=smoothstep(1.,.93,a.x)*smoothstep(1.,.93,a.y);return m*smoothstep(.025,.07,a.x)*smoothstep(.02,.055,a.y);}
-    void main(){vec3 p=normalize(vL),d=normalize(vL-uCam);float D=length(uCam);vec3 c=-uCam/D;float ct=dot(d,c);vec3 e=d-c*ct;float sn=length(e);e/=max(sn,1e-5);float b=sn*D;
+    void main(){vec3 p=normalize(vL),d=normalize(vL-uCam);float D=length(uCam);vec3 c=-uCam/D;float ct=dot(d,c);vec3 e=d-c*ct;float sn=length(e);e/=max(sn,1e-5);float b=sn*D;float tg=acos(clamp(dot(p,uTap.xyz),-1.,1.)),tr=exp(-pow((tg-uTap.w*2.6)*13.,2.))*max(0.,1.-uTap.w*1.25);b+=tr*.10*(1.-b);
       vec3 col=vec3(0.);float al=0.;
       for(int i=0;i<3;i++){float bb=b*(.835+.115*b*b*b)*(1.+(float(i)-1.)*.006*b*b);float s2=bb/D;vec3 dd=c*sqrt(1.-s2*s2)+e*s2;vec4 h=uVP*vec4(uCam+dd,1.);vec2 q=h.xy/h.w;vec4 t=texture2D(uTex,q*.5+.5);vec3 k=skyAt(dd,q/.97)*(1.-clamp(t.a,0.,1.))+t.rgb;if(i==0){col.r=k.r;}else if(i==1){col.g=k.g;al=t.a;}else col.b=k.b;}
+      if(uHaze>.003){vec2 hp=vec2(atan(p.x,p.z+.001),p.y);float hz=n2(vec2(hp.x*2.2-uTime*2.6,hp.y*5.+uTime*.7))*.55+n2(vec2(hp.x*5.-uTime*5.2+hp.y*2.,hp.y*13.))*.45;col=mix(col,uHazeC*(.72+.5*hz),clamp(uHaze*(.20+1.05*hz),0.,.86));
+        for(int i=0;i<3;i++){float k=float(i),z=9.+k*6.;vec2 g=vec2(hp.x*z-uTime*(13.-k*2.),(hp.y+hp.x*.16)*z*1.15+uTime*(1.5+k)+k*3.7);g.y+=.5*sin(g.x*.35+uTime*2.);vec2 id=floor(g),f=fract(g)-.5;float r=h2(id+k*17.);f-=(vec2(h2(id+3.),h2(id+9.))-.5)*.5;float m=smoothstep(.30,.10,length(f*vec2(.62,1.9))*(1.2-.4*r))*step(.45,r);col=mix(col,uHazeC*(1.15+.35*r)+.06,m*uHaze*.92);}}
       float cosi=max(dot(-d,p),0.);
       // 가장자리: 두꺼운 유리와 물이 방 안 풍경을 뒤집어 보여 준다
       float rim=smoothstep(.86,.995,b);vec3 flip=mix(uRoom*.30,uRoom*1.25,smoothstep(-.5,.9,-p.y));col=mix(col,flip,rim*.72);col*=1.-.35*smoothstep(.90,.965,b)*(1.-smoothstep(.965,1.,b));
       vec3 r=uRot*reflect(d,p);float F=.03+.97*pow(1.-cosi,4.2);
       col+=uWin*pane(r,vec3(-1.05,.80,.92),vec2(.40,.52))*(.24+F*2.)+uWin*pane(-r*vec3(1,1,-1),vec3(1.0,.62,.95),vec2(.24,.30))*.08;
-      col+=uRoom*F*(.35+.5*smoothstep(-.2,.8,r.y))*.8;col+=uWin*.06*exp(-pow((b-.965)*36.,2.));
+      col+=uRoom*F*(.35+.5*smoothstep(-.2,.8,r.y))*.8;col+=uWin*.06*exp(-pow((b-.965)*36.,2.));col+=(uWin*.8+.35)*tr*.55;
       gl_FragColor=vec4(col,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -190,9 +198,9 @@ function start() {
     const a = (h - 6) / 12 * Math.PI; if (s > -.06) sun.position.set(-Math.cos(a) * 2.0, Math.max(.35, s * 2.2), .9); else sun.position.set(.9, 1.9, 1.0);
     sun.color.copy(mixc('#8fb0ff', '#fff0d6', day)).lerp(hex('#ff8a48'), dusk * .72); sun.intensity = lerp(1.05, 3.1 - cloudy * 1.7, day) * (1 - .15 * dusk);
     hemi.color.copy(mixc('#3a5596', '#cfe2f6', day)).lerp(hex('#d98a86'), dusk * .5); hemi.groundColor.copy(mixc('#1f1c2c', '#7a644a', day)); hemi.intensity = lerp(.85, 1.25, day); rimL.intensity = lerp(.8, .3, day);
-    const lit = 1 - sm(.0, .30, s); parts.glow.material.emissiveIntensity = lit * 2.1; lights.forEach((l, i) => { l.intensity = lit * (i ? .085 : .17); });
+    const lit = 1 - sm(.0, .30, s); parts.glow.material.emissiveIntensity = lit * 2.1; S.lit = lit;
     GU.uTop.value.copy(mixc('#070f26', cloudy ? '#8299a6' : '#4b8fc6', day)).lerp(hex('#4a3a78'), dusk * .62); GU.uBot.value.copy(mixc('#1d3357', cloudy ? '#b4c2c6' : '#cfe6ef', day)).lerp(hex('#ff9a5e'), dusk * .85);
-    GU.uNight.value = night; GU.uAur.value = S.season === 'winter' ? sm(.75, 1, night) * (1 - sm(-.95, -.55, s)) * 1.0 + (S.season === 'winter' && s < -.55 ? 0 : 0) : 0;
+    GU.uNight.value = night; GU.uAur.value = S.season === 'winter' ? sm(.75, 1, night) * (1 - sm(-.95, -.55, s)) * 1.0 + (S.season === 'winter' && s < -.55 ? 0 : 0) : 0; S.aur = GU.uAur.value;
     const sx = s > -.06 ? -Math.cos(a) * .72 : .40, sy = s > -.06 ? s * .62 + .10 : .56; GU.uSun.value.set(sx, sy, 0); GU.uSunC.value.copy(s > -.06 ? mixc('#ff9a50', '#fff3cc', s * 2) : hex('#f6edcf')).multiplyScalar((s > -.06 ? 1.5 : .95) * (1 - .85 * cloudy));
     const pl = pm.uniforms.uLight.value.copy(mixc('#8fa9dd', '#ffffff', day)).lerp(hex('#ffc6a0'), dusk * .5); pl.multiplyScalar(lerp(.62, 1.02, day)); pm.uniforms.uWarm.value = lit;
     // 방 안도 같은 시각
@@ -203,12 +211,43 @@ function start() {
     const hh = Math.floor(h) % 24, part = hh < 5 ? '한밤' : hh < 7 ? '새벽' : hh < 12 ? '아침' : hh < 17 ? '낮' : hh < 20 ? '저녁' : '밤'; $('#clock').textContent = `${part} ${hh % 12 || 12}시`;
   }
 
+  /* ---------- 눈보라: 세게 흔들면 앞이 안 보이게 몰아치고, 그친 뒤 창에 불이 하나씩 돌아온다 ---------- */
+  const HAZE = { winter: '#dfe9f8', spring: '#f7bccd', summer: '#5f7480', autumn: '#d98a45' }, storm = { left: 0, haze: 0, after: 0, n: 0, bolt: 0, bow: 0, aur: 0, gust: 0, count: 0 }, glint = new Float32Array(6);
+  const bell = (n, at = 0, g = .07) => { const f = 698.46 * 2 ** (n / 12), t = audio.now + at; audio.tone({ freq: f, dur: 1.7, gain: g, send: .5, at: t }); audio.tone({ freq: f * 2.76, dur: .5, gain: g * .28, send: .4, at: t }); };
+  /** 유리를 두드린 소리. h는 위아래 자리(-1~1): 위쪽일수록 높다 */
+  function ting(h, k = 1) { const f = 1180 * 2 ** ((Math.round((h + 1) * 3.5) * 2.4 - 3) / 12), t = audio.now; for (const [m, g, d] of [[1, .075, 1.5], [2.32, .034, .9], [4.25, .02, .5], [6.63, .01, .25]]) audio.tone({ freq: f * m, dur: d, gain: g * k, send: .4, at: t }); audio.noise({ dur: .012, freq: 6200, gain: .06 * k, q: 2, at: t }); }
+  function startStorm() {
+    storm.left = 2.5; storm.after = 0; storm.n = 0; storm.count++; storm.bow = 0; storm.aur = 0; haptic([20, 30, 20, 30, 40]); if (!audio.ctx) return; const t = audio.now;
+    audio.noise({ dur: 3.4, freq: 300, slideTo: 1250, gain: .20, q: .9, send: .3, at: t }); audio.noise({ dur: 2.9, freq: 900, slideTo: 420, gain: .10, q: 2.4, send: .3, at: t + .5 }); audio.tone({ freq: 196, slideTo: 330, dur: 2.2, gain: .035, attack: .6, send: .4, at: t + .1 }); for (let i = 0; i < 5; i++) audio.tone({ freq: 340 - i * 34, slideTo: 90, dur: .1, gain: .05, type: 'triangle', at: t + .1 + i * .11 });
+  }
+  function tempest(dt) {
+    const on = storm.left > 0; if (S.stir > 1.72 && !on && storm.after === 0) startStorm(); else if (S.stir > 1.72 && on) storm.left = Math.max(storm.left, 1.4);
+    if (on) { storm.left -= dt; S.stir = Math.max(S.stir, 1.35); om.y += dt * 5.2; om.clampLength(0, 4.6); if (!reduced()) { G0.p.x += Math.sin(T * 61) * .0035; } if ((storm.gust -= dt) < 0) { storm.gust = .5 + Math.random() * .3; if (S.season === 'summer') { storm.bolt = reduced() ? .15 : 1; if (audio.ctx) { audio.noise({ dur: 1.3, band: 'lowpass', freq: 700, slideTo: 70, gain: .42, send: .4 }); audio.noise({ dur: .09, freq: 3200, gain: .14 }); } } else if (audio.ctx) audio.noise({ dur: .4, freq: 700 + Math.random() * 900, slideTo: 400, gain: .07, q: 1.4, pan: Math.random() * 1.4 - .7 }); }
+      if (storm.left <= 0) { storm.after = 1e-3; storm.next = .9; } }
+    else if (storm.after > 0) { storm.after += dt; S.stir = Math.min(S.stir, lerp(1.3, .5, clamp(storm.after / 2)));
+      if (storm.after > storm.next && storm.n < 6) { const i = [1, 2, 3, 5, 4, 0][storm.n]; LIT[i] = 1; glint[i] = 1; if (audio.ctx) { bell([0, 4, 7, 9, 12, 16][storm.n], 0, .085); if (storm.n === 5) for (const [k, n] of [7, 12, 16, 19, 24].entries()) bell(n, .32 + k * .09, .05); } storm.n++; storm.next += .34; haptic(6); }
+      if (storm.n >= 6) { if (S.season === 'summer') storm.bow = 1; else if (S.season === 'winter' && S.lit > .4) storm.aur = 1; if (storm.after > 5) storm.after = 0; } }
+    storm.haze = damp(storm.haze, on ? 1 : 0, on ? 5.5 : 1.15, dt); storm.bolt *= Math.exp(-dt * 5.5); if (storm.aur > 0 && !storm.after) storm.aur = Math.max(0, storm.aur - dt / 16); if (storm.bow > 0 && !storm.after) storm.bow = Math.max(0, storm.bow - dt / 14);
+    GU.uHaze.value = storm.haze * (reduced() ? .6 : 1); GU.uHazeC.value.set(HAZE[S.season]).multiplyScalar(lerp(.52, 1.02, 1 - S.lit)); GU.uFlash.value = storm.bolt; GU.uBow.value = damp(GU.uBow.value, storm.bow * (S.lit > .7 ? .35 : 1), 1.6, dt); GU.uAur.value = damp(GU.uAur.value, Math.max(S.aur, storm.aur * 1.5 * GU.uNight.value), storm.aur ? 1.4 : 4, dt);
+    for (let i = 0; i < 6; i++) { if (on && storm.haze > .35 + i * .08) LIT[i] = LIT[i] > .06 ? LIT[i] * (Math.random() < .35 ? .4 : 1) : 0; glint[i] *= Math.exp(-dt * 3.4); shown[i] = LIT[i] * (1 + glint[i] * 1.5); }
+    lights.forEach((l, i) => { l.intensity = S.lit * (i ? .085 : .17) * LIT[i] * (1 + glint[i] * 2.2); }); GU.uTap.value.w += dt;
+  }
+  const shown = new Float32Array(6).fill(1); glowM.userData.lit = shown;
+
   /* ---------- 잡고 흔들기 ---------- */
   const G0 = { p: new V3(), v: new V3(), a: new V3(), tilt: new V3(), yaw: -.05, vy: 0 }, goal = new V3(); let hold = null, orbit = null, W = 1, H = 1, scale = 1, lastSwish = 0;
   function resize() { W = innerWidth; H = innerHeight; R.setSize(W, H, false); cam.aspect = W / H; const port = W / H < .8, low = port && H < 800, dist = port ? Math.min(8.6, 3.05 / (W / H) + 1.6) * (low ? 1.14 : 1) : 6.3; cam.position.set(port ? 0 : .0, port ? 1.05 : .95, dist); cam.fov = 28; const off = port ? [0, H * (low ? .125 : .085)] : [W >= 600 && W <= 1000 && H <= 500 ? W * .2 : W * .055, H * .01]; cam.lookAt(0, -.22, 0); cam.setViewOffset(W, H, off[0], off[1], W, H); cam.updateProjectionMatrix(); back.material.uniforms.uAsp.value = W / H; const a = new V3(0, 0, 0).project(cam), b = new V3(1, 0, 0).project(cam); scale = (b.x - a.x) * W / 2; }
   addEventListener('resize', resize); resize();
   const at = (e) => { const c = globe.position.clone().project(cam), x = (c.x * .5 + .5) * W, y = (-c.y * .5 + .5) * H; return Math.hypot(e.clientX - x, e.clientY - y) / scale; };
-  cv.addEventListener('pointerdown', (e) => { audio.ensure(); startBed(); motionAsk(); cv.setPointerCapture(e.pointerId); if (at(e) < 1.12) { hold = { id: e.pointerId, x: e.clientX, y: e.clientY, px: G0.p.x, py: G0.p.y }; goal.copy(G0.p); cv.classList.add('hold'); $('#hint').classList.add('off'); audio.noise({ dur: .05, freq: 2600, gain: .03, q: 3 }); } else orbit = { id: e.pointerId, x: e.clientX }; });
+  /** 누른 자리를 유리구 안 좌표로. 유리면 유리 위의 점, 받침이면 false */
+  const tv = new V3(), td = new V3(); function touchAt(e) { tv.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2, .5).unproject(cam); td.copy(tv).sub(cam.position).normalize(); const q = cam.position.clone().sub(globe.position), b = q.dot(td), c = q.lengthSq() - 1, D = b * b - c; if (D < 0) return null; q.addScaledVector(td, -b - Math.sqrt(D)); return q.y < -.70 ? null : q; }
+  function tap(e) { // 유리는 팅 하고 울리고 눈이 화르르 일어난다. 받침과 열쇠를 누르면 태엽이 감긴다
+    const q = touchAt(e), x = (e.clientX / W * 2 - 1), c = globe.position.clone().project(cam), dx = (x - c.x) * W / 2 / scale, dy = (-(e.clientY / H * 2 - 1) - c.y) * H / 2 / scale;
+    if (q) { globe.updateMatrixWorld(true); const l = q.clone().add(globe.position).applyMatrix4(globe.matrixWorld.clone().invert()).normalize(); GU.uTap.value.set(l.x, l.y, l.z, 0); ting(q.y); G0.v.x -= clamp(dx, -1, 1) * 2.2; G0.v.y += 1.1; stirBy(.42, -dx * 2.4, 2, .3); glint[1 + Math.floor(Math.random() * 5)] = 1; for (let i = 0; i < alive; i++) if (rest[i] && Math.random() < .45) { rest[i] = 0; depth[cell(P[i * 3], P[i * 3 + 2])]--; Q[i * 3] = (Math.random() - .5) * .8; Q[i * 3 + 1] = .5 + Math.random() * 1.1; Q[i * 3 + 2] = (Math.random() - .5) * .8; } return true; }
+    if (Math.abs(dx) < 1.12 && dy < -.70 && dy > -1.38) { G0.v.y += .8; audio.tone({ freq: 190, slideTo: 120, dur: .12, gain: .14, type: 'triangle' }); windUp(); return true; }
+    G0.v.y += .7; G0.vy += (dx > 0 ? 1 : -1) * 1.2; audio.tone({ freq: 128, slideTo: 82, dur: .14, gain: .16, type: 'triangle' }); audio.noise({ dur: .05, freq: 500, gain: .09 }); return false;
+  }
+  cv.addEventListener('pointerdown', (e) => { audio.ensure(); startBed(); motionAsk(); cv.setPointerCapture(e.pointerId); tap(e); if (at(e) < 1.12) { hold = { id: e.pointerId, x: e.clientX, y: e.clientY, px: G0.p.x, py: G0.p.y }; goal.copy(G0.p); cv.classList.add('hold'); $('#hint').classList.add('off'); audio.noise({ dur: .05, freq: 2600, gain: .03, q: 3 }); } else orbit = { id: e.pointerId, x: e.clientX }; });
   cv.addEventListener('pointermove', (e) => { if (hold?.id === e.pointerId) { goal.set(clamp(hold.px + (e.clientX - hold.x) / scale, -1.1, 1.1), clamp(hold.py - (e.clientY - hold.y) / scale, -.05, .9), 0); } else if (orbit?.id === e.pointerId) { const d = (e.clientX - orbit.x) / scale; orbit.x = e.clientX; G0.yaw += d * .9; G0.vy = lerp(G0.vy, d * 50, .4); } });
   const rel = (e) => { if (hold?.id === e.pointerId) { hold = null; cv.classList.remove('hold'); } if (orbit?.id === e.pointerId) orbit = null; }; cv.addEventListener('pointerup', rel); cv.addEventListener('pointercancel', rel);
   function kick(x, y, z = 0) { G0.v.x += x; G0.v.y += y; stirBy(Math.hypot(x, y) * .28, x, y, z); }
@@ -235,9 +274,9 @@ function start() {
   const mb = { i: 0, at: 0 };
   function music() {
     if (S.wind <= 0 || !audio.ctx) return; const tune = S.season === 'winter' ? NIGHT : ARI, now = audio.now; if (mb.at < now) mb.at = now + .05;
-    while (mb.at < now + .25 && S.wind > 0) { const [n, d] = tune[mb.i % tune.length], slow = 1 + 1.3 * clamp(1 - S.wind / 7) ** 2, f = 698.46 * 2 ** (n / 12) * (1 + (Math.random() - .5) * .002); audio.tone({ freq: f, dur: 1.5, gain: .055, send: .45, at: mb.at }); audio.tone({ freq: f * 3.01, dur: .22, gain: .013, send: .3, at: mb.at }); audio.tone({ freq: f / 2, dur: .9, gain: .016, send: .3, at: mb.at }); audio.noise({ at: mb.at, dur: .012, freq: 5200, gain: .012 }); mb.at += d * .40 * slow; mb.i++; }
+    while (mb.at < now + .25 && S.wind > 0) { const [n, d] = tune[mb.i % tune.length], slow = 1 + 1.3 * clamp(1 - S.wind / 7) ** 2, f = 698.46 * 2 ** (n / 12) * (1 + (Math.random() - .5) * .002); audio.tone({ freq: f, dur: 1.5, gain: .055, send: .45, at: mb.at }); audio.tone({ freq: f * 3.01, dur: .22, gain: .013, send: .3, at: mb.at }); audio.tone({ freq: f / 2, dur: .9, gain: .016, send: .3, at: mb.at }); audio.noise({ at: mb.at, dur: .012, freq: 5200, gain: .012 }); const w = 1 + ((n + 12) % 5); setTimeout(() => { glint[w] = Math.max(glint[w], .75); }, (mb.at - now) * 1000); mb.at += d * .40 * slow; mb.i++; }
   }
-  function windUp() { audio.ensure(); startBed(); if (S.wind <= 0) mb.i = 0; S.wind = Math.min(60, S.wind + 26); S.crank = 1; for (let i = 0; i < 9; i++) audio.noise({ at: audio.now + i * .055, dur: .02, freq: 2400 + (i % 2) * 700, gain: .05, q: 5 }); haptic(20); }
+  function windUp() { audio.ensure(); startBed(); if (S.wind <= 0) { mb.i = 0; train.a = -G0.yaw - 1.05; const t = audio.now + .55; for (const d of [0, .3]) for (const f of [659, 831]) audio.tone({ freq: f, dur: d ? .5 : .18, gain: .04, type: 'triangle', attack: .02, send: .4, at: t + d }); mb.at = t + .7; } S.wind = Math.min(60, S.wind + 26); S.crank = 1; for (let i = 0; i < 9; i++) audio.noise({ at: audio.now + i * .055, dur: .02, freq: 2400 + (i % 2) * 700, gain: .05, q: 5 }); haptic(20); }
 
   /* ---------- 조작 ---------- */
   $$('[data-s]').forEach((b) => { b.onclick = () => { audio.ensure(); startBed(); setSeason(b.dataset.s); light(); kick((Math.random() - .5) * 5, 3.2); }; });
@@ -257,8 +296,9 @@ function start() {
     if (S.face) { G0.yaw = damp(G0.yaw, Math.round(G0.yaw / 6.2832) * 6.2832, 4, dt); }
     if (orbit) S.face = false;
     water(Math.min(dt, .05), t); drift(t);
-    U.uCover.value = Math.min(st.max, S.cover * 1.12); U.uT.value = t; pm.uniforms.uTime.value = reduced() ? 0 : t; pm.uniforms.uSize.value = st.size * rtSize / 1000 * 1.05;
-    man.scale.setScalar(damp(man.scale.x, S.season === 'winter' && S.cover > .86 ? 1 : 0, 3.5, dt));
+    U.uCover.value = Math.min(st.max, S.cover * 1.12); U.uT.value = t; pm.uniforms.uTime.value = reduced() ? 0 : t; pm.uniforms.uSize.value = st.size * rtSize / 1000 * 1.05 * (1 + storm.haze * .55);
+    { const want = S.season === 'winter' && S.cover > .86 ? 1 : 0; if (want && !man.up && t > 1 && audio.ctx) { audio.tone({ freq: 330, slideTo: 990, dur: .16, gain: .1, type: 'triangle' }); [12, 16, 19].forEach((n, i) => bell(n, .14 + i * .09, .045)); } man.up = want; man.vs = (man.vs || 0) + ((want - man.k0) * 170 - (man.vs || 0) * 9) * Math.min(dt, .03); man.k0 = clamp(man.k0 + man.vs * Math.min(dt, .03), 0, 1.6); man.scale.set(man.k0 * (2 - Math.min(1.3, man.k0)), man.k0, man.k0 * (2 - Math.min(1.3, man.k0))); if (!want && man.k0 < .01) man.vs = 0; }
+    tempest(Math.min(dt, .05)); train.step(Math.min(dt, .05), S.wind > 0 ? (.25 + .75 * clamp(S.wind / 7)) * clamp((26 - S.wind) * 2 + 1.2) : 0);
     if (S.wind > 0) { S.wind -= dt; music(); key.rotation.x -= dt * 1.1; } if (S.crank > 0) { S.crank -= dt * 1.8; key.rotation.x += dt * 13; }
     if (bed) { const a = audio.now; bed.g.gain.setTargetAtTime(S.season === 'summer' ? .05 : .010 + .05 * Math.min(1, S.stir), a, .25); bed.f.frequency.setTargetAtTime(S.season === 'summer' ? 2600 : 420 + 260 * S.stir, a, .25); }
     // 유리구 기준 좌표에서 안쪽 카메라를 놓고 먼저 그린다
@@ -268,5 +308,5 @@ function start() {
   }
   setSeason(S.season, true); if (st.fall < 1) { for (let i = 0; i < alive * .55; i++) { let x, z; do { x = rp() * 1.8 - .9; z = rp() * 1.8 - .9; } while (x * x + z * z > .74); const c = cell(x, z); P.set([x, top[c] + .004, z], i * 3); rest[i] = 1; depth[c]++; } S.cover = .55; } light(); engrave(); document.fonts?.load('400 60px "Song Myung"', S.msg || '가').then(engrave);
   loop({ render: (_, dt) => frame(dt) });
-  window.__lab = { S, G0, get stir() { return S.stir; }, setSeason, light, frame, info: R.info, set hour(h) { S.hour = h; light(); } };
+  window.__lab = { S, G0, storm, train, kick, windUp, LIT, man, get stir() { return S.stir; }, setSeason, light, frame, info: R.info, set hour(h) { S.hour = h; light(); } };
 }

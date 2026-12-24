@@ -10,8 +10,14 @@ export async function play({ page, check, shot }) {
   await shot('dark');
   // 끌어서 둘러보기
   const az = await get(() => __lab.view.az), box = page.viewportSize();
-  await page.mouse.move(box.width / 2, 220); await page.mouse.down(); await page.mouse.move(box.width / 2 - 120, 240, { steps: 6 }); await page.mouse.up();
+  const y0 = await get((x) => { for (let y = 170; y < 330; y += 6) if (!__lab.starNear(x, y, 28)) return y; return 220; }, box.width / 2); // 별이 없는 자리에서 끈다
+  await page.mouse.move(box.width / 2, y0); await page.mouse.down(); await page.mouse.move(box.width / 2 - 120, y0 + 20, { steps: 6 }); await page.mouse.up();
   check(Math.abs((await get(() => __lab.view.az)) - az) > 3, '드래그로 방향이 바뀌지 않음');
+  // 별을 손으로 이으면 그림이 떠오른다
+  await page.waitForTimeout(400); const hand = await get(() => { __lab.S.bloom = 0; const i = __lab.S.best; __lab.view.vaz = __lab.view.valt = 0; __lab.lookCons(i, true); return i; }); await page.waitForTimeout(150);
+  const seg = await get((i) => __lab.CONS[i].edges.map((e) => e.map((k) => __lab.where(i, k))), hand);
+  await page.mouse.move(seg[0][0].x, seg[0][0].y); await page.mouse.down(); for (const e of seg) for (const q of e) await page.mouse.move(q.x, q.y, { steps: 3 }); await page.mouse.up(); await page.waitForTimeout(500);
+  check(await get((i) => __lab.found.has(i) && __lab.S.selected === i && __lab.CONS[i].a > .4, hand), '별을 다 이으면 그림이 떠오른다'); await shot('figure'); await page.click('#story-x'); await page.waitForTimeout(300);
   // 별자리 고르기
   await page.click('#b-find'); await page.locator('#find-list button').first().click(); await page.waitForTimeout(1600);
   check(await get(() => __lab.S.selected >= 0), '별자리 선택'); await shot('story'); await page.click('#story-x');

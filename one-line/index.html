@@ -37,6 +37,7 @@
   <header class="head"><h1>첫눈 제설차</h1><p class="lead" id="lead"></p><button type="button" class="where" id="b-map"><b id="w-name"></b><span id="w-left"></span></button></header>
   <section class="foot">
     <p class="say" id="say" aria-live="polite"></p>
+    <div class="fin" id="fin" hidden><button class="k-btn k-btn--go" type="button" id="f-next">다음 마을</button><button class="k-btn" type="button" id="f-map">마을 고르기</button><button class="k-btn" type="button" id="f-share">공유</button></div>
     <div class="acts"><button class="k-btn" type="button" id="b-undo">되돌리기</button><button class="k-btn" type="button" id="b-re">처음부터</button><button class="k-btn" type="button" id="b-hint">길 묻기</button><button class="k-btn" type="button" id="b-odd" aria-pressed="false">홀수 교차로</button><button class="k-btn" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
   </section>
   <dialog class="sheet" id="sheet"><h2 id="s-title"></h2><p id="s-body"></p><div class="k-row" id="s-acts"></div><div class="maps" id="maps"></div></dialog>
@@ -46,11 +47,11 @@
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">한붓그리기 게임</p>
-    <p>제설차를 몰아 마을의 모든 길을 한 번씩만 지나가요. 마을은 열여덟 곳이고, 뒤로 가면 한쪽으로만 갈 수 있는 길과 두 번 치워야 하는 나란한 길이 섞여요. 오늘의 마을은 날마다 새로 만들어져요.</p>
+    <p>제설차를 몰아 마을의 모든 길을 한 번씩만 지나가요. 길을 치울 때마다 가까운 집에서 아이가 나오고, 다 치우면 해가 지며 지나온 길을 따라 불이 켜져요. 마을은 열여덟 곳이고, 뒤로 가면 한쪽으로만 갈 수 있는 길과 두 번 치워야 하는 나란한 길이 섞여요. 오늘의 마을은 날마다 새로 만들어져요.</p>
     <h2>원리와 규칙</h2>
     <p>교차로를 지나가면 들어온 길과 나간 길이 짝을 이뤄요. 그래서 길이 홀수 개 모인 교차로는 출발점이나 도착점이어야 하고, 그런 곳이 둘이면 그중 하나에서 떠나야 해요. 하나도 없으면 떠난 자리로 돌아와요. 새로 만드는 마을은 한 번에 걸어간 자취를 길로 삼아서 반드시 답이 있어요.</p>
     <h2>조작</h2>
-    <p>출발할 교차로를 누른 다음 길을 따라 끌거나 이웃 교차로를 눌러요. 키보드는 스페이스로 출발점을 바꾸고 화살표로 가며, Backspace로 되돌려요. ‘홀수 교차로’는 실마리를 표시해요.</p>
+    <p>출발할 교차로를 누른 다음 길을 따라 끌거나 이웃 교차로를 눌러요. 막다른 곳에서 눈에 파묻히면 되돌리면 돼요. 집이나 눈밭도 눌러 볼 수 있어요. 키보드는 스페이스로 출발점을 바꾸고 화살표로 가며, Backspace로 되돌려요. ‘홀수 교차로’는 실마리를 표시해요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../maze-runner/">아침 정원 미로</a></li><li><a href="../lights-out/">불 끄는 아파트</a></li><li><a href="../hanoi-tower/">떡집 하노이의 탑</a></li></ul>
   </div>

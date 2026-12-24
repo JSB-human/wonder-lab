@@ -1,5 +1,6 @@
 import { $, $$, clamp, lerp, damp, rng, reduced, fitCanvas, pointIn, audio, loop, haptic, savePNG } from '../lib/kit.js';
 import { TAU, analyze, liveEstimate, grade } from './score.js';
+import { roller, limp } from './roll.js';
 
 const board = $('#board'), chalk = $('#chalk'), fx = $('#fx'), bx = board.getContext('2d'), cx = chalk.getContext('2d'), fc = fx.getContext('2d');
 let W = 0, H = 0, D = 1, floor = 0; // floor: 분필받침 윗면
@@ -59,7 +60,7 @@ function smudge() {
 const view = fitCanvas(fx, { ctx: fc, adapt: true });
 function size() {
   const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 2); if (w === W && h === H && d === D) return;
-  flush(); const old = W ? chalk : null, keep = old && mk(chalk.width, chalk.height); if (keep) keep.getContext('2d').drawImage(chalk, 0, 0); const dx = (w - W) / 2, od = D;
+  flush(); if (run) settle(); fell = demoRun = null; const old = W ? chalk : null, keep = old && mk(chalk.width, chalk.height); if (keep) keep.getContext('2d').drawImage(chalk, 0, 0); const dx = (w - W) / 2, od = D;
   W = w; H = h; D = d; pats.clear(); floor = $('#tray').getBoundingClientRect().top + 14;
   for (const c of [board, chalk]) { c.width = W * D; c.height = H * D; } cx.setTransform(D, 0, 0, D, 0, 0);
   if (keep) { cx.drawImage(keep, dx, 0, keep.width / od, keep.height / od); for (const p of raw) p.x += dx; if (res?.fit) { res.fit.cx += dx; } }
@@ -73,6 +74,14 @@ function wake() {
   const c = audio.ensure(); if (!c || scr) return;
   audio.noise({ dur: 0.01, gain: 0.0001 }); const s = c.createBufferSource(), a = c.createBiquadFilter(), b = c.createBiquadFilter(), g = c.createGain(), l = c.createGain(); s.buffer = audio._noise; s.loop = true;
   a.type = 'bandpass'; a.frequency.value = 3400; a.Q.value = 0.9; b.type = 'bandpass'; b.frequency.value = 780; b.Q.value = 1.4; l.gain.value = 0.7; g.gain.value = 0; s.connect(a).connect(g); s.connect(b).connect(l).connect(g); g.connect(audio.master); s.start(); scr = { a, g };
+  // 그리는 동안 흐르는 음: 한 바퀴를 돌면 한 옥타브가 오르고, 선이 흔들리면 음도 흔들린다
+  const h = c.createGain(), o1 = c.createOscillator(), o2 = c.createOscillator(), h2 = c.createGain(); h.gain.value = 0; h2.gain.value = 0.35; o1.type = 'sine'; o2.type = 'triangle'; o1.frequency.value = o2.frequency.value = 262; o1.connect(h); o2.connect(h2).connect(h); h.connect(audio.master); h.connect(audio.wet); o1.start(); o2.start(); scr.h = h; scr.o = [o1, o2];
+}
+let quarter = 0;
+function hum() {
+  if (!scr) return; const t = audio.now, f = live?.fit, on = drawing && f && live.sweepDeg > 12, dev = on && !blind ? clamp((Math.hypot(lx - f.cx, ly - f.cy) - f.r) / f.r / 0.05, -1, 1) : 0, hz = 262 * 2 ** (clamp((live?.sweepDeg || 0) / 360));
+  scr.h.gain.setTargetAtTime(on && pv > 12 ? 0.05 : 0, t, on ? 0.09 : 0.05); if (on) for (const [i, o] of scr.o.entries()) { o.frequency.setTargetAtTime(hz * (i ? 2.003 : 1), t, 0.05); o.detune.setTargetAtTime(dev * 210, t, 0.03); }
+  const q = on ? Math.min(4, Math.floor((live.sweepDeg + 4) / 90)) : 0; if (q > quarter) { audio.tone({ freq: [0, 330, 392, 440, 524][q], dur: 0.5, gain: 0.07, type: 'triangle', send: 0.4 }); haptic(7); grow = 1; } quarter = q;
 }
 const tap = (v = 1) => { audio.noise({ dur: 0.035, gain: 0.32 * v, freq: 2300, q: 2 }); audio.tone({ freq: 320, dur: 0.05, gain: 0.08 * v, type: 'triangle' }); };
 const clack = () => { audio.tone({ freq: 210, dur: 0.07, gain: 0.16, type: 'triangle' }); audio.noise({ dur: 0.04, gain: 0.16, freq: 1100, q: 2 }); };
@@ -142,6 +151,23 @@ function remember(r) {
 }
 
 /* ---------- 그리기 ---------- */
+let run = null, fell = null, patch = null, demoRun = null, grow = 0; // 굴러가는 원, 흘러내린 선, 떼어 낸 자리, 시범
+/** 채점한 선을 칠판에서 떼어 굴린다. 돌아오면 그대로 붙인다. */
+function setRolling() {
+  if (!res?.ok || reduced() || drawing) return; const f = res.fit, s = res.score, col = COL[color]; if (f.r > W * 0.46 || f.r > floor * 0.42) return;
+  const w = thick() * 1.7, cut = (g) => { g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); raw.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.stroke(); };
+  patch = mk(chalk.width, chalk.height); const g = patch.getContext('2d'); g.scale(D, D); cut(g); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.drawImage(chalk, 0, 0); cx.save(); cx.globalCompositeOperation = 'destination-out'; cut(cx); cx.restore();
+  say(s >= 95 ? '굴려 보니 소리도 없이 미끄러져요.' : s >= 80 ? '굴려 보니 살짝 덜컹거려요.' : s >= 65 ? '굴려 보니 달걀처럼 뒤뚱거려요.' : '굴려 보니 덜컹덜컹 요란해요.'); audio.tone({ freq: 420, slideTo: 760, dur: 0.16, gain: 0.1, type: 'triangle' });
+  let step = 0, last = -1; run = roller({ pts: res.pts.map((p) => [p.x - f.cx, p.y - f.cy]), home: { x: f.cx, y: f.cy }, r: f.r, floor, W, mood: s >= 92 ? 2 : s >= 75 ? 1 : 0, on: {
+    go: () => audio.tone({ freq: 620, slideTo: 210, dur: 0.24, gain: 0.07 }),
+    thump: (o, v) => { const pan = clamp(o.x / W * 1.6 - 0.8, -0.8, 0.8); audio.tone({ freq: 150 - v * 50 + Math.random() * 14, slideTo: 62, dur: 0.1 + v * 0.06, gain: 0.12 + v * 0.16, type: 'triangle', pan }); audio.noise({ dur: 0.04, gain: 0.1 + v * 0.14, freq: 800 + Math.random() * 500, q: 1.2, pan }); puff(o.x, floor - 8, 3 + v * 12, 60 + v * 80); if (v > 0.3) haptic(v * 14); },
+    roll: (o, dt) => { scrape = Math.max(scrape, 0.09); rattle(o.x); const k = Math.floor(o.a / (TAU / 5)); if (s >= 92 && k !== last) { last = k; audio.tone({ freq: 523 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24][step++ % 11] / 12), dur: 0.5, gain: 0.05, type: 'triangle', send: 0.5, pan: clamp(o.x / W * 1.6 - 0.8, -0.8, 0.8) }); } if (s >= 95 && o.x > 0 && o.x < W) for (const [i, c] of [RED, YEL, COL[2]].entries()) { const y = floor - 12 - (i + 0.6) * clamp(o.r * 0.17, 9, 16), x = o.x - o.r * 0.2; seg(o.px ?? x, y, x, y, 5, c, 0.8); } o.px = o.x + o.w * o.r * dt > W + o.r ? undefined : o.x - o.r * 0.2; },
+    hop: () => audio.tone({ freq: 240, slideTo: 640, dur: 0.24, gain: 0.08 }), land: (o) => { settle(); clack(); puff(o.x, o.y + f.r * 0.8, 16, 90); if (s >= 95) { jobs = [...Array.from({ length: 18 }, (_, i) => { const a = i / 18 * TAU - Math.PI / 2, q = [1.13, i % 2 ? 1.27 : 1.4].map((k) => [f.cx + Math.cos(a) * f.r * k, f.cy + Math.sin(a) * f.r * k]); return write([q[0], q[1]], { col: [YEL, RED, YEL, COL[2]][i % 4], w: 7, v: 1500 }); }), call(() => { tip = null; })]; for (let i = 0; i < 9; i++) audio.tone({ freq: 523 * 2 ** ([0, 4, 7, 12, 16, 19, 24, 28, 31][i] / 12), at: audio.now + i * 0.07, dur: 0.9, gain: 0.05, type: 'triangle', send: 0.6 }); } }
+  } });
+}
+function settle() { if (patch) cx.drawImage(patch, 0, 0, W, H); patch = null; run = null; }
+const sticks = [...document.querySelectorAll('.stick, .eraser')]; let near0 = -1;
+function rattle(x) { const i = sticks.findIndex((e) => { const r = e.getBoundingClientRect(); return x > r.left && x < r.right; }); if (i !== near0 && i >= 0) { sticks[i].animate([{ translate: '0 0' }, { translate: '0 -7px', rotate: '-5deg' }, { translate: '0 0', rotate: '3deg' }, { rotate: '0deg' }], { duration: 260 }); audio.noise({ dur: 0.03, gain: 0.13, freq: 2600 + i * 400, q: 3 }); } near0 = i; }
 let raw = [], drawing = false, pid = null, live = null, res = null, isBest = false, lx = 0, ly = 0, lt = 0, pv = 0, lid = 0, fade = null, idleAt = 0;
 const thick = () => clamp(Math.min(W, H) / 78, 7, 11);
 const minR = () => Math.max(36, Math.min(innerWidth, innerHeight) * 0.09);
@@ -153,7 +179,7 @@ const dirty = () => raw.length > 0 || res;
 function clearBoard() { cx.clearRect(0, 0, W, H); }
 function begin(e) {
   if (drawing || wiper || (e.pointerType === 'mouse' && e.button)) return; const p = pointIn(fx, e); if (p.y > floor) return;
-  e.preventDefault(); wake(); jobs = []; tip = comp = null;
+  e.preventDefault(); wake(); jobs = []; tip = comp = null; run = patch = fell = demoRun = null; quarter = 0;
   if (dirty()) { flush(); smudge(); const c = mk(chalk.width, chalk.height); c.getContext('2d').drawImage(chalk, 0, 0); fade = { c, a: 1 }; clearBoard(); }
   try { fx.setPointerCapture(e.pointerId); } catch { /* 무시 */ }
   drawing = true; pid = e.pointerId; res = null; live = null; fresh = null; pv = 0; raw = [{ x: e.clientX, y: e.clientY, t: e.timeStamp }]; lx = p.x; ly = p.y; lt = e.timeStamp;
@@ -200,18 +226,19 @@ function judge() {
   if (!inside) { y = f.cy + f.r + h * 0.95; if (y + h > floor - 30) y = f.cy - f.r - h * 1.3; }
   y = clamp(y, 30 + h / 2, floor - h - 20); let px = clamp(f.r * 0.19, 26, 46); cx.font = `${px}px ${PEN}`; const g = grade(res.score), gw = cx.measureText(g).width; if (inside && gw > f.r * 1.55) px *= f.r * 1.55 / gw;
   const good = res.score >= 95 || (isBest && res.score >= 80 && today.length > 1), fr = clamp(f.r * 0.2, 26, 44); let fr2 = 0, fxx = f.cx + f.r + fr + 40, fy = f.cy - f.r * 0.6; if (fxx + fr + 30 > W) { fxx = clamp(f.cx + f.r * 0.62, 60, W - fr - 40); fy = f.cy + f.r + fr + 26; if (fy + fr + 34 > floor) fy = f.cy - f.r - fr - 30; if (fy - fr < 150) { fxx = f.cx; fy = Math.min(f.cy + f.r * 0.6, floor - fr - 40); fr2 = Math.min(fr, f.r * 0.17); } }
-  jobs = [wait(blind ? 0.55 : 0.12), compass(f, a0, res.dir), off(), ...hatch(res, 1), ...hatch(res, -1), ...number(s, x, y, h, COL[0]), text(g, x, y + h * 0.5 + px * 1.05, px, COL[0]), ...(good ? [call(bell), write(flower(fxx, fy, fr2 || fr), { col: RED, w: fr2 ? 3 : 4, v: 1900 }), text(res.score >= 95 ? '참 잘했어요' : '새 기록', fxx, fy + (fr2 ? fr2 + 18 : fr + 26), fr2 ? 22 : 28, RED)] : []), call(() => { tip = null; })];
+  jobs = [wait(blind ? 0.55 : 0.12), compass(f, a0, res.dir), off(), ...hatch(res, 1), ...hatch(res, -1), ...number(s, x, y, h, COL[0]), text(g, x, y + h * 0.5 + px * 1.05, px, COL[0]), ...(good ? [call(bell), write(flower(fxx, fy, fr2 || fr), { col: RED, w: fr2 ? 3 : 4, v: 1900 }), text(res.score >= 95 ? '참 잘했어요' : '새 기록', fxx, fy + (fr2 ? fr2 + 18 : fr + 26), fr2 ? 22 : 28, RED)] : []), call(() => { tip = null; }), wait(0.45), call(setRolling)];
   say(isBest && today.length > 1 ? '지금까지 가장 둥근 원이에요.' : '노란 선이 여러분의 원에 가장 가까운 진짜 원이에요.'); if (reduced()) flush();
 }
 function reject() {
   const s = raw[0], e = raw[raw.length - 1]; $('#sr').textContent = `${res.title}. ${res.reason}`; say(res.reason); const mx = W / 2, my = clamp(floor * 0.52, 190, floor - 60), px = W < 760 ? 48 : 66;
   const ring = (p) => write(Array.from({ length: 19 }, (_, i) => [p.x + Math.cos(i / 18 * TAU) * 13, p.y + Math.sin(i / 18 * TAU) * 13]), { col: RED, w: 3.4, v: 700 });
-  jobs = [wait(blind ? 0.55 : 0.1), ...(res.code === 'partial' || res.code === 'reverse' ? [ring(s), ring(e)] : []), text(res.title, mx, my, px, COL[0]), call(() => { tip = null; })]; if (reduced()) flush();
+  const slip = call(() => { fell = reduced() ? null : limp(raw, floor, W); if (!fell) return; smudge(); clearBoard(); audio.tone({ freq: 520, slideTo: 130, dur: 0.55, gain: 0.09, type: 'triangle' }); });
+  jobs = [wait(blind ? 0.55 : 0.3), slip, wait(0.25), ...(res.code === 'partial' || res.code === 'reverse' ? [ring(s), ring(e)] : []), text(res.title, mx, my, px, COL[0]), call(() => { tip = null; })]; if (reduced()) flush();
 }
 /** 지우개로 쓸어 낸다. */
 function wipe() {
   if (drawing || wiper) return; wake(); if (!dirty()) { audio.noise({ dur: 0.12, gain: 0.2, freq: 500 }); puff(W / 2, floor - 30, 8); return; }
-  flush(); smudge(); jobs = []; tip = comp = null;
+  flush(); if (run) settle(); smudge(); jobs = []; tip = comp = null; if (fell) { fell = null; puff(W / 2, floor - 10, 24, 120); }
   const f = res?.fit, big = f && f.r < 3000, x0 = big ? clamp(f.cx - f.r - 150, 0, W) : 0, x1 = big ? clamp(f.cx + f.r + 150, 0, W) : W, y0 = big ? clamp(f.cy - f.r - 70, 0, floor) : 60, y1 = big ? clamp(f.cy + f.r + 90, 0, floor) : floor, n = Math.max(3, Math.min(6, Math.round((y1 - y0) / 110)));
   const pts = []; for (let i = 0; i <= n; i++) { const y = lerp(y0 + 30, y1 - 30, i / n); pts.push(i % 2 ? [x1 - 40, y] : [x0 + 40, y]); }
   res = null; raw = []; live = null; fresh = null; window.__lab.res = null; paintList(); buttons(); say(IDLE()); idleAt = 0;
@@ -242,9 +269,9 @@ function drawLids(k) {
   if (k > 0.9) { const q = fc.createRadialGradient(W * 0.62, H * 0.2, 0, W * 0.62, H * 0.2, W * 0.6); q.addColorStop(0, 'rgba(255,120,60,.16)'); q.addColorStop(1, 'rgba(255,120,60,0)'); fc.fillStyle = q; fc.fillRect(0, 0, W, H); }
   lash(up);
 }
-let demo = 0;
+const chalky = (col, a = 1) => (g) => { g.globalAlpha = a * 0.5; g.strokeStyle = col; g.stroke(); g.globalAlpha = a; g.strokeStyle = grain(col, 0.42); g.stroke(); };
 function render(_, dt, time) {
-  if (view.w !== W) size(); fc.clearRect(0, 0, W, H); const calm = reduced();
+  if (view.w !== W) size(); fc.clearRect(0, 0, W, H); const calm = reduced(); hum(); grow = damp(grow, 0, 7, dt);
   scrape = damp(scrape, 0, 16, dt); if (scr) { const t = audio.now; scr.g.gain.setTargetAtTime(scrape * 0.17 * (0.8 + Math.random() * 0.4), t, 0.012); scr.a.frequency.setTargetAtTime(2600 + scrape * 1700, t, 0.03); }
   for (let left = Math.max(dt, 0.0001); jobs.length && left > 0;) { if (!jobs[0].step(left)) break; jobs.shift(); left = Math.min(left, 0.004) - 0.001; }
   if (wiper) stepWipe(dt);
@@ -253,10 +280,14 @@ function render(_, dt, time) {
   const u = Math.min(W * 0.34, H * 0.42), sw = calm ? 0 : Math.sin(time * 0.7) * 9 + Math.sin(time * 1.9) * 3; fc.save(); fc.globalAlpha = 0.3; fc.translate(W * 0.56 + u * 0.75, H * 0.1 + u * 0.35); fc.rotate(sw * 0.006); fc.drawImage(soft, -u * 0.6 + sw, -u * 0.5, u * 1.1, u * 1.1); fc.restore();
   fc.fillStyle = '#fff3cf'; for (const m of motes) { const x = W * 0.44 + m.x * u * 1.5 + (calm ? 0 : Math.sin(time * 0.23 + m.p) * 26), y = H * 0.08 + (m.y * u * 1.7 + (calm ? 0 : time * 5 * m.s)) % (u * 1.7); fc.globalAlpha = 0.22 + 0.2 * Math.sin(time * 0.8 + m.p); fc.fillRect(x, y, m.s, m.s); } fc.globalAlpha = 1;
   // 처음 보는 사람에게 보여 주는 점선 원
-  idleAt += dt; if (!drawing && !dirty() && !wiper) { const r = Math.min(W * 0.32, floor * (H < 500 ? 0.3 : 0.27)), x = W / 2, y = lerp(0, floor, H < 500 ? 0.5 : W < 760 ? 0.6 : 0.54), T = 3.6, k = calm ? 1 : ease(clamp((idleAt % T) / 2.6)), al = clamp(idleAt * 2) * (calm ? 1 : clamp((T - idleAt % T) * 2.2)), a0 = -1.9;
-    fc.strokeStyle = '#eef0e0'; fc.lineWidth = 2.4; fc.lineCap = 'round'; fc.setLineDash([2, 10]); fc.globalAlpha = 0.45; fc.beginPath(); fc.arc(x, y, r, 0, TAU); fc.stroke(); fc.setLineDash([]); fc.globalAlpha = al * 0.55; fc.lineWidth = 5; fc.beginPath(); fc.arc(x, y, r, a0, a0 + k * TAU); fc.stroke(); fc.globalAlpha = 1; const a = a0 + k * TAU; drawStick(x + Math.cos(a) * r, y + Math.sin(a) * r, COL[color], al); }
+  idleAt += dt; if (drawing || dirty() || wiper) demoRun = null; else { const r = Math.min(W * 0.32, floor * (H < 500 ? 0.3 : 0.27)), x = W / 2, y = lerp(0, floor, H < 500 ? 0.5 : W < 760 ? 0.6 : 0.54), k = calm ? 1 : ease(clamp(idleAt / 2)), al = clamp(idleAt * 2) * (calm ? 1 : clamp((2.25 - idleAt) * 5)), a0 = -1.9, egg = (a) => 1 + 0.045 * Math.sin(a * 2 + 0.6) + 0.02 * Math.sin(a * 3);
+    if (!calm && idleAt > 2.2 && !demoRun) demoRun = roller({ pts: Array.from({ length: 96 }, (_, i) => { const a = i / 96 * TAU; return [Math.cos(a) * r * egg(a), Math.sin(a) * r * egg(a)]; }), home: { x, y }, r, floor, W, mood: 1, on: { thump: (o, v) => puff(o.x, floor - 8, 2 + v * 6, 50 + v * 60), land: () => { demoRun = null; idleAt = 0; }, roll: () => {} } });
+    if (demoRun) { demoRun.step(dt); demoRun?.draw(fc, chalky(COL[color], 0.8), 5); }
+    fc.strokeStyle = '#eef0e0'; fc.lineWidth = 2.4; fc.lineCap = 'round'; fc.setLineDash([2, 10]); fc.globalAlpha = 0.45; fc.beginPath(); fc.arc(x, y, r, 0, TAU); fc.stroke(); fc.setLineDash([]); if (!demoRun) { fc.globalAlpha = al * 0.55; fc.lineWidth = 5; fc.beginPath(); for (let i = 0; i <= 60; i++) { const q = a0 + k * TAU * i / 60, e = calm ? 1 : egg(q); fc[i ? 'lineTo' : 'moveTo'](x + Math.cos(q) * r * e, y + Math.sin(q) * r * e); } fc.stroke(); fc.globalAlpha = 1; const a = a0 + k * TAU, e = calm ? 1 : egg(a); drawStick(x + Math.cos(a) * r * e, y + Math.sin(a) * r * e, COL[color], al); } fc.globalAlpha = 1; }
+  if (fell) { fell.step(dt, (q, v) => { audio.noise({ dur: 0.05, gain: 0.05 + v * 0.14, band: 'lowpass', freq: 500 + Math.random() * 400, pan: q.x / W - 0.5 }); puff(q.x, floor - 6, 2, 50); }); fell.draw(fc, chalky(COL[color]), thick()); fc.globalAlpha = 1; }
+  if (run) { const o = run; o.step(dt); if (run) o.draw(fc, chalky(COL[color]), thick()); fc.globalAlpha = 1; }
   // 그리는 동안: 돈 각도와 지금 점수
-  if (drawing && !blind && live && live.sweepDeg > 60) { const f = live.fit, x = clamp(f.cx, 70, W - 70), y = clamp(f.cy, 70, floor - 50), deg = Math.min(360, Math.round(live.sweepDeg)); fc.textAlign = 'center'; fc.fillStyle = '#f3f1e4'; fc.globalAlpha = 0.85; fc.font = `${clamp(f.r * 0.4, 40, 84)}px ${PEN}`; fc.fillText(live.score.toFixed(1), x, y + 10); fc.font = `25px ${PEN}`; fc.globalAlpha = 0.75; fc.fillText(deg < 330 ? `${deg}°` : '이제 손을 떼세요', x, y + 42); fc.globalAlpha = 1; }
+  if (drawing && !blind && live && live.sweepDeg > 60) { const f = live.fit, x = clamp(f.cx, 70, W - 70), y = clamp(f.cy, 70, floor - 50), deg = Math.min(360, Math.round(live.sweepDeg)); fc.textAlign = 'center'; fc.fillStyle = '#f3f1e4'; fc.globalAlpha = 0.85; fc.font = `${clamp(f.r * 0.5, 46, 104) * (1 + grow * 0.35)}px ${PEN}`; if (live.score >= 95) fc.fillStyle = YEL; fc.fillText(live.score.toFixed(1), x, y + 10); fc.fillStyle = '#f3f1e4'; fc.font = `25px ${PEN}`; fc.globalAlpha = 0.75; fc.fillText(deg < 330 ? `${deg}°` : '이제 손을 떼세요', x, y + 42); fc.globalAlpha = 1; }
   if (comp) { comp.alpha = comp.out ? (comp.alpha ?? 1) - dt * 4 : comp.on; if (comp.alpha <= 0) comp = null; else drawCompass(comp); }
   if (tip && jobs.length) drawStick(tip.x, tip.y, tip.col);
   if (wiper) { const { x, y } = wiper; fc.save(); fc.translate(x, y); fc.rotate(-0.22); fc.fillStyle = 'rgba(6,16,10,.35)'; fc.fillRect(-58, -18, 124, 56); const g = fc.createLinearGradient(0, -28, 0, 28); g.addColorStop(0, '#5a8fd2'); g.addColorStop(1, '#264b80'); fc.fillStyle = g; fc.beginPath(); fc.roundRect(-64, -28, 128, 56, 7); fc.fill(); fc.fillStyle = 'rgba(255,255,255,.16)'; fc.fillRect(-58, -22, 116, 7); fc.restore(); }
@@ -279,7 +310,7 @@ function openSheet() {
   <figure><figcaption>시작점부터 돌면서 본 오차</figcaption>${graph(r)}</figure><button class="k-btn" type="button" data-close>닫기</button>`; $('#sheet').showModal();
 }
 async function picture() {
-  flush(); const c = mk(W * D, floor * D), g = c.getContext('2d'); g.drawImage(board, 0, 0); g.drawImage(chalk, 0, 0); g.scale(D, D); g.fillStyle = '#f3f1e4'; g.globalAlpha = 0.85; g.font = `24px ${PEN}`; g.textAlign = 'right'; g.fillText(`${$('#day').textContent} · 이상한 실험실`, W - 28, floor - 16); return savePNG(c, `완벽한 원 ${f1(res.score)}점`);
+  flush(); if (run) settle(); const c = mk(W * D, floor * D), g = c.getContext('2d'); g.drawImage(board, 0, 0); g.drawImage(chalk, 0, 0); g.scale(D, D); g.fillStyle = '#f3f1e4'; g.globalAlpha = 0.85; g.font = `24px ${PEN}`; g.textAlign = 'right'; g.fillText(`${$('#day').textContent} · 이상한 실험실`, W - 28, floor - 16); return savePNG(c, `완벽한 원 ${f1(res.score)}점`);
 }
 
 /* ---------- 조작부 ---------- */
@@ -291,7 +322,7 @@ $('#b-blind').onclick = () => { blind = !blind; $('#b-blind').setAttribute('aria
 audio.bindMute($('#b-mute'));
 addEventListener('keydown', (e) => { if ($('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape' || e.code === 'KeyR') { if (dirty()) wipe(); } });
 
-window.__lab = { res: null, get floor() { return floor; }, get busy() { return jobs.length > 0 || !!wiper; }, get drawing() { return drawing; }, get lid() { return lid; }, get today() { return today; }, analyze, flush };
+window.__lab = { res: null, get floor() { return floor; }, get busy() { return jobs.length > 0 || !!wiper; }, get drawing() { return drawing; }, get lid() { return lid; }, get rolling() { return run?.state || null; }, get fell() { return !!fell; }, get today() { return today; }, analyze, flush };
 size(); paintList(); buttons(); say(IDLE());
 document.fonts?.load(`40px "Nanum Pen Script"`, '원의 둘레 πr0123456789').then(() => { if (!dirty()) paintBoard(); });
 loop({ render });

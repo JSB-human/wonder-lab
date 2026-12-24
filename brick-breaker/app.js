@@ -1,5 +1,6 @@
 import { loop, fitCanvas, audio, reduced, haptic, $, clamp, lerp, damp } from '../lib/kit.js';
 import { INK, BW, BH, brick, torn, setScale, scenery, SCENES, board, paperBall, sheet, poly, lit, mix, texture } from './paper.js';
+import { drawAlive, voice, parade, JOIN } from './alive.js';
 
 /* 소문자 한 겹, 대문자 두 겹, * 폭죽, # 은박(안 찢어짐), ? 선물. 흔들리는 줄은 sway로. */
 const STAGES = [
@@ -26,7 +27,7 @@ let H = 700, F = { x: 0, y: 0, w: 480, h: 700, s: 1 }, boardImg, layers = [], ba
 
 const save = { best: Number(localStorage.getItem('wl_brick_best') || 0), open: Number(localStorage.getItem('wl_brick_open') || 1) };
 save.best = Math.max(save.best, window.WonderLab?.load()?.['brick-breaker']?.best?.score || 0);
-const G = { mode: 'serve', stage: 1, lap: 0, score: 0, lives: 3, combo: 0, t: 0, freeze: 0, slow: 1, slowT: 0, shake: 0, quiet: 0, hits: 0, intro: 0, flip: 0, timers: {}, paused: false };
+const G = { mode: 'serve', stage: 1, lap: 0, score: 0, lives: 3, combo: 0, t: 0, freeze: 0, slow: 1, slowT: 0, shake: 0, quiet: 0, hits: 0, intro: 0, flip: 0, timers: {}, paused: false, cine: 0, near: null, overT: 0, faint: 0, joy: 0, idle: 0 };
 let bricks = [], balls = [], drops = [], planes = [], bits = [], halves = [], pops = [], boss = null, flipImg = null;
 const pad = { x: W / 2, tx: W / 2, y: 660, w: 96, tw: 96, v: 0, tilt: 0, squash: 0, crumple: 0 };
 const keys = new Set();
@@ -38,7 +39,11 @@ const pan = (x) => clamp((x / W - .5) * 1.2, -.7, .7);
 const sfx = {
   tick(x) { audio.noise({ dur: .035, gain: .16, freq: 2600, pan: pan(x) }); audio.tone({ freq: 240, dur: .05, gain: .05, pan: pan(x) }); },
   pad(x, edge) { audio.tone({ freq: 150 + edge * 60, dur: .1, gain: .22, slideTo: 95, pan: pan(x) }); audio.noise({ dur: .05, gain: .2, freq: 900, pan: pan(x) }); },
-  hit(n, x) { const f = note(Math.min(n, 17)); audio.tone({ freq: f, dur: .22, gain: .13, send: .15, pan: pan(x) }); audio.tone({ freq: f * 4, dur: .05, gain: .05, pan: pan(x) }); },
+  hit(n, x) { const f = note(Math.min(n, 17)); audio.tone({ freq: f, dur: .22, gain: .13, send: .15, pan: pan(x) }); audio.tone({ freq: f * 4, dur: .05, gain: .05, pan: pan(x) }); if (n > 2) audio.tone({ freq: note(Math.min(n, 17) + 2), dur: .26, gain: .05, type: 'triangle', send: .3, pan: pan(x) }); if (n % 5 === 4) [0, 2, 4].forEach((k, i) => audio.tone({ freq: note(Math.min(n, 15) + k), at: audio.now + .05 + i * .05, dur: .4, gain: .07, type: 'triangle', send: .4 })); },
+  rustle(x, k = 1) { audio.noise({ dur: .09, gain: .12 * k, freq: 2400 + Math.random() * 1800, q: .8, pan: pan(x) }); audio.tone({ freq: note(3 + Math.floor(Math.random() * 6)), dur: .14, gain: .05 * k, type: 'triangle', send: .2, pan: pan(x) }); },
+  hush() { audio.tone({ freq: 294, slideTo: 588, dur: .75, gain: .07, type: 'triangle', send: .4 }); audio.noise({ dur: .6, gain: .07, freq: 600, slideTo: 3000 }); },
+  miss() { audio.tone({ freq: 440, slideTo: 262, dur: .28, gain: .07, type: 'triangle' }); },
+  thud(x, i) { audio.noise({ dur: .07, gain: .16, band: 'lowpass', freq: 900, pan: pan(x) }); audio.tone({ freq: note(Math.max(0, 9 - i)) * .5, dur: .14, gain: .07, type: 'triangle', pan: pan(x) }); },
   tear(x) { audio.noise({ dur: .17, gain: .3, freq: 5200, slideTo: 1500, q: .7, pan: pan(x) }); audio.noise({ at: audio.now + .04, dur: .1, gain: .13, band: 'highpass', freq: 4200, pan: pan(x) }); },
   foil(x) { for (const f of [1870, 2510, 3390]) audio.tone({ freq: f, dur: .25, gain: .035, send: .2, pan: pan(x) }); },
   boom(x) { audio.noise({ dur: .5, gain: .55, band: 'lowpass', freq: 1500, slideTo: 90, send: .2, pan: pan(x) }); audio.tone({ freq: 130, slideTo: 42, dur: .32, gain: .4 }); for (let i = 0; i < 5; i++) audio.noise({ at: audio.now + .08 + i * .045, dur: .06, gain: .11, freq: 3000 + i * 500 }); },
@@ -69,12 +74,12 @@ const top0 = () => 62 + (H - 610) * .16;
 
 function makeStage(n) {
   G.stage = n; const S = STAGES[n - 1];
-  bricks = []; drops = []; planes = []; boss = null; G.quiet = 0; G.hits = 0; G.intro = 0; G.combo = 0;
+  bricks = []; drops = []; planes = []; boss = null; G.quiet = 0; G.hits = 0; G.intro = 0; G.combo = 0; G.cine = 0; G.near = null; G.overT = 0; G.idle = 0; if (G.joy > 5) G.joy = 1;
   S.map.forEach((row, r) => [...row].forEach((ch, c) => {
     if (ch === '.') return;
     const low = ch.toLowerCase(), type = ch === '*' ? 'x' : ch === '#' ? 'f' : ch === '?' ? 'q' : ch !== low ? '2' : 'n';
     const color = INK[low] ? low : type === 'q' ? 'kytc'[(r + c) % 4] : 'r';
-    bricks.push({ bx: 14 + c * 45.3 + .6, x: 14 + c * 45.3, y: top0() + r * 24.2, r, c, type, color, hp: type === '2' ? 2 : 1, v: (r * 3 + c * 5) % 4, kick: 0, sway: S.sway && r >= S.sway.from && r <= S.sway.to ? S.sway : null });
+    bricks.push({ bx: 14 + c * 45.3 + .6, x: 14 + c * 45.3, y: top0() + r * 24.2, r, c, type, o: type, color, wv: 0, hp: type === '2' ? 2 : 1, v: (r * 3 + c * 5) % 4, kick: 0, sway: S.sway && r >= S.sway.from && r <= S.sway.to ? S.sway : null });
   }));
   if (S.boss) makeBoss();
   for (const k in G.timers) delete G.timers[k];
@@ -86,13 +91,16 @@ function makeStage(n) {
 }
 function serve() { G.mode = 'serve'; G.serveT = 0; balls = [{ x: pad.x, y: pad.y - 16, vx: 0, vy: 0, r: 8, rot: 0, trail: [] }]; }
 const speed = () => (365 + Math.min(G.stage - 1, 8) * 13 + G.lap * 40 + Math.min(G.hits, 24) * 2.6) * (H / 660) * (G.timers.slow ? .68 : 1);
-function newGame(stage = 1) { Object.assign(G, { score: 0, lives: 3, lap: 0, slow: 1, freeze: 0 }); hideCard(); bits = []; halves = []; pops = []; makeStage(stage); }
+function newGame(stage = 1) { Object.assign(G, { score: 0, lives: 3, lap: 0, slow: 1, freeze: 0, faint: 0, joy: 0 }); hideCard(); bits = []; halves = []; pops = []; makeStage(stage); }
 
 function launch() {
   if (G.mode !== 'serve' || G.paused) return;
   const a = aim(); G.mode = 'play';
-  balls[0].vx = Math.sin(a) * speed(); balls[0].vy = -Math.cos(a) * speed(); pad.squash = 1; sfx.launch(); haptic(12);
+  balls[0].vx = Math.sin(a) * speed(); balls[0].vy = -Math.cos(a) * speed(); pad.squash = 1; sfx.launch(); haptic(12); wave(pad.x, pad.y, .55); confetti(pad.x, pad.y - 10, ['#fff6e2', '#e9c489'], 14, .8);
 }
+/* 한 자리에서 퍼지는 바람에 색종이가 차례로 들썩인다 */
+function wave(x, y, k = 1, R = 999) { for (const b of bricks) { if (b.dead) continue; const d = Math.hypot(b.x + BW / 2 - x, b.y + BH / 2 - y); if (d < R) { b.wv = .001 + d / 1300; b.wk = k; } } }
+function poke(x, y) { sfx.rustle(x); wave(x, y, 1); bits.push({ ring: 1, x, y, t: 0, life: .35 }); confetti(x, y, [INK.y, INK.k, INK.t, '#fff6e2'], 7, .6); pad.squash = Math.max(pad.squash, .6); }
 const aim = () => Math.sin(G.serveT * 1.7) * .62;
 
 /* ---------- 부수기 ---------- */
@@ -142,7 +150,7 @@ function take(d) {
   hud();
 }
 function clearStage(x, y) {
-  G.mode = 'clear'; G.clearT = 0; G.slow = reduced() ? 1 : .22; G.slowT = .55; G.shake = .6; sfx.win(); haptic([20, 40, 60]); drops = []; planes = [];
+  G.mode = 'clear'; G.clearT = -.5; G.joy = 9; for (const b of bricks) if (!b.dead) { b.dead = true; tearOff(b, 0, 0, .6); } G.slow = reduced() ? 1 : .22; G.slowT = .55; G.shake = .6; sfx.win(); haptic([20, 40, 60]); drops = []; planes = [];
   confetti(x, y, [INK.r, INK.y, INK.g, INK.b, INK.k, '#fff6e2'], 90, 2.2);
   const bonus = 500 * G.stage + G.lives * 200; score(bonus, W / 2, H * .44, `${STAGES[G.stage - 1].name} 완성  +${bonus.toLocaleString('ko-KR')}`);
 }
@@ -153,11 +161,11 @@ function nextPage() {
   makeStage(n);
 }
 function loseBall() {
-  G.lives--; G.combo = 0; G.shake = .5; haptic(40); sfx.lose(); drops = []; for (const k in G.timers) delete G.timers[k]; pad.tw = 96;
+  G.lives--; G.combo = 0; G.cine = 0; G.faint = G.lives > 0 ? .8 : 99; if (G.lives > 0) pops.push({ x: clamp(pad.x, 60, W - 60), y: pad.y - 34, t: 0, s: ['앗', '놓쳤다'][G.lives % 2], big: true }); else { let i = 0; for (const b of [...bricks].sort((p, q) => q.y - p.y)) if (!b.dead) { b.fall = .12 + i++ * .035 + Math.random() * .12; b.fv = 0; } wave(W / 2, H, 1); } G.shake = .5; haptic(40); sfx.lose(); drops = []; for (const k in G.timers) delete G.timers[k]; pad.tw = 96;
   if (G.lives > 0) { serve(); hud(); return; }
   G.mode = 'over'; hud();
-  const left = bricks.filter((b) => !b.dead && b.type !== 'f').length;
-  card('공이 다 떨어졌어요', `${G.score.toLocaleString('ko-KR')}점`, `${G.newBest ? '지금까지 중 가장 높은 점수예요. ' : ''}${boss ? '종이 용이 아직 날고 있어요.' : `${STAGES[G.stage - 1].name} 그림에 ${left}장이 남았어요.`}`, [['이 쪽부터 다시', () => newGame(G.stage), 1], ['점수 공유', shareIt]]);
+  const left = bricks.filter((b) => !b.dead && b.type !== 'f').length, run = G.score; G.overT = 1e-3;
+  setTimeout(() => { if (G.mode !== 'over' || G.score !== run || !G.overT) return; card('공이 다 떨어졌어요', `${G.score.toLocaleString('ko-KR')}점`, `${G.newBest ? '지금까지 중 가장 높은 점수예요. ' : ''}${boss ? '종이 용이 아직 날고 있어요.' : `${STAGES[G.stage - 1].name} 그림에 ${left}장이 남았어요.`}`, [['이 쪽부터 다시', () => newGame(G.stage), 1], ['점수 공유', shareIt]]); }, reduced() ? 300 : 1300);
 }
 const shareIt = () => window.WonderLab?.share({ title: '색종이 벽돌깨기', text: `색종이 벽돌깨기 ${G.stage}쪽에서 ${G.score.toLocaleString('ko-KR')}점을 냈어요.` });
 
@@ -187,7 +195,7 @@ function hurtBoss(g, n = 1) {
   else if (g.hp <= 0) { B.segs.splice(B.segs.indexOf(g), 1); G.freeze = .05; G.shake = .35; confetti(g.x, g.y, [INK.r, INK.o, INK.y, '#fff6e2'], 26, 1.3); audio.noise({ dur: .3, gain: .35, band: 'lowpass', freq: 1400, slideTo: 200 }); if (Math.random() < .3) drop(g.x, g.y); }
 }
 function killBoss() {
-  const B = boss; B.dead = true; G.mode = 'win'; G.clearT = 0; G.slow = reduced() ? 1 : .3; G.slowT = 1; planes = []; drops = []; B.flames = []; for (const k in G.timers) delete G.timers[k];
+  const B = boss; B.dead = true; G.mode = 'win'; G.clearT = 0; G.joy = 99; G.slow = reduced() ? 1 : .3; G.slowT = 1; planes = []; drops = []; B.flames = []; for (const k in G.timers) delete G.timers[k];
   [B, ...B.segs].forEach((g, i) => setTimeout(() => { g.gone = true; G.shake = .8; sfx.boom(g.x); confetti(g.x, g.y, [INK.r, INK.o, INK.y, INK.g, INK.b, '#fff6e2'], 34, 1.6); }, 260 + i * 120));
   score(5000, W / 2, H * .45, '종이 용을 접었어요  +5,000');
   setTimeout(() => { if (G.mode !== 'win') return; sfx.win(); card('마지막 쪽', '그림책을 다 넘겼어요', `${G.score.toLocaleString('ko-KR')}점. 처음부터 다시 넘기면 공이 조금 더 빨라져요. 점수와 남은 공은 이어져요.`, [['이어서 한 바퀴 더', () => { hideCard(); nextPage(); }, 1], ['점수 공유', shareIt]]); }, 2600);
@@ -205,7 +213,9 @@ function step(h) {
   if (G.paused) return;
   if (G.freeze > 0) { G.freeze -= h; return; }
   if (G.slowT > 0) { G.slowT -= h; if (G.slowT <= 0) G.slow = 1; }
-  const dt = h * G.slow; G.t += dt; G.intro += h;
+  suspense(h); const dt = h * G.slow * (1 - .74 * G.cine); G.t += dt; G.intro += h; G.faint = Math.max(0, G.faint - h); G.joy = Math.max(0, G.joy - h);
+  if (G.mode === 'serve' && (G.idle += h) > 1.7) { G.idle = 0; wave(14, top0(), .6); }
+  if (G.overT) { G.overT += h; let n = 0; for (const b of bricks) if (!b.dead && b.fall && G.overT > b.fall) { if (b.rest) continue; b.fv += 1500 * h; b.y += b.fv * h; b.fr = (b.fr || 0) + (b.c % 2 ? 1 : -1) * h * 3.4; const floor = H - 17 - ((b.r * 5 + b.c * 3) % 5) * 11; if (b.y > floor) { b.y = floor; if (b.fv > 260) { b.fv *= -.3; if (!n++ && Math.random() < .5) sfx.thud(b.x, 9 - Math.min(9, Math.floor(G.overT * 5))); } else b.rest = 1; } } }
   if (G.flip > 0) G.flip = Math.max(0, G.flip - h * 1.35);
   // 막대
   const dir = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0);
@@ -215,7 +225,7 @@ function step(h) {
   pad.tilt = damp(pad.tilt, clamp(pad.v / 5200, -.16, .16), 16, h); pad.squash = damp(pad.squash, 0, 11, dt);
   if (pad.crumple > 0 && (pad.crumple -= dt) <= 0) pad.tw = G.timers.wide ? 150 : 96;
   if (G.mode === 'play') for (const k in G.timers) if ((G.timers[k] -= dt) <= 0) { delete G.timers[k]; if (k === 'wide') pad.tw = 96; }
-  for (const b of bricks) { b.kick = Math.max(0, b.kick - dt * 6); if (b.sway) b.x = b.bx + Math.sin(G.t / b.sway.t * 6.283) * b.sway.amp; }
+  for (const b of bricks) { b.kick = Math.max(0, b.kick - dt * 6); if (b.hop) b.hop = b.hop < .02 ? 0 : b.hop - Math.min(b.hop, h * 3.2); if (b.wv > 0 && (b.wv -= h) <= 0) b.hop = b.wk; if (b.sway && !G.overT) b.x = b.bx + Math.sin(G.t / b.sway.t * 6.283) * b.sway.amp; }
   if (boss) stepBoss(dt);
   if (G.mode === 'serve') { G.serveT += dt; const b = balls[0]; b.x = pad.x; b.y = pad.y - 17; b.rot += dt; }
   if (G.mode === 'play' || G.mode === 'win' || G.mode === 'clear') stepBalls(dt);
@@ -243,7 +253,13 @@ function step(h) {
   halves = halves.filter((q) => q.y < H + 40);
   for (const p of pops) p.t += h; pops = pops.filter((p) => p.t < 1.25);
   G.shake = Math.max(0, G.shake - h * 3.2);
-  if (G.mode === 'clear' && (G.clearT += h) > 2.1) nextPage();
+  if (G.mode === 'win') G.clearT += h;
+  if (G.mode === 'clear') { const was = G.clearT, end = reduced() ? 2.8 : 4.5; G.clearT += h; const k = Math.floor((G.clearT - .12) / .062); if (G.clearT > .12 && G.clearT < 1 && k !== Math.floor((was - .12) / .062)) { audio.tone({ freq: note(Math.min(19, k)), dur: .16, gain: .075, type: 'triangle', send: .25 }); if (k % 2) audio.noise({ dur: .05, gain: .1, freq: 2600 }); } if (was < JOIN && G.clearT >= JOIN) { voice(G.stage - 1, note); G.shake = .3; haptic([15, 30, 15]); for (const x of [90, W / 2, W - 90]) confetti(x, H * .5, [INK.r, INK.y, INK.g, INK.b, INK.k, '#fff6e2'], 16, 1.3); } if (G.clearT > end) nextPage(); }
+}
+/* 마지막 한 장: 공이 다가가면 시간이 느려지고 그 벽돌로 다가간다 */
+function suspense(h) {
+  let on = 0; if (G.mode === 'play' && !boss && !reduced()) { let l = null, n = 0; for (const b of bricks) if (!b.dead && b.type !== 'f' && ++n < 3) l = b; if (n === 1 && l.hp === 1) { const x = l.x + BW / 2, y = l.y + BH / 2; for (const b of balls) { const dx = x - b.x, dy = y - b.y, d = Math.hypot(dx, dy), v = Math.hypot(b.vx, b.vy) || 1; if (d < 150 && b.vx * dx + b.vy * dy > 0 && Math.abs(b.vx * dy - b.vy * dx) / v < 27) { on = 1; G.near = [x, y]; } } } }
+  if (on && !G.was) { sfx.hush(); wave(G.near[0], G.near[1], .8, 40); } if (!on && G.was && G.mode === 'play') { sfx.miss(); pops.push({ x: G.near[0], y: G.near[1] - 22, t: 0, s: '아깝다', big: true }); } G.was = on; G.cine = damp(G.cine, on, on ? 11 : 6, h);
 }
 function stepBalls(dt) {
   const n = 3, d = dt / n;
@@ -256,7 +272,7 @@ function stepBalls(dt) {
       if (G.mode !== 'play') { if (b.y > pad.y - 12) b.vy = -Math.abs(b.vy); continue; }
       if (b.vy > 0 && b.y + b.r >= pad.y - 7 && b.y < pad.y + 9 && Math.abs(b.x - pad.x) < pad.w / 2 + b.r * .8) {
         const off = clamp((b.x - pad.x) / (pad.w / 2), -1, 1), a = clamp(off * 1.05 + clamp(pad.v / 3600, -.2, .2), -1.16, 1.16);
-        G.hits++; b.vx = Math.sin(a) * speed(); b.vy = -Math.cos(a) * speed(); b.y = pad.y - 7 - b.r; G.combo = 0; pad.squash = 1; sfx.pad(b.x, Math.abs(off)); haptic(5);
+        G.hits++; b.vx = Math.sin(a) * speed(); b.vy = -Math.cos(a) * speed(); b.y = pad.y - 7 - b.r; if (G.combo > 3) G.joy = .7; G.combo = 0; pad.squash = 1; sfx.pad(b.x, Math.abs(off)); haptic(5);
         for (let k = 0; k < 4; k++) bits.push({ x: b.x, y: pad.y - 6, vx: (Math.random() - .5) * 160, vy: -40 - Math.random() * 60, r: 0, vr: 8, f: k, w: 3, h: 2, c: '#fff6e2', t: 0, life: .5 });
       }
       for (const q of bricks) {
@@ -301,9 +317,15 @@ function drawPad(x) {
   poly(x, [[-w / 2, -h / 2 + 3], [-w / 2 + 12, -h / 2], [w / 2 - 12, -h / 2], [w / 2, -h / 2 + 3], [w / 2 - 7, h / 2], [-w / 2 + 7, h / 2]], c);
   poly(x, [[-w / 2, -h / 2 + 3], [-w / 2 + 12, -h / 2], [w / 2 - 12, -h / 2], [w / 2, -h / 2 + 3], [0, 0]], lit(c, .22));
   poly(x, [[-w / 2, -h / 2 + 3], [-w / 2 + 22, -h / 2 + 1], [-w / 2 + 7, h / 2]], '#fff1d4'); poly(x, [[w / 2, -h / 2 + 3], [w / 2 - 22, -h / 2 + 1], [w / 2 - 7, h / 2]], '#eed9b2');
-  if (cr) { x.strokeStyle = 'rgba(40,10,10,.5)'; x.lineWidth = 1.2; x.beginPath(); for (let i = 0; i < 7; i++) { const a = -w / 2 + 10 + i * (w - 20) / 6; x.moveTo(a - 4, -6); x.lineTo(a + 3, 0); x.lineTo(a - 2, 6); } x.stroke(); }
+  face(x); if (cr) { x.strokeStyle = 'rgba(40,10,10,.5)'; x.lineWidth = 1.2; x.beginPath(); for (let i = 0; i < 7; i++) { const a = -w / 2 + 10 + i * (w - 20) / 6; x.moveTo(a - 4, -6); x.lineTo(a + 3, 0); x.lineTo(a - 2, 6); } x.stroke(); }
   if (G.timers.plane) for (const s of [-1, 1]) { x.save(); x.translate(s * (w / 2 - 12), -13); drawPlane(x); x.restore(); }
   x.restore();
+}
+/* 막대에 붙인 종이 눈: 공을 따라보고, 놓치면 질끈 감는다 */
+function face(x) {
+  const b = balls.reduce((p, q) => (!p || q.y > p.y ? q : p), null), dx = (b ? b.x : W / 2) - pad.x, dy = (b ? b.y : 0) - pad.y + 12, l = Math.hypot(dx, dy) || 1, wide = G.cine > .3 || G.combo > 4 ? 1.25 : 1, shut = G.t % 3.1 > 2.98;
+  for (const m of [-1, 1]) { const a = m * 19, y = -12, r = 8.2 * wide; x.fillStyle = 'rgba(40,15,8,.3)'; x.beginPath(); x.arc(a + 2, y + 3, r, 0, 7); x.fill(); x.fillStyle = '#fffaf0'; x.beginPath(); x.arc(a, y, r, 0, 7); x.fill(); x.strokeStyle = x.fillStyle = '#2b1f1a'; x.lineWidth = 2.4; x.lineCap = 'round'; x.beginPath();
+    if (G.faint > 0) { x.moveTo(a - 3.4, y - 3.4); x.lineTo(a + 3.4, y + 3.4); x.moveTo(a + 3.4, y - 3.4); x.lineTo(a - 3.4, y + 3.4); x.stroke(); } else if (G.joy > 0) { x.arc(a, y + 2, 4.4, Math.PI * 1.08, Math.PI * 1.92); x.stroke(); } else if (shut) { x.moveTo(a - 4.4, y); x.lineTo(a + 4.4, y); x.stroke(); } else { x.arc(a + dx / l * 3.4 * wide, y + dy / l * 3.4 * wide, 4.3, 0, 7); x.fill(); } }
 }
 function drawPlane(x) { poly(x, [[0, -11], [7, 8], [0, 4]], '#cfdcea'); poly(x, [[0, -11], [-7, 8], [0, 4]], '#fffaf0'); poly(x, [[0, -11], [1.6, 9], [-1.6, 9]], '#8fa9c4'); }
 function drawBoss(x) {
@@ -327,21 +349,25 @@ function drawBoss(x) {
   for (const f of B.flames) { x.save(); x.translate(f.x, f.y); x.rotate(f.t * 6); const R = 12; for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; poly(x, [[0, 0], [Math.cos(a) * (R + 4), Math.sin(a) * (R + 4)], [Math.cos(a + .75) * R * .7, Math.sin(a + .75) * R * .7]], i % 2 ? '#f3c44a' : '#ee7a32'); } x.restore(); }
   if (!B.dead && B.t > 1) { const w = 210; x.fillStyle = 'rgba(40,8,8,.5)'; x.fillRect(W / 2 - w / 2 - 3, 13, w + 6, 14); x.fillStyle = '#f3c44a'; x.fillRect(W / 2 - w / 2, 16, w * Math.max(0, B.hp / B.max), 8); }
 }
+const RIBBON = [INK.r, INK.o, INK.y, INK.g, INK.b, INK.p];
 function drawField(x) {
   const par = reduced() ? 0 : (pad.x / W - .5);
   layers.forEach((l, i) => x.drawImage(l, -layers.margin - par * i * 11, 0, W + layers.margin * 2, H));
   if (G.shake > 0 && !reduced()) x.translate(Math.sin(G.t * 91) * G.shake * 6, Math.cos(G.t * 77) * G.shake * 5);
+  if (G.cine > .01 && G.near) { const z = 1 + .75 * G.cine * G.cine; x.translate(G.near[0] * (1 - z), G.near[1] * (1 - z)); x.scale(z, z); x.fillStyle = `rgba(40,16,8,${.34 * G.cine})`; x.fillRect(-20, -20, W + 40, H + 40); }
+  if (G.combo > 2 && G.mode === 'play') { const k = 1 + .25 * Math.max(0, 1 - G.quiet * 6); x.save(); x.translate(W / 2, H * .54); x.scale(k, k); x.font = '150px Jua, sans-serif'; x.textAlign = 'center'; x.fillStyle = 'rgba(60,25,10,.16)'; x.fillText(G.combo, 5, 58); x.fillStyle = 'rgba(255,250,235,.72)'; x.fillText(G.combo, 0, 50); x.restore(); }
+  if (G.mode === 'clear') drawAlive(x, G.stage - 1, bricks, G.clearT, H, reduced()); if (G.mode === 'win' && G.clearT > 0) parade(x, G.clearT, H, STAGES);
   if (boss) drawBoss(x);
   for (const b of bricks) { if (b.dead) continue;
     const e = clamp((G.intro - .1 - (b.r * .035 + b.c * .018)) / .32), k = reduced() ? 1 : e <= 0 ? 0 : 1 + 2.2 * (e - 1) ** 3 + 1.2 * (e - 1) ** 2; if (k <= 0) continue;
-    const img = brick(b.color, b.type, b.v), p = img.pad; x.save(); x.translate(b.x + BW / 2, b.y + BH / 2 + b.kick * -3); x.rotate(b.kick * .05 * (b.c % 2 ? 1 : -1)); x.scale(1 + b.kick * .06, k); x.drawImage(img, -BW / 2 - p, -BH / 2 - p, BW + p * 2, BH + p * 2); x.restore(); }
+    const img = brick(b.color, b.type, b.v), p = img.pad; x.save(); const hp = b.hop ? Math.sin(b.hop * 3.14) * b.wk : 0; x.translate(b.x + BW / 2, b.y + BH / 2 + b.kick * -3 - hp * 13); x.rotate((b.kick * .05 + hp * .16) * (b.c % 2 ? 1 : -1) + (b.fr || 0)); x.scale(1 + b.kick * .06, k); x.drawImage(img, -BW / 2 - p, -BH / 2 - p, BW + p * 2, BH + p * 2); x.restore(); }
   for (const q of halves) { x.save(); x.translate(q.x, q.y); x.rotate(q.r); x.scale(1, .35 + .65 * Math.abs(Math.cos(q.fold))); x.drawImage(q.img, -BW / 2 - 6, -BH / 2 - 6, BW + 12, BH + 12); x.restore(); }
   for (const d of drops) { x.save(); x.translate(d.x, d.y); x.rotate(Math.sin(d.t * 2.6) * .3); drawTag(x, d.kind); x.restore(); }
   for (const p of planes) { x.save(); x.translate(p.x, p.y); x.rotate(Math.cos(p.t * 9) * .14); drawPlane(x); x.restore(); }
   if (G.mode === 'serve' && G.flip < .3) { const a = aim(); x.fillStyle = 'rgba(255,250,235,.95)'; x.strokeStyle = 'rgba(80,40,20,.45)'; for (let i = 1; i < 8; i++) { x.beginPath(); x.arc(pad.x + Math.sin(a) * (22 + i * 17), pad.y - 17 - Math.cos(a) * (22 + i * 17), 4 - i * .32, 0, 7); x.fill(); x.stroke(); } }
   drawPad(x);
   for (const b of balls) {
-    const t = b.trail; if (t.length > 3 && G.mode !== 'serve') { const c = G.timers.pierce ? '#c9a8dc' : '#fff8ea'; for (let i = t.length - 2; i > 0; i -= 1) { x.globalAlpha = .5 * (1 - i / t.length); x.strokeStyle = c; x.lineWidth = b.r * 1.5 * (1 - i / t.length); x.beginPath(); x.moveTo(t[i][0], t[i][1]); x.lineTo(t[i - 1][0], t[i - 1][1]); x.stroke(); } x.globalAlpha = 1; }
+    const t = b.trail; if (t.length > 3 && G.mode !== 'serve') { const c = G.timers.pierce ? '#c9a8dc' : '#fff8ea', rb = G.combo > 3, sh = Math.floor(G.t * 14); for (let i = t.length - 2; i > 0; i -= 1) { x.globalAlpha = (rb ? .9 : .5) * (1 - i / t.length); x.strokeStyle = rb ? RIBBON[(Math.floor(i / 3) + sh) % 6] : c; x.lineWidth = b.r * 1.5 * (1 - i / t.length); x.beginPath(); x.moveTo(t[i][0], t[i][1]); x.lineTo(t[i - 1][0], t[i - 1][1]); x.stroke(); } x.globalAlpha = 1; }
     x.fillStyle = 'rgba(40,15,8,.3)'; x.beginPath(); x.arc(b.x + 4, b.y + 7, b.r, 0, 7); x.fill();
     x.save(); x.translate(b.x, b.y); x.rotate(b.rot); x.drawImage(ballImg, -b.r - 4, -b.r - 4, b.r * 2 + 8, b.r * 2 + 8); x.restore();
   }
@@ -404,7 +430,7 @@ for (const k in POWERS) { const li = document.createElement('li'), c = sheet(110
 let touch = null;
 const toField = (cx) => (cx - F.x) / F.s;
 addEventListener('pointermove', (e) => { if (G.paused) return; if (e.pointerType === 'touch') { if (touch && e.pointerId === touch.id) { pad.tx += (e.clientX - touch.x) / F.s * 1.3; touch.x = e.clientX; } } else pad.tx = toField(e.clientX); });
-cv.addEventListener('pointerdown', (e) => { audio.ensure(); if (e.pointerType === 'touch') touch = { id: e.pointerId, x: e.clientX }; else { pad.tx = toField(e.clientX); launch(); G.launched = true; } });
+cv.addEventListener('pointerdown', (e) => { audio.ensure(); const fy = (e.clientY - F.y) / F.s; if (G.mode === 'clear') { if (G.clearT > JOIN + 1) { nextPage(); return; } } if (G.mode === 'serve' || G.mode === 'over' || G.mode === 'win' || (e.pointerType === 'touch' && fy < H * .55)) poke(clamp(toField(e.clientX), 0, W), clamp(fy, 0, H)); if (e.pointerType === 'touch') touch = { id: e.pointerId, x: e.clientX }; else { pad.tx = toField(e.clientX); launch(); G.launched = true; } });
 addEventListener('pointerup', (e) => { if (touch && e.pointerId === touch.id) { touch = null; if (G.mode === 'serve' && G.serveT > .15) { launch(); G.launched = true; } } });
 addEventListener('pointercancel', () => { touch = null; });
 addEventListener('keydown', (e) => {
@@ -420,4 +446,4 @@ $('#b-close').onclick = closeSheet; audio.bindMute($('#b-mute'));
 
 makeStage(1);
 loop({ hz: 120, step, render });
-window.__lab = { G, pad, get bricks() { return bricks; }, get balls() { return balls; }, get boss() { return boss; }, F: () => F, field: () => ({ W, H }), go: newGame, leave(n) { const l = bricks.filter((b) => !b.dead && b.type !== 'f'); l.slice(n).forEach((b) => { b.dead = true; }); }, weaken() { boss.segs.length = 2; boss.hp = 1; }, drop };
+window.__lab = { G, pad, wave, clear: () => clearStage(W / 2, H * .3), get bricks() { return bricks; }, get balls() { return balls; }, get boss() { return boss; }, F: () => F, field: () => ({ W, H }), go: newGame, leave(n) { const l = bricks.filter((b) => !b.dead && b.type !== 'f'); l.slice(n).forEach((b) => { b.dead = true; }); }, weaken() { boss.segs.length = 2; boss.hp = 1; }, drop };

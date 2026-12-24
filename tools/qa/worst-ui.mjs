@@ -4,6 +4,9 @@ export async function play({ page, check, mobile, shot, small = false }) {
   const press = async (sel) => (mobile ? page.tap(sel) : page.click(sel));
   check((await page.innerText('body')).includes('진짜 가입이 아닙니다'), '가짜 가입 안내');
   if (!mobile) { await page.click('#ad-x'); await page.waitForTimeout(850); check(!(await page.innerText('#ad-t')).includes('1,000,000'), '알림창은 또 뜬다'); }
+  // 버튼이 아닌 곳을 눌러도 그 자리에 도장이 찍히고 도우미가 대꾸한다
+  const hi = await page.innerText('#say'), para = await page.locator('.intro__p').boundingBox(), poke = (x, y) => (mobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)); await poke(para.x + 40, para.y + 24); await pause(90);
+  check(await page.evaluate(() => __lab.count.ink === 1 && document.querySelectorAll('.ink').length === 1), '빈 곳에 도장'); check((await page.innerText('#say')) !== hi && (await s()).stage === -1, '도우미 대꾸'); await shot('0');
   await press('#start-btn'); await at(0);
   // 1. 슬롯: 화면의 숫자를 보고 멈춘다 (한 번은 일부러 틀리고 다시)
   const code = await page.innerText('#s1-target');
@@ -31,7 +34,9 @@ export async function play({ page, check, mobile, shot, small = false }) {
   await page.focus('#s5-drum'); await page.evaluate((g) => { const d = document.querySelector('#s5-drum'), key = (k) => d.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); for (let i = 0; i < 900; i++) { const x = g - +d.getAttribute('aria-valuenow'); if (!x) break; key(Math.abs(x) >= 365 ? (x > 0 ? 'PageUp' : 'PageDown') : x > 0 ? 'ArrowUp' : 'ArrowDown'); } }, goal); check(await val() === goal, '날짜 맞춤'); await press('#s5-confirm'); await at(7);
   // 8. 도망가는 버튼 다섯 번
   await pause(400); await page.locator('#s6-arena').scrollIntoViewIfNeeded(); for (let i = 0; i < 40 && (await s()).done === 7; i++) { const r = await page.locator('#s6-real-btn').boundingBox(); if (mobile) await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); else { await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2, { steps: 2 }); await page.mouse.down(); await page.mouse.up(); } if (i === 2) await shot('8'); await pause(190); }
-  await page.waitForFunction(() => window.__lab.s.finished); await pause(1900); await shot('cert'); const best = await page.evaluate(() => JSON.parse(localStorage.getItem('wonderlab:v1'))['worst-ui'].best); check(best.v === 2 && best.splits.length === 8 && best.grade && best.time && best.rage >= 2, `기록 ${JSON.stringify(best)}`);
+  check((await s()).done === 8 && !(await s()).finished, '마지막 단추를 누르면 무너지는 장면부터'); await pause(700); await shot('fall');
+  await page.waitForFunction(() => window.__lab.s.finished); await pause(2600); await shot('cert');
+  check(await page.evaluate(() => __lab.count.fell === 1 && __lab.count.gag > 0 && getComputedStyle(document.querySelector('#v-stamp')).visibility === 'visible' && getComputedStyle(document.querySelector('#helper .face')).visibility === 'visible' && document.querySelector('.next').textContent.length > 8), '무너진 뒤 확인서에 등급 도장과 다음 목표'); const best = await page.evaluate(() => JSON.parse(localStorage.getItem('wonderlab:v1'))['worst-ui'].best); check(best.v === 2 && best.splits.length === 8 && best.grade && best.time && best.rage >= 2, `기록 ${JSON.stringify(best)}`);
   check(!JSON.stringify(await page.evaluate(() => ({ ...localStorage }))).includes('라면'), '입력값을 저장하지 않음'); if (small) return;
   await press('#v-restart'); await page.waitForFunction(() => window.__lab?.s.stage === -1); check((await page.innerText('#intro-best')).includes(best.time), '다시 시작하면 최고 기록 표시');
 }

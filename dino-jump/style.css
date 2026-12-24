@@ -20,4 +20,8 @@
   .card { left: 16px; top: 76px; width: calc(100vw - 32px); } .card h1 { font-size: 17.5vw; } .card p { font-size: 16px; margin: 10px 0 14px; }
 }
 @media (max-height: 600px) { .card { top: 62px; } .card h1 { font-size: min(17vw, 64px); } .card p { font-size: 15px; margin: 8px 0 10px; } }
+/* 세로로 든 폰: 제목은 하늘에, 단추는 엄지가 닿는 논 위에. 가운데는 백구 자리 */
+@media (max-width: 700px) and (max-aspect-ratio: 9/10) {
+  .card { bottom: calc(var(--k-dock) + 6px); display: flex; flex-direction: column; pointer-events: none; } .card p { margin: auto 0 10px; } .card .k-row { pointer-events: auto; } .card .k-btn--go { flex: 1; min-height: 54px; font-size: 19px; }
+}
 .bone { width: 32px; margin-right: -10px; fill: #fffaf0; filter: drop-shadow(0 1px 0 rgba(32, 50, 58, .45)); } @media (max-width: 700px) { .bone { width: 26px; margin-right: -4px; } } @media (max-width: 359px) { .meter { width: 48px; } .top { gap: 7px; } .dist { min-width: 66px; } .dist b { font-size: 28px; } }

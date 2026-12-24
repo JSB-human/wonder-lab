@@ -40,6 +40,7 @@
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
 <link rel="modulepreload" href="../lib/kit.js">
 <link rel="modulepreload" href="village.js">
+<link rel="modulepreload" href="train.js">
 <!-- /wl:preload -->
 </head>
 <body class="k-stage">
@@ -67,16 +68,16 @@
 </form>
 <p id="nogl" hidden>이 브라우저에서는 3D 화면을 띄울 수 없어요. 다른 브라우저나 기기에서 열어 주세요.</p>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">한옥 마을이 든 스노우볼이에요</b><span>유리구를 잡고 흔들면 눈이 날려요. 계절도 바꿀 수 있어요.</span><button type="button">흔들어 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">한옥 마을이 든 스노우볼이에요</b><span>유리구를 잡고 세게 흔들면 눈보라가 쳐요. 받침을 누르면 기차가 돌아요.</span><button type="button">흔들어 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">온라인 스노우볼 만들기</p>
-    <p>유리구를 흔들어 한옥 마을에 눈을 날려요. 눈 말고도 봄 벚꽃, 여름 비, 가을 낙엽으로 바꿀 수 있고 시각도 밤낮으로 옮겨요. 받침에 열여섯 자까지 글을 새겨 링크로 보낼 수 있어요.</p>
+    <p>유리구를 두드리고 흔들어 한옥 마을에 눈을 날려요. 세게 흔들면 앞이 안 보이게 눈보라가 몰아치고, 그친 뒤에는 집집마다 불이 하나씩 켜져요. 눈 말고도 봄 벚꽃, 여름 비, 가을 낙엽으로 바꿀 수 있고 시각도 밤낮으로 옮겨요. 태엽을 감으면 받침 둘레로 기차가 돌아요. 받침에 열여섯 자까지 글을 새겨 링크로 보낼 수 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>흔든 세기와 방향이 유리 안의 물살을 만들고, 눈송이는 그 물살에 실려 돌다가 잠잠해지면 가라앉아요. 지붕과 마당의 높이를 미리 재어 두기 때문에 눈이 바닥뿐 아니라 지붕에도 내려앉아요. 태엽을 감으면 오르골이 울리고, 겨울이 아닌 철에는 아리랑이 흘러나와요. 태엽이 풀릴수록 가락도 느려져요.</p>
     <h2>조작</h2>
-    <p>유리구를 잡고 흔들고, 바깥쪽을 끌면 돌아가요. 휴대폰은 움직임 센서를 쓸 수 있으면 기기를 흔들어도 돼요. 키보드는 화살표와 Space로 흔들고 A와 D로 돌려요.</p>
+    <p>유리구를 두드리거나 잡고 흔들고, 바깥쪽을 끌면 돌아가요. 나무 받침이나 열쇠를 누르면 태엽이 감겨요. 휴대폰은 움직임 센서를 쓸 수 있으면 기기를 흔들어도 돼요. 키보드는 화살표와 Space로 흔들고 A와 D로 돌려요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../cloud-maker/">뭉게구름 공작소</a></li><li><a href="../tornado-sim/">토네이도 몰기</a></li><li><a href="../lofi-mixer/">비 오는 밤의 방</a></li></ul>
   </div>

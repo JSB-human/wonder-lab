@@ -6,7 +6,10 @@ export async function play({ page, check, mobile, shot }) {
   if (mobile) { await page.touchscreen.tap(s.cx, s.y); await page.waitForTimeout(200); check((await st()).mode === 'play', '손을 떼면 발사'); }
   s = await chase(5200, () => false); check(s.score > 0, `벽돌을 맞히면 점수 (${s.score})`); await shot('play');
   await page.evaluate(() => { __lab.leave(2); __lab.G.lives = 3; });
+  s = await chase(22000, (q) => q.mode === 'clear'); check(s.mode === 'clear', `다 깨면 그림이 다시 모인다 (${s.mode}, 남음 ${s.left})`); await page.waitForTimeout(2600); await shot('alive');
   s = await chase(22000, (q) => q.stage === 2 && q.mode === 'serve'); check(s.stage === 2, `한 쪽을 다 깨면 다음 쪽 (${s.stage}, ${s.mode}, 남음 ${s.left})`);
+  await page.evaluate(() => { __lab.go(1); __lab.leave(1); __lab.G.mode = 'play'; const q = __lab.bricks.find((b) => !b.dead && b.type !== 'f'), b = __lab.balls[0]; Object.assign(b, { x: q.x + 20, y: q.y + 190, vx: 0, vy: -400 }); window.__cine = 0; const id = setInterval(() => { window.__cine = Math.max(window.__cine, __lab.G.cine); if (__lab.G.mode !== 'play') clearInterval(id); }, 10); });
+  check(await page.waitForFunction(() => __lab.G.mode === 'clear', null, { timeout: 5000 }).then(() => true, () => false), '마지막 한 장을 맞힌다'); check(await page.evaluate(() => window.__cine) > .4, '마지막 한 장 앞에서 느려진다');
   await page.evaluate(() => __lab.go(8)); await page.waitForTimeout(600); s = await chase(2600, () => false); await shot('boss');
   await page.evaluate(() => { __lab.weaken(); __lab.G.lives = 5; __lab.G.timers.plane = 30; });
   s = await chase(20000, (q) => q.mode === 'win'); check(s.mode === 'win', `용을 이길 수 있다 (${s.mode})`);

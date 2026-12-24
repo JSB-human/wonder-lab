@@ -45,8 +45,8 @@ function house(x, S, y, s) {
   x.fillStyle = S.roof; x.beginPath(); x.moveTo(-66, -35); x.quadraticCurveTo(-52, -40, -38, -60); x.quadraticCurveTo(0, -54, 38, -60); x.quadraticCurveTo(52, -40, 66, -35); x.quadraticCurveTo(0, -28, -66, -35); x.fill(); if (S.snow) { x.fillStyle = '#8fa3b0'; x.beginPath(); x.moveTo(-66, -35); x.quadraticCurveTo(0, -28, 66, -35); x.lineTo(62, -32); x.quadraticCurveTo(0, -25, -62, -32); x.fill(); } else { x.strokeStyle = 'rgba(255,255,255,.18)'; for (let i = -5; i < 6; i++) { x.beginPath(); x.moveTo(i * 7, -57); x.lineTo(i * 11, -33); x.stroke(); } } x.restore();
 }
 /* 백구. ph: 달리는 박자 0~1, air: 공중, duck, 기준점은 발바닥 가운데 */
-export function dog(x, { ph = 0, air = 0, vy = 0, duck = 0, dash = 0, blink = 0, sad = 0, t = 0 }) {
-  const a = ph * T, C = ['#fffdf6', '#e9dfcd', '#d3c4ad']; x.save(); x.lineCap = 'round'; x.lineJoin = 'round';
+export function dog(x, { ph = 0, air = 0, vy = 0, duck = 0, dash = 0, blink = 0, sad = 0, t = 0, c = null }) {
+  const a = ph * T, C = c || ['#fffdf6', '#e9dfcd', '#d3c4ad']; x.save(); x.lineCap = 'round'; x.lineJoin = 'round';
   const g = air ? -.35 : Math.sin(a), stretch = air ? .55 : (1 - g) / 2, bob = air ? 0 : Math.abs(Math.sin(a)) * 4, H0 = lerp(31, 15, duck) + bob, tilt = air ? clamp(vy / 1500, -.38, .32) : Math.sin(a + .9) * .07; x.translate(0, -H0); x.rotate(tilt);
   const leg = (X, Y, p, front, c) => { let kx, ky, fx, fy; const L = lerp(1, .55, duck); if (air) { const u = vy < 0 ? 1 : .2; fx = front ? lerp(13, 22, u) : lerp(-9, -23, u); fy = lerp(27, 17, u); kx = fx * .35 + (front ? 3 : -5); ky = fy * .5; } else { const s = Math.sin(a + p), c2 = Math.cos(a + p); fx = s * 20 + (front ? 3 : -1); fy = (H0 - Math.max(0, c2) * 13) / 1 - Y - 1; kx = fx * .42 + (front ? 4 : -6); ky = fy * .48; } x.strokeStyle = c; x.lineWidth = 9; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + kx, Y + ky * L); x.stroke(); x.lineWidth = 6.4; x.beginPath(); x.moveTo(X + kx, Y + ky * L); x.lineTo(X + fx, Y + fy); x.stroke(); ell(x, X + fx + 2, Y + fy, 4.6, 3.2, 0, c); };
   const s = 1 + (stretch - .5) * .14; x.scale(s, 1 / Math.sqrt(s)); leg(-19, 2, 2.6, false, C[2]); leg(17, 2, .9, true, C[2]);
