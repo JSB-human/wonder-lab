@@ -90,6 +90,8 @@ async function run(slug, name) {
       check(page.url().includes(`/${slug}/`), '옆으로 쓸면 페이지를 벗어난다');
     }
   } catch (e) { bad.push(`점검 중단: ${e.message.split('\n')[0]}`); }
+  // 다른 창과 다투다 그래픽이 조용히 끊기면 엉뚱한 확인 실패로만 보인다. 끊겼는지 물어봐서 적어 두면 아래에서 새 창으로 다시 본다
+  if (bad.length) { const lost = await page.evaluate(() => { const gl = (c) => { try { return c.getContext('webgl2') || c.getContext('webgl'); } catch { return null; } }, g = gl(document.createElement('canvas')); return !g || g.isContextLost() || [...document.querySelectorAll('canvas')].some((c) => gl(c)?.isContextLost()); }).catch(() => false); if (lost) bad.push('WebGL이 끊겨 있음'); }
   await ctx.close();
   return { slug, name, bad, sound };
 }
