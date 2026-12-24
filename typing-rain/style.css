@@ -5,17 +5,19 @@
 h1 { font: 700 17px var(--k-font); color: #e8dfcf; }
 .hud b { font: 800 44px/1.1 "Nanum Myeongjo", serif; }
 .hud span { margin-left: 14px; font-size: 19px; color: #ffd08a; }
-.hud__r { font-size: 16px; color: var(--k-dim); }
+.hud__r { font-size: 16px; color: #eef2fa; }
 .paper { position: absolute; left: 50%; width: 260px; height: 46px; transform: translateX(-50%); display: block; cursor: text; }
 .paper output { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 800 25px "Nanum Myeongjo", serif; color: #2b2622; white-space: pre; }
 .paper output::after { content: ""; width: 2px; height: 24px; margin-left: 2px; background: #b0482f; animation: blink 1.1s steps(2) infinite; }
 .paper.bad output { color: #b13a25; }
 @keyframes blink { 50% { opacity: 0; } }
 .paper input { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: none; opacity: 0; font-size: 18px; }
-.intro { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: min(440px, calc(100% - 28px)); padding: 18px 22px 20px; text-align: center; background: rgba(24, 33, 45, .86); border: 1px solid var(--k-line); border-radius: 10px; }
-.intro p { text-wrap: balance; font-size: 17px; margin-bottom: 14px; } .k-row { justify-content: center; }
+.intro { position: absolute; left: 50%; bottom: 244px; transform: translateX(-50%); width: min(560px, calc(100% - 28px)); text-align: center; pointer-events: none; } .intro .k-btn { pointer-events: auto; }
+.intro p { text-wrap: balance; font-size: 20px; font-weight: 700; margin-bottom: 12px; text-shadow: 0 1px 3px #141c34, 0 0 12px #141c34, 0 0 4px #141c34; } .k-row { justify-content: center; }
 .k-btn { font-size: 15px; } .k-btn[aria-pressed="true"] { background: var(--k-panel); color: var(--k-ink); border-color: var(--k-line); }
 .sheet { position: absolute; left: 50%; top: 45%; width: min(380px, calc(100% - 24px)); max-height: calc(100% - 84px); overflow: auto; transform: translate(-50%, -50%) rotate(-.7deg); padding: 24px 26px 22px; background: #f6efdf linear-gradient(transparent 31px, rgba(110, 90, 60, .13) 32px) 0 0/100% 32px; color: #2b2622; box-shadow: 0 22px 60px rgba(0, 0, 0, .55); animation: feed .7s cubic-bezier(.2, .8, .3, 1); }
+.sheet.late { top: 27%; max-height: calc(73% - 74px); transform: translate(-50%, 0) rotate(-.7deg); animation: float 1s 1.7s cubic-bezier(.2, .8, .3, 1) both; } @keyframes float { from { transform: translate(-50%, 60vh) rotate(5deg); opacity: 0; visibility: hidden; } } @media (prefers-reduced-motion: reduce) { .sheet, .sheet.late { animation: none; } }
+#cv { touch-action: none; }
 @keyframes feed { from { transform: translate(-50%, 40%) rotate(1deg); opacity: 0; } }
 .sheet h2 { font: 700 18px var(--k-font); color: #6a5b48; }
 .big { font-size: 20px; } .big b { font: 800 52px/1.2 "Nanum Myeongjo", serif; margin-right: 4px; }
@@ -23,11 +25,14 @@ h1 { font: 700 17px var(--k-font); color: #e8dfcf; }
 .sheet dl div { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dotted #a3937a; } .sheet dt { font-size: 15px; color: #6a5b48; } .sheet dd { margin: 0; font-weight: 700; font-size: 18px; }
 #r-note { font-size: 14px; color: #6a5b48; margin-bottom: 14px; }
 .sheet .k-btn:not(.k-btn--go) { background: #e6dcc6; color: #2b2622; border-color: transparent; }
-@media (max-width: 760px) { .hud { left: 14px; right: 14px; top: 9px; } h1 { font-size: 13px; } .hud b { font-size: 30px; } .hud span { font-size: 16px; margin-left: 9px; } .hud__r { font-size: 14px; } .intro p { font-size: 15px; } }
+@media (max-width: 760px) { .hud { left: 14px; right: 14px; top: 9px; } h1 { font-size: 13px; } .hud b { font-size: 30px; } .hud span { font-size: 16px; margin-left: 9px; } .hud__r { font-size: 14px; } .intro p { font-size: 17px; margin-bottom: 9px; } .intro .k-btn { min-height: 44px; } .sheet { padding: 16px 20px 16px; } .big b { font-size: 42px; } .sheet dl { margin: 4px 0 8px; } #r-note { font-size: 13px; margin-bottom: 10px; } }
 body.playing .intro { display: none; }
 body.playing.touch .wl-dock { display: none; }
 body.over .intro { display: none; }
 .sheet .k-btn { padding: 0 13px; }
 /* app.js layout()과 같은 식. 스크립트가 오기 전에도 자리가 같아 화면이 밀리지 않는다 */
 .paper { width: min(300px, 100% - 40px); top: calc(100% - 214px); }
-@media (max-width: 760px) and (min-height: 520px) { .paper { top: calc(100% - 248px); } }
+@media (max-width: 760px) and (min-height: 520px) { .paper { top: calc(100% - 256px); } .intro { bottom: 310px; } }
+@media (max-width: 760px) and (min-height: 600px) { .paper { top: calc(100% - 268px); } .intro { bottom: 322px; } }
+@media (max-width: 760px) and (min-height: 720px) { .paper { top: calc(100% - 280px); } .intro { bottom: 334px; } }
+@media (pointer: coarse) and (max-height: 519px) { .hud { left: 14px; right: 14px; top: 8px; } .hud b { font-size: 30px; } .intro p { font-size: 16px; margin-bottom: 6px; } .sheet, .sheet.late { left: 58%; top: 39%; width: min(600px, 66%); max-height: 60%; padding: 10px 20px 12px; transform: translate(-50%, 0) rotate(-.7deg); } .sheet:not(.late) { top: 20%; } .sheet dl { grid-template-columns: repeat(4, auto); gap: 4px 16px; } .sheet dl div { gap: 8px; } .sheet dt { font-size: 13px; } .sheet h2, .sheet .big { display: inline-block; margin-right: 14px; } #r-note { display: none; } }

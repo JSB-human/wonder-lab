@@ -44,16 +44,16 @@
   <section class="foot"><p class="say" id="say" aria-live="polite"></p><div class="acts"><button class="k-btn k-btn--go" type="button" id="b-new">새 판</button><button class="k-btn" type="button" id="b-first"></button><button class="k-btn" type="button" id="b-read" aria-pressed="false">수 읽기</button><button class="k-btn" type="button" id="b-card">대결표</button><button class="k-btn" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div></section>
   <dialog class="sheet" id="sheet"><h2>대결표</h2><div id="card2"></div><div class="k-row"><button class="k-btn" type="button" id="b-share">공유하기</button><button class="k-btn" type="button" id="b-close">닫기</button></div></dialog>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">과자 세 개를 한 줄로 먼저 놓으면 이겨요</b><span>빈칸을 눌러 과자를 놓으세요. 가로, 세로, 대각선 모두 돼요.</span><button type="button">한 판 두기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">과자 세 개를 한 줄로 먼저 놓으면 이겨요</b><span>빈칸을 누르거나 과자를 끌어다 놓으세요. 가로, 세로, 대각선 모두 돼요.</span><button type="button">한 판 두기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">틱택토 AI 대전</p>
-    <p>세 칸을 먼저 잇는 놀이를 네 가지 규칙으로 둬요. 상대는 자주 엉뚱하게 두는 병아리, 가끔 틀리는 다람쥐, 끝까지 내다보는 부엉이예요. 규칙과 상대를 짝지은 도장 열두 개를 모을 수 있어요.</p>
+    <p>맞은편에 앉은 동물과 과자로 세 칸을 먼저 잇는 놀이를 네 가지 규칙으로 둬요. 상대는 자주 엉뚱하게 두는 병아리, 가끔 틀리는 다람쥐, 끝까지 내다보는 부엉이예요. 이긴 쪽이 이어진 과자 셋을 먹고, 규칙과 상대를 짝지은 도장 열두 개를 모을 수 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>기본 규칙은 양쪽이 실수하지 않으면 늘 비겨요. 그래서 부엉이를 상대로는 비기기만 해도 성공이에요. 네 번째 말을 놓으면 가장 오래된 말이 사라지는 ‘세 개만’에서는 먼저 두는 쪽이 이길 길이 있어요. 지거나 비기면 몇 번째 수에서 갈렸는지와 더 나은 칸을 짚어 줘요.</p>
     <h2>조작</h2>
-    <p>빈칸을 누르거나 키보드 1~9를 눌러 두고, 1이 왼쪽 위 칸이에요. ‘수 읽기’를 켜면 칸마다 결과가 보이는 대신 그 판에서는 도장을 받지 못해요.</p>
+    <p>빈칸을 누르거나 과자를 끌어다 놓아요. 키보드 1~9로도 두고, 1이 왼쪽 위 칸이에요. ‘수 읽기’를 켜면 칸마다 결과가 보이는 대신 그 판에서는 도장을 받지 못해요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../pong-ai/">동네 탁구장</a></li><li><a href="../minesweeper/">꽃게 갯벌</a></li><li><a href="../spin-wheel/">공정한 돌림판</a></li></ul>
   </div>

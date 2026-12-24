@@ -35,6 +35,7 @@
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
 <link rel="modulepreload" href="../lib/kit.js">
+<link rel="modulepreload" href="../lib/fx.js">
 <link rel="modulepreload" href="garden.js">
 <!-- /wl:preload -->
 </head>
@@ -46,12 +47,12 @@
   <section class="foot"><p class="say" id="say" aria-live="polite"></p><div class="acts"><button class="k-btn" type="button" id="b-help">나비 따라가기</button><button class="k-btn" type="button" id="b-re">처음부터</button><button class="k-btn" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div></section>
   <dialog class="sheet" id="sheet"><h2 id="s-title"></h2><p id="s-body"></p><div class="k-row" id="s-acts"></div><div class="list" id="list"></div></dialog>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">안개 낀 정원에서 길 잃은 토끼를 찾아요</b><span>가고 싶은 길을 누르거나 끌면 걸어가요. 찾으면 문으로 데려가세요.</span><button type="button">들어가기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">안개 낀 정원에서 길 잃은 토끼를 찾아요</b><span>가고 싶은 길을 누르거나 끌면 걸어가요. 가까이 숨은 토끼는 울타리 위로 폴짝 뛰어올라요.</span><button type="button">들어가기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">미로 찾기 게임</p>
-    <p>안개가 낀 정원 미로를 걸으며 숨은 토끼를 모두 찾아 흰 문으로 데려가요. 정원은 열 곳이고 뒤로 갈수록 넓어져 토끼가 다섯 마리까지 늘어요. 날짜마다 달라지는 오늘의 정원도 따로 있어요.</p>
+    <p>안개가 낀 정원 미로를 걸으며 숨은 토끼를 모두 찾아 흰 문으로 데려가요. 토끼 가까이 가면 바스락 소리가 나고 울타리 위로 폴짝 뛰어올라요. 정원은 열 곳이고 뒤로 갈수록 넓어져 토끼가 다섯 마리까지 늘어요. 날짜마다 달라지는 오늘의 정원도 따로 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>미로는 칸을 하나씩 이어 모든 칸이 통하게 만들고, 큰 정원에는 울타리를 몇 군데 더 터서 돌아가는 길을 내요. 끝나면 내 걸음을 가장 짧은 길과 겹쳐 보여 줘요. 이 길은 토끼를 데려오는 순서를 전부 견줘 구한 거예요. 2번 정원부터는 전망대가 있어 둘레를 지도에 옮겨 줘요.</p>
     <h2>조작</h2>

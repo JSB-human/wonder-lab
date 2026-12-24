@@ -35,7 +35,7 @@
 <body class="k-stage">
   <canvas id="cv" class="k-fill" aria-label="밤의 한옥. 바닥을 누르면 그곳으로 걸어가고, 등을 누르면 불을 켜요. 화살표와 WASD로도 움직여요."></canvas>
   <div class="place" id="place" aria-live="polite"></div>
-  <div class="side"><canvas id="map" aria-label="지나온 곳이 그려지는 집 그림"></canvas><p id="count"></p><button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
+  <div class="side"><canvas id="map" aria-label="지나온 곳이 그려지는 집 그림"></canvas><div id="row" aria-hidden="true"></div><p id="count"></p><button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
   <p class="note" id="note" aria-live="polite"></p>
   <button class="act" id="act" hidden>불 켜기</button>
   <div class="stick" id="stick" aria-hidden="true"><i></i></div>
@@ -48,11 +48,11 @@
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">3D 한옥 탐험 게임</p>
-    <p>손등불 하나를 들고 불 꺼진 한옥을 돌며 등불 열 개를 다시 켜요. 대청과 부엌, 책방, 누마루, 연못가를 지나며 곳마다 짧은 글도 읽을 수 있어요. 다 켜는 데 걸린 가장 빠른 시간이 기록돼요.</p>
+    <p>바람에 등이 모두 꺼진 밤의 한옥을 초롱 하나 들고 돌며 등불 열 개를 다시 켜요. 반딧불이 다음 등까지 길을 알려 주고, 등을 켤 때마다 방이 환해지며 가락이 한 겹씩 쌓여요. 다 켜면 마당에서 풍등이 하늘로 올라가요. 가장 빠른 시간이 기록돼요.</p>
     <h2>원리와 규칙</h2>
     <p>화면의 점마다 등불까지 선을 그어 보고, 벽이나 기둥에 막히면 그늘로 칠해요. 그래서 등불을 켤 때마다 방의 그림자가 새로 생기고, 종이문은 은은하게 밝아지고, 연못에는 빛이 비쳐요. 집은 여러 한옥의 구조를 섞어 지어낸 곳이에요. 길을 잃고 한참 헤매면 가장 가까운 꺼진 등불 쪽에서 소리가 들려와요.</p>
     <h2>조작</h2>
-    <p>바닥을 누르면 그리로 걸어가고, 등불을 누르면 다가가 불을 켜요. 키보드는 WASD로 걷고 ←→로 돌아보며 Shift로 뛰고, E나 스페이스로 불을 켜요. 터치 화면에서는 왼쪽 아래를 끌어 걸을 수도 있어요.</p>
+    <p>바닥을 누르면 그리로 걸어가고, 등불을 누르면 다가가 불을 켜요. 화면을 끌면 둘러봐요. 키보드는 WASD로 걷고 ←→로 돌아보며 Shift로 뛰고, E나 스페이스로 불을 켜요. 터치 화면에서는 왼쪽 아래를 끌어 걸을 수도 있어요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../maze-runner/">아침 정원 미로</a></li><li><a href="../wireframe-3d/">철사로 엮은 도형</a></li><li><a href="../sundial-3d/">앙부일구</a></li></ul>
   </div>
