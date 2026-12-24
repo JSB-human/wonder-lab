@@ -34,7 +34,7 @@
 </head>
 <body class="k-stage">
 <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="나무 인형 극장. 인형의 손, 팔꿈치, 무릎, 발, 머리를 끌어 움직여요. 키보드는 탭 대신 숫자 1부터 7로 부위를 고르고 화살표로 움직여요."></canvas>
-  <header class="top"><h1>나무 인형 극장</h1><p id="say" aria-live="polite">손이나 발, 머리를 잡아 끌어 보세요. 놓은 자리를 줄이 붙잡아 줘요.</p></header>
+  <header class="top"><h1>나무 인형 극장</h1><p id="say" aria-live="polite">몸을 톡 치거나, 손발을 잡아 끌어 보세요.</p></header>
   <button class="k-btn mute" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   <aside class="card" id="card" hidden aria-label="따라 할 자세"><canvas id="pose" role="img" aria-label="따라 할 자세 그림"></canvas><p id="pinfo" class="k-num"></p></aside>
   <nav class="foot" aria-label="인형과 놀이">
@@ -44,16 +44,16 @@
     <button class="k-btn k-btn--go" id="b-pose" type="button">자세 맞추기</button>
   </nav>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">줄에 매달린 나무 인형이에요</b><span>손이나 발, 머리를 잡고 끌어 보세요. 장단에 맞춰 춤도 춰요.</span><button type="button">인형 잡기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">줄에 매달린 나무 인형이에요</b><span>몸을 톡 치면 달그락 휘청여요. ‘장단에 춤추기’를 켜면 친구 둘이 나와 함께 춰요.</span><button type="button">톡 쳐 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">줄인형 물리 놀이</p>
-    <p>도령, 색동이, 장사 가운데 하나를 골라 줄에 매달린 나무 인형을 움직여요. 손발을 끌어 춤을 붙이거나, 그림에 나온 자세 다섯 개를 얼마나 빨리 따라 하는지 겨룰 수 있어요.</p>
+    <p>도령, 색동이, 장사 가운데 하나를 골라 줄에 매달린 나무 인형을 움직여요. 몸을 톡 치면 자리마다 다른 나무 소리가 나고, 장단을 켜면 무대가 어두워지며 두 인형이 더 나와 함께 춤춰요. 그림에 나온 자세 다섯 개를 얼마나 빨리 따라 하는지 겨룰 수도 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>인형의 몸은 길이가 변하지 않는 뼈로 이어져 있고, 머리와 손발을 줄이 붙들어요. 그래서 손 하나만 끌어도 팔꿈치와 어깨가 따라오고, 줄을 놓으면 중력에 그대로 주저앉아요. ‘장단에 춤추기’를 켠 동안 손발을 끌면 그 움직임이 여덟 박마다 되풀이돼요. 한 군데씩 겹쳐 가면 춤 하나가 완성돼요.</p>
     <h2>조작</h2>
-    <p>머리, 손, 팔꿈치, 무릎, 발, 허리를 잡아 끌고, 놓으면 그 자리에 매달려 있어요. ‘줄 놓기’를 누르면 쓰러지고 다시 누르면 일어나요. 키보드는 숫자 1~7로 잡을 곳을 고르고 화살표로 움직여요.</p>
+    <p>머리, 손, 팔꿈치, 무릎, 발, 허리를 톡 치거나 잡아 끌어요. 끌다가 놓으면 그 자리에 매달려 있어요. 빈 무대를 누르면 인형이 그쪽으로 뛰고, 달을 누르면 밤, 해를 누르면 낮이 돼요. ‘줄 놓기’를 누르면 쓰러지고 다시 누르면 일어나요. 키보드는 숫자 1~7로 잡을 곳을 고르고 화살표로 움직여요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../cloth-sim/">옥상 빨래</a></li><li><a href="../spring-mesh/">접시 위 푸딩</a></li><li><a href="../pixel-flip/">종이 플립북</a></li></ul>
   </div>

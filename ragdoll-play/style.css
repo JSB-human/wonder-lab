@@ -11,10 +11,10 @@ h1 { font: 400 29px/1.15 "Song Myung", serif; color: #8a1f1a; } #say { margin-to
 .card { position: fixed; right: 18px; top: 74px; width: 214px; padding: 12px; background: #f7ecd2; border: 1px solid #b48a4a; box-shadow: 0 10px 26px rgba(30, 5, 0, .4); pointer-events: none; } #pose { width: 100%; height: 226px; } #pinfo { font-size: 14px; font-weight: 700; text-align: center; margin-top: 6px; }
 @media (max-width: 1100px) { .top { width: 210px; } h1 { font-size: 24px; } }
 @media (max-width: 760px) {
-  .top { left: 8px; right: 8px; top: max(8px, env(safe-area-inset-top)); width: auto; padding: 8px 12px 9px; box-shadow: none; min-height: 100px; } h1 { font-size: 22px; line-height: 34px; } #say { font-size: 14px; margin-top: 9px; line-height: 1.45; padding-right: 0; }
+  .top { left: 8px; right: 8px; top: max(8px, env(safe-area-inset-top)); width: auto; padding: 8px 12px 9px; box-shadow: none; min-height: 76px; } h1 { font-size: 22px; line-height: 34px; } #say { font-size: 14px; margin-top: 9px; line-height: 1.45; padding-right: 0; }
   .mute { right: 14px; top: max(13px, env(safe-area-inset-top)); padding: 0 10px; font-size: 13px; }
   .foot { left: 8px; right: 8px; bottom: var(--k-dock); display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px; } .seg { grid-column: 1 / -1; } .seg button { flex: 1; min-height: 44px; } .foot .k-btn { min-height: 46px; padding: 0 9px; font-size: 14px; }
-  .card { right: 8px; top: 122px; width: 112px; padding: 6px; } #pose { height: 116px; } #pinfo { font-size: 13px; margin-top: 2px; }
+  .card { right: 8px; top: 104px; width: 112px; padding: 6px; } #pose { height: 116px; } #pinfo { font-size: 13px; margin-top: 2px; }
 }
 /* 태블릿: 왼쪽 아래 공통 버튼줄과 겹치지 않게 */
 @media (min-width: 761px) and (max-width: 920px) { .foot { bottom: var(--k-dock); } }

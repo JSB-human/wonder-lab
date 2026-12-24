@@ -36,6 +36,7 @@
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
 <link rel="modulepreload" href="../lib/kit.js">
+<link rel="modulepreload" href="../lib/fx.js">
 <!-- /wl:preload -->
 </head>
 <body class="k-stage">
@@ -58,16 +59,16 @@
 </section>
 <p class="fallback" id="fallback" hidden>이 브라우저에서는 3D 화면을 열 수 없어요. 하드웨어 가속을 켜거나 다른 브라우저로 열어 주세요.</p>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">한 번 밀면 전부 쓰러져요</b><span>‘밀기’를 누르세요. ‘그리기’로 손가락이 지나간 길에 직접 세울 수도 있어요.</span><button type="button">밀어 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">한 번 밀면 전부 쓰러져요</b><span>아무 데나 톡 누르세요. 줄이 끝나는 곳에서 종이 울려요. ‘그리기’로 길을 직접 그릴 수도 있어요.</span><button type="button">넘어뜨리기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">도미노 시뮬레이터</p>
-    <p>나무 책상 위에 도미노를 세우고 한 번에 넘어뜨려요. 소용돌이, 하트, 갈래길, 숨은 그림 가운데 골라도 되고, 손으로 길을 그어 직접 줄을 세워도 돼요. 만든 배치는 링크로 보낼 수 있어요.</p>
+    <p>나무 책상 위에 도미노를 세우고 한 번에 넘어뜨려요. 넘어진 자리마다 색과 불이 들어오고, 한 음씩 가락이 이어지다가 줄 끝의 종이 울려요. 소용돌이, 하트, 갈래길, 숨은 그림은 마무리가 저마다 달라요. 손으로 길을 그어 직접 줄을 세워도 되고, 만든 배치는 링크로 보낼 수 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>도미노 하나를 48×24×7.7mm로 두고 서로 밀고 부딪히는 움직임을 물리 엔진으로 계산해요. 넘어지는 도미노가 다음 도미노를 치며 힘을 넘겨주기 때문에, 간격을 좁히거나 넓히면 줄이 쓰러지는 속도도 달라져요. 뒷면에만 색을 칠해 두어서 숨은 그림은 줄이 쓰러지면서 드러나요.</p>
     <h2>조작</h2>
-    <p>밀기를 누르거나 도미노 하나를 직접 누르면 넘어져요. 그리기를 켜고 책상을 끌면 그 길을 따라 서고, 끄면 끌어서 시점을 돌려요. 키보드는 스페이스나 Enter로 밀어요.</p>
+    <p>책상 아무 데나 누르거나 ‘밀기’를 누르면 첫 도미노부터 넘어져요. 도미노 하나를 콕 집어 누르면 거기서 양쪽으로 번져요. 다 넘어진 뒤 한 번 더 누르면 다시 서요. ‘그리기’를 켜고 책상을 끌면 그 길을 따라 서고, 끄면 끌어서 시점을 돌려요. 키보드는 스페이스나 Enter로 밀어요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../newton-cradle/">책상 위 뉴턴의 요람</a></li><li><a href="../bounce-synth/">빗물받이</a></li><li><a href="../pool-physics/">파란 당구대</a></li></ul>
   </div>

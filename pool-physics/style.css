@@ -4,23 +4,24 @@
 }
 #gl { cursor: crosshair; outline-offset: -4px; }
 .top { position: fixed; inset: max(14px, env(safe-area-inset-top)) 20px auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; pointer-events: none; } .btns { display: flex; gap: 6px; pointer-events: auto; }
-h1 { font: 400 30px/1.1 "Black Han Sans", sans-serif; } #say { font-size: 16px; font-weight: 600; color: #dbe6ea; margin-top: 4px; max-width: 34em; }
+.top::before { content: ""; position: absolute; z-index: -1; inset: -20px -20px -34px; background: linear-gradient(rgba(9, 14, 18, .78), transparent); }
+h1 { font: 400 30px/1.1 "Black Han Sans", sans-serif; } #say { font-size: 16px; font-weight: 600; color: #eaf2f5; margin-top: 4px; max-width: 34em; text-shadow: 0 1px 4px #10171d, 0 0 8px #10171d; }
 .k-btn[aria-pressed="true"] { background: var(--k-panel); color: var(--k-ink); border-color: var(--k-line); } .k-btn { font-weight: 600; }
-.hit { position: fixed; right: 20px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); width: min(660px, calc(100vw - 400px)); display: flex; gap: 12px; align-items: center; }
-#spin { width: 66px; height: 66px; flex: none; cursor: pointer; touch-action: none; border-radius: 50%; }
-.pw { position: relative; flex: 1; height: 58px; border-radius: 6px; background: #1c2931; border: 1px solid var(--k-line); overflow: hidden; touch-action: none; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
-.pw i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, #7a4a1c, #e0a95a 70%, #f4d9a0 94%, #2a6fa0 94%); } .pw span { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 16px; text-shadow: 0 1px 4px #10171d, 0 0 8px #10171d; pointer-events: none; }
+.hit { position: fixed; right: 20px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: row-reverse; gap: 10px; align-items: center; } .hit__t { font-size: 14px; font-weight: 600; color: #dbe6ea; text-shadow: 0 1px 4px #10171d; }
+#spin { width: 66px; height: 66px; flex: none; cursor: pointer; touch-action: none; border-radius: 50%; box-shadow: 0 4px 16px rgba(0, 0, 0, .55); }
+.pwt { position: fixed; left: 0; top: 0; padding: 5px 12px; border-radius: 999px; background: rgba(12, 20, 26, .86); color: #ffe3a1; font-weight: 700; font-size: 16px; pointer-events: none; white-space: nowrap; }
 .list { position: fixed; z-index: 10001; right: 20px; top: 70px; width: min(400px, calc(100vw - 16px)); max-height: calc(100dvh - 84px); overflow: auto; padding: 18px; background: #eef1ea; color: #17222a; border-radius: 8px; display: grid; gap: 12px; box-shadow: 0 20px 60px #000; --k-ink: #17222a; --k-panel: #fff; --k-line: #9fb0b6; } .list__h { display: flex; justify-content: space-between; align-items: center; } h2 { font: 400 21px/1.2 "Black Han Sans", sans-serif; }
 #tasks { display: grid; gap: 6px; } #tasks button { display: grid; grid-template-columns: 34px 1fr auto; gap: 0 10px; align-items: center; min-height: 54px; padding: 7px 12px; text-align: left; border: 1px solid #b4c1c4; border-radius: 6px; background: #fff; cursor: pointer; } #tasks i { grid-row: 1 / 3; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 700 14px "IBM Plex Sans KR"; background: #d5dcdc; color: #17222a; } #tasks .on i { background: #226796; color: #fff; } #tasks b { font-size: 15px; } #tasks span { grid-column: 2; font-size: 13px; color: #48575f; } #tasks em { grid-column: 3; grid-row: 1 / 3; font-style: normal; font-size: 13px; font-weight: 700; color: #226796; }
 .fine { font-size: 13px; color: #48575f; }
 @media (max-width: 760px) {
-  .top { inset: max(8px, env(safe-area-inset-top)) 8px auto; display: grid; gap: 5px; } .ttl { display: contents; } h1 { font-size: 22px; grid-row: 1; line-height: 44px; } .btns { grid-row: 1; justify-self: end; gap: 5px; } .top { grid-template-columns: auto 1fr; } .btns .k-btn { padding: 0 9px; font-size: 13px; } #say { grid-column: 1 / -1; font-size: 14px; margin: 0; line-height: 1.35; min-height: 2.7em; }
-  .hit { left: 8px; right: 8px; bottom: var(--k-dock); width: auto; gap: 8px; } #spin { width: 56px; height: 56px; } .pw { height: 52px; } .pw span { font-size: 15px; }
+  .top::before { inset: -12px -8px -26px; background: linear-gradient(rgba(9, 14, 18, .92) 55%, transparent); }
+  .top { inset: max(8px, env(safe-area-inset-top)) 8px auto; display: grid; gap: 5px; } .ttl { display: contents; } h1 { font-size: 22px; grid-row: 1; line-height: 44px; } .btns { grid-row: 1; justify-self: end; gap: 5px; } .top { grid-template-columns: auto 1fr; } .btns .k-btn { padding: 0 9px; font-size: 13px; } #say { grid-column: 1 / -1; font-size: 14px; margin: 0; line-height: 1.35; min-height: 1.35em; }
+  .hit { right: 10px; bottom: calc(7px + env(safe-area-inset-bottom, 0px)); gap: 7px; } #spin { width: 54px; height: 54px; } .hit__t { font-size: 13px; width: 3.6em; line-height: 1.25; text-align: right; }
   .list { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: calc(100dvh - 40px); padding: 14px; }
 }
 @media (max-width: 360px) { h1 { font-size: 0; width: 0; } .btns { grid-column: 1 / -1; justify-self: stretch; } .btns .k-btn { flex: 1; } }
 
 /* 가로로 든 폰: 그림 옆에 조작판을 둔다 */
 @media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
-  .top { inset: 8px 12px auto 14px; display: flex; gap: 12px; } .ttl { display: block; min-width: 0; } h1 { font-size: 21px; line-height: 1.15; } #say { font-size: 13px; line-height: 1.35; margin: 1px 0 0; min-height: 0; } .btns { flex: none; gap: 5px; } .btns .k-btn { padding: 0 10px; font-size: 13px; } .hit { left: 194px; right: 12px; bottom: 6px; width: auto; gap: 8px; } #spin { width: 54px; height: 54px; } .pw { height: 48px; } .pw span { font-size: 14px; } .list { left: auto; right: 12px; top: 8px; bottom: auto; width: min(400px, 62vw); max-height: calc(100dvh - 16px); padding: 14px; }
+  .top { inset: 8px 12px auto 14px; display: flex; gap: 12px; } .ttl { display: block; min-width: 0; } h1 { font-size: 21px; line-height: 1.15; } #say { font-size: 13px; line-height: 1.35; margin: 1px 0 0; min-height: 0; } .btns { flex: none; gap: 5px; } .btns .k-btn { padding: 0 10px; font-size: 13px; } .hit { right: 12px; bottom: 5px; gap: 8px; } #spin { width: 50px; height: 50px; } .hit__t { font-size: 13px; } .list { left: auto; right: 12px; top: 8px; bottom: auto; width: min(400px, 62vw); max-height: calc(100dvh - 16px); padding: 14px; }
 }

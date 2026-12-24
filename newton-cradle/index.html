@@ -35,7 +35,7 @@
 <body class="k-stage">
 <canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="뉴턴의 요람. 구슬을 끌어 들었다 놓아요. 키보드는 숫자 1부터 3으로 왼쪽 구슬을 그만큼 들어 놓고, 스페이스로 멈춰요."></canvas>
   <header class="top">
-    <div><h1>뉴턴의 요람</h1><p id="say" aria-live="polite">구슬을 잡아 옆으로 들었다 놓아 보세요.</p></div>
+    <div><h1>뉴턴의 요람</h1><p id="say" aria-live="polite">구슬을 톡 누르거나, 잡아서 들었다 놓아 보세요.</p></div>
     <button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   </header>
   <aside class="quiz" id="quiz" hidden aria-label="맞혀 보기">
@@ -49,16 +49,16 @@
   </nav>
   <p class="read k-num" id="read"></p>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">구슬 하나를 치면 반대쪽에서 하나가 튀어요</b><span>끝 구슬을 옆으로 들었다 놓아 보세요. 두 개를 들면 어떻게 될까요?</span><button type="button">들었다 놓기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">구슬 하나를 치면 반대쪽에서 하나가 튀어요</b><span>구슬을 톡 누르세요. 두 번째 구슬을 누르면 둘이 함께 들려요. 유리로 바꾸면 소리가 맑아져요.</span><button type="button">구슬 치기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">뉴턴의 진자 시뮬레이터</p>
-    <p>줄에 매달린 구슬을 들었다 놓고 반대쪽에서 몇 개가 튀는지 봐요. 구슬은 두 개에서 일곱 개까지, 재질은 강철, 유리, 나무, 찰흙으로 바꿀 수 있고, 결과를 먼저 맞혀 보는 문제도 다섯 개 있어요.</p>
+    <p>줄에 매달린 구슬을 들었다 놓고 반대쪽에서 몇 개가 튀는지 봐요. 부딪히는 순간은 잠깐 느려지고, 힘이 지나가는 길을 빛으로 보여 줘요. 구슬은 두 개에서 일곱 개까지, 재질은 강철, 유리, 나무, 찰흙으로 바꿀 수 있고 소리도 저마다 달라요. 결과를 먼저 맞혀 보는 문제도 다섯 개 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>강철 구슬 둘을 놓으면 하나가 두 배로 빨라지지 않고 둘이 같은 빠르기로 튀어요. 운동량과 에너지를 함께 지켜야 하기 때문이에요. 튀는 개수를 미리 정해 두지 않고 이웃한 두 구슬의 충돌을 차례로 풀어 나온 결과를 보여 줘요. 찰흙은 부딪힐 때 에너지를 잃어 모두 붙은 채 조금씩 흔들려요.</p>
     <h2>조작</h2>
-    <p>구슬을 끌어 들었다 놓고, 빈 곳을 끌면 보는 방향이 바뀌어요. 숫자 1~3은 왼쪽 구슬을 그만큼 들어 놓고 스페이스는 멈춤이에요. ‘느리게 보기’는 12분의 1 속도예요.</p>
+    <p>구슬을 톡 누르면 바깥에서 그 구슬까지 한꺼번에 들렸다 떨어져요. 직접 끌어 들었다 놓아도 되고, 빈 곳을 끌면 보는 방향이 바뀌어요. 숫자 1~3은 왼쪽 구슬을 그만큼 들어 놓고 스페이스는 멈춤이에요. ‘느리게 보기’는 12분의 1 속도예요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../pendulum-wave/">진자 파도</a></li><li><a href="../pool-physics/">파란 당구대</a></li><li><a href="../domino-chain/">도미노 책상</a></li></ul>
   </div>

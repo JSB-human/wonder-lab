@@ -1,10 +1,11 @@
 // 이중 진자 나비효과: 암실의 장노출 사진. RK4로 풀고, 추 끝의 빛을 부동소수점 인화지에 쌓는다.
 import { $, $$, clamp, lerp, damp, loop, fitCanvas, pointIn, audio, reduced, shader, savePNG, haptic } from '../lib/kit.js';
+import { fx } from '../lib/fx.js';
 
 const D2R = Math.PI / 180, DT = 1 / 480, SPLIT = 25;
-const opt = { n: 300, diff: 0.01, g: 9.81, speed: 1, keep: 0 };
+const opt = { n: 300, diff: 1, g: 9.81, speed: 1, keep: 0 };
 const pose = { a1: 0.72 * Math.PI, a2: 0.86 * Math.PI };
-let N = 0, a1, a2, w1, w2, simT = 0, splitAt = 0, held = null, slow = 1, slowT = 0, flash = 0;
+let N = 0, a1, a2, w1, w2, simT = 0, splitAt = 0, held = null, slow = 1, slowT = 0, flash = 0, dissolve = 0, shock = 9, touched = false, tally = {}, sayT = 0;
 
 /* 길이와 질량이 같은 이중 진자의 가속도 (막대 1 m) */
 const k = new Float64Array(16);
@@ -28,7 +29,7 @@ let e0 = 0;
 function release() { // 지금 자세에서 다시 놓는다
   N = opt.n; [a1, a2, w1, w2] = [0, 0, 0, 0].map(() => new Float64Array(N));
   for (let i = 0; i < N; i++) { a1[i] = pose.a1 + (N > 1 ? i / (N - 1) : 0) * opt.diff * D2R; a2[i] = pose.a2; }
-  simT = 0; splitAt = 0; slow = 1; slowT = 0; e0 = energy(0); wipeFilm = true; expT = 0; paintText();
+  simT = 0; splitAt = 0; slow = 1; slowT = 0; e0 = energy(0); dissolve = .4; px = null; nI = 0; expT = 0; shock = 9; sayT = 0; paintText();
 }
 function spread() { let m = 0; for (let i = 1; i < N; i++) { const d = gap(a2[i], a2[0]); if (d > m) m = d; } return m; }
 function splitTime(A, B, diff, g, max = 60) { // 두 진자만 따로 계산
@@ -45,7 +46,7 @@ function flipTime(A, B, g, max = 40) {
 
 /* ================= 그리기 ================= */
 const cv = $('#c'), sh = shader(cv, { preserveDrawingBuffer: false }), gl = sh?.gl, ctx = sh ? null : cv.getContext('2d');
-let paper = { x: 0, y: 0, s: 1 }, L = 1, film = null, half = null, wipeFilm = true, expT = 0, FS = 0;
+let paper = { x: 0, y: 0, s: 1 }, soft = 0, L = 1, film = null, half = null, wipeFilm = true, expT = 0, FS = 0;
 const MAXI = 9000, inst = new Float32Array(MAXI * 9); let nI = 0;
 const seg = (x0, y0, x1, y1, w, r, g, b, e) => { if (nI >= MAXI) return; const o = nI++ * 9; inst[o] = x0; inst[o + 1] = y0; inst[o + 2] = x1; inst[o + 3] = y1; inst[o + 4] = w; inst[o + 5] = r * e; inst[o + 6] = g * e; inst[o + 7] = b * e; inst[o + 8] = 1; };
 let segP, segVao, segBuf, segRes, segCap, P = {};
@@ -66,27 +67,29 @@ if (sh) {
   P.fade = sh.program('uniform float uK; void main(){ o=vec4(uK); }');
   P.blur = sh.program('uniform sampler2D uT; uniform vec2 uD; void main(){ vec3 s=texture(uT,uv).rgb*.18; for(int k=1;k<8;k++){ float a=.18*exp(-float(k*k)/18.); s+=(texture(uT,uv+uD*float(k)).rgb+texture(uT,uv-uD*float(k)).rgb)*a; } o=vec4(min(s/1.36,vec3(60.)),1.); }');
   P.down = sh.program('uniform sampler2D uT; uniform vec2 uD; void main(){ o=.25*(texture(uT,uv+uD*vec2(-1,-1))+texture(uT,uv+uD*vec2(1,-1))+texture(uT,uv+uD*vec2(-1,1))+texture(uT,uv+uD)); }');
-  P.film = sh.program(`uniform sampler2D uFilm,uBloom; uniform vec2 uRes; uniform vec3 uPaper; uniform float uGain,uTime,uFlash,uPrint;
+  P.film = sh.program(`uniform sampler2D uFilm,uBloom; uniform vec2 uRes; uniform vec3 uPaper; uniform float uGain,uTime,uFlash,uPrint,uSoft; uniform vec2 uLp[7]; uniform vec3 uLc[7];
   float h1(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
   float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
   void main(){ 
-    if(uPrint>.5){ vec3 e=texture(uFilm,uv).rgb*uGain; float v=1.-exp(-pow(dot(e,vec3(.34,.4,.26)),.72)*1.5); o=vec4(vec3(v),1.); return; }
+    if(uPrint>.5){ vec3 e=texture(uFilm,uv).rgb*uGain; o=vec4(1.-exp(-pow(e,vec3(.74))*1.45),1.); return; }
     vec2 p=vec2(uv.x,1.-uv.y)*uRes; vec2 q=(p-uPaper.xy)/uPaper.z; // 인화지 안 0~1
     vec2 lamp=(p-vec2(uRes.x*.86,-uRes.y*.05))/max(uRes.x,uRes.y); float sl=exp(-dot(lamp,lamp)*3.2); // 붉은 안전등
     vec3 col=vec3(.036,.008,.006)+vec3(.30,.045,.022)*sl; col*=.86+.14*ns(p*.012)+.07*ns(vec2(p.x*.008,p.y*.4));
-    vec2 sd=max(abs(q-vec2(.507,.516))-.5,0.); col*=1.-.6*exp(-dot(sd,sd)*900.);
+    vec3 amb=vec3(0); for(int i=0;i<7;i++){ vec2 d=(p-uLp[i])/uPaper.z; float r=dot(d,d); amb+=uLc[i]*(.62*exp(-r*34.)+.3*exp(-r*5.)+.1*exp(-r*1.2)); } // 추마다 등불 하나씩: 흔들리며 방을 비춘다
+    float fib=ns(p*.9)*.5+ns(p*vec2(.05,.9))*.5; col+=amb*(.10+.09*fib);
+    vec2 sd=max(abs(q-vec2(.507,.516))-.5,0.); col*=1.-.6*(1.-uSoft)*exp(-dot(sd,sd)*900.);
     if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){
       vec3 e=texture(uFilm,vec2(q.x,1.-q.y)).rgb*uGain, b=texture(uBloom,vec2(q.x,1.-q.y)).rgb*uGain;
       float gr=ns(p*1.6)*.5+h1(floor(p*2.)+floor(uTime*12.))*.5;
       vec3 pap=(vec3(.088,.024,.018)+vec3(.115,.022,.013)*sl)*(.94+.1*ns(p*.7));
-      vec2 ie=min(q,1.-q); pap*=.72+.28*smoothstep(0.,.05,min(ie.x,ie.y));
-      vec3 lit=1.-exp(-(pow(e,vec3(.78))*1.25+b*.42)); col=pap*(1.-lit*.8)+lit*(1.+.12*(gr-.5)); col+=vec3(1.,.75,.5)*uFlash*.16*exp(-dot(q-.5,q-.5)*7.);
+      vec2 ie=min(q,1.-q); pap*=.72+.28*smoothstep(0.,.05,min(ie.x,ie.y)); pap+=amb*(.17+.1*fib); pap=mix(pap,col,uSoft*(1.-smoothstep(0.,.16,min(ie.x,ie.y))));
+      vec3 lit=1.-exp(-(pow(e,vec3(.78))*1.25+b*.42)); col=pap*(1.-lit*.8)+lit*(1.+.12*(gr-.5)); col+=vec3(1.,.86,.7)*uFlash*.3*exp(-dot(q-.5,q-.5)*6.)*smoothstep(0.,.14,min(ie.x,ie.y));
     }
     vec2 v=uv-.5; col*=1.-dot(v,v)*.6; col+=(h1(gl_FragCoord.xy)-.5)/255.*1.6; o=vec4(col,1.); }`);
 }
 const view = fitCanvas(cv, { ctx, maxDpr: 2, onResize(w, h, dpr) {
-  const land = (w >= 600 && w <= 1000 && h <= 500), phone = w <= 900 && !land;
-  if (phone) { const top = Math.max(112, $('.read').getBoundingClientRect().bottom + 6), bot = $('.desk').getBoundingClientRect().top - 12, s = Math.max(180, Math.min(w - 20, bot - top)); paper = { x: (w - s) / 2, y: top + Math.max(0, (bot - top - s) / 2), s }; }
+  soft = 0; const land = (w >= 600 && w <= 1000 && h <= 500), phone = w <= 900 && !land;
+  if (phone) { const top = Math.max(112, $('.read').getBoundingClientRect().bottom + 6), bot = $('.desk').getBoundingClientRect().top - 12, s = Math.max(180, Math.min(w + 12, bot - top + 26)); paper = { x: (w - s) / 2, y: top + (bot - top - s) / 2, s }; soft = 1; }
   else if (land) { const s = Math.min(h - 16, w - 350); paper = { x: (w - s) / 2, y: (h - s) / 2, s }; }
   else { const s = Math.min(h - 60, w - 640); paper = { x: Math.max(300, (w - s) / 2 + 24), y: (h - s) / 2, s }; }
   L = .5 / 2.13;
@@ -97,36 +100,41 @@ function flushSeg(target, w, h) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, target?.fb || null); gl.viewport(0, 0, target ? target.w : cv.width, target ? target.h : cv.height);
   gl.uniform2f(segRes, w, h); gl.uniform1f(segCap, target ? 0 : 1); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nI); gl.disable(gl.BLEND); gl.bindVertexArray(null); nI = 0;
 }
-const hue = (t) => [lerp(1, .5, t), lerp(.56, .74, t) + .1 * Math.sin(t * Math.PI), lerp(.22, 1, t)]; // 백열등 빛에서 한낮 빛으로
-let px, py;
+const SPEC = [[1, .26, .1], [1, .62, .12], [.8, .86, .3], [.2, .9, .62], [.16, .62, 1], [.62, .36, 1]]; // 모두 겹치면 흰빛, 갈라지면 무지개
+const hue = (t) => { const k = clamp(t) * 5, i = Math.min(4, k | 0), f = k - i; return [0, 1, 2].map((c) => lerp(SPEC[i][c], SPEC[i + 1][c], f)); };
+let px, py, tint = []; const paintTint = () => { if (tint.length !== N) tint = Array.from({ length: N }, (_, i) => (N === 2 ? hue(i ? .82 : .08) : hue(N > 1 ? i / (N - 1) : 0))); };
 function expose(h) { // 추 끝이 지난 길에 빛을 남긴다. 느리게 지난 곳일수록 밝다.
-  const R = L, wd = 1.15 / 700, E = 34 * h / Math.pow(N, .62);
+  const R = L, wd = 1.3 / 700, E = 46 * h / Math.pow(N, .62); paintTint();
   if (!px || px.length !== N) { px = new Float32Array(N); py = new Float32Array(N); for (let i = 0; i < N; i++) { px[i] = .5 + R * (Math.sin(a1[i]) + Math.sin(a2[i])); py[i] = .5 + R * (Math.cos(a1[i]) + Math.cos(a2[i])); } }
   for (let i = 0; i < N; i++) {
-    const x = .5 + R * (Math.sin(a1[i]) + Math.sin(a2[i])), y = .5 + R * (Math.cos(a1[i]) + Math.cos(a2[i])), d = Math.hypot(x - px[i], y - py[i]), c = hue(N > 1 ? i / (N - 1) : 0);
+    const x = .5 + R * (Math.sin(a1[i]) + Math.sin(a2[i])), y = .5 + R * (Math.cos(a1[i]) + Math.cos(a2[i])), d = Math.hypot(x - px[i], y - py[i]), c = tint[i];
     seg(px[i], py[i], x, y, wd, c[0], c[1], c[2], E / (d * 60 + .06)); px[i] = x; py[i] = y;
   }
 }
 function drawRods() {
-  const X = paper.x + paper.s / 2, Y = paper.y + paper.s / 2, R = L * paper.s, e = Math.min(1, 1.5 / Math.pow(N, .72)), many = N > 60, w = many ? .7 : 1.1;
+  paintTint(); const k = 1 + flash * .05, X = paper.x + paper.s / 2, Y = paper.y + paper.s / 2, R = L * paper.s * k, e = Math.min(1, 1.9 / Math.pow(N, .72)) * (1 + flash * 1.6), many = N > 60, w = many ? .8 : 1.3;
   for (let i = 0; i < N; i++) {
-    const x1 = X + R * Math.sin(a1[i]), y1 = Y + R * Math.cos(a1[i]), x2 = x1 + R * Math.sin(a2[i]), y2 = y1 + R * Math.cos(a2[i]), c = hue(N > 1 ? i / (N - 1) : 0);
-    seg(X, Y, x1, y1, w, .9, .42, .3, e * .75); seg(x1, y1, x2, y2, w, .9, .5, .36, e * .75);
-    seg(x1, y1, x1, y1, many ? 2 : 3.6, .9, .4, .28, e); seg(x2, y2, x2, y2, many ? 2.6 : 5, c[0], c[1], c[2], e * 2.4);
+    const x1 = X + R * Math.sin(a1[i]), y1 = Y + R * Math.cos(a1[i]), x2 = x1 + R * Math.sin(a2[i]), y2 = y1 + R * Math.cos(a2[i]), c = tint[i];
+    seg(X, Y, x1, y1, w, c[0], c[1], c[2], e * .62); seg(x1, y1, x2, y2, w, c[0], c[1], c[2], e * .8);
+    seg(x1, y1, x1, y1, many ? 2.2 : 4, c[0], c[1], c[2], e); seg(x2, y2, x2, y2, many ? 3.2 : 6, c[0], c[1], c[2], e * 3);
   }
-  seg(X, Y, X, Y, 3, 1, .6, .45, 1);
-  if (held) { const x1 = X + R * Math.sin(pose.a1), y1 = Y + R * Math.cos(pose.a1), x2 = x1 + R * Math.sin(pose.a2), y2 = y1 + R * Math.cos(pose.a2); const [hx, hy] = held === 'in' ? [x1, y1] : [x2, y2]; for (let q = 0; q < 24; q++) { const a = q / 24 * 6.283, b = a + .16; seg(hx + 20 * Math.cos(a), hy + 20 * Math.sin(a), hx + 20 * Math.cos(b), hy + 20 * Math.sin(b), .8, 1, .7, .5, .7); } }
+  seg(X, Y, X, Y, 3.4, 1, .8, .6, 1); if (many) { const x1 = X + R * Math.sin(a1[0]), y1 = Y + R * Math.cos(a1[0]), v = splitAt ? .12 : .9; seg(x1 + R * Math.sin(a2[0]), y1 + R * Math.cos(a2[0]), x1 + R * Math.sin(a2[0]), y1 + R * Math.cos(a2[0]), 8, 1, .85, .7, v); seg(x1, y1, x1, y1, 4.5, 1, .85, .7, v * .6); }
+  if (shock < 1) for (let q = 0; q < 72; q++) { const a = q / 72 * 6.283, b = a + .092, r = paper.s * (.08 + .62 * (1 - (1 - shock) ** 3)), c = hue((q / 72 * 2) % 1), v = (1 - shock) * 1.3; seg(X + r * Math.sin(a), Y + r * Math.cos(a), X + r * Math.sin(b), Y + r * Math.cos(b), 1.5 + 5 * (1 - shock), c[0], c[1], c[2], v); }
+  if (held) { const x1 = X + R * Math.sin(pose.a1), y1 = Y + R * Math.cos(pose.a1), x2 = x1 + R * Math.sin(pose.a2), y2 = y1 + R * Math.cos(pose.a2); const [hx, hy] = held === 'in' ? [x1, y1] : [x2, y2]; for (let q = 0; q < 28; q++) { const a = q / 28 * 6.283, b = a + .16; seg(hx + 27 * Math.cos(a), hy + 27 * Math.sin(a), hx + 27 * Math.cos(b), hy + 27 * Math.sin(b), 1.2, 1, .8, .6, .9); } }
 }
+/** 추 끝 일곱 개를 방을 비추는 등불로 넘긴다 */
+const lampP = new Float32Array(14), lampC = new Float32Array(21);
+function lamps() { const X = paper.x + paper.s / 2, Y = paper.y + paper.s / 2, R = L * paper.s; paintTint(); for (let i = 0; i < 7; i++) { const j = Math.round(i / 6 * (N - 1)), c = tint[j], k = .5 + flash * .7; lampP[i * 2] = X + R * (Math.sin(a1[j]) + Math.sin(a2[j])); lampP[i * 2 + 1] = Y + R * (Math.cos(a1[j]) + Math.cos(a2[j])); for (let u = 0; u < 3; u++) lampC[i * 3 + u] = c[u] * k; } }
 const gain = () => opt.keep ? 1 / (1 + expT / 10) : 1;
 function render(time, dt) {
   if (!sh) return render2d();
   if (wipeFilm) { gl.bindFramebuffer(gl.FRAMEBUFFER, film.fb); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); wipeFilm = false; nI = 0; px = null; }
   else {
-    if (!opt.keep && !held) { gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); sh.draw(P.fade, { uK: Math.exp(-dt * slowNow() / 5) }, film); gl.disable(gl.BLEND); }
+    if (dissolve > 0 || (!opt.keep && !held)) { gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); sh.draw(P.fade, { uK: dissolve > 0 ? Math.exp(-dt * 11) : Math.exp(-dt * slowNow() / 6) }, film); gl.disable(gl.BLEND); }
     flushSeg(film, 1, 1);
   }
   sh.draw(P.down, { uT: film, uD: [1 / FS, 1 / FS] }, half.write); half.swap(); sh.draw(P.blur, { uT: half.read, uD: [1.4 / half.w, 0] }, half.write); half.swap(); sh.draw(P.blur, { uT: half.read, uD: [0, 1.4 / half.h] }, half.write); half.swap();
-  sh.draw(P.film, { uFilm: film, uBloom: half.read, uRes: [view.w, view.h], uPaper: [paper.x, paper.y, paper.s], uGain: gain(), uTime: reduced() ? 0 : time, uFlash: flash, uPrint: 0 });
+  lamps(); sh.draw(P.film, { uLp: lampP, uLc: lampC, uSoft: soft, uFilm: film, uBloom: half.read, uRes: [view.w, view.h], uPaper: [paper.x - paper.s * flash * .025, paper.y - paper.s * flash * .025, paper.s * (1 + flash * .05)], uGain: gain(), uTime: reduced() ? 0 : time, uFlash: flash, uPrint: 0 });
   drawRods(); flushSeg(null, view.w, view.h);
 }
 function render2d() { // WebGL2가 없을 때
@@ -145,39 +153,48 @@ function choir() {
 function sing() {
   if (!voices) return; const t = audio.now;
   voices.forEach((v, i) => { const j = Math.round(i / 6 * (N - 1)), c = Math.cos(a1[j] - a2[j]), sp = Math.sqrt(Math.max(0, w1[j] ** 2 + w2[j] ** 2 + 2 * w1[j] * w2[j] * c));
-    v.o.frequency.setTargetAtTime(held ? 98 : 98 * Math.pow(2, clamp(sp / 5.5, 0, 2.6)), t, .03); v.g.gain.setTargetAtTime(held || document.querySelector('dialog[open]') ? 0 : .012 + .011 * clamp(sp / 8), t, .06); });
+    v.o.frequency.setTargetAtTime(held ? 98 * Math.pow(2, 1.1 - .55 * (Math.cos(pose.a1) + Math.cos(pose.a2)) + (i - 3) * .004) : 98 * Math.pow(2, clamp(sp / 5.5, 0, 2.6)), t, .03); v.g.gain.setTargetAtTime(document.querySelector('dialog[open]') ? 0 : held ? .017 : .013 + .014 * clamp(sp / 8), t, .06); });
 }
 
 /* ================= 글 ================= */
 const fmtDeg = (d) => `${d >= .001 ? String(d) : d.toFixed(Math.max(0, Math.ceil(-Math.log10(d) - 1e-9)))}°`;
 function paintText() {
   $('#t-n').textContent = opt.n; $('#t-diff').textContent = fmtDeg(opt.diff);
-  $('#t-line').firstChild.textContent = opt.n === 2 ? '처음 각도 차이는 단 ' : '처음 각도 차이는 다 합쳐 '; $('#t-line').lastChild.textContent = '';
+  $('#b-again').textContent = '다시 놓기'; $('#t-line').firstChild.textContent = opt.n === 2 ? '처음 각도 차이는 단 ' : '처음 각도 차이는 다 합쳐 '; $('#t-line').lastChild.textContent = '';
   $('#verdict').textContent = ''; $('#clock').classList.remove('is-split');
 }
+/** 벌어지는 동안의 차이를 그대로 읽어 준다: 처음에는 거의 그대로다가 갑자기 불어난다 */
+const STEP = [1, .01, .0001, .000001], short = (d) => { if (d >= 10) return `${d.toFixed(0)}°`; const n = clamp(1 - Math.floor(Math.log10(Math.max(d, 1e-9))), 1, 9); return `${d.toFixed(n)}°`; };
+function live(m) { if (simT - sayT < .09) return; sayT = simT; $('#t-line').firstChild.textContent = '지금 벌어진 차이 '; $('#t-diff').textContent = short(m); if (simT > 14 && !$('#verdict').textContent) $('#verdict').textContent = '아직도 하나예요. 더 높이 들었다 놓으면 빨리 갈라져요.'; }
+const key = () => [pose.a1.toFixed(3), pose.a2.toFixed(3), opt.g, opt.n].join();
 function onSplit() {
-  splitAt = simT; flash = reduced() ? 0 : 1; if (!reduced()) slowT = 1.5;
-  $('#clock').textContent = splitAt.toFixed(1); $('#clock').classList.add('is-split');
-  $('#verdict').textContent = `${splitAt.toFixed(1)}초 만에 갈라졌어요. 이제 서로 다른 진자예요.`;
-  if (navigator.userActivation?.hasBeenActive) haptic(25);
-  audio.tone({ freq: 1568, dur: 1.6, gain: .07, send: .8 }); audio.noise({ dur: .05, gain: .12, freq: 2600, q: 3 });
+  splitAt = simT; flash = reduced() ? 0 : 1; if (!reduced()) { slowT = 1.7; shock = 0; }
+  const T = splitAt.toFixed(1), i = STEP.indexOf(opt.diff), t = (tally[key()] ||= {}), was = i > 0 ? t[STEP[i - 1]] : 0; t[opt.diff] = splitAt;
+  $('#clock').textContent = T; $('#clock').classList.add('is-split'); $('#t-line').firstChild.textContent = '처음 각도 차이는 다 합쳐 '; $('#t-diff').textContent = fmtDeg(opt.diff);
+  $('#verdict').textContent = `${T}초 만에 갈라졌어요. ${was && splitAt > was ? `차이를 백 배 줄여도 ${(splitAt - was).toFixed(1)}초 더 버텼을 뿐이에요.` : i === 0 ? '차이를 백 배 줄이면 얼마나 더 버틸까요?' : '이제 서로 다른 진자예요.'}`;
+  if (i >= 0) $('#b-again').textContent = i < 3 ? '백 배 더 똑같이' : '처음 차이로';
+  if (!document.querySelector('dialog[open]')) fx.pop(paper.x + paper.s / 2, paper.y + paper.s * .5, `${T}초`, { color: '#fff6ea', edge: 'rgba(30,6,4,.8)', size: Math.min(64, paper.s * .15), font: 'Hahmlet, serif', life: 1.5 });
+  if (navigator.userActivation?.hasBeenActive) haptic([18, 30, 34]);
+  audio.tone({ freq: 74, slideTo: 36, dur: 1.2, gain: .34, send: .3 }); audio.noise({ dur: .9, gain: .07, freq: 700, slideTo: 5200, q: .7, send: .5 }); [0, 2, 4, 7, 9, 12, 16].forEach((s, k) => { const f = 587 * 2 ** (s / 12) * (.997 + Math.random() * .006), at = audio.now + .03 + k * .055, pan = (k / 6 - .5) * 1.8; audio.tone({ freq: f, at, dur: 1.5, gain: .055, send: .8, pan }); audio.tone({ freq: f * 2.76, at, dur: .3, gain: .018, send: .5, pan }); });
 }
 
 /* ================= 반복 ================= */
+const NEXT = [[.8, -1.2], [-.6, -1.2], [.9, .86], [-.72, -.86]]; let lap = 0; // 가만두면 자세를 바꿔 다시 놓는다
 const slowNow = () => opt.speed * slow;
 let acc = 0;
 const run = loop({
   hz: 120, maxFrame: .05,
   step() {},
   render(_, dt, time) {
-    slowT = Math.max(0, slowT - dt); slow = damp(slow, slowT > 0 ? .28 : 1, 7, dt); flash = Math.max(0, flash - dt * 1.4);
+    slowT = Math.max(0, slowT - dt); slow = damp(slow, slowT > 0 ? .28 : 1, 7, dt); flash = Math.max(0, flash - dt * .95); shock += dt * .95;
     if (!held && !document.querySelector('dialog[open]')) {
       acc += dt * slowNow(); const S = [a1, a2, w1, w2]; let c = 0;
       while (acc >= DT) { for (let i = 0; i < N; i++) rk4(S, i, DT, opt.g); acc -= DT; simT += DT; expT += DT; if (++c % 2 === 0) { if (sh) expose(DT * 2); } }
       if (c % 2 && sh) expose(DT);
-      if (!splitAt) { if (spread() > SPLIT) onSplit(); else $('#clock').textContent = simT.toFixed(1); }
+      if (!splitAt) { const m = spread(); if (m > SPLIT) onSplit(); else { $('#clock').textContent = simT.toFixed(1); live(m); } }
+      else if (!touched && simT > splitAt + 15 && !reduced()) { [pose.a1, pose.a2] = NEXT[lap++ % NEXT.length].map((v) => v * Math.PI); release(); }
     }
-    sing(); render(time, dt);
+    sing(); render(time, dt); dissolve = Math.max(0, dissolve - dt);
   }
 });
 
@@ -189,43 +206,43 @@ function reach(p) { // 두 막대로 손끝까지 닿는 자세
   const r = clamp(d / L, .02, 2), th = Math.atan2(p.x, p.y), b = Math.acos(clamp(r / 2, -1, 1)), side = Math.sin(pose.a2 - pose.a1) >= 0 ? -1 : 1;
   pose.a1 = th + side * b; pose.a2 = th - side * b;
 }
-const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+let tipAt = null; const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 function hold(which) { held = which; pose.a1 = wrap(a1[0]); pose.a2 = wrap(a2[0]); }
-function still() { for (let i = 0; i < N; i++) { a1[i] = pose.a1; a2[i] = pose.a2; w1[i] = w2[i] = 0; } }
+function still() { const R = L, o = tipAt; tipAt = [.5 + R * (Math.sin(pose.a1) + Math.sin(pose.a2)), .5 + R * (Math.cos(pose.a1) + Math.cos(pose.a2))]; if (o && sh) { const d = Math.hypot(tipAt[0] - o[0], tipAt[1] - o[1]); seg(...o, ...tipAt, 2.2 / 700, 1, .8, .6, Math.min(2.4, .05 / (d + .01))); } for (let i = 0; i < N; i++) { a1[i] = pose.a1; a2[i] = pose.a2; w1[i] = w2[i] = 0; } }
 cv.addEventListener('pointerdown', (e) => {
-  audio.ensure(); choir(); $('#set').hidden = true; $('#b-set').setAttribute('aria-expanded', 'false');
-  const p = at(e); if (Math.abs(p.x) > .5 || Math.abs(p.y) > .5) return;
+  audio.ensure(); choir(); touched = true; $('#set').hidden = true; $('#b-set').setAttribute('aria-expanded', 'false');
+  const p = at(e);
   cv.setPointerCapture(e.pointerId); cv.classList.add('is-held');
   const ix = L * Math.sin(a1[0]), iy = L * Math.cos(a1[0]), ox = ix + L * Math.sin(a2[0]), oy = iy + L * Math.cos(a2[0]);
-  const di = Math.hypot(p.x - ix, p.y - iy), dn = Math.hypot(p.x - ox, p.y - oy); hold(di < dn && di < .07 ? 'in' : 'out'); reach(p); still(); wipeFilm = true;
-  $('#verdict').textContent = '원하는 자세에서 놓으세요.'; $('#clock').textContent = '0.0'; $('#clock').classList.remove('is-split'); audio.tone({ freq: 300, slideTo: 420, dur: .07, gain: .06 });
+  const di = Math.hypot(p.x - ix, p.y - iy), dn = Math.hypot(p.x - ox, p.y - oy); hold(di < dn && di < .07 ? 'in' : 'out'); nI = 0; tipAt = null; reach(p); still(); dissolve = .3; flash = Math.max(flash, .35); fx.ring(e.clientX, e.clientY, { color: '#ffd9b8', r: 74, width: 4 });
+  paintText(); $('#verdict').textContent = '원하는 자세에서 놓으세요.'; $('#clock').textContent = '0.0'; $('#clock').classList.remove('is-split'); audio.tone({ freq: 300, slideTo: 420, dur: .08, gain: .12 }); audio.noise({ dur: .03, gain: .06, freq: 2400 });
 });
 cv.addEventListener('pointermove', (e) => { if (held) { reach(at(e)); still(); } });
-const letGo = () => { if (!held) return; held = null; cv.classList.remove('is-held'); release(); audio.noise({ dur: .06, gain: .1, freq: 1500 }); };
+const letGo = () => { if (!held) return; held = null; cv.classList.remove('is-held'); release(); audio.noise({ dur: .32, gain: .1, freq: 500, slideTo: 1700, q: .8, send: .2 }); audio.tone({ freq: 196, slideTo: 98, dur: .3, gain: .12, send: .2 }); haptic(8); };
 cv.addEventListener('pointerup', letGo); cv.addEventListener('pointercancel', letGo);
 cv.addEventListener('keydown', (e) => {
   const s = 3 * D2R, m = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, s], ArrowDown: [0, -s] }[e.key];
-  if (m) { e.preventDefault(); if (!held) { hold('out'); wipeFilm = true; } pose.a1 += m[0]; pose.a2 += m[1]; still(); }
+  if (m) { e.preventDefault(); touched = true; if (!held) { hold('out'); dissolve = .3; tipAt = null; } pose.a1 += m[0]; pose.a2 += m[1]; still(); }
   else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); audio.ensure(); choir(); held ? letGo() : release(); }
 });
 
 /* ================= 조건 ================= */
 const paintSet = () => $$('#set [data-key]').forEach((r) => $$('button', r).forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === opt[r.dataset.key]))));
-$('#set').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; const key = b.parentElement.dataset.key; opt[key] = +b.dataset.v; paintSet(); if (key !== 'speed' && key !== 'keep') release(); };
+$('#set').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; touched = true; const k = b.parentElement.dataset.key; opt[k] = +b.dataset.v; paintSet(); if (k !== 'speed' && k !== 'keep') release(); };
 const openSet = (on) => { $('#set').hidden = !on; $('#b-set').setAttribute('aria-expanded', String(on)); };
 $('#b-set').onclick = () => openSet($('#set').hidden); $('#set-x').onclick = () => openSet(false);
-$('#b-again').onclick = () => { audio.ensure(); choir(); release(); };
+$('#b-again').onclick = () => { audio.ensure(); choir(); touched = true; const i = STEP.indexOf(opt.diff); if (splitAt && i >= 0) { opt.diff = STEP[(i + 1) % 4]; paintSet(); } release(); };
 audio.bindMute($('#b-mute'));
 
 /* ================= 인화 ================= */
 const photo = $('#photo'), pc = photo.getContext('2d'); let printT = 0, lastPrint = null;
-function grab() { // 필름 내용을 흑백 톤으로 읽는다
+function grab() { // 필름 내용을 색 그대로 읽는다
   const c = document.createElement('canvas'); c.width = c.height = 1000;
   if (!sh) { c.getContext('2d').drawImage(cv, paper.x * view.dpr, paper.y * view.dpr, paper.s * view.dpr, paper.s * view.dpr, 0, 0, 1000, 1000); return c; }
   const t = sh.target(1000, 1000, { f: false }), px8 = new Uint8Array(4e6);
   sh.draw(P.film, { uFilm: film, uGain: gain(), uPrint: 1, uBloom: half.read }, t); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.readPixels(0, 0, 1000, 1000, gl.RGBA, gl.UNSIGNED_BYTE, px8); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb);
   const im = new ImageData(1000, 1000);
-  for (let y = 0; y < 1000; y++) for (let x = 0; x < 1000; x++) { const v = px8[((999 - y) * 1000 + x) * 4] / 255, o = (y * 1000 + x) * 4, n = (Math.random() - .5) * 9; im.data[o] = 22 + v * 228 + n; im.data[o + 1] = 18 + v * 221 + n; im.data[o + 2] = 16 + v * 204 + n; im.data[o + 3] = 255; }
+  for (let y = 0; y < 1000; y++) for (let x = 0; x < 1000; x++) { const s = ((999 - y) * 1000 + x) * 4, o = (y * 1000 + x) * 4, n = (Math.random() - .5) * 8; im.data[o] = 20 + px8[s] * .92 + n; im.data[o + 1] = 15 + px8[s + 1] * .9 + n; im.data[o + 2] = 18 + px8[s + 2] * .9 + n; im.data[o + 3] = 255; }
   c.getContext('2d').putImageData(im, 0, 0); return c;
 }
 function compose(img, meta, dev = 1, light = 1) { // dev 현상 정도, light 0이면 붉은 안전등
@@ -304,7 +321,11 @@ $('#b-map').onclick = () => { $('#map').showModal(); mv.cx = mv.cy = 0; mv.span 
 $('#m-in').onclick = () => { if (mv.span < .004) return window.WonderLab?.toast('더 확대하면 계산 정밀도가 모자라요.'); mv.cx += (mv.u - .5) * mv.span; mv.cy += (mv.v - .5) * mv.span; mv.span /= 5; mv.u = mv.v = .5; startMap(); pickMap(); };
 $('#m-out').onclick = () => { const { a, b } = mapPose(); mv.cx = mv.cy = 0; mv.span = 2 * Math.PI; mv.u = a / mv.span + .5; mv.v = b / mv.span + .5; startMap(); pickMap(); };
 $('#m-x').onclick = () => $('#map').close();
-$('#m-go').onclick = () => { const { a, b } = mapPose(); pose.a1 = a; pose.a2 = b; $('#map').close(); audio.ensure(); choir(); release(); };
+$('#m-go').onclick = () => { const { a, b } = mapPose(); pose.a1 = a; pose.a2 = b; $('#map').close(); audio.ensure(); choir(); touched = true; release(); };
 
 paintSet(); release();
-window.__lab = { opt, pose, release, splitTime, flipTime, get state() { return { simT, splitAt, N, held, err: Math.abs((energy(0) - e0) / e0), paper, a1: a1[0], a2: a2[0], spread: spread() }; } };
+if (sh && !reduced()) { // 첫 화면부터 이미 빛이 그려지고 있게, 놓고 2초쯤 지난 데서 시작한다
+  gl.bindFramebuffer(gl.FRAMEBUFFER, film.fb); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); wipeFilm = false; dissolve = 0; const S = [a1, a2, w1, w2];
+  for (let c = 1; simT < 1.9; c++) { for (let i = 0; i < N; i++) rk4(S, i, DT, opt.g); simT += DT; expT += DT; if (c % 2 === 0) expose(DT * 2); if (c % 8 === 0) flushSeg(film, 1, 1); }
+}
+window.__lab = { opt, pose, release, splitTime, flipTime, get touched() { return touched; }, get state() { return { diff: opt.diff, simT, splitAt, N, held, err: Math.abs((energy(0) - e0) / e0), paper, a1: a1[0], a2: a2[0], spread: spread() }; } };

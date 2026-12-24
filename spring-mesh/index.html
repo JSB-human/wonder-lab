@@ -35,12 +35,13 @@
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="../lib/three.js" fetchpriority="low">
 <link rel="modulepreload" href="../lib/kit.js">
+<link rel="modulepreload" href="../lib/fx.js">
 <!-- /wl:preload -->
 </head>
 <body class="k-stage">
-<canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="접시 위 푸딩. 끌면 늘어나고 톡 누르면 출렁여요. 키보드는 화살표로 접시를 밀고 스페이스로 위에서 눌러요."></canvas>
+<canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="접시 위 푸딩. 끌면 늘어나고 톡 누르면 출렁여요. 키보드는 화살표로 접시를 밀고 스페이스로 위에서 누르고 엔터로 한 입 먹어요."></canvas>
   <header class="top"><h1>접시 위 푸딩</h1><p id="say" aria-live="polite">톡 누르거나, 쥐고 당겼다 놓아 보세요. 접시를 끌어도 돼요.</p></header>
-  <div class="side"><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button><button class="k-btn" id="b-new" type="button">다시 담기</button></div>
+  <div class="side"><button class="k-btn" id="b-shake" type="button" aria-pressed="false">접시 흔들기</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
   <section class="shake" id="shake" hidden aria-label="접시 흔들기">
     <div class="shake__h"><label for="hz">접시를 1초에 <b id="hzv" class="k-num"></b>번</label><span id="ampv" class="k-num"></span></div>
     <canvas id="plot" role="img" aria-label="흔드는 박자마다 푸딩 꼭대기가 얼마나 출렁였는지 찍은 점"></canvas>
@@ -48,18 +49,18 @@
     <button class="k-btn k-btn--go" id="b-ans" type="button">이 박자예요</button>
     <p class="fine">단단함은 실제 음식을 잰 값이 아니라 손맛에 맞춘 값이에요.</p>
   </section>
-  <nav class="foot" aria-label="디저트와 흔들기"><div class="seg" id="kind" role="radiogroup" aria-label="접시에 담을 것"></div><button class="k-btn" id="b-shake" type="button" aria-pressed="false">접시 흔들기</button></nav>
+  <nav class="foot" aria-label="디저트와 먹기"><div class="seg" id="kind" role="radiogroup" aria-label="접시에 담을 것"></div><button class="k-btn k-btn--go" id="b-bite" type="button">한 입 먹기</button></nav>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">탱글탱글한 푸딩이에요</b><span>톡 누르거나, 쥐고 당겼다 놓아 보세요. 접시를 끌면 출렁거려요.</span><button type="button">건드려 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">탱글탱글한 푸딩이에요</b><span>톡 누르거나, 쥐고 당겼다 놓아 보세요. 숟가락으로 다 떠먹으면 다음 접시가 와요.</span><button type="button">건드려 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">푸딩 물리 시뮬레이터</p>
-    <p>푸딩, 젤리, 도토리묵 가운데 하나를 접시에 담고 찌르거나 당겨요. 접시를 1초에 몇 번 흔들지 바꾸면서 가장 크게 출렁이는 박자도 찾아요. 세 음식의 답이 모두 달라요.</p>
+    <p>푸딩, 젤리, 도토리묵 가운데 하나를 찌르고 당기고 한 입씩 떠먹어요. 먹은 자리는 숟가락 모양으로 파이고, 접시를 싹 비우면 다음 음식이 떨어져요. 접시를 1초에 몇 번 흔들지 바꾸면서 가장 크게 출렁이는 박자도 찾아요. 세 음식의 답이 모두 달라요.</p>
     <h2>원리와 규칙</h2>
-    <p>물체마다 저절로 흔들리는 빠르기가 있고, 그 박자에 맞춰 밀면 흔들림이 쌓여 커져요. 이것을 공명이라고 해요. 화면 속 음식은 점 343개를 용수철처럼 잇고 부피가 유지되게 계산한 모형이에요. 단단한 정도는 실제 음식을 잰 값이 아니라 느낌에 맞춘 값이에요.</p>
+    <p>물체마다 저절로 흔들리는 빠르기가 있고, 그 박자에 맞춰 밀면 흔들림이 쌓여 커져요. 이것을 공명이라고 해요. 화면 속 음식은 점 343개를 용수철처럼 잇고 부피가 유지되게 계산한 모형이에요. 단단한 정도는 실제 음식을 잰 값이 아니라 느낌에 맞춘 값이고, 떠먹은 만큼 가벼워지는 것은 계산에 넣지 않았어요.</p>
     <h2>조작</h2>
-    <p>톡 누르면 찌르고, 잡아서 끌면 늘어나요. 접시를 끌거나 ‘접시 흔들기’를 켜서 흔들어요. 키보드에서는 화살표로 접시를 밀고 Space로 위에서 눌러요.</p>
+    <p>톡 누르면 찌르고, 잡아서 끌면 늘어나요. ‘한 입 먹기’를 누르면 방금 누른 자리를 숟가락으로 떠요. 식탁을 두드리면 접시가 튀고, 떨어진 체리는 톡 치면 다시 뛰어올라요. 접시를 끌거나 ‘접시 흔들기’를 켜서 흔들 수도 있어요. 키보드에서는 화살표로 접시를 밀고 Space로 위에서 누르고 Enter로 한 입 먹어요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../bubble-lab/">마당 비눗방울</a></li><li><a href="../ragdoll-play/">나무 인형 극장</a></li><li><a href="../cloth-sim/">옥상 빨래</a></li></ul>
   </div>
