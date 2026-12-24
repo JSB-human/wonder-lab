@@ -1,5 +1,5 @@
 :root {
-  --k-bg: #17494d; --k-ink: #1d2b44; --k-dim: #4c5b63; --k-line: #cfc6ac; --k-panel: #fbf6e6; --k-accent: #e8562f; --k-on-accent: #fff; --k-radius: 12px;
+  --k-bg: #17494d; --k-ink: #1d2b44; --k-on-ink: #fffaf0; --k-dim: #4c5b63; --k-line: #cfc6ac; --k-panel: #fbf6e6; --k-accent: #e8562f; --k-on-accent: #fff; --k-radius: 12px;
   --k-font: "IBM Plex Sans KR", "Noto Sans KR", sans-serif;
 }
 body { background: radial-gradient(120% 90% at 50% 0, #2f8a8c, #17494d); }

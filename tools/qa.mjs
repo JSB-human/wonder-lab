@@ -56,7 +56,10 @@ async function run(slug, name) {
   try {
     await page.goto(`${BASE}/${slug}/`, { waitUntil: 'load' });
     await page.waitForTimeout(1500);
+    // 폰은 내용이 넘치면 화면 폭을 몰래 늘려 전체를 작게 보여 준다. 그러면 넘침이 0으로 재진다
+    const wide = async (when) => { const vw = page.viewportSize()?.width, iw = await page.evaluate(() => innerWidth).catch(() => 0); if (iw && vw && iw > vw + 1) bad.push(`폰 폭이 늘어남 (${when}): ${vw} → ${iw}`); };
     await page.screenshot({ path: join(SHOTS, `${slug}-${name}.png`) });
+    await wide('처음');
     bad.push(...await page.evaluate(() => {
       const out = [];
       const over = document.documentElement.scrollWidth - innerWidth;
@@ -80,6 +83,7 @@ async function run(slug, name) {
       const { play } = await import(pathToFileURL(file));
       await play({ page, check, mobile: name === 'mobile', base: BASE, shot: (tag) => page.screenshot({ path: join(SHOTS, `${slug}-${name}-${tag}.png`) }) });
       await page.screenshot({ path: join(SHOTS, `${slug}-${name}-after.png`) });
+      await wide('해 본 뒤');
     }
     const z = await page.evaluate(() => window.__snd).catch(() => null), db = (v) => (v > 0 ? Math.round(100 * Math.log10(v)) / 10 : -99);
     if (z) { sound = { max: db(z.max), avg: db(z.sum / (z.on || 1)), on: Math.round(100 * z.on / (z.all || 1)) }; check(sound.max < -6, `소리가 너무 크다 (가장 클 때 ${sound.max}dB)`); }

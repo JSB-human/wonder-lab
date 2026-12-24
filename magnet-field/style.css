@@ -1,5 +1,5 @@
 :root {
-  --k-bg: #a8763f; --k-ink: #2a2320; --k-dim: #6b5d52; --k-line: #d8cdb9; --k-panel: #fbf7ec; --k-accent: #b8322a; --k-on-accent: #fff;
+  --k-bg: #a8763f; --k-ink: #2a2320; --k-on-ink: #fffaf0; --k-dim: #6b5d52; --k-line: #d8cdb9; --k-panel: #fbf7ec; --k-accent: #b8322a; --k-on-accent: #fff;
   --k-radius: 4px; --k-font: "Gowun Dodum", "Noto Sans KR", sans-serif;
 }
 body { -webkit-user-select: none; user-select: none; }

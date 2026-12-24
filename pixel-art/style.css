@@ -1,4 +1,4 @@
-:root { --k-bg: #5f8f8b; --k-ink: #2a2333; --k-dim: #5e5566; --k-line: #2a2333; --k-panel: #f7eedb; --k-accent: #c9372f; --k-on-accent: #fff; --k-radius: 0px; --k-font: "Gothic A1", "Noto Sans KR", system-ui, sans-serif; --big: "Do Hyeon", var(--k-font); }
+:root { --k-bg: #5f8f8b; --k-ink: #2a2333; --k-on-ink: #fffaf0; --k-dim: #5e5566; --k-line: #2a2333; --k-panel: #f7eedb; --k-accent: #c9372f; --k-on-accent: #fff; --k-radius: 0px; --k-font: "Gothic A1", "Noto Sans KR", system-ui, sans-serif; --big: "Do Hyeon", var(--k-font); }
 body { background-color: #6d9c96; background-image: conic-gradient(#639089 25%, transparent 0 50%, #639089 0 75%, transparent 0); background-size: 8px 8px; }
 .desk { height: 100dvh; display: grid; grid-template: 44px 150px auto minmax(0, 1fr) auto / 118px minmax(0, 1fr) 316px; gap: 12px 16px; padding: 14px 18px; }
 h1 { font: 400 30px/1.1 var(--big); color: #fff6e2; text-shadow: 3px 3px 0 #2a2333; } h2 { font: 400 17px/1.2 var(--big); margin: 0 0 6px; }

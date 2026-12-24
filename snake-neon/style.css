@@ -1,5 +1,5 @@
 :root {
-  --k-bg: #12152a; --k-ink: #20222c; --k-dim: #585d6c; --k-line: rgba(30, 34, 50, .2);
+  --k-bg: #12152a; --k-ink: #20222c; --k-on-ink: #fffaf0; --k-dim: #585d6c; --k-line: rgba(30, 34, 50, .2);
   --k-panel: #f4f1e8; --k-accent: #2f6d5b; --k-on-accent: #fff; --k-radius: 8px;
   --k-font: "Gothic A1", system-ui, sans-serif; --disp: "Do Hyeon", "Gothic A1", sans-serif;
   --line: #2f8f6b; --bx: 280px; --by: 20px; --bs: 740px; --bh: 740px;

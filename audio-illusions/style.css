@@ -1,5 +1,5 @@
 :root {
-  --wall: #7a2f2a; --k-bg: var(--wall); --k-ink: #211c16; --k-dim: #5e5445; --k-line: #b8ab93;
+  --wall: #7a2f2a; --k-bg: var(--wall); --k-ink: #211c16; --k-on-ink: #fffaf0; --k-dim: #5e5445; --k-line: #b8ab93;
   --k-panel: #f4eee1; --k-accent: #211c16; --k-on-accent: #f7f1e4; --k-radius: 2px;
   --k-font: "Gowun Batang", "Noto Sans KR", serif;
 }

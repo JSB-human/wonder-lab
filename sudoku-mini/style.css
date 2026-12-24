@@ -57,7 +57,7 @@ h1 { font: 800 42px/1.24 var(--num); letter-spacing: -.03em; word-break: keep-al
 .drawer { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; } .drawer canvas { width: 100%; aspect-ratio: 1; box-shadow: 0 1px 3px rgba(60, 30, 30, .35); } .drawer i { aspect-ratio: 1; border: 1px dashed rgba(90, 60, 60, .35); }
 
 @media (max-width: 960px), (max-aspect-ratio: 1/1) {
-  .room { grid-template: "head" auto "hang" minmax(0, 1fr) "side" auto / minmax(0, 1fr); gap: 6px; padding: 8px 10px var(--k-dock); max-width: 640px; }
+  .room { grid-template: "head" auto "hang" minmax(0, 1fr) "side" auto / minmax(0, 1fr); gap: 6px; padding: 8px 10px var(--k-dock); max-width: 640px; overflow-x: clip; }
   .head { padding: 0 4px; display: flex; align-items: baseline; justify-content: space-between; } h1 { font-size: 24px; } .lead { display: none; } .clock { margin: 0; font-size: 24px; display: flex; gap: 10px; align-items: baseline; } .clock small { margin: 0; font-size: 14px; }
   .cloth::before { left: -6%; right: -6%; } .pick button { padding: 6px 2px; font-size: 13px; }
   .hang { width: 100%; } .side { gap: 8px; }

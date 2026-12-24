@@ -20,7 +20,7 @@ h1, #say, .views button { transition: color .5s, text-shadow .5s; } #say { font-
 @media (max-width: 1000px) and (min-width: 761px) { .deck { width: calc(100vw - 380px); } .info { display: none; } }
 @media (max-width: 760px) {
   .top { left: 14px; top: max(12px, env(safe-area-inset-top)); right: 110px; } h1 { font-size: 27px; } #say { font-size: 14px; margin-top: 4px; }
-  .mute { right: 10px; top: max(10px, env(safe-area-inset-top)); padding: 0 11px; font-size: 13px; } .views { right: 4px; top: 60px; gap: 0; } .views button { font-size: 14px; padding: 0 9px; }
+  .mute { right: 10px; top: max(10px, env(safe-area-inset-top)); padding: 0 11px; font-size: 13px; } .views { right: 6px; top: 62px; gap: 0; border-radius: 10px; background: rgba(250, 246, 238, .82); transition: background .5s; } .is-dim .views { background: rgba(24, 21, 17, .62); } .views button { font-size: 14px; padding: 0 9px; }
   .deck { left: 8px; right: 8px; width: auto; bottom: var(--k-dock); padding: 9px 10px; gap: 6px; } .time { grid-template-columns: 74px 1fr 60px; gap: 9px; } .time output { font-size: 13px; } .opts { gap: 6px; } .opts .k-btn { padding: 0 9px; font-size: 13px; } .seg button { padding: 0 2px; font-size: 13px; } .play { font-size: 13px; }
 }
 @media (max-width: 360px) { .opts { flex-wrap: wrap; } .seg { flex: 1 0 100%; } .opts .k-btn { flex: 1; } .info { display: none; } }

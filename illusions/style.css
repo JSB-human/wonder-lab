@@ -1,5 +1,5 @@
 :root {
-  --k-bg: #38474f; --k-ink: #1d2126; --k-dim: #54595c; --k-line: rgba(29, 33, 38, .38); --k-panel: #fbf8ef; --k-accent: #b93312; --k-on-accent: #fffaf0; --k-radius: 3px; --k-font: "IBM Plex Sans KR", sans-serif;
+  --k-bg: #38474f; --k-ink: #1d2126; --k-on-ink: #fffaf0; --k-dim: #54595c; --k-line: rgba(29, 33, 38, .38); --k-panel: #fbf8ef; --k-accent: #b93312; --k-on-accent: #fffaf0; --k-radius: 3px; --k-font: "IBM Plex Sans KR", sans-serif;
   --sx: 40px; --sy: 72px; --aw: min(calc(100vw - 480px), calc((100dvh - 316px) * 1.5385), 980px); --pad: 26px; --cap: 72px;
 }
 h1, h2, h3 { font-family: "Hahmlet", serif; }

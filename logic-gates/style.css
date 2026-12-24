@@ -1,5 +1,5 @@
 :root {
-  --k-bg: #25433c; --k-ink: #29241c; --k-dim: #4c4230; --k-line: rgba(41, 36, 28, .35); --k-panel: #fbf3df; --k-accent: #b93a22; --k-on-accent: #fff7e8;
+  --k-bg: #25433c; --k-ink: #29241c; --k-on-ink: #fffaf0; --k-dim: #4c4230; --k-line: rgba(41, 36, 28, .35); --k-panel: #fbf3df; --k-accent: #b93a22; --k-on-accent: #fff7e8;
   --k-radius: 6px; --k-font: "Nanum Gothic", "Noto Sans KR", sans-serif; --gu: "Gugi", "Nanum Gothic", sans-serif;
 }
 #cv { outline-offset: -4px; }

@@ -229,7 +229,7 @@ cv.addEventListener('keydown', (e) => {
 /* ================= 조건 ================= */
 const paintSet = () => $$('#set [data-key]').forEach((r) => $$('button', r).forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === opt[r.dataset.key]))));
 $('#set').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; touched = true; const k = b.parentElement.dataset.key; opt[k] = +b.dataset.v; paintSet(); if (k !== 'speed' && k !== 'keep') release(); };
-const openSet = (on) => { $('#set').hidden = !on; $('#b-set').setAttribute('aria-expanded', String(on)); };
+const openSet = (on) => { if (on) fx.hush(); $('#set').hidden = !on; $('#b-set').setAttribute('aria-expanded', String(on)); };
 $('#b-set').onclick = () => openSet($('#set').hidden); $('#set-x').onclick = () => openSet(false);
 $('#b-again').onclick = () => { audio.ensure(); choir(); touched = true; const i = STEP.indexOf(opt.diff); if (splitAt && i >= 0) { opt.diff = STEP[(i + 1) % 4]; paintSet(); } release(); };
 audio.bindMute($('#b-mute'));

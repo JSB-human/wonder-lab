@@ -35,7 +35,7 @@ canvas { display: block; }
   touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
 .k-btn:disabled { opacity: .45; cursor: default; }
-.k-btn[aria-pressed="true"], .k-btn.is-on { background: var(--k-ink); color: var(--k-bg); border-color: transparent; }
+.k-btn[aria-pressed="true"], .k-btn.is-on { background: var(--k-ink); color: var(--k-on-ink, var(--k-bg)); border-color: transparent; }
 .k-btn--go { background: var(--k-accent); color: var(--k-on-accent); border-color: transparent; }
 .k-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 /* 좁은 화면에서 버튼 묶음을 한 줄로 밀어 보는 띠 */

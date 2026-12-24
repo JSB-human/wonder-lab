@@ -1,5 +1,5 @@
 :root {
-  --k-bg: #4d5f5c; --k-ink: #22302f; --k-dim: #4c5b57; --k-line: #9aa394; --k-panel: #f5efdc; --k-accent: #b8321f; --k-on-accent: #fffaf0; --k-radius: 3px;
+  --k-bg: #4d5f5c; --k-ink: #22302f; --k-on-ink: #fffaf0; --k-dim: #4c5b57; --k-line: #9aa394; --k-panel: #f5efdc; --k-accent: #b8321f; --k-on-accent: #fffaf0; --k-radius: 3px;
   --k-font: "Gowun Batang", "Noto Serif KR", serif; --mono: "Nanum Gothic Coding", monospace;
 }
 body { background: #4d5f5c; }

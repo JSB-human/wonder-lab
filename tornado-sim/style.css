@@ -1,4 +1,4 @@
-:root { --k-bg: #7d7f5e; --k-ink: #23261a; --k-dim: #4a4d38; --k-line: rgba(35, 38, 26, .4); --k-panel: #f3ecd2; --k-accent: #b8431f; --k-on-accent: #fff; --k-radius: 3px; --k-font: "IBM Plex Sans KR", "Noto Sans KR", sans-serif; }
+:root { --k-bg: #7d7f5e; --k-ink: #23261a; --k-on-ink: #fffaf0; --k-dim: #4a4d38; --k-line: rgba(35, 38, 26, .4); --k-panel: #f3ecd2; --k-accent: #b8431f; --k-on-accent: #fff; --k-radius: 3px; --k-font: "IBM Plex Sans KR", "Noto Sans KR", sans-serif; }
 #gl { cursor: move; } #gl:focus-visible { outline: 3px solid #fff3c4; outline-offset: -5px; }
 .top { position: fixed; inset: 0 0 auto; padding: 22px 28px 46px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; pointer-events: none; color: #fffbe9; background: linear-gradient(rgba(38, 44, 34, .62), transparent); } .top button { pointer-events: auto; flex: none; }
 h1 { font: 400 34px/1.15 "Black Han Sans", sans-serif; } #msg { margin-top: 4px; font-size: 16px; font-weight: 500; max-width: 32em; text-shadow: 0 1px 5px rgba(30, 34, 24, .9); }

@@ -1,4 +1,4 @@
-:root { --k-bg: #14283a; --k-ink: #241a1c; --k-dim: #5c4a42; --k-line: rgba(36, 26, 28, .4); --k-panel: #fbf0d0; --k-accent: #a92b1e; --k-on-accent: #fff; --k-radius: 3px; --serif: "Hahmlet", "Noto Sans KR", serif; --side: 308px; }
+:root { --k-bg: #14283a; --k-ink: #241a1c; --k-on-ink: #fffaf0; --k-dim: #5c4a42; --k-line: rgba(36, 26, 28, .4); --k-panel: #fbf0d0; --k-accent: #a92b1e; --k-on-accent: #fff; --k-radius: 3px; --serif: "Hahmlet", "Noto Sans KR", serif; --side: 308px; }
 #cv { cursor: grab; outline-offset: -5px; } #cv.hold { cursor: grabbing; } #ov { pointer-events: none; }
 .k-stage::after { content: ""; position: fixed; inset: 7px; border: 3px double rgba(251, 240, 208, .55); pointer-events: none; }
 header { position: fixed; left: 30px; top: 22px; color: #fbf0d0; pointer-events: none; text-shadow: 0 0 6px #14283a, 0 0 6px #14283a; } h1 { font: 800 38px/1.1 var(--serif); letter-spacing: -.02em; } header p { font: 500 15px/1.5 var(--serif); }

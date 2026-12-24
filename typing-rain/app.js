@@ -77,7 +77,7 @@ function pickWord() {
 }
 function spawnWord() {
   const s = pickWord(); if (!s) return; const fs = L.mob ? 23 : 27; ctx.font = `700 ${fs}px "Gowun Batang", serif`; const tw = ctx.measureText(s).width, w = Math.min(L.w - L.fr * 2 - 8, tw + 42), m = L.fr + w / 2 + 6; let bx = L.w / 2, bd = -1; const seen = words.filter((q) => !q.dead && q.y < 170);
-  for (let i = 0; i < 14; i++) { const lo = L.mob ? m : Math.max(m, 250 + w / 2), hi = L.mob ? L.w - m : L.w - Math.max(m, 150 + w / 2), x = lo + Math.random() * (hi - lo), d = Math.min(...seen.map((q) => Math.abs(q.x - x) - (q.w + w) / 2 + q.y * .55), 999); if (d > bd) { bd = d; bx = x; } }
+  for (let i = 0; i < 14; i++) { const hi0 = L.w - m, lo = L.mob ? (G.mode === 'play' ? Math.min(hi0, Math.max(m, 112 + w / 2)) : m) : Math.max(m, 250 + w / 2), hi = L.mob ? hi0 : L.w - Math.max(m, 150 + w / 2), x = lo + Math.random() * (hi - lo), d = Math.min(...seen.map((q) => Math.abs(q.x - x) - (q.w + w) / 2 + q.y * .55), 999); if (d > bd) { bd = d; bx = x; } }
   const life = Math.max(5.4, 13 - G.lvl * .62) * (byTap() ? 1.25 : 1) * (1 + s.length * .035), r = Math.random(), gold = G.mode === 'play' && G.water > 0 && r < .07, bolt = G.mode === 'play' && G.lvl > 2 && !gold && r < .11;
   words.push({ s, k: toKeys(s), x: bx, y: -28, w, tw, fs: fs * Math.min(1, (w - 30) / tw), v: (L.sill + 28) / life * (.9 + Math.random() * .2), p: Math.random() * 9, t: 0, gold, bolt, wob: 0, n: 0 });
 }
