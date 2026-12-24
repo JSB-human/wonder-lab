@@ -33,7 +33,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/audio-illusions/#app","name":"소리 미술관","alternateName":["청각 착시 체험"],"description":"끝없이 올라가는 음, 없는 음이 들리는 순간. 귀로 먼저 듣고 답한 뒤 실제 소리의 속을 들여다봐요.","url":"https://lab.jsbean.art/audio-illusions/","image":"https://lab.jsbean.art/og/audio-illusions.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"소리 미술관","item":"https://lab.jsbean.art/audio-illusions/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="wood">
   <main class="room" id="room">
     <header class="head">
       <h1>소리 미술관</h1>
@@ -41,16 +41,15 @@
     </header>
     <figure class="frame">
       <canvas id="art" role="img" aria-label="작품"></canvas>
-      <button class="k-btn frame__flip" id="b-flip" type="button" hidden>속 보기</button>
     </figure>
-    <section class="plate" aria-live="polite">
-      <p class="plate__no" id="no"></p>
+    <section class="plate" data-mode="rest" aria-live="polite">
+      <p class="plate__no"><span id="no"></span><span id="marks" aria-hidden="true"></span></p>
       <h2 id="title"></h2>
       <p id="lead"></p>
-      <div class="k-row" id="ctl"></div>
-      <div id="extra"></div>
-      <div class="ask" id="ask"></div>
       <div class="truth" id="truth" hidden></div>
+      <div class="ask" id="ask"></div>
+      <div id="extra"></div>
+      <div class="ctls"><div class="k-row" id="ctl"></div><button class="k-btn" id="b-flip" type="button" hidden>속 보기</button></div>
     </section>
     <nav class="plan" aria-label="전시실 안내도">
       <button class="k-btn plan__step" id="b-prev" type="button" aria-label="이전 방">‹</button>
@@ -59,16 +58,16 @@
     </nav>
   </main>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">귀가 속는 소리 10가지예요</b><span>소리를 듣고 답을 고르면 실제로는 어떤 소리였는지 보여 드려요.</span><button type="button">들어 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">귀가 속는 소리 방 열 곳이에요</b><span>그림을 누르면 소리가 나요. 듣고 나면 물음이 떠올라요.</span><button type="button">들어 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">청각 착시 체험</p>
-    <p>방 열 곳을 돌며 귀가 속는 소리를 들어요. 끝없이 올라가는 음, 끝없이 빨라지는 북, 빠졌는데도 들리는 음이 차례로 나와요. 대부분의 방에서는 들은 대로 먼저 답하고 나서 풀이를 읽어요.</p>
+    <p>방 열 곳을 돌며 귀가 속는 소리를 들어요. 끝없이 오르는 무지개 계단, 끝없이 빨라지는 북, 빠졌는데도 들리는 파이프가 차례로 나와요. 듣는 동안 그림이 소리에 맞춰 움직이고, 답하면 실제로 어떤 소리였는지 그림 위에 드러나요.</p>
     <h2>원리와 규칙</h2>
     <p>귀는 소리를 그대로 옮기지 않고 빈 곳을 채우거나 모호한 것을 한쪽으로 정해 들어요. 끝없는 계단은 한 옥타브 간격의 음 아홉 개가 함께 오르는 8초짜리 소리인데, 맨 위 음이 사라지는 동안 맨 아래에서 새 음이 스며들어 이음매를 못 느껴요. 들을 수 있는 높이를 재는 방은 청력 검사가 아니며 기기에 따라 결과가 달라져요.</p>
     <h2>조작</h2>
-    <p>그림이나 ‘듣기’를 누르면 소리가 나고, 아래 번호나 좌우 화살표 키로 방을 옮겨요. 답한 뒤 ‘속 보기’가 나오는 방에서는 실제 소리의 성분이나 파형을 볼 수 있어요. 두 방은 이어폰이 필요해요.</p>
+    <p>그림을 누르면 소리가 나고, 문지르면 계단이 돌거나 파이프가 울려요. 잠깐 들으면 물음이 저절로 떠오르고, ‘답하기’로 바로 불러도 돼요. 방은 아래 단추나 좌우 화살표 키로 옮겨요. 두 방은 이어폰이 필요해요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../illusions/">착시 연감</a></li><li><a href="../pitch-trainer/">청음 연습실</a></li><li><a href="../wave-lab/">푸리에 파형 실험대</a></li></ul>
   </div>

@@ -12,7 +12,13 @@ export async function play({ page, check, mobile, shot }) {
     console.log('  drum', JSON.stringify(r));
     check(Object.values(r.v).every(([p, q]) => p > 0.15 && p < 1.3), '악기 크기 ' + JSON.stringify(r.v)); check(r.b.every(([p, q]) => p < 0.99 && q > 0.06), '비트 크기 ' + JSON.stringify(r.b)); check(r.onset[1] - r.onset[0] < 1.5, '박자 오차 ' + r.onset);
   }
-  const code0 = await page.evaluate(() => window.__lab.encode());
+  const code0 = await page.evaluate(() => window.__lab.encode()), lab = (f, a) => page.evaluate(f, a), awake = () => lab(() => window.__lab.awake.filter(Boolean).length), mid = async (i) => { const b = await page.locator('.track').nth(i).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  // 처음 한 번 누르면 바로 박자가 서고, 하나씩 깨우면 쌓이다가 여덟에서 한꺼번에 터진다
+  check(await awake() === 0, '처음부터 깨어 있음'); await page.mouse.click(...await mid(1)); await page.waitForTimeout(500); check(await lab(() => window.__lab.playing && window.__lab.logT.length > 2) && await awake() === 3, '첫 터치에 비트가 안 섬');
+  for (const i of [7, 2, 4, 6, 5]) await page.mouse.click(...await mid(i)); check(await awake() === 8, '깨우기 실패'); await page.waitForFunction(() => window.__lab.full === 1, null, { timeout: 8000 }).catch(() => {}); check(await lab(() => window.__lab.full === 1), '여덟이 모여도 터지지 않음'); await shot('drop');
+  // 누르고 있으면 박자에 맞춰 구른다
+  await lab(() => { const f = OscillatorNode.prototype.start; window.__n = 0; OscillatorNode.prototype.start = function (...a) { window.__n++; return f.apply(this, a); }; window.__lab.st.pat.forEach((p) => p.t.forEach((r) => r.fill(0))); }); await page.waitForTimeout(400); await lab(() => { window.__n = 0; }); await page.mouse.move(...await mid(6)); await page.mouse.down(); await page.waitForTimeout(1100); await page.mouse.up(); check(await lab(() => window.__n) >= 8, '누르고 있어도 구르지 않음');
+  await page.click('#b-rest'); check(await awake() === 7, '재우기 실패'); await page.click('#b-rest'); await page.click('#b-play'); await lab((c) => { window.__lab.decode(c); window.__lab.logT.length = 0; }, code0);
   await page.click('#b-play'); await page.waitForTimeout(3000); await shot('play');
   const t = await page.evaluate(() => { const L = window.__lab, l = L.logT; return { n: l.length, e: Math.max(...l.slice(1).map((x, i) => Math.abs((x.t - l[i].t) - (60 / L.st.bpm / 4) * (1 + (x.pos % 2 ? 1 : -1) * L.st.swing * 0.4)))), lv: L.level() }; });
   check(t.n > 12 && t.e < 1e-6, '예약 간격 ' + JSON.stringify(t));

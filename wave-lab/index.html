@@ -36,40 +36,39 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/wave-lab/#app","name":"푸리에 파형 실험대","alternateName":["푸리에 급수 시뮬레이터"],"description":"파형을 손으로 그리면 최대 32개의 회전하는 원으로 쪼개지고, 그 배음을 그대로 소리로 들려줘요.","url":"https://lab.jsbean.art/wave-lab/","image":"https://lab.jsbean.art/og/wave-lab.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"푸리에 파형 실험대","item":"https://lab.jsbean.art/wave-lab/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="paper">
   <main class="unit">
     <header class="head">
       <h1>푸리에 파형 실험대</h1>
       <div class="head__b"><button class="k-btn" id="b-link" type="button">링크 보내기</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
     </header>
-    <section class="crt"><canvas id="scope" role="img" aria-label="왼쪽에는 도는 원들, 오른쪽에는 원 끝이 그린 파형"></canvas><p class="crt__msg" id="msg" aria-live="polite"></p></section>
+    <section class="crt"><canvas id="scope" role="img" aria-label="도는 동그라미들과, 동그라미 끝이 종이띠에 그리는 파형. 종이띠에 선을 그으면 새 파형이 돼요"></canvas><p class="crt__msg" id="msg" aria-live="polite"></p></section>
     <section class="main-ctl">
-      <button class="k-btn k-btn--go" id="b-draw" type="button" aria-pressed="false">파형 직접 그리기</button>
-      <button class="k-btn" id="b-sound" type="button" aria-pressed="false">소리 듣기</button>
+      <button class="k-btn k-btn--go" id="b-sound" type="button" aria-pressed="false">소리 듣기</button>
       <button class="k-btn" id="b-game" type="button" aria-pressed="false">모양 맞추기</button>
+      <div class="k-strip" id="pre" role="group" aria-label="준비된 파형"></div>
     </section>
-    <section class="bars">
-      <div class="bars__h"><h2>배음 세기</h2><p id="read" class="k-num"></p></div>
+    <section class="bars" id="barbox">
+      <div class="bars__h"><h2>동그라미마다의 크기</h2><p id="read" class="k-num"></p></div>
       <canvas id="bars" tabindex="0" role="slider" aria-label="배음 세기. 좌우 화살표로 배음을 고르고 위아래 화살표로 세기를 바꿔요." aria-valuemin="0" aria-valuemax="100"></canvas>
     </section>
     <section class="side">
-      <div class="k-strip" id="pre" role="group" aria-label="준비된 파형"></div>
       <label class="rng"><span>원 <b class="k-num" id="nv"></b>개까지만 쓰기</span><input id="nmax" type="range" min="1" max="32" value="32"></label>
       <label class="rng"><span>음높이 <b class="k-num" id="fv"></b></span><input id="freq" type="range" min="0" max="24" value="12"></label>
       <p class="fine" id="slow"></p>
     </section>
   </main>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">어떤 소리든 동그라미 여러 개로 만들 수 있어요</b><span>동그라미가 돌면서 선을 그려요. 모양을 바꾸고 소리도 들어 보세요.</span><button type="button">돌려 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">내가 그은 선을 동그라미들이 따라 그려요</b><span>아래 종이띠에 아무 선이나 그어 보세요. 손을 떼면 그 모양이 소리가 돼요.</span><button type="button">그어 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">푸리에 급수 시뮬레이터</p>
-    <p>손으로 그린 파형을 회전하는 원들로 나누어 보고, 그 파형의 소리도 들어요. 사각파와 톱니파, 오르간 같은 본보기를 불러올 수 있고, 배음 막대를 맞춰 정해진 모양을 만드는 문제가 여섯 개 있어요.</p>
+    <p>종이띠에 선을 하나 그으면 동그라미가 하나씩 튀어나와 그 선을 따라 그리고, 다 모이면 그 모양의 소리로 짧은 가락이 울려요. 사각파와 톱니파부터 ‘아’, ‘이’ 소리까지 준비된 모양이 여덟 가지이고, 주황색 선에 겹치는 문제도 여섯 개 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>되풀이되는 파형은 빠르기가 1배, 2배, 3배인 사인파의 합으로 나타낼 수 있어요. 원 하나가 사인파 하나를 맡고, 원의 크기는 그 배음의 세기예요. 사각파에는 홀수 배음만 1, 1/3, 1/5의 세기로 들어 있어요. 원을 줄이면 모서리가 뭉개지고 끝이 튀어 오르는데, 이를 깁스 현상이라고 해요.</p>
     <h2>조작</h2>
-    <p>‘파형 직접 그리기’를 누르고 점선 사이를 왼쪽에서 오른쪽으로 그어요. 배음 막대는 끌어서 바꾸고, 키보드로는 ←→로 고르고 ↑↓로 세기를 조절해요.</p>
+    <p>종이띠를 톡 누르면 지금 모양으로 울리고, 옆으로 그으면 새 모양이 돼요. 동그라미를 문지르면 손으로 돌릴 수 있어요. 막대를 끌거나 화살표 키를 누르면 동그라미마다의 크기가 바뀌어요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../chladni-art/">클라드니 모래 무늬</a></li><li><a href="../audio-illusions/">소리 미술관</a></li><li><a href="../theremin-lab/">손대지 않는 악기, 테레민</a></li></ul>
   </div>

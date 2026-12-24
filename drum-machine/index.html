@@ -36,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/drum-machine/#app","name":"리듬박스 16","alternateName":["온라인 드럼 머신"],"description":"열여섯 칸을 눌러 비트를 만드는 드럼 머신. 스윙과 강세, 패턴 네 개 연결, 음색 노브, 링크와 WAV 저장까지.","url":"https://lab.jsbean.art/drum-machine/","image":"https://lab.jsbean.art/og/drum-machine.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"리듬박스 16","item":"https://lab.jsbean.art/drum-machine/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="wood">
   <main class="desk">
     <section class="machine" aria-label="드럼 머신">
       <header class="plate">
@@ -49,25 +49,25 @@
         </div>
       </header>
 
-      <div class="screen"><canvas id="lcd" role="img" aria-label="패턴 화면. 악기 여덟 줄과 열여섯 칸이 보여요."></canvas></div>
+      <div class="screen"><canvas id="lcd" aria-hidden="true"></canvas><div class="tracks" id="tracks" role="radiogroup" aria-label="악기"></div></div>
 
       <div class="master" id="master" aria-label="전체 조절"></div>
 
-      <div class="tracks" id="tracks" role="radiogroup" aria-label="악기"></div>
       <div class="tone" id="tone" aria-label="고른 악기의 음색"></div>
 
+      <p class="tip" id="tip" aria-live="polite"></p>
       <div class="bar">
         <button class="mini go" id="b-play" type="button">재생</button>
         <button class="mini rec" id="b-rec" type="button" aria-pressed="false">두드려 넣기</button>
         <div class="pats" id="pats" role="group" aria-label="패턴"></div>
         <button class="mini" id="b-chain" type="button" aria-pressed="false">잇기</button>
         <button class="mini" id="b-undo" type="button" disabled>되돌리기</button>
-        <button class="mini" id="b-clear" type="button">비우기</button>
+        <button class="mini" id="b-rest" type="button">킥 깨우기</button>
+        <button class="mini" id="b-clear" type="button">칸 비우기</button>
       </div>
 
       <div class="keys" id="keys" role="group" aria-label="열여섯 칸"></div>
     </section>
-    <p class="tip" id="tip"></p>
   </main>
 
   <dialog class="beats" id="beats" aria-label="시작 비트">
@@ -76,16 +76,16 @@
     <button class="mini" id="b-shut" type="button">닫기</button>
   </dialog>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">칸을 눌러 드럼 비트를 만들어요</b><span>아래 16칸이 한 마디예요. 악기를 고르고 칸을 켠 다음 재생을 누르세요.</span><button type="button">비트 만들기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">자고 있는 악기 여덟이 비트를 쌓아요</b><span>아무 악기나 눌러 깨우세요. 누르고 있으면 박자에 맞춰 굴러가요.</span><button type="button">깨우기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">온라인 드럼 머신</p>
-    <p>열여섯 칸에 불을 켜서 한 마디짜리 비트를 짜요. 킥, 스네어, 하이햇, 베이스 등 악기 여덟 가지를 쓰고, 완성한 비트는 링크로 보내거나 WAV 파일로 저장해요.</p>
+    <p>자고 있는 악기를 누르면 바로 비트가 시작되고, 하나씩 깨울 때마다 소리가 쌓여요. 여덟이 다 모이면 북이 굴러 올라갔다가 다음 마디에 한꺼번에 터져요. 열여섯 칸을 눌러 치는 자리를 바꾸고, 완성한 비트는 링크로 보내거나 WAV 파일로 저장해요.</p>
     <h2>원리와 규칙</h2>
     <p>한 마디를 16등분하고 칸마다 칠지 말지를 정하는 스텝 시퀀서예요. 스윙을 올리면 짝수 번째 칸이 조금씩 늦게 울려 반듯하던 박자가 출렁여요. 소리는 녹음한 음원이 아니라 브라우저가 합성한 것이라 음높이와 길이, 크기를 노브로 바꿀 수 있어요. 패턴 네 개를 여덟 마디까지 이어 붙여요.</p>
     <h2>조작</h2>
-    <p>칸을 누를 때마다 보통, 강하게, 꺼짐으로 바뀌고 베이스 칸은 위아래로 끌어 음을 골라요. 키보드 Q부터 I까지는 악기 소리, 스페이스는 재생이에요. 막막하면 비트 고르기에서 시작해도 돼요.</p>
+    <p>악기를 누르면 울리고, 누르고 있으면 박자에 맞춰 굴러가요. 칸은 누를 때마다 보통, 강하게, 꺼짐으로 바뀌고 베이스 칸은 위아래로 끌어 음을 골라요. 키보드 Q부터 I까지는 악기 소리, 스페이스는 재생이에요. 다른 분위기는 비트 고르기에서 골라요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../rhythm-tap/">네 줄 리듬</a></li><li><a href="../piano-roll/">자동피아노 두루마리</a></li><li><a href="../lofi-mixer/">비 오는 밤의 방</a></li></ul>
   </div>
