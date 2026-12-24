@@ -13,11 +13,12 @@ const FIND = [
   ['twin', '둘이 붙은 쌍둥이 방울', '비슷한 높이에서 두 방울이 부딪히면 가끔 붙어요. 사이 벽은 작은 쪽이 밀어 큰 쪽으로 휘어요.'],
   ['black', '검은 막', '막이 아주 얇아지면 반사된 빛이 서로 지워져 꼭대기가 비어 보여요.'],
   ['far', '담장 너머로', '바람을 올리고 멀리 날려 보세요.'],
-  ['chain', '1초 안에 다섯 개 터뜨리기', '모여 있을 때 빠르게 훑어 누르면 돼요.']
+  ['chain', '1초 안에 다섯 개 터뜨리기', '모여 있을 때 빠르게 훑어 누르면 돼요.'],
+  ['nest', '방울 속 방울', '크게 불면 안에서 작은 방울이 생겨요. 터뜨리면 한꺼번에 쏟아져 나와요.']
 ];
 const cv = $('#gl'), tv = $('#top'), g2 = tv.getContext('2d'), R = Math.random;
 const S = shader(cv);
-const list = []; const drops = [];
+const list = []; const drops = [], mist = [], bows = [], later = []; // 물방울, 물안개, 잠깐 뜨는 무지개, 조금 뒤에 할 일
 let W = 1, H = 1, px = 10, VH = 60, mix = 1, wind = 0.28, time = 0, found = new Set(), best = 0, pops = 0;
 try { const o = JSON.parse(localStorage.getItem('wl_bubble')) || {}; found = new Set((Array.isArray(o.f) ? o.f : []).filter((k) => FIND.some((x) => x[0] === k))); best = Number.isFinite(o.b) ? o.b : 0; } catch { /* 처음 */ }
 const save = () => { try { localStorage.setItem('wl_bubble', JSON.stringify({ f: [...found], b: best })); } catch { /* 저장 불가 */ } };
@@ -95,7 +96,7 @@ void main(){float cs=cos(b1.z),sn=sin(b1.z);vec2 p=mat2(cs,-sn,sn,cs)*vP*max(b1.
 float edge=1.-smoothstep(1.-aa,1.+aa*.6,sqrt(r2));float z=sqrt(max(0.,1.-min(r2,.9995)));vec3 v=normalize(vec3((b0.xy-uRes*.5)/uRes.y*vec2(1.,-1.)*.8,-1.));
 vec3 q=vec3(p.x,p.y,z);vec3 A=vec3(1./b1.x,1./b1.y,1.);vec3 n1=q*A,n2=vec3(q.xy,-q.z)*A;n1.xy=n1.xy*mat2(cs,-sn,sn,cs);n2.xy=n2.xy*mat2(cs,-sn,sn,cs);n1=normalize(n1);n2=normalize(n2);
 float R;vec3 c=vec3(0);float al=0.;bool lk=dot(b3.xyz,b3.xyz)>.1;
-float hole=2.2*b2.z;vec3 hp=normalize(vec3(sin(b2.x*40.)*.6,cos(b2.x*31.)*.6,.6));
+float hole=2.2*b2.z;vec3 hp=dot(b3.xyz,b3.xyz)>.001&&!lk?normalize(b3.xyz):normalize(vec3(sin(b2.x*40.)*.6,cos(b2.x*31.)*.6,.6));
 if(!lk||dot(n1,b3.xyz)<b2.w)if(b2.z<=0.||distance(n1,hp)>hole){c+=film(n1,v,thick(n1),R);al+=R;}
 if(!lk||dot(n2,b3.xyz)<b2.w)if(b2.z<=0.||distance(n2,hp)>hole){c+=film(n2,v,thick(n2),R)*.85;al+=R;}
 if(lk&&b3.w>.5&&b2.z<=0.){vec3 N=b3.xyz;float nz=abs(N.z)<.08?.08:N.z;float zz=(b2.w-dot(N.xy,n1.xy))/nz;vec3 w=vec3(n1.xy,zz);if(dot(w,w)<1.){c+=film(normalize(N+w*.12),v,b1.w*(.75-w.y*.5+.35*(n3(w*3.+uT*.1)-.5)),R);al+=R;}}
@@ -121,13 +122,24 @@ function paint() {
 
 /* ---------- 방울 ---------- */
 const scale = (z) => EYE / (EYE + z), sx = (b) => W / 2 + b.x * px * scale(b.z), sy = (b) => H / 2 - b.y * px * scale(b.z);
-function add(o) { if (list.length >= MAX) { const f = list.reduce((a, b) => (b.z > a.z && b !== blow.b ? b : a)); kill(f); } const b = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 3, d: 600, seed: R(), age: 0, a: 0, av: 0, ang: R() * 3, tau: MIX[mix].tau * (0.75 + R() * 0.5), pop: 0, mate: null, fade: 1, held: false, ...o }; list.push(b); return b; }
-function kill(b) { const i = list.indexOf(b); if (i >= 0) list.splice(i, 1); if (b.mate) { b.mate.mate = null; b.mate = null; } }
-const chain = [];
-function burst(b, byHand) {
-  if (b.pop) return; b.pop = 0.001; if (b.mate) { const m = b.mate; m.mate = b.mate = null; m.av += 5; } b.held = false; pops++;
-  const s = scale(b.z), v = clamp(s * 1.1) * (byHand ? 1 : 0.6), X = sx(b), Y = sy(b); if (audio.ctx) { const f = clamp(5200 / b.r, 320, 3000); audio.noise({ dur: 0.035, gain: 0.16 * v, freq: f * 1.6, q: 0.8, pan: X / W * 2 - 1 }); audio.tone({ freq: f, slideTo: f * 0.45, dur: 0.06, gain: 0.12 * v, pan: X / W * 2 - 1, send: 0.12 }); }
-  const n = Math.min(26, 7 + b.r * 2 | 0); for (let i = 0; i < n && drops.length < 260; i++) { const a = R() * 6.283, q = b.r * px * s; drops.push({ x: X + Math.cos(a) * q, y: Y + Math.sin(a) * q, vx: -Math.cos(a) * q * (0.4 + R()) + (R() - 0.5) * 60, vy: -Math.sin(a) * q * (0.4 + R()) + (R() - 0.5) * 60, t: 0.35 + R() * 0.4, s: (0.7 + R() * 1.3) * s, h: R() * 360 }); }
+function add(o) { if (list.length >= MAX) { const f = list.filter((b) => b !== blow.b && !b.in).reduce((a, b) => (b.z > a.z ? b : a), list[0]); kill(f); } const b = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 3, d: 600, seed: R(), age: 0, a: 0, av: 0, ang: R() * 3, tau: MIX[mix].tau * (0.75 + R() * 0.5), pop: 0, mate: null, fade: 1, held: false, in: null, hole: null, ...o }; list.push(b); return b; }
+function kill(b) { const i = list.indexOf(b); if (i >= 0) list.splice(i, 1); for (const c of list) if (c.in === b) c.in = null; if (b.mate) { b.mate.mate = null; b.mate = null; } }
+const chain = [], PENTA = [0, 2, 4, 7, 9], hzOf = (r) => { const n = clamp(Math.round(18 - Math.log2(r / 1.1) * 5.2), 0, 19); return 196 * 2 ** ((PENTA[n % 5] + 12 * (n / 5 | 0)) / 12); }; // 클수록 낮은 음
+const after = (s, f) => later.push({ t: time + s, f });
+/** 작은 방울이 톡 생기는 소리 */
+function blip(r, pan = 0, g = 1) { if (!audio.ctx) return; const f = hzOf(r); audio.tone({ freq: f * 0.7, slideTo: f * 1.5, dur: 0.07, gain: 0.07 * g, pan, send: 0.25 }); }
+function burst(b, byHand, at) {
+  if (b.pop) return; b.pop = 0.001; const big = clamp((b.r - 4.5) / 5.5), kids = list.filter((c) => c.in === b);
+  if (at) { const q = b.r * px * scale(b.z), u = clamp((at.x - sx(b)) / q, -0.9, 0.9), v = clamp((sy(b) - at.y) / q, -0.9, 0.9), z = Math.sqrt(Math.max(0.08, 1 - u * u - v * v)); b.hole = [u, v, z]; }
+  // 안에 있던 작은 방울이 쏟아져 나온다
+  kids.forEach((c, i) => { const a = R() * 6.283, v = 16 + R() * 22; c.in = null; c.mine = true; c.age = 1; c.vx = b.vx * 0.5 + Math.cos(a) * v; c.vy = Math.sin(a) * v * 0.8 + 9; c.vz = (R() - 0.4) * 10; c.av = 5; after(0.05 + i * 0.05, () => blip(c.r, clamp(c.x / 20, -1, 1), 1.2)); }); if (kids.length > 1) find('nest');
+  if (big > 0) { // 큰 방울: 이웃이 출렁이고, 물안개에 햇빛이 비쳐 잠깐 무지개가 뜬다
+    const X0 = sx(b), Y0 = sy(b), q = b.r * px * scale(b.z); if (big > 0.35 && !reduced()) bows.push({ x: X0, y: Y0 + q * 0.5, r: q * 1.55, t: 0, l: 2.4, k: 0.4 + big * 0.6 });
+    for (let i = 0; i < 10 + 26 * big && mist.length < 90; i++) { const a = R() * 6.283, m = q * (0.3 + R() * 0.75); mist.push({ x: X0 + Math.cos(a) * m, y: Y0 + Math.sin(a) * m, vx: Math.cos(a) * 34 * (0.4 + R()), vy: Math.sin(a) * 30 * (0.4 + R()) - 12, s: (14 + R() * 34) * (0.6 + big), t: 0, l: 0.7 + R() * 1.1 }); }
+    let n = 0; for (const o of [...list].sort((m, p) => Math.hypot(m.x - b.x, m.y - b.y) - Math.hypot(p.x - b.x, p.y - b.y))) { if (o === b || o.pop || o.held || o.in || kids.includes(o)) continue; const dx = o.x - b.x, dy = o.y - b.y, D = Math.hypot(dx, dy, (o.z - b.z) * 0.5) || 1, w = clamp(1.6 - D / (b.r * 3.2)); if (w <= 0) continue; o.vx += dx / D * 34 * w * (0.4 + big); o.vy += dy / D * 34 * w * (0.4 + big); o.av += 6 * w; if (byHand && D < b.r * 2.1 && n < 6) after(0.07 + 0.075 * n++, () => burst(o, false)); }
+    if (audio.ctx) { const p0 = clamp(X0 / W * 2 - 1, -1, 1) * 0.6; audio.noise({ dur: 0.12 + 0.2 * big, gain: 0.2 + 0.12 * big, band: 'lowpass', freq: 1500, slideTo: 200, pan: p0, send: 0.25 }); audio.tone({ freq: 190 - 80 * big, slideTo: 62, dur: 0.16 + 0.1 * big, gain: 0.2 + 0.1 * big, pan: p0 }); audio.noise({ at: audio.now + 0.05, dur: 0.6 + big * 0.5, gain: 0.05 + 0.05 * big, band: 'highpass', freq: 4200, pan: p0, send: 0.4 }); [0, 4, 7, 12, 16].forEach((s, i) => audio.tone({ freq: 784 * 2 ** (s / 12), at: audio.now + 0.12 + i * 0.07, dur: 0.6, gain: 0.03 * (0.5 + big), send: 0.7, pan: p0 })); } if (byHand) haptic([10, 20, 24]); } if (b.mate) { const m = b.mate; m.mate = b.mate = null; m.av += 5; } b.held = false; pops++;
+  const s = scale(b.z), v = clamp(s * 1.1) * (byHand ? 1 : 0.6), X = sx(b), Y = sy(b); if (audio.ctx) { const f = clamp(5200 / b.r, 320, 3000) * (0.92 + R() * 0.16), pan = clamp(X / W * 2 - 1, -1, 1), hz = hzOf(b.r) * (0.995 + R() * 0.01); audio.noise({ dur: 0.03, gain: 0.2 * v, freq: f * 1.6, q: 0.8, pan }); audio.tone({ freq: hz * 1.6, slideTo: hz, dur: 0.035, gain: 0.12 * v, pan }); audio.tone({ freq: hz, dur: 0.42, gain: 0.1 * v, pan, send: 0.45, attack: 0.008 }); audio.tone({ freq: hz * 2.01, dur: 0.2, gain: 0.03 * v, pan, send: 0.4 }); }
+  const n = Math.min(64, 9 + b.r * (b.r > 4.5 ? 5.5 : 2.6) | 0); for (let i = 0; i < n && drops.length < 260; i++) { const a = R() * 6.283, q = b.r * px * s; drops.push({ x: X + Math.cos(a) * q, y: Y + Math.sin(a) * q, vx: -Math.cos(a) * q * (0.4 + R()) + (R() - 0.5) * 60, vy: -Math.sin(a) * q * (0.4 + R()) + (R() - 0.5) * 60, t: 0.35 + R() * 0.4, s: (0.8 + R() * (1.4 + big * 1.6)) * s, h: R() * 360 }); }
   if (byHand) { haptic(6); chain.push(time); while (chain.length && time - chain[0] > 1) chain.shift(); if (chain.length >= 5) find('chain'); }
 }
 function find(k) { if (found.has(k)) return; found.add(k); save(); paintFinds(); const f = FIND.find((x) => x[0] === k); say(`관찰했어요: ${f[1]}`, 4); if (audio.ctx) [0, 4, 9].forEach((s, i) => audio.tone({ freq: 660 * 2 ** (s / 12), at: audio.now + i * 0.09, dur: 0.4, gain: 0.07, send: 0.4 })); window.WonderLab?.record({ cm: best, found: found.size }, (p, q) => q.cm > (p.cm || 0) || q.found > (p.found || 0)); }
@@ -137,27 +149,32 @@ let sayT = 0; const say = (t, s = 2.5) => { $('#say').textContent = t; sayT = s;
 const wand = { x: 0, y: -14, tx: 0, ty: -14, vx: 0, sp: 0, on: false, wet: 1 }, blow = { on: false, t: 0, b: null, lim: 9, gap: 0, cut: 1.5 };
 let touched = false, idle = 0, breath = null;
 function startBlow() { blow.on = true; blow.t = 0; blow.gap = 0; newOne(); audio.ensure(); if (audio.ctx) { const c = audio.ctx, s = c.createBufferSource(); audio.noise({ dur: 0.01, gain: 0.0002 }); s.buffer = audio._noise; s.loop = true; const f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.frequency.value = 620; f.Q.value = 0.7; g.gain.value = 0; g.gain.setTargetAtTime(0.05, c.currentTime, 0.08); s.connect(f).connect(g).connect(audio.master); s.start(); breath = { s, f, g }; } }
-function newOne() { blow.lim = MIX[mix].big * (0.86 + R() * 0.24); blow.b = add({ x: wand.x, y: wand.y, z: 1, r: 0.6, held: true, d: 1000 }); blow.t = 0; }
-function letGo() { const b = blow.b; blow.b = null; if (!b || b.pop) return; if (b.r < 0.9) { kill(b); return; } b.held = false; b.mine = true; b.age = 0; b.vz = 26 - b.r; b.vy = 3; b.vx = clamp(wand.vx * 0.25, -30, 30); b.av = 3.2; b.ang = 0; const cm = b.r * 2; if (cm > best) { best = +cm.toFixed(1); save(); } if (cm >= 20) find('twenty'); window.WonderLab?.record({ cm: best, found: found.size }, (p, q) => q.cm > (p.cm || 0) || q.found > (p.found || 0)); if (cm > 9) { say(`지름 ${cm.toFixed(1)}cm${cm >= best ? ', 지금까지 가장 커요' : ''}`); haptic(12); } if (audio.ctx) audio.tone({ freq: 240 + 900 / b.r, slideTo: 420 + 900 / b.r, dur: 0.1, gain: 0.06, send: 0.2 }); return b; }
+function newOne() { blow.lim = MIX[mix].big * (0.86 + R() * 0.24); blow.b = add({ x: wand.x, y: wand.y, z: 1, r: 0.6, held: true, d: 1000 }); blow.t = 0; blow.kid = 4.4; }
+/** 부는 동안 안쪽에 작은 방울이 하나씩 생긴다 */
+function baby(b) { const n = list.filter((c) => c.in === b).length, r = 0.75 + R() * 0.75; if (n >= 7) return; const a = R() * 6.283; add({ in: b, r, ox: Math.cos(a) * 0.3, oy: -0.5 - R() * 0.2, oz: 0, d: 380 + R() * 480, age: 1, x: b.x, y: b.y, z: b.z + 0.2, tau: 40 }); b.av += 1.6; blip(r + (7 - n) * 0.12, 0, 1.5); haptic(5); }
+/** 톡 누르면 입김 한 번에 작은 방울이 우르르 */
+function puff() { const x = wand.x, y = wand.y; if (audio.ctx) audio.noise({ dur: 0.26, gain: 0.2, freq: 900, slideTo: 480, q: 0.7 }); for (let i = 0; i < 11; i++) after(i * 0.035, () => { const a = -0.5 + R() * 1.0 + (i % 2 ? 0.45 : -0.45), v = 24 + R() * 26, r = 0.95 + R() * R() * 2.7; add({ x, y, z: 2 + R() * 3, r, d: 420 + R() * 560, vx: Math.sin(a) * v, vy: Math.cos(a) * v * 0.85, vz: 5 + R() * 24, av: 4, mine: true, age: 0.05 }); blip(r, clamp(x / 16, -1, 1), 1.7); }); }
+function letGo() { const b = blow.b; blow.b = null; if (!b || b.pop) return; if (b.r < 0.9) { kill(b); return; } b.held = false; b.mine = true; b.age = b.r > 4.4 ? 1 : 0; b.vz = b.r > 4.4 ? 5 : 26 - b.r; if (list.some((c) => c.in === b)) after(0.35, () => !b.pop && say('안에 작은 방울이 생겼어요. 톡 터뜨려 보세요.', 5)); b.vy = 3; b.vx = clamp(wand.vx * 0.25, -30, 30); b.av = 3.2; b.ang = 0; const cm = b.r * 2; if (cm > best) { best = +cm.toFixed(1); save(); } if (cm >= 20) find('twenty'); window.WonderLab?.record({ cm: best, found: found.size }, (p, q) => q.cm > (p.cm || 0) || q.found > (p.found || 0)); if (cm > 9) { say(`지름 ${cm.toFixed(1)}cm${cm >= best ? ', 지금까지 가장 커요' : ''}`); haptic(12); } if (audio.ctx) audio.tone({ freq: 240 + 900 / b.r, slideTo: 420 + 900 / b.r, dur: 0.12, gain: 0.09, send: 0.3 }); return b; }
 function endBlow() { if (!blow.on) return; blow.on = false; letGo(); if (breath) { const c = audio.ctx; breath.g.gain.setTargetAtTime(0, c.currentTime, 0.05); breath.s.stop(c.currentTime + 0.4); breath = null; } }
 
 const gust = (t) => Math.sin(t * 0.53) * 0.5 + Math.sin(t * 1.27 + 1) * 0.3 + Math.sin(t * 0.19 + 2) * 0.4;
 function step(dt) {
-  time += dt; const w = wind * wind * 46 + wind * 6, G = (0.75 + 0.6 * gust(time));
+  time += dt; for (let i = later.length - 1; i >= 0; i--) if (later[i].t <= time) later.splice(i, 1)[0].f(); const w = wind * wind * 46 + wind * 6, G = (0.75 + 0.6 * gust(time));
   const px0 = wand.x; wand.x = damp(wand.x, wand.tx, 22, dt); wand.y = damp(wand.y, wand.ty, 22, dt); wand.vx = (wand.x - px0) / dt; wand.sp = damp(wand.sp, Math.abs(wand.vx), 14, dt);
   if (blow.on) {
     blow.t += dt; blow.gap -= dt; let b = blow.b;
     if (b && b.pop) blow.b = b = null;
     if (!b && blow.gap <= 0) { newOne(); b = blow.b; }
     if (b) {
-      b.r = Math.cbrt(b.r ** 3 + (18 + 320 * clamp(blow.t / 1.1) + (wand.sp > 12 ? 130 : 0)) * dt * 1.4); b.x = wand.x; b.y = wand.y - 0.05 * b.r; b.z = 1 + b.r * 0.94; const q = b.r / blow.lim; b.d = lerp(1050, 120, clamp(q * q)); b.a = Math.sin(time * 31) * 0.012 * (1 + q * 2.2) + clamp(wand.vx * 0.002, -0.1, 0.1); b.ang = 0;
+      b.r = Math.cbrt(b.r ** 3 + (18 + 320 * clamp(blow.t / 1.1) + (wand.sp > 12 ? 130 : 0)) * dt * 1.4); b.x = wand.x; b.y = wand.y - 0.05 * b.r; b.z = 1 + b.r * 0.94; const q = b.r / blow.lim; b.d = lerp(1050, 120, clamp(q * q)); b.a = Math.sin(time * 31) * 0.012 * (1 + q * 2.2) + clamp(wand.vx * 0.002, -0.1, 0.1); b.ang = 0; if (b.r > blow.kid) { blow.kid += 0.62; baby(b); }
       if (wand.sp > 12 && b.r > blow.cut) { const o = letGo(); if (o) { o.vx = wand.vx * 0.32 + (R() - 0.5) * 9; o.vy = (R() - 0.2) * 12; o.vz = 10 + R() * 26; o.d = 420 + R() * 500; } blow.gap = 0.03; blow.cut = 1.2 + R() * R() * 2.6; }
       else if (q > 1 || (q > 0.8 && w * Math.abs(G) > 30 && R() < dt * 2)) { burst(b, false); blow.b = null; blow.gap = 0.5; blow.t = 0; say(wind > 0.6 ? '바람이 세서 막이 버티지 못했어요.' : `${(b.r * 2).toFixed(0)}cm에서 막이 다 늘어나 터졌어요. 조금 먼저 놓아 보세요.`); }
-      if (breath) { breath.f.frequency.value = 520 + 60 * Math.min(b.r, 10); breath.g.gain.setTargetAtTime(0.05 + 0.02 * Math.sin(time * 9), audio.now, 0.1); }
+      if (breath) { breath.f.frequency.value = 760 - 32 * Math.min(b.r, 12) + q * q * 260; breath.g.gain.setTargetAtTime(0.085 + 0.03 * Math.sin(time * 9), audio.now, 0.1); }
     }
-  } else if (!touched) { idle -= dt; if (idle <= 0 && list.length < 11) { idle = 0.9 + R() * 1.6; const k = VH * W / H * 0.5; add({ x: (R() - 0.65) * k * 1.5, y: -VH * 0.52, z: 4 + R() * 50, r: 2 + R() * R() * 5, vy: 14 + R() * 8, vx: 4, vz: 3, d: 520 + R() * 420, av: 2 }); } }
+  } else { idle -= dt; if (idle <= 0 && list.length < (touched ? 5 : 11)) { idle = 0.9 + R() * 1.6; const k = VH * W / H * 0.5; add({ x: (R() - 0.65) * k * 1.5, y: -VH * 0.52, z: 4 + R() * 50, r: 2 + R() * R() * 5, vy: 14 + R() * 8, vx: 4, vz: 3, d: 520 + R() * 420, av: 2 }); } }
   for (let i = list.length - 1; i >= 0; i--) {
-    const b = list[i]; if (b.pop) { b.pop += dt * 8; if (b.pop > 1) kill(b); continue; }
+    const b = list[i]; if (b.pop) { b.pop += dt * (b.r > 4.5 ? Math.max(3.4, 8 - (b.r - 4.5) * 1.1) : 8); if (b.pop > 1) kill(b); continue; }
+    if (b.in) { const p = b.in, k = Math.max(0.1, 1 - b.r / p.r - 0.06); b.av += (-900 * b.a - 3 * b.av) * dt; b.a = clamp(b.a + b.av * dt * 0.35, -0.2, 0.2); b.ox += Math.sin(time * 1.1 + b.seed * 50) * dt * 0.5 - p.vx * dt * 0.012; b.oy += (Math.sin(time * 0.9 + b.seed * 90) * 0.4 - 0.1 - b.oy * 0.25) * dt; b.oz += Math.cos(time * 0.8 + b.seed * 30) * dt * 0.4; for (const c of list) { if (c === b || c.in !== p) continue; const dx = (b.ox - c.ox) * p.r, dy = (b.oy - c.oy) * p.r, dz = (b.oz - c.oz) * p.r, D = Math.hypot(dx, dy, dz) || 0.1, o = b.r + c.r - D; if (o > 0) { b.ox += dx / D * o / p.r * 0.2; b.oy += dy / D * o / p.r * 0.2; b.oz += dz / D * o / p.r * 0.2; } } const l = Math.hypot(b.ox, b.oy, b.oz); if (l > k) { b.ox *= k / l; b.oy *= k / l; b.oz *= k / l; } b.x = p.x + b.ox * p.r; b.y = p.y + b.oy * p.r; b.z = p.z + 0.3 + (b.oz + 1) * p.r * 0.1; continue; }
     // 막 흔들림: 반지름이 클수록 느리다 (r^-1.5)
     const om = clamp(230 / b.r ** 1.5, 8, 40); if (!b.held) { b.av += (-om * om * b.a - 1.5 * b.av) * dt; b.a = clamp(b.a + b.av * dt * 0.35, -0.24, 0.24); }
     if (b.held) continue; b.age += dt; b.d *= Math.exp(-dt / b.tau);
@@ -171,14 +188,15 @@ function step(dt) {
   }
   // 부딪힘: 밀어내거나, 가끔 막 하나를 나눠 붙는다
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-    const a = list[i], b = list[j]; if (a.pop || b.pop) continue; const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, D = Math.hypot(dx, dy, dz) || 1e-3;
+    const a = list[i], b = list[j]; if (a.pop || b.pop || a.in || b.in) continue; const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, D = Math.hypot(dx, dy, dz) || 1e-3;
     if (a.mate === b) { const L = Math.sqrt(a.r * a.r + b.r * b.r - a.r * b.r), e = (D - L) / D, m = a.r ** 2 / (a.r ** 2 + b.r ** 2), s = 1 - Math.exp(-14 * dt); a.x += dx * e * (1 - m) * s; a.y += dy * e * (1 - m) * s; a.z += dz * e * (1 - m) * s; b.x -= dx * e * m * s; b.y -= dy * e * m * s; b.z -= dz * e * m * s; for (const v of ['vx', 'vy', 'vz']) { const c = a[v] * m + b[v] * (1 - m); a[v] = lerp(a[v], c, s); b[v] = lerp(b[v], c, s); } a.a *= 1 - 3 * dt; b.a *= 1 - 3 * dt; continue; }
     const ov = a.r + b.r - D; if (ov <= 0) continue;
     if (!a.held && !b.held && !a.mate && !b.mate && Math.min(a.r, b.r) > 1.6 && Math.max(a.r, b.r) / Math.min(a.r, b.r) < 2.4 && R() < dt * 9) { a.mate = b; b.mate = a; a.av += 3; b.av += 3; if (a.mine || b.mine) find('twin'); if (audio.ctx) audio.tone({ freq: 520, slideTo: 380, dur: 0.09, gain: 0.05, send: 0.2 }); continue; }
     if (a.held || b.held || a.mate || b.mate || R() < 1) { const f = ov * 60 * dt / D, m = a.r / (a.r + b.r); if (!a.held) { a.vx -= dx * f * (1 - m) * 2; a.vy -= dy * f * (1 - m) * 2; a.vz -= dz * f * (1 - m) * 2; } if (!b.held) { b.vx += dx * f * m * 2; b.vy += dy * f * m * 2; b.vz += dz * f * m * 2; } a.av += f * 0.8; b.av += f * 0.8; }
   }
-  if (touched && list.filter((b) => !b.pop && !b.held).length >= 20) find('crowd');
+  if (touched && list.filter((b) => !b.pop && !b.held && !b.in && b.mine).length >= 20) find('crowd');
   for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; d.t -= dt; d.vy += 420 * dt; d.vx *= 1 - 3 * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.t <= 0) drops.splice(i, 1); }
+  for (let i = mist.length - 1; i >= 0; i--) { const m = mist[i]; m.t += dt; m.x += m.vx * dt + w * 0.3 * dt; m.y += m.vy * dt; m.vx *= 1 - 2.4 * dt; m.vy *= 1 - 2.4 * dt; if (m.t > m.l) mist.splice(i, 1); } for (let i = bows.length - 1; i >= 0; i--) if ((bows[i].t += dt) > bows[i].l) bows.splice(i, 1);
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $('#say').textContent = touched ? MIX[mix].note : $('#say').textContent; }
 }
 
@@ -190,15 +208,20 @@ function render() {
   const L = [...list].sort((a, b) => b.z - a.z), d = P.data; let n = 0;
   for (const b of L) {
     if (n >= MAX) break; const k = scale(b.z), o = n * 16, st = 1 + b.a, sq = 1 / Math.sqrt(st); d[o] = sx(b) * dp; d[o + 1] = sy(b) * dp; d[o + 2] = b.r * px * k * dp; d[o + 3] = clamp((230 - b.z) / 60) * clamp(b.age * 6 + (b.held ? 1 : 0.4));
-    d[o + 4] = st; d[o + 5] = sq; d[o + 6] = b.ang; d[o + 7] = b.d; d[o + 8] = b.seed; d[o + 9] = b.age; d[o + 10] = b.pop; d[o + 11] = 2; d[o + 12] = d[o + 13] = d[o + 14] = d[o + 15] = 0;
+    d[o + 4] = st; d[o + 5] = sq; d[o + 6] = b.ang; d[o + 7] = b.d; d[o + 8] = b.seed; d[o + 9] = b.age; d[o + 10] = b.pop; d[o + 11] = 2; d[o + 12] = d[o + 13] = d[o + 14] = d[o + 15] = 0; if (b.pop && b.hole && !b.mate) { d[o + 12] = b.hole[0] * 0.2; d[o + 13] = b.hole[1] * 0.2; d[o + 14] = b.hole[2] * 0.2; }
     if (b.mate) { const m = b.mate, dx = m.x - b.x, dy = m.y - b.y, dz = -(m.z - b.z), D = Math.hypot(dx, dy, dz) || 1; d[o + 11] = clamp((D * D + b.r * b.r - m.r * m.r) / (2 * D) / b.r, -0.98, 0.98); d[o + 12] = dx / D; d[o + 13] = dy / D; d[o + 14] = dz / D; d[o + 15] = b.seed > m.seed ? 1 : 0; } n++;
   }
   if (n) { g.useProgram(P.bub); g.bindVertexArray(P.vao); g.bindBuffer(g.ARRAY_BUFFER, P.buf); g.bufferSubData(g.ARRAY_BUFFER, 0, d, 0, n * 16); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, P.env); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, P.lut); g.uniform1i(P.u.uEnv, 0); g.uniform1i(P.u.uLut, 1); g.uniform1f(P.u.uT, time); g.uniform2f(P.u.uRes, cv.width, cv.height); g.uniform3fv(P.u.uSun, SUN); g.bindFramebuffer(g.FRAMEBUFFER, FBO.fb); g.viewport(0, 0, FBO.w, FBO.h); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, n); g.disable(g.BLEND); g.bindVertexArray(null); }
   S.draw(P.out, { uB: FBO, uG: 1 });
   over();
 }
+/** 물안개에 비친 무지개 한 장. 띠끼리 스미고 양 끝이 옅어진다 */
+const ARC = (() => { const [c, q] = mk(512, 512), g = q.createRadialGradient(256, 256, 176, 256, 256, 250); [[0, '120,70,190,0'], [0.16, '132,88,200,.42'], [0.32, '70,110,215,.55'], [0.46, '60,175,200,.6'], [0.58, '110,205,110,.62'], [0.7, '245,225,90,.68'], [0.82, '250,150,60,.66'], [0.92, '240,80,60,.5'], [1, '240,80,60,0']].forEach(([o, c]) => g.addColorStop(o, `rgba(${c})`)); q.fillStyle = g; q.fillRect(0, 0, 512, 512); q.globalCompositeOperation = 'destination-in'; const f = q.createLinearGradient(0, 60, 0, 262); f.addColorStop(0, '#000'); f.addColorStop(0.45, 'rgba(0,0,0,.85)'); f.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = f; q.fillRect(0, 0, 512, 512); return c; })();
+const FOG = (() => { const [c, q] = mk(64, 64), g = q.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = g; q.fillRect(0, 0, 64, 64); return c; })();
 function over() {
   const x = g2; x.clearRect(0, 0, W, H);
+  for (const m of mist) { const u = m.t / m.l; x.globalAlpha = Math.min(1, u * 10) * (1 - u) ** 1.5 * 0.42; const s = m.s * (0.7 + u); x.drawImage(FOG, m.x - s, m.y - s, s * 2, s * 2); }
+  for (const b of bows) { const u = b.t / b.l, a = Math.min(1, u * 5) * (1 - u) * b.k * 0.75; x.globalAlpha = a; const s = b.r * (1.05 + u * 0.12); x.drawImage(ARC, b.x - s, b.y - s, s * 2, s * 2); } x.globalAlpha = 1;
   for (const d of drops) { x.globalAlpha = clamp(d.t * 4); x.fillStyle = `hsl(${d.h},70%,88%)`; x.beginPath(); x.arc(d.x, d.y, d.s, 0, 7); x.fill(); } x.globalAlpha = 1;
   // 고리: 초록 플라스틱, 안쪽에 비눗물 막
   const X = W / 2 + wand.x * px, Y = H / 2 - wand.y * px, r = RING * px, tilt = clamp(wand.vx * 0.004, -0.35, 0.35); x.save(); x.translate(X, Y); x.rotate(0.22 + tilt); x.lineCap = 'round';
@@ -212,17 +235,17 @@ function over() {
 
 /* ---------- 조작 ---------- */
 const toWorld = (p, t) => { wand.tx = (p.x - W / 2) / px; wand.ty = (H / 2 - p.y) / px + (t ? 74 / px : 0); };
-const hit = (p) => { let m = null; for (const b of list) if (!b.pop && !b.held && Math.hypot(sx(b) - p.x, sy(b) - p.y) < Math.max(20, b.r * px * scale(b.z) + 3) && (!m || b.z < m.z)) m = b; return m; };
-let pid = null, popping = false;
+const hit = (p) => { let m = null; for (const b of list) if (!b.pop && !b.held && !b.in && Math.hypot(sx(b) - p.x, sy(b) - p.y) < Math.max(20, b.r * px * scale(b.z) + 3) && (!m || b.z < m.z)) m = b; return m; };
+let pid = null, popping = false, down = null;
 cv.addEventListener('pointerdown', (e) => {
   if (pid !== null) return; pid = e.pointerId; try { cv.setPointerCapture(pid); } catch { /* 없음 */ } audio.ensure(); if (!touched) { touched = true; sayT = 6; } const p = pointIn(cv, e), h = hit(p), t = e.pointerType !== 'mouse';
-  if (h) { burst(h, true); popping = true; if (h.r * 2 > 6 && list.length < 2) say('톡.'); return; }
+  down = { x: p.x, y: p.y, t: e.timeStamp, far: 0, pop: !!h }; if (h) { burst(h, true, p); popping = true; if (h.r * 2 > 6 && list.length < 2) say('톡.'); return; }
   toWorld(p, t); wand.x = wand.tx; wand.y = wand.ty; startBlow();
 });
-cv.addEventListener('pointermove', (e) => { const p = pointIn(cv, e); if (popping && e.pointerId === pid) { const h = hit(p); if (h) burst(h, true); } if (pid === null || e.pointerId === pid) toWorld(p, e.pointerType !== 'mouse'); });
-const fin = (e) => { if (e.pointerId !== pid) return; pid = null; popping = false; endBlow(); };
+cv.addEventListener('pointermove', (e) => { const p = pointIn(cv, e); if (down && e.pointerId === pid) down.far = Math.max(down.far, Math.hypot(p.x - down.x, p.y - down.y)); if (popping && e.pointerId === pid) { const h = hit(p); if (h) burst(h, true, p); } if (pid === null || e.pointerId === pid) toWorld(p, e.pointerType !== 'mouse'); });
+const fin = (e) => { if (e.pointerId !== pid) return; const quick = e.type === 'pointerup' && down && !down.pop && down.far < 12 && (e.timeStamp - down.t < 260 || blow.t < 0.16); pid = null; popping = false; down = null; if (quick && blow.b && blow.b.r < 4) { kill(blow.b); blow.b = null; puff(); } endBlow(); };
 cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin); window.addEventListener('blur', () => { pid = null; popping = false; endBlow(); });
-const keys = new Set(); cv.addEventListener('keydown', (e) => { if (e.code.startsWith('Arrow')) { keys.add(e.code); e.preventDefault(); } if (e.code === 'Space') { e.preventDefault(); if (!e.repeat && !blow.on) { touched = true; startBlow(); } } if (e.key === 'x') { const b = list.filter((q) => !q.pop && !q.held).sort((a, c) => c.r - a.r)[0]; if (b) burst(b, true); } });
+const keys = new Set(); cv.addEventListener('keydown', (e) => { if (e.code.startsWith('Arrow')) { keys.add(e.code); e.preventDefault(); } if (e.code === 'Space') { e.preventDefault(); if (!e.repeat && !blow.on) { touched = true; startBlow(); } } if (e.key === 'x') { const b = list.filter((q) => !q.pop && !q.held && !q.in).sort((a, c) => c.r - a.r)[0]; if (b) burst(b, true); } });
 cv.addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space') endBlow(); });
 function keyMove(dt) { const v = 55 * dt; if (keys.has('ArrowLeft')) wand.tx -= v; if (keys.has('ArrowRight')) wand.tx += v; if (keys.has('ArrowUp')) wand.ty += v; if (keys.has('ArrowDown')) wand.ty -= v; const k = W / px / 2 - 2; wand.tx = clamp(wand.tx, -k, k); wand.ty = clamp(wand.ty, -VH * 0.45, VH * 0.45); }
 
@@ -234,6 +257,8 @@ $('#wind').oninput = (e) => { wind = e.target.value / 100; };
 const note = (o) => { $('#note').hidden = !o; $('#b-note').setAttribute('aria-expanded', String(o)); if (o) $('#b-shut').focus(); };
 $('#b-note').onclick = () => note($('#note').hidden); $('#b-shut').onclick = () => { note(false); $('#b-note').focus(); }; document.addEventListener('keydown', (e) => { if (e.key === 'Escape') note(false); });
 audio.bindMute($('#b-mute')); paintMix(); paintFinds();
+/* 처마 끝 풍경과 새소리: 바람이 셀 때 풍경이 자주 운다 */
+let chimeT = 2; function yardSound(dt) { if (!audio.ctx || audio.ctx.state !== 'running' || (chimeT -= dt) > 0) return; chimeT = (1.6 + R() * 5) / (0.5 + wind * 2); if (R() < 0.6) for (let i = 0, n = 1 + (R() * 3 | 0); i < n; i++) { const f = 1175 * 2 ** (PENTA[R() * 5 | 0] / 12), at = audio.now + i * (0.12 + R() * 0.16); audio.tone({ freq: f, dur: 1.9, gain: 0.014, at, send: 0.8, pan: 0.5 }); audio.tone({ freq: f * 2.76, dur: 0.6, gain: 0.005, at, send: 0.7, pan: 0.5 }); } else for (let i = 0, f = 2600 + R() * 900; i < 3; i++) audio.tone({ freq: f, slideTo: f * (R() < 0.5 ? 1.25 : 0.82), dur: 0.07, gain: 0.011, at: audio.now + i * 0.13, send: 0.6, pan: -0.6 }); }
 
 let view = { dpr: 1 };
 if (!S) { $('#say').textContent = '이 브라우저에서는 WebGL2를 쓸 수 없어 방울을 그리지 못해요.'; }
@@ -244,6 +269,6 @@ else {
   const k = VH * W / H / 2; wand.tx = wand.x = k * ((W >= 600 && W <= 1000 && H <= 500) ? -0.08 : 0.28); wand.ty = wand.y = -VH * 0.27; touched = false;
   const start = [[0.18, 0.12, 6, 7.6, 760], [-0.42, -0.06, 12, 4.6, 620], [0.62, -0.02, 20, 4.2, 900], [-0.12, 0.27, 38, 4.4, 480], [0.5, 0.31, 30, 3.4, 700], [-0.66, -0.22, 24, 2.7, 560], [-0.2, -0.24, 10, 2.2, 820], [0.36, -0.13, 46, 3, 380], [0.02, -0.08, 70, 3.2, 640]];
   for (const [x, y, z, r, d] of start) add({ x: x * k * (W < 700 ? 1.25 : 1) / scale(z), y: y * VH / scale(z), z, r, d, tau: 24, age: 1, a: 0.04 });
-  const lp = loop({ hz: 120, step: (dt) => { keyMove(dt); step(dt); }, render });
-  window.__lab = { list, blow, wand, FIND, table: TABLE, OPD, get found() { return [...found]; }, get best() { return best; }, get pops() { return pops; }, get px() { return px; }, add, burst, scr: (b) => ({ x: sx(b), y: sy(b) }), set wind(v) { wind = v; }, loop: lp };
+  const lp = loop({ hz: 120, step: (dt) => { keyMove(dt); step(dt); yardSound(dt); }, render });
+  window.__lab = { list, blow, wand, FIND, table: TABLE, OPD, get found() { return [...found]; }, get best() { return best; }, get pops() { return pops; }, get px() { return px; }, add, burst, bows, mist, puff, scr: (b) => ({ x: sx(b), y: sy(b) }), set wind(v) { wind = v; }, loop: lp };
 }

@@ -5,6 +5,10 @@ header, .num, #gauge { background: var(--k-panel); border: 1px solid rgba(240, 1
 .num { padding: 10px 15px 12px; }
 .depth { position: fixed; right: 28px; top: 22px; width: 262px; text-align: right; pointer-events: none; text-shadow: 0 0 8px #150c0a, 0 0 3px #150c0a; } #zoom { font-size: 17px; line-height: 1.15; } #zoom b { font-size: 34px; font-weight: 700; letter-spacing: -.02em; } #like { font-size: 14px; line-height: 1.5; margin-top: 4px; } #gauge { width: 68px; height: 290px; padding: 0; margin: 8px 0 0 auto; display: block; }
 #julia { position: fixed; left: 26px; bottom: 84px; width: 132px; height: 132px; border-radius: 50%; border: 5px solid #2a1712; box-shadow: 0 0 0 1px rgba(240, 196, 138, .7), 0 6px 20px rgba(0, 0, 0, .45); padding: 0; overflow: hidden; cursor: pointer; background: #150c0a; } #julia canvas { width: 100%; height: 100%; display: block; } #julia span { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 0 11px; font: 500 12px/1 var(--k-font); color: var(--k-ink); background: rgba(21, 12, 10, .72); }
+#unit { position: fixed; left: 0; right: 0; top: 34%; text-align: center; pointer-events: none; opacity: 0; font-size: clamp(56px, 17vw, 132px); font-weight: 700; line-height: 1.1; letter-spacing: -.04em; text-shadow: 0 0 26px rgba(21, 12, 10, .8), 0 2px 6px rgba(21, 12, 10, .7); }
+#unit.is-on { animation: pass 1.35s cubic-bezier(.5, 0, .8, .4) both; }
+@keyframes pass { 0% { opacity: 0; transform: scale(.25); } 22% { opacity: 1; transform: scale(.72); } 62% { opacity: 1; transform: scale(1.05); } 100% { opacity: 0; transform: scale(3.2); } }
+@media (prefers-reduced-motion: reduce) { @keyframes pass { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } } }
 .bar { position: fixed; right: 24px; bottom: 16px; left: 372px; display: grid; gap: 8px; justify-items: end; } .bar > div { max-width: 100%; gap: 6px; }
 .k-btn { font-size: 14px; padding: 0 15px; } .spots .k-btn[aria-pressed="true"] { background: var(--k-accent); color: var(--k-on-accent); border-color: var(--k-accent); }
 @media (max-width: 860px) {

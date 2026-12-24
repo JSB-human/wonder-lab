@@ -40,7 +40,7 @@
 <canvas id="gl" class="k-fill" tabindex="0" aria-label="만델브로트 집합. 휠이나 두 손가락으로 확대하고 끌어서 옮겨요. 더하기와 빼기 키, 방향키도 돼요."></canvas>
 <header>
   <h1>끝없는 해안선</h1>
-  <p id="hint">두 손가락이나 휠로 내려가 보세요. 길게 누르면 그곳으로 계속 내려가요.</p>
+  <p id="hint">두 손가락이나 휠로 내려가 보세요. 꾹 누르면 그곳으로 빨려 들어가요.</p>
 </header>
 <section class="depth" aria-label="깊이">
   <div class="num"><p id="zoom"><b>1</b>배</p>
@@ -58,18 +58,19 @@
     <button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   </div>
 </section>
+<p id="unit" aria-hidden="true"></p>
 <p class="k-sr" id="live" aria-live="polite"></p>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">아무리 확대해도 끝나지 않는 그림이에요</b><span>두 손가락으로 벌려 들어가 보세요. 꾹 누르고 있으면 계속 들어가요.</span><button type="button">들어가기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">아무리 확대해도 끝나지 않는 그림이에요</b><span>꾹 누르고 있으면 빨려 들어가요. 깊이마다 색과 소리가 바뀌어요. 두 손가락으로 벌려도 돼요.</span><button type="button">들어가기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">만델브로트 집합 확대</p>
-    <p>프랙털 무늬를 처음 그림의 1양 배, 곧 10의 28제곱 배까지 확대해요. 해마 계곡, 번개 나무 같은 명소 다섯 곳은 버튼을 누르면 저절로 내려가고, 지금 자리의 줄리아 집합도 크게 볼 수 있어요.</p>
+    <p>프랙털 무늬를 처음 그림의 1양 배, 곧 10의 28제곱 배까지 확대해요. 꾹 누르고 있으면 무늬가 촘촘한 곳을 찾아 계속 들어가고, 만, 억, 조처럼 단위가 바뀔 때마다 화음과 색이 달라져요. 해마 계곡, 번개 나무 같은 명소 다섯 곳은 버튼을 누르면 저절로 내려가고, 지금 자리의 줄리아 집합도 크게 볼 수 있어요.</p>
     <h2>원리와 규칙</h2>
-    <p>0에서 시작해 제곱하고 c를 더하는 셈을 되풀이할 때, 값이 끝없이 커지지 않는 c를 모은 것이 만델브로트 집합이에요. 바깥은 값이 달아나는 빠르기에 따라 칠해요. 깊은 곳은 보통 소수로는 자릿수가 모자라서, 한 점만 아주 정밀하게 계산하고 나머지 화소는 그 점과의 작은 차이로 구해요.</p>
+    <p>0에서 시작해 제곱하고 c를 더하는 셈을 되풀이할 때, 값이 끝없이 커지지 않는 c를 모은 것이 만델브로트 집합이에요. 바깥은 값이 달아나는 빠르기에 따라 칠하고, 깊이에 따라 색을 조금씩 돌려요. 손댄 곳의 음도 그 자리에서 셈을 몇 번 했는지로 정해서, 경계에 가까울수록 높아요. 깊은 곳은 보통 소수로는 자릿수가 모자라서, 한 점만 아주 정밀하게 계산하고 나머지 화소는 그 점과의 작은 차이로 구해요.</p>
     <h2>조작</h2>
-    <p>휠이나 두 손가락으로 확대하고 끌어서 옮겨요. 한 번 누르면 그곳으로 조금 다가가고, 길게 누르면 계속 내려가요. 키보드는 +, -와 방향키예요.</p>
+    <p>휠이나 두 손가락으로 확대하고 끌어서 옮겨요. 한 번 누르면 그곳으로 다가가고, 꾹 누르면 놓을 때까지 빨려 들어가요. 키보드는 +, -와 방향키예요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../cosmic-zoom/">우주 스케일 무한 줌</a></li><li><a href="../l-system/">먹으로 키우는 나무</a></li><li><a href="../kaleidoscope/">만화경 통</a></li></ul>
   </div>

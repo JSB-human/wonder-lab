@@ -38,10 +38,10 @@
 </head>
 <body class="k-stage">
 <canvas id="gl" class="k-fill" aria-hidden="true"></canvas>
-<canvas id="over" class="k-fill" tabindex="0" aria-label="여의도가 보이는 한강 밤하늘. 누른 자리에서 불꽃이 터져요."></canvas>
+<canvas id="over" class="k-fill" tabindex="0" aria-label="여의도가 보이는 한강 밤하늘. 누른 자리에서 불꽃이 터지고, 오래 누르면 커져요."></canvas>
 <header>
   <h1>한강 불꽃 연출</h1>
-  <p id="hint">하늘을 눌러 쏘아 올리세요. 공연 중에 쏜 불꽃은 아래 순서표에 적혀요.</p>
+  <p id="hint">하늘을 누르면 터져요. 꾹 누르면 커지고, 죽 긋고 놓으면 줄지어 피어요.</p>
 </header>
 <section class="desk" aria-label="연출표">
   <div data-pre class="shells k-strip" id="shells" role="group" aria-label="불꽃 종류"><button class="shell" type="button" data-shell="chrys" aria-pressed="true"><canvas height="80" width="80"></canvas>국화</button><button class="shell" type="button" data-shell="peony" aria-pressed="false"><canvas height="80" width="80"></canvas>모란</button><button class="shell" type="button" data-shell="double" aria-pressed="false"><canvas height="80" width="80"></canvas>겹꽃</button><button class="shell" type="button" data-shell="willow" aria-pressed="false"><canvas height="80" width="80"></canvas>버들</button><button class="shell" type="button" data-shell="palm" aria-pressed="false"><canvas height="80" width="80"></canvas>야자수</button><button class="shell" type="button" data-shell="ring" aria-pressed="false"><canvas height="80" width="80"></canvas>고리</button><button class="shell" type="button" data-shell="heart" aria-pressed="false"><canvas height="80" width="80"></canvas>하트</button><button class="shell" type="button" data-shell="word" aria-pressed="false"><canvas height="80" width="80"></canvas>글자</button><button class="shell" type="button" data-shell="crackle" aria-pressed="false"><canvas height="80" width="80"></canvas>지글이</button><button class="shell" type="button" data-shell="comet" aria-pressed="false"><canvas height="80" width="80"></canvas>은꼬리</button><button class="shell" type="button" data-shell="fall" aria-pressed="false"><canvas height="80" width="80"></canvas>다리 폭포</button></div>
@@ -67,16 +67,16 @@
 </section>
 <p class="k-sr" id="live" aria-live="polite"></p>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">한강 불꽃놀이를 내 손으로 연출해요</b><span>불꽃 모양을 고르고 하늘을 누르면 그 자리에서 터져요.</span><button type="button">쏘아 올리기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">한강 불꽃놀이를 내 손으로 연출해요</b><span>하늘을 누르면 터져요. 꾹 누르면 화면만큼 커지고, 죽 긋고 놓으면 줄지어 피어요.</span><button type="button">쏘아 올리기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">불꽃놀이 시뮬레이터</p>
     <p>여의도가 보이는 한강 밤하늘에 불꽃을 쏘아 올려요. 국화, 버들, 하트, 글자, 다리 폭포까지 열한 가지를 30초 순서표에 놓아 나만의 공연을 짜고, 링크나 영상으로 남길 수 있어요.</p>
     <h2>원리와 규칙</h2>
-    <p>불꽃 모양은 터지는 순간 불티가 어느 쪽으로 얼마나 빨리 튀어 나가는지로 정해져요. 사방으로 고르게 퍼지면 국화, 한 평면으로만 퍼지면 고리가 되고, 오래 타며 늘어지는 불티는 버들이 돼요. 그 뒤에는 공기 저항과 중력을 받아 떨어져요. 소리는 빛보다 느려서 터진 뒤 조금 늦게 들리게 했어요.</p>
+    <p>불꽃 모양은 터지는 순간 불티가 어느 쪽으로 얼마나 빨리 튀어 나가는지로 정해져요. 사방으로 고르게 퍼지면 국화, 한 평면으로만 퍼지면 고리가 되고, 오래 타며 늘어지는 불티는 버들이 돼요. 그 뒤에는 공기 저항과 중력을 받아 떨어져요. 소리는 빛보다 느려서 터진 뒤 조금 늦게 들려요. 이 거리라면 1.3초쯤 늦어야 하지만 여기서는 0.4초쯤으로 줄였어요.</p>
     <h2>조작</h2>
-    <p>하늘을 누르면 그 자리에서 터져요. 순서표의 빈 곳을 누르면 불꽃이 놓이고, 끌면 시간이 바뀌고, 고른 불꽃은 Delete로 지워요. 공연 중에 하늘에 쏜 것도 순서표에 저절로 적혀요.</p>
+    <p>하늘을 누르면 그 자리에서 터져요. 오래 누를수록 불꽃이 커지고, 죽 긋고 손을 떼면 지나간 길을 따라 차례로 피어요. 순서표의 빈 곳을 누르면 불꽃이 놓이고, 끌면 시간이 바뀌고, 고른 불꽃은 Delete로 지워요. 공연 중에 하늘에 쏜 것도 순서표에 저절로 적혀요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../aurora-wind/">오늘 밤 오로라</a></li><li><a href="../neon-sign/">골목 네온 공방</a></li><li><a href="../lofi-mixer/">비 오는 밤의 방</a></li></ul>
   </div>

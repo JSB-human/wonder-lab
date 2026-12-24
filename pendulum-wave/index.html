@@ -42,7 +42,8 @@
 </head>
 <body class="k-stage">
 <canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="나무 틀에 매단 진자 열다섯 개. 구슬을 끌었다 놓으면 처음부터 흔들려요. 스페이스로 멈추고, 좌우 화살표로 시간을 옮겨요."></canvas>
-  <header class="top"><h1>진자 파도</h1><p id="say" aria-live="polite">구슬 줄을 잡아당겼다 놓아 보세요.</p></header>
+  <header class="top"><h1>진자 파도</h1><p id="say" aria-live="polite">구슬을 톡 치거나, 끌었다가 놓아 보세요.</p></header>
+  <div class="big" id="big" aria-hidden="true"></div>
   <button class="k-btn mute" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
   <div class="views" id="views" role="radiogroup" aria-label="보는 자리"></div>
   <section class="deck" aria-label="시간과 조건">
@@ -51,16 +52,16 @@
     <p class="info k-num" id="info">줄 길이 34.4cm부터 21.2cm까지. 60초 동안 51번, 52번 … 65번 흔들려요.</p>
   </section>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">구슬 15개가 물결처럼 춤춰요</b><span>줄 길이만 조금씩 달라요. 흩어졌다가 1분 뒤 다시 한 줄로 모여요.</span><button type="button">지켜보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">구슬 15개가 물결처럼 춤춰요</b><span>구슬마다 음이 달라요. 갈래가 지는 순간 방이 어두워지고 빛줄기가 떠요. 구슬을 톡 누르면 울려요.</span><button type="button">지켜보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">진자 파동 시뮬레이션</p>
-    <p>길이가 조금씩 다른 진자 15개를 한꺼번에 놓고, 줄이 물결처럼 흐트러졌다가 다시 한 줄로 모이는 모습을 봐요. 두 갈래, 세 갈래, 네 갈래로 갈라지는 순간을 맞히는 ‘순간 잡기’도 있어요.</p>
+    <p>길이가 조금씩 다른 진자 15개를 한꺼번에 놓고, 줄이 물결처럼 흐트러졌다가 다시 한 줄로 모이는 모습을 봐요. 구슬은 지나갈 때마다 자기 음을 내요. 두 갈래, 세 갈래, 네 갈래로 갈라지는 순간에는 방이 어두워지며 갈래마다 빛줄기가 떠요. 그 순간을 맞히는 ‘순간 잡기’도 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>진자가 한 번 오가는 시간은 줄이 길수록 길어요. 60초로 맞추면 가장 긴 진자는 51번, 그다음은 52번, 가장 짧은 진자는 65번 흔들리도록 길이를 정했어요. 횟수가 하나씩 차이 나니 절반인 30초에는 두 갈래로 갈리고, 60초에는 모두 제자리에서 만나요. 달에서는 중력이 약해 약 2.5배 느려지지만 무늬가 나오는 순서는 같아요.</p>
     <h2>조작</h2>
-    <p>공 하나를 끌었다가 놓으면 처음부터 다시 시작하고, 빈 곳을 끌면 보는 방향이 돌아가요. 스페이스로 멈추고 ←→ 키로 시간을 조금씩 옮길 수 있어요. 순간 잡기에서는 때가 됐다 싶을 때 ‘지금!’을 누르세요.</p>
+    <p>구슬을 톡 누르면 그 음이 울리고, 끌었다가 놓으면 한 줄에서 다시 시작해요. 책상을 톡 누르면 열다섯 음이 차례로 울리고, 빈 곳을 끌면 보는 방향이 돌아가요. 스페이스로 멈추고 ←→ 키로 시간을 조금씩 옮길 수 있어요. 순간 잡기에서는 때가 됐다 싶을 때 ‘지금!’을 누르세요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../chaos-pendulum/">같은 진자 300개</a></li><li><a href="../newton-cradle/">책상 위 뉴턴의 요람</a></li><li><a href="../spirograph/">스파이로그래프 책상</a></li></ul>
   </div>
