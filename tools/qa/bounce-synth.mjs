@@ -1,4 +1,5 @@
 export async function play({ page, check, mobile, shot }) {
+  if (mobile) await page.evaluate(async () => { (await import('../lib/kit.js')).audio.ensure(); }); // 단추를 먼저 눌러 소리 장치가 이미 켜진 경우
   // 음 하나하나의 높이: 자기상관 대신 해당 주파수와 반음 옆의 세기를 비교
   const tune = await page.evaluate(() => {
     const L = window.__lab, sr = 44100, bad = [];

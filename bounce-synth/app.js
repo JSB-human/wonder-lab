@@ -262,7 +262,7 @@ function tapNote(b, vel = 0.4) { if (audio.ctx) strike(audio.ctx, audio.master, 
 
 /* ---------- 손 ---------- */
 let act = null;
-const unlock = () => { const first = !audio.ctx; audio.ensure(); if (first && audio.ctx) { rainSound(); warm(); } };
+let woke = false; const unlock = () => { audio.ensure(); if (!woke && audio.ctx) { woke = true; rainSound(); warm(); } };
 function warm() { // 음을 조금씩 미리 만든다
   const jobs = []; for (const b of score.boards) jobs.push([b.m, midiOf(b)]); for (const n of S.SCALES[score.scale].notes) jobs.push([1, n + 12 * (n < 72)]);
   const run = () => { const j = jobs.shift(); if (!j) return; rawNote(...j); setTimeout(run, 12); }; run();

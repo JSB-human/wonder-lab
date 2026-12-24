@@ -35,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/volcano-sim/#app","name":"화산 단면도","alternateName":["화산 폭발 시뮬레이터"],"description":"마그마의 끈적임과 가스 양을 정해 밀어 올리면 여섯 가지 방식으로 분화하고, 터질 때마다 산에 새 층이 쌓여요.","url":"https://lab.jsbean.art/volcano-sim/","image":"https://lab.jsbean.art/og/volcano-sim.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"화산 단면도","item":"https://lab.jsbean.art/volcano-sim/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body data-vol="0.65" class="k-stage">
 <canvas id="cv" class="k-fill" tabindex="0" aria-label="화산섬의 단면. 누르고 있으면 마그마가 차올라요. 스페이스를 누르고 있어도 돼요."></canvas>
   <header class="top"><div><h1>화산 단면도</h1><p id="msg" aria-live="polite"></p></div><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></header>
   <ul class="plates" id="plates" aria-label="여섯 가지 분화"></ul>

@@ -1,4 +1,5 @@
 export async function play({ page, check, mobile, shot }) {
+  if (mobile) await page.evaluate(async () => { (await import('../lib/kit.js')).audio.ensure(); }); // 단추를 먼저 눌러 소리 장치가 이미 켜진 경우
   const r = await page.evaluate(async () => {
     const L = window.__lab, sr = 44100, bad = [], pw = (d, f) => { let a = 0, b = 0; const n = 32768; for (let i = 2000; i < n; i++) { const w = 6.283185307 * f * i / sr, h = 0.5 - 0.5 * Math.cos(6.2832 * (i - 2000) / (n - 2000)); a += d[i] * h * Math.cos(w); b += d[i] * h * Math.sin(w); } return Math.hypot(a, b); };
     for (let v = 0; v < 3; v++) for (const n of [0, 5, 11, 16]) { const d = L.render(v, n, sr), f = 440 * 2 ** ((L.MIDI[n] + L.VOICES[v].oct - 69) / 12), c = pw(d, f); if (!(c > 3 * pw(d, f * 1.0595) && c > 3 * pw(d, f / 1.0595))) bad.push([v, n]); }
