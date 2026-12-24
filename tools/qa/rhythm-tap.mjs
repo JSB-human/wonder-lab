@@ -8,7 +8,13 @@ export async function play({ page, check, shot, mobile }) {
   await page.click('#b-start'); await page.evaluate(() => { __lab.G.auto = true; const a = __lab.audio, n = a.ctx.createAnalyser(); n.fftSize = 2048; a.master.connect(n); window.__pk = 0; const b = new Float32Array(2048); setInterval(() => { n.getFloatTimeDomainData(b); for (const v of b) window.__pk = Math.max(window.__pk, Math.abs(v)); }, 30); });
   await page.waitForTimeout(8200); await shot('play1');
   const m = await page.evaluate(() => ({ pk: window.__pk, c: __lab.G.c, combo: __lab.G.combo })); if (!mobile) console.log('  rhythm', JSON.stringify(m)); check(m.pk > 0.1 && m.pk < 1.6, `소리 크기 ${m.pk}`); check(m.c.m === 0 && m.combo >= 5, '자동 연주가 끊김');
-  await page.click('#b-pause'); const t1 = await page.evaluate(() => __lab.songT()); await page.waitForTimeout(400); check(Math.abs(await page.evaluate(() => __lab.songT()) - t1) < 0.05, '멈춤 중에 곡이 흐름'); await page.click('#b-quit');
+  await page.click('#b-pause'); const t1 = await page.evaluate(() => __lab.songT()); await page.waitForTimeout(400); check(Math.abs(await page.evaluate(() => __lab.songT()) - t1) < 0.05, '멈춤 중에 곡이 흐름');
+  // 멈춘 채 빈 곳을 건드리거나 다른 화면에 다녀와도 소리 장치가 깨어나지 않는다
+  const clock = () => page.evaluate(async () => (await import(new URL('../lib/kit.js', location.href).href)).audio.ctx.currentTime);
+  await page.waitForTimeout(150); let c1 = await clock(); await page.mouse.click(20, 200); await page.waitForTimeout(400); check(await clock() - c1 < 0.05, '멈춘 채 빈 곳을 누르니 곡이 흐름');
+  await page.evaluate(() => { let h = true; Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); h = false; document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; });
+  c1 = await clock(); await page.waitForTimeout(400); check(await clock() - c1 < 0.05, '멈춘 채 다녀오니 곡이 흐름');
+  await page.click('#b-quit');
   // 진짜 키 입력: 음이 판정선에 닿을 때 누른다
   await page.evaluate(() => { __lab.setDiff(1); __lab.pick(2); const x = __lab.expand(__lab.SONGS[2]); __lab.begin(2, x.length - 9); const K = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'], done = new Set(); (function f() { const G = __lab.G; if (!G || __lab.state !== 'play') return; const t = __lab.songT(); for (const n of G.notes) if (!done.has(n) && t >= n.t - 0.004) { done.add(n); dispatchEvent(new KeyboardEvent('keydown', { code: K[n.lane] })); setTimeout(() => dispatchEvent(new KeyboardEvent('keyup', { code: K[n.lane] })), n.hold ? n.hold * 1000 + 60 : 40); } requestAnimationFrame(f); })(); });
   await page.waitForTimeout(3600); await shot('play3');
