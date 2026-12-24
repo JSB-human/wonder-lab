@@ -16,8 +16,11 @@
 html, body { margin: 0; background: var(--k-bg); color: var(--k-ink); font-family: var(--k-font); -webkit-tap-highlight-color: transparent; }
 html { overscroll-behavior-x: none; } /* 옆으로 쓸다가 이전 화면으로 튕겨 나가지 않게. 화면 전체의 값은 body가 아니라 html에서 읽는다 */
 html:has(> body.k-stage) { overscroll-behavior: none; }
-body { min-height: 100dvh; line-height: 1.5; word-break: keep-all; }
+body { min-height: 100dvh; line-height: 1.5; word-break: keep-all; touch-action: manipulation; }
 body.k-stage { height: 100dvh; overflow: hidden; overscroll-behavior: none; }
+/* 폰: 빠르게 두 번 눌러도 확대되지 않고, 꾹 눌러도 글자가 선택되거나 메뉴가 뜨지 않는다. 읽고 베껴 갈 글과 입력 칸은 그대로 고를 수 있다 */
+body.k-stage { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body.k-stage :is(input, textarea, pre, code, output, [contenteditable], .wl-story, .wl-drawer) { -webkit-user-select: text; user-select: text; }
 h1, h2, h3, p { margin: 0; }
 [hidden] { display: none !important; }
 button, input, select, textarea { font: inherit; color: inherit; }

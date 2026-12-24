@@ -11,7 +11,7 @@ import { join, dirname, extname, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
-const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, '..'), SHOTS = join(HERE, 'shots');
+const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, '..'), SHOTS = process.env.QA_SHOTS || join(HERE, 'shots');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.wasm': 'application/wasm', '.json': 'application/json' };
 const server = createServer(async (req, res) => {
   let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -32,7 +32,7 @@ const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'
 const VIEWS = { pc: { viewport: { width: 1280, height: 800 } }, mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 
 async function run(slug, name) {
-  const bad = [];
+  const bad = []; let sound;
   const ctx = await browser.newContext({ ...VIEWS[name], locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
   // 폰의 첫 안내와 접어 둔 조작은 이미 본 사람처럼 연 상태로 시작한다 (안내·접힘 자체는 tools/phone-check.mjs가 본다)
   if (name === 'mobile') await ctx.addInitScript((s) => { try { if (!localStorage.getItem('wonderlab:v1')) localStorage.setItem('wonderlab:v1', JSON.stringify({ [s]: { visits: 1, panel: 1 } })); } catch { /* 저장이 막힌 화면 */ } }, slug);
@@ -42,6 +42,16 @@ async function run(slug, name) {
   page.on('console', (m) => { if (m.type() === 'error') bad.push(`콘솔: ${m.text()}`); });
   page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) bad.push(`${r.status()} ${r.url()}`); });
   const check = (ok, msg) => { if (!ok) bad.push(`확인 실패: ${msg}`); };
+  await page.addInitScript(() => { // 스피커로 나가는 소리의 크기를 잰다 (0dB이 한계)
+    const go = AudioNode.prototype.connect, z = (window.__snd = { max: 0, sum: 0, on: 0, all: 0 });
+    AudioNode.prototype.connect = function (to, ...rest) {
+      if (to instanceof AudioDestinationNode && !(this.context instanceof OfflineAudioContext) && !this.__tap) {
+        const a = (this.__tap = this.context.createAnalyser()), d = new Float32Array(a.fftSize = 2048); go.call(this, a);
+        setInterval(() => { a.getFloatTimeDomainData(d); let e = 0; for (const v of d) e += v * v; e /= 2048; z.all++; z.max = Math.max(z.max, e); if (e > 1e-6) { z.on++; z.sum += e; } }, 50);
+      }
+      return go.call(this, to, ...rest);
+    };
+  });
   try {
     await page.goto(`${BASE}/${slug}/`, { waitUntil: 'load' });
     await page.waitForTimeout(1500);
@@ -70,6 +80,8 @@ async function run(slug, name) {
       await play({ page, check, mobile: name === 'mobile', base: BASE, shot: (tag) => page.screenshot({ path: join(SHOTS, `${slug}-${name}-${tag}.png`) }) });
       await page.screenshot({ path: join(SHOTS, `${slug}-${name}-after.png`) });
     }
+    const z = await page.evaluate(() => window.__snd).catch(() => null), db = (v) => (v > 0 ? Math.round(100 * Math.log10(v)) / 10 : -99);
+    if (z) { sound = { max: db(z.max), avg: db(z.sum / (z.on || 1)), on: Math.round(100 * z.on / (z.all || 1)) }; check(sound.max < -6, `소리가 너무 크다 (가장 클 때 ${sound.max}dB)`); }
     if (name === 'mobile' && page.url().includes(`/${slug}/`)) { // 옆으로 쓸다가 이전 화면으로 튕겨 나가지 않는지 (안드로이드 크롬의 쓸어서 뒤로 가기)
       const cdp = await ctx.newCDPSession(page), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
       const { w, h } = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
@@ -78,7 +90,7 @@ async function run(slug, name) {
     }
   } catch (e) { bad.push(`점검 중단: ${e.message.split('\n')[0]}`); }
   await ctx.close();
-  return { slug, name, bad };
+  return { slug, name, bad, sound };
 }
 
 const jobs = slugs.flatMap((s) => Object.keys(VIEWS).map((v) => [s, v])), results = [];
@@ -87,5 +99,6 @@ await browser.close(); server.close();
 results.sort((a, b) => a.slug.localeCompare(b.slug));
 let fail = 0;
 for (const r of results) { if (r.bad.length) { fail++; console.log(`✗ ${r.slug} [${r.name}]\n   ${[...new Set(r.bad)].join('\n   ')}`); } else console.log(`✓ ${r.slug} [${r.name}]`); }
+if (process.env.QA_SOUND) for (const r of results) console.log(`소리 ${r.slug} ${r.name} ${r.sound ? `${r.sound.max} ${r.sound.avg} ${r.sound.on}` : '?'}`);
 console.log(`\n${results.length - fail}/${results.length} 통과`);
 process.exitCode = fail ? 1 : 0;
