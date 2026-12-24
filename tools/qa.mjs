@@ -28,7 +28,8 @@ await mkdir(SHOTS, { recursive: true });
 let slugs = process.argv.slice(2);
 if (!slugs.length) slugs = (await readdir(ROOT, { withFileTypes: true })).filter((d) => d.isDirectory() && existsSync(join(ROOT, d.name, 'index.html'))).map((d) => d.name);
 
-const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
+const open = () => chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
+let browser = await open();
 const VIEWS = { pc: { viewport: { width: 1280, height: 800 } }, mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 
 async function run(slug, name) {
@@ -95,10 +96,13 @@ async function run(slug, name) {
 
 const jobs = slugs.flatMap((s) => Object.keys(VIEWS).map((v) => [s, v])), results = [];
 await Promise.all(Array.from({ length: Math.min(+process.env.QA_JOBS || 6, jobs.length) }, async () => { for (let j; (j = jobs.shift());) results.push(await run(...j)); }));
+// 창 여럿이 그래픽 장치를 다투다 끊긴 것은 작품 잘못이 아닐 수 있다. 새 창에서 하나씩 한 번만 더 해 보고, 그래도 안 되면 실패로 둔다
+const cut = results.filter((r) => r.bad.some((b) => /context|Target crashed|Target page, context|WebGL/i.test(b)));
+if (cut.length) { await browser.close().catch(() => {}); browser = await open(); for (const r of cut) { const again = await run(r.slug, r.name); Object.assign(r, again, { twice: true }); } }
 await browser.close(); server.close();
 results.sort((a, b) => a.slug.localeCompare(b.slug));
 let fail = 0;
-for (const r of results) { if (r.bad.length) { fail++; console.log(`✗ ${r.slug} [${r.name}]\n   ${[...new Set(r.bad)].join('\n   ')}`); } else console.log(`✓ ${r.slug} [${r.name}]`); }
+for (const r of results) { if (r.bad.length) { fail++; console.log(`✗ ${r.slug} [${r.name}]\n   ${[...new Set(r.bad)].join('\n   ')}`); } else console.log(`✓ ${r.slug} [${r.name}]${r.twice ? ' (그래픽이 끊겨 다시 함)' : ''}`); }
 if (process.env.QA_SOUND) for (const r of results) console.log(`소리 ${r.slug} ${r.name} ${r.sound ? `${r.sound.max} ${r.sound.avg} ${r.sound.on}` : '?'}`);
 console.log(`\n${results.length - fail}/${results.length} 통과`);
 process.exitCode = fail ? 1 : 0;

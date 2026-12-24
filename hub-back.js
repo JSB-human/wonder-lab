@@ -447,7 +447,7 @@
         const y = window.scrollY;
         const nearEdge = y < 80 || y + window.innerHeight > document.documentElement.scrollHeight - 40;
         if (nearEdge || y < lastY - 4) dock.classList.remove('is-hidden');
-        else if (y > lastY + 4) dock.classList.add('is-hidden');
+        else if (y > lastY + 4 && !document.body.hasAttribute('data-dock-stay')) dock.classList.add('is-hidden');
         lastY = y;
         ticking = false;
       });

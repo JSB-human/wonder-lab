@@ -232,7 +232,7 @@ function drawFlat() { const c = flat, g = c.createLinearGradient(0, win[1], 0, w
 layout(); addEventListener('resize', layout); new ResizeObserver(layout).observe(glass); document.fonts?.ready.then(() => { lastTape = -1; });
 const m = location.hash.match(/^#(\d{1,5})m$/); if (m) { history.scrollRestoration = 'manual'; const to = () => { go(Math.min(MAX_D, +m[1]), false); view = readDepth(); }; to(); if (document.readyState !== 'complete') addEventListener('load', to, { once: true }); }
 addEventListener('hashchange', () => { const k = location.hash.match(/^#(\d{1,5})m$/); if (k) go(+k[1]); });
-if (sc) { const ids = [...new Set(['school', ...THINGS.map((t) => t.art)])]; const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60)); const next = () => { const id = ids.shift(); if (id) { sc.build(id); idle(next); } }; idle(next); } // 미리 빚어 둔다
+if (sc) { const ids = [...new Set(['school', ...THINGS.map((t) => t.art)])]; const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60)); const next = () => { const id = ids.shift(); if (id) { sc.build(id); setTimeout(() => idle(next), 420); } }; idle(next); } // 미리 빚어 둔다
 loop({ render: frame });
 if (!matchMedia('(hover:hover)').matches) $('#intro p').textContent = '창을 누르면 풍덩 뛰어들어요. 화면을 밀어 올리면 더 깊이 내려가요.';
 window.__lab = { knock, get T() { return T; }, get hush() { return hush; }, get kick() { return cur?.actor?.kick?.k || ''; }, go, THINGS, found, get depth() { return depth; }, get view() { return view; }, get cur() { return cur; }, get lampOn() { return lampOn; }, get quality() { return quality; }, session, sc, aim };

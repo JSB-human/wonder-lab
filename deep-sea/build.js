@@ -6,7 +6,8 @@ export const sst = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))
 const h3 = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
 export function noise(x, y = 0, z = 0) {
   const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), f = (t) => t * t * (3 - 2 * t), u = f(x - X), v = f(y - Y), w = f(z - Z), l = (a, b, t) => a + (b - a) * t;
-  return l(l(l(h3(X, Y, Z), h3(X + 1, Y, Z), u), l(h3(X, Y + 1, Z), h3(X + 1, Y + 1, Z), u), v), l(l(h3(X, Y, Z + 1), h3(X + 1, Y, Z + 1), u), l(h3(X, Y + 1, Z + 1), h3(X + 1, Y + 1, Z + 1), u), v), w);
+  const A = l(h3(X, Y, Z), h3(X + 1, Y, Z), u), B = v ? l(A, l(h3(X, Y + 1, Z), h3(X + 1, Y + 1, Z), u), v) : A; if (!w) return B; // 평면·선만 쓰는 곳은 나머지 귀퉁이를 볼 필요가 없다
+  return l(B, l(l(h3(X, Y, Z + 1), h3(X + 1, Y, Z + 1), u), l(h3(X, Y + 1, Z + 1), h3(X + 1, Y + 1, Z + 1), u), v), w);
 }
 export const fbm = (x, y = 0, z = 0) => noise(x, y, z) * 0.5 + noise(x * 2.1, y * 2.1, z * 2.1) * 0.3 + noise(x * 4.3, y * 4.3, z * 4.3) * 0.2;
 /** 표 사이를 부드럽게 잇기. rows[i][0]은 위치, 나머지는 값 */
@@ -20,10 +21,17 @@ const asFn = (c) => (typeof c === 'function' ? c : (typeof c === 'string' ? ((h)
 export class Kit {
   constructor() { this.p = []; this.n = []; this.c = []; this.a = []; this.i = []; }
   /** fn(u,v)→[x,y,z], col(u,v,p)→[r,g,b,glow?], anim(u,v,p)→[흔들림, 위상, 퍼덕임] */
+  /** 넓은 바닥: grid와 같지만 기울기를 이웃 꼭짓점에서 얻어 높이를 한 번씩만 계산한다 */
+  field(nu, nv, fn, col) {
+    const o = this.p.length / 3, m = nu + 1, L = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) L.push(fn(i / nu, j / nv));
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const k = j * m + i, p = L[k], a = L[i < nu ? k + 1 : k], a0 = L[i ? k - 1 : k], b = L[j < nv ? k + m : k], b0 = L[j ? k - m : k], ux = a[0] - a0[0], uy = a[1] - a0[1], uz = a[2] - a0[2], vx = b[0] - b0[0], vy = b[1] - b0[1], vz = b[2] - b0[2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1, c = col(i / nu, j / nv, p); this.p.push(p[0], p[1], p[2]); this.n.push(x / l, y / l, z / l); this.c.push(c[0], c[1], c[2], 0); this.a.push(0, 0, 0); }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const k = o + j * m + i; this.i.push(k, k + 1, k + m, k + 1, k + m + 1, k + m); }
+    return this;
+  }
   grid(nu, nv, fn, col = [0.5, 0.5, 0.5], anim = null) {
     col = asFn(col); const o = this.p.length / 3, e = 1e-3;
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
-      const u = i / nu, v = j / nv, p = fn(u, v), a = fn(Math.min(1, u + e), v), a0 = fn(Math.max(0, u - e), v), b = fn(u, Math.min(1, v + e)), b0 = fn(u, Math.max(0, v - e));
+      const u = i / nu, v = j / nv, p = fn(u, v), U = u + e <= 1, V = v + e <= 1, a = U ? fn(u + e, v) : p, a0 = U ? p : fn(u - e, v), b = V ? fn(u, v + e) : p, b0 = V ? p : fn(u, v - e);
       const ux = a[0] - a0[0], uy = a[1] - a0[1], uz = a[2] - a0[2], vx = b[0] - b0[0], vy = b[1] - b0[1], vz = b[2] - b0[2];
       let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = Math.hypot(x, y, z) || 1;
       this.p.push(...p); this.n.push(x / l, y / l, z / l);
