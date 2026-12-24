@@ -142,11 +142,11 @@ function steamBurst() {
 const show = { t: -1, wait: 0 };
 function mega() {
   if (show.t >= 0 || show.wait > 0) return; show.t = 0; show.sp = 0; shake = 1; stop = reduced() ? 0 : .16; buzz([30, 40, 60]);
-  audio.tone({ freq: 60, slideTo: 27, type: 'sawtooth', dur: 3.4, gain: .3, cutoff: 190, attack: .04 }); audio.noise({ dur: 3.6, gain: .42, band: 'lowpass', freq: 900, slideTo: 120, send: .4 }); audio.noise({ dur: 2.6, gain: .1, freq: 1800, slideTo: 500, q: .5, at: audio.now + .3 });
+  audio.tone({ freq: 60, slideTo: 27, type: 'sawtooth', dur: 3.4, gain: .24, cutoff: 190, attack: .04 }); audio.noise({ dur: 3.6, gain: .32, band: 'lowpass', freq: 900, slideTo: 120, send: .3 }); boomE += .8; audio.noise({ dur: 2.6, gain: .1, freq: 1800, slideTo: 500, q: .5, at: audio.now + .3 });
 }
 function showStep(dt) {
   show.wait = Math.max(0, show.wait - dt); if (show.t < 0) return; const t0 = show.t, t = show.t += dt, [px, py] = toPx(vent.x, Math.max(4, vent.y - 6));
-  if (t < 3.2) { shake = Math.max(shake, reduced() ? 0 : .5 * (1 - t / 3.6)); if ((show.sp -= dt) < 0) { show.sp = .1; fx.burst(px + (R() - .5) * 20, py, { kind: 'spark', colors: ['#fff0b8', '#ffb53c', '#ff6a1e'], n: 14, power: 2 + R(), up: 1.7, spread: .8 }); blasts.push({ x: vent.x + (R() - .5) * 10, y: vent.y - 6 - R() * 20, r: 20 + R() * 10, age: .1 }); if (R() < .4) audio.tone({ freq: 70 + R() * 50, slideTo: 34, dur: .3, gain: .24 }); } }
+  if (t < 3.2) { shake = Math.max(shake, reduced() ? 0 : .5 * (1 - t / 3.6)); if ((show.sp -= dt) < 0) { show.sp = .1; fx.burst(px + (R() - .5) * 20, py, { kind: 'spark', colors: ['#fff0b8', '#ffb53c', '#ff6a1e'], n: 14, power: 2 + R(), up: 1.7, spread: .8 }); blasts.push({ x: vent.x + (R() - .5) * 10, y: vent.y - 6 - R() * 20, r: 20 + R() * 10, age: .1 }); if (R() < .4) audio.tone({ freq: 70 + R() * 50, slideTo: 34, dur: .3, gain: .11 }); } }
   if (t0 < 3.6 && t >= 3.6) { rain = 5; audio.noise({ dur: 4.6, gain: .07, band: 'highpass', freq: 2800, q: .3 }); }
   if (t0 < 7 && t >= 7) { pets?.rainbow(7); [0, 2, 4, 7, 9, 12, 14, 16].forEach((q, i) => note(392 * 2 ** (q / 12), .07, i * .11)); }
   if (t > 9) { show.t = -1; show.wait = 8; }
@@ -468,7 +468,12 @@ const SCENES = {
 
 /* ================= 소리 ================= */
 const note = (f, g = .08, at = 0) => audio.tone({ freq: f, dur: .7, gain: g, send: .5, at: audio.now + at, type: 'triangle' });
-function boomSound(x, k) { const pan = x * 2 - 1; audio.tone({ freq: 120 - 50 * k, slideTo: 28, dur: .35 + k * .7, gain: .3 + k * .3, pan, send: .3 }); audio.noise({ dur: .3 + k * 1.1, gain: .22 + k * .3, band: 'lowpass', freq: 2600, slideTo: 90, pan, send: .5 }); }
+// 폭발이 잇따르면 소리가 겹쳐 한계를 넘는다. 방금 울린 만큼 다음 소리를 줄이고, 너무 붙은 것은 건너뛴다
+let boomE = 0, boomAt = -9;
+function boomSound(x, k) {
+  const t = audio.now, pan = x * 2 - 1; boomE *= Math.exp(-(t - boomAt) / .55); if (t - boomAt < .09 && boomAt > 0) return; boomAt = t; const v = 1.15 / (1 + boomE * 2.2); boomE += .35 + k * .65;
+  audio.tone({ freq: 120 - 50 * k, slideTo: 28, dur: .35 + k * .7, gain: (.3 + k * .3) * v, pan, send: .3 }); audio.noise({ dur: .3 + k * 1.1, gain: (.22 + k * .3) * v, band: 'lowpass', freq: 2600, slideTo: 90, pan, send: .4 });
+}
 function popSound(x, n) { audio.noise({ dur: .12, gain: Math.min(.3, .05 + n / 600), freq: 900, slideTo: 300, pan: x * 2 - 1, send: .4 }); audio.tone({ freq: 320, slideTo: 90, dur: .12, gain: Math.min(.25, .04 + n / 700) }); }
 let sndT = 0;
 function ambient(dt) {

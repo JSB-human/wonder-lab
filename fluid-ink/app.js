@@ -109,7 +109,7 @@ function stock() {
   floats = Array.from({ length: 9 }, (_, i) => ({ x: W * R(.08, .92), y: H * R(.08, .92), vx: 0, vy: 0, a: R(0, 6), va: 0, h: 0, s: R(8, 12), kind: i % 4 === 3 ? 1 : 0 }));
 }
 /** 놀란 금붕어는 물결의 가운데에서 멀리 달아난다 */
-function scare(x, y, k = 1) { for (const f of fish) { const dx = f.x - x, dy = f.y - y, d = Math.hypot(dx, dy); if (d > 95 * k) continue; f.dart = 1.1 * k; f.turn = wrapA(Math.atan2(dy, dx) + R(-.5, .5) - f.a); f.t = R(.9, 1.6); } }
+function scare(x, y, k = 1) { shove(x, y, k); for (const f of fish) { const dx = f.x - x, dy = f.y - y, d = Math.hypot(dx, dy); if (d > 95 * k) continue; f.dart = 1.1 * k; f.turn = wrapA(Math.atan2(dy, dx) + R(-.5, .5) - f.a); f.t = R(.9, 1.6); } }
 function swim(dt) {
   if (st.slow) dt *= .3; const E = 26;
   for (const f of fish) {
@@ -119,8 +119,18 @@ function swim(dt) {
     f.x = clamp(f.x + Math.cos(f.a) * f.v * dt, 8, W - 8); f.y = clamp(f.y + Math.sin(f.a) * f.v * dt, 8, H - 8); if (f.dart > .55 && Math.random() < dt * 26) drops.push([f.x - Math.cos(f.a) * f.s * .7, f.y - Math.sin(f.a) * f.s * .7, 3.6, -.32]);
   }
 }
+/** 물을 친 자리에서 퍼지는 물마루. 꽃잎은 물마루가 닿는 순간 바깥으로 밀려나며 빙글 돈다 */
+let shoves = [], shoveAt = 0;
+function shove(x, y, k) { const now = performance.now(); if (k < 1 && now - shoveAt < 220) return; shoveAt = now; shoves.push({ x, y, v: 30 * k ** 1.4, r: 0 }); if (shoves.length > 8) shoves.shift(); }
+function pushFloats(dt) {
+  for (const w of shoves) {
+    const r0 = w.r; w.r += C * HZ * dt * (st.slow ? .3 : 1);
+    for (const q of floats) { const dx = q.x - w.x, dy = q.y - w.y, d = Math.hypot(dx, dy) || 1; if (d < r0 || d >= w.r) continue; const v = w.v / (1 + d / 60); q.vx += dx / d * v; q.vy += dy / d * v; q.va += R(-1, 1) * v * .09; }
+  }
+  shoves = shoves.filter((w) => w.r < W + H);
+}
 /** 꽃잎은 잰 물결의 기울기를 따라 미끄러진다 */
-function drift(dt) { floats.forEach((q, i) => { const gx = probeBuf[i * 4 + 1] || 0, gy = probeBuf[i * 4 + 2] || 0, f = Math.exp(-1.5 * dt); q.vx = (q.vx - gx * 900 * dt) * f + R(-3, 3) * dt; q.vy = (q.vy - gy * 900 * dt) * f + R(-3, 3) * dt; q.va = (q.va + (gx - gy) * 26 * dt) * f; q.x += q.vx * dt; q.y += q.vy * dt; q.a += (q.va + .06) * dt; if (q.x < 6 || q.x > W - 6) q.vx *= -.6; if (q.y < 6 || q.y > H - 6) q.vy *= -.6; q.x = clamp(q.x, 6, W - 6); q.y = clamp(q.y, 6, H - 6); q.h = lerp(q.h, probeBuf[i * 4] || 0, .4); }); }
+function drift(dt) { pushFloats(dt); floats.forEach((q, i) => { const gx = probeBuf[i * 4 + 1] || 0, gy = probeBuf[i * 4 + 2] || 0, f = Math.exp(-1.5 * dt); q.vx = (q.vx - gx * 900 * dt) * f + R(-3, 3) * dt; q.vy = (q.vy - gy * 900 * dt) * f + R(-3, 3) * dt; q.va = (q.va + (gx - gy) * 26 * dt) * f; q.x += q.vx * dt; q.y += q.vy * dt; q.a += (q.va + .06) * dt; if (q.x < 6 || q.x > W - 6) q.vx *= -.6; if (q.y < 6 || q.y > H - 6) q.vy *= -.6; q.x = clamp(q.x, 6, W - 6); q.y = clamp(q.y, 6, H - 6); q.h = lerp(q.h, probeBuf[i * 4] || 0, .4); }); }
 /** 튀어 오른 물방울. 떨어진 자리마다 작은 물결이 하나씩 더 인다 */
 function splash(x, y, k, vx = 0, vy = 0) { const n = reduced() ? 2 : Math.round(4 + k * 9); for (let i = 0; i < n && beads.length < 90; i++) { const a = Math.PI * 2 * (i + Math.random()) / n, v = R(14, 40) * (.6 + k * .55); beads.push({ x, y, z: 2, vx: Math.cos(a) * v + vx, vy: Math.sin(a) * v + vy, vz: R(60, 130) * (.62 + k * .3), r: R(1.3, 2.7) * (.8 + k * .22) }); } }
 let tinkAt = 0;
