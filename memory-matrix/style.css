@@ -1,6 +1,6 @@
 :root { --k-bg: #081a1c; --k-ink: #eef3dc; --k-dim: #b4c7b4; --k-line: rgba(214, 235, 190, .22); --k-panel: rgba(12, 36, 36, .84); --k-accent: #dcec7c; --k-on-accent: #16240c; --k-radius: 999px; --k-font: "Gowun Dodum", system-ui, sans-serif; }
 .pads { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
-.pads button { position: absolute; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; pointer-events: auto; transform: translate(-50%, -50%); touch-action: manipulation; }
+.pads button { position: absolute; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; pointer-events: auto; transform: translate(-50%, -50%); touch-action: none; }
 .pads button:focus-visible { outline: 3px solid #f3ffc0; }
 .head { position: fixed; z-index: 2; left: 30px; right: 30px; top: 22px; display: flex; align-items: center; gap: 22px; pointer-events: none; }
 .head .k-btn { pointer-events: auto; margin-left: auto; }
@@ -27,8 +27,10 @@ h1 { font-size: 32px; }
   body:not(.playing) .say { bottom: calc(var(--k-dock) + 148px); }
   .stop { right: 12px; bottom: calc(var(--k-dock) + 4px); }
 }
+@media (max-width: 599px) { .card { top: auto; bottom: calc(var(--k-dock) + 6px); transform: translateX(-50%); padding: 16px 18px; } @keyframes up { from { opacity: 0; transform: translate(-50%, 24px); } } .card h2 { font-size: 28px; margin-bottom: 6px; } .chart { min-height: 72px; margin-bottom: 8px; } .card .k-row { margin-top: 10px; } }
 @media (max-height: 720px) and (max-width: 900px) { body:not(.playing) .say { display: none; } }
 @media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
   .head { left: 14px; right: 12px; top: 10px; } h1 { font-size: 23px; } .menu { left: auto; right: 12px; top: 58px; bottom: auto; width: 200px; transform: none; grid-template-columns: 1fr; gap: 7px; } .menu button { padding: 8px 14px 9px; } .menu b { font-size: 20px; } .menu span { font-size: 13px; line-height: 1.3; }
   .say { left: 14px; right: auto; top: 64px; bottom: auto; width: 176px; max-width: none; transform: none; text-align: left; font-size: 16px; } body:not(.playing) .say { bottom: auto; } .stop { right: 12px; bottom: 12px; } .card { padding: 12px 18px; } .card h2 { font-size: 26px; margin: 0 0 6px; } .chart { min-height: 70px; margin-bottom: 6px; } .card .k-row { margin-top: 8px; }
 }
+@media (min-width: 1001px) and (min-height: 700px) { .card { top: 59%; } }

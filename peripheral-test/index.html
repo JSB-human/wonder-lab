@@ -37,7 +37,7 @@
 <canvas id="cv" class="k-fill" role="img" aria-label="밤바다 한가운데 등대와 그 둘레의 배 열두 척"></canvas>
 <header id="head">
   <h1>눈가의 불빛</h1>
-  <p>가운데 등대에서 눈을 떼지 마세요. 등대가 깜빡이면 배 한 척이 0.1초 동안 답해요. 어느 배였는지 짚어 주세요.</p>
+  <p>가운데 등대만 바라보세요. 등대가 깜빡일 때 0.1초 동안 답한 배를 짚으면 돼요.</p>
 </header>
 <nav id="menu">
   <button class="k-btn k-btn--go" id="b-go">등대 지키기</button>
@@ -60,16 +60,16 @@
 </section>
 <div id="blplay" hidden><p id="bl-say" role="status"></p><button class="k-btn k-btn--go" id="bl-mark">사라졌어요</button></div>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">정면을 보면서 옆도 볼 수 있나요?</b><span>가운데 등대만 바라보세요. 0.1초 켜졌다 꺼진 배가 어느 배인지 맞혀요.</span><button type="button">시작하기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">정면을 보면서 옆도 볼 수 있나요?</b><span>가운데 등대만 바라보세요. 0.1초 켜졌다 꺼진 배를 맞혀요. 시작 전에 바다를 문질러 봐도 좋아요.</span><button type="button">시작하기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">주변 시야 게임</p>
-    <p>가운데 등대만 바라보면서 둘레의 배 12척 가운데 어느 배가 불을 켰는지 맞혀요. 초저녁, 한밤, 안개 낀 밤으로 갈수록 불빛이 약해져요. ‘사라지는 배’에서는 내 눈의 맹점을 찾아볼 수 있어요.</p>
+    <p>가운데 등대만 바라보면서 둘레의 배 12척 가운데 어느 배가 불을 켰는지 맞혀요. 초저녁, 한밤, 안개 낀 밤으로 갈수록 불빛이 약해져요. 다섯 번 이어 맞히면 고래가 떠오르고, 다 마치면 동이 트면서 알아챈 불빛 수를 세어 줘요. ‘사라지는 배’에서는 내 눈의 맹점을 찾아볼 수 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>불빛은 0.1초만 켜져서 눈을 돌려 확인할 틈이 없어요. 아무 배도 켜지지 않는 차례도 섞여 있으니 못 봤으면 못 봤다고 답하는 편이 정확해요. 맹점은 시신경이 눈 밖으로 나가는 자리로, 빛을 느끼는 세포가 없어요. 결과는 화면 밝기에 따라 달라지는 게임 기록일 뿐, 시야 검사는 아니에요.</p>
     <h2>조작</h2>
-    <p>불이 켜졌던 배를 누르고, 놓쳤으면 ‘못 봤어요’를 누르세요. 숫자판으로는 그 방향의 먼 배를 고르고 0이나 N이 ‘못 봤어요’예요. 맹점 찾기는 화면의 카드 크기를 실제 카드에 맞춘 다음 시작해요.</p>
+    <p>불이 켜졌던 배를 누르고, 놓쳤으면 ‘못 봤어요’를 누르세요. 숫자판으로는 그 방향의 먼 배를 고르고 0이나 N이 ‘못 봤어요’예요. 시작하기 전에 바다를 문지르면 물이 빛나고 등대 불빛이 따라와요. 맹점 찾기는 화면의 카드 크기를 실제 카드에 맞춘 다음 시작해요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../dynamic-vision/">지나가는 기차</a></li><li><a href="../color-blind/">다른 색 하나</a></li><li><a href="../memory-matrix/">반딧불이 연못</a></li></ul>
   </div>

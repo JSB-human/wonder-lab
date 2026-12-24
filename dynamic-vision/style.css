@@ -13,6 +13,7 @@ header { position: fixed; left: 42px; top: 32px; pointer-events: none; } h1 { fo
 #b-go { height: 88px; padding: 0 34px; font: 400 27px var(--do); }
 #keys { display: grid; grid-template-columns: repeat(6, 62px); gap: 7px; }
 #keys button { height: 50px; border: 0; border-radius: 7px; background: #fdf6e2; color: #16323b; font: 400 27px/1 var(--do); cursor: pointer; touch-action: manipulation; box-shadow: 0 4px 0 #c8b88c, 0 6px 10px rgba(30, 40, 30, .25); } #keys button:active { transform: translateY(3px); box-shadow: 0 1px 0 #c8b88c; } #keys button:disabled { color: #68777a; background: #e5dcc0; cursor: default; } #keys .w { font-size: 19px; }
+#cv { touch-action: none; }
 #res { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px 16px 90px; z-index: 5; background: rgba(242, 227, 184, .35); }
 .ticket { position: relative; width: min(520px, 100%); padding: 28px 40px 24px 58px; background: #f7e9c2; border-radius: 6px; box-shadow: 0 22px 50px rgba(30, 40, 30, .45); background-image: linear-gradient(90deg, #c8401f 0 26px, transparent 26px), repeating-linear-gradient(0deg, rgba(200, 64, 31, .07) 0 2px, transparent 2px 6px); animation: drop .45s cubic-bezier(.2, 1.3, .5, 1); }
 @keyframes drop { from { transform: translateY(-60px) rotate(-3deg); opacity: 0; } }
@@ -39,3 +40,7 @@ header { position: fixed; left: 42px; top: 32px; pointer-events: none; } h1 { fo
   #panel { left: 194px; right: 12px; bottom: 8px; flex-wrap: nowrap; gap: 8px; } #flap { padding: 6px; gap: 3px; flex: none; } #flap span { width: 28px; height: 44px; font-size: 32px; } #b-go { flex: 1 1 70px; min-width: 70px; height: 95px; padding: 0 6px; font-size: 18px; line-height: 1.2; white-space: normal; } #keys { flex: 1 1 250px; max-width: 330px; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } #keys button { height: 44px; padding: 0; font-size: 22px; } #keys .w { font-size: 15px; }
   #res { padding: 8px 12px 8px 190px; } .ticket { padding: 14px 18px 14px 44px; } .ticket h2 { font-size: 44px; margin: 2px 0 4px; } .ticket p { font-size: 14px; } .ticket .fine { margin: 4px 0 8px; }
 }
+/* 밤에는 하늘 위의 글자를 밝게 */
+.night header, .night #hud { color: #fdf6e2; } .night #miss i { border-color: #fdf6e2; } header, #hud { transition: color .8s; }
+@media (max-width: 599px) { #res { place-items: end center; padding: 10px 12px calc(var(--k-dock) + 4px); background: none; } .ticket { padding: 14px 18px 14px 42px; } .ticket .t1 { float: left; margin-top: 12px; } .ticket h2 { font-size: 46px; margin: 0 0 4px; text-align: right; white-space: nowrap; } .ticket p { font-size: 14px; } .ticket .fine { margin: 5px 0 9px; line-height: 1.4; } }
+@media (max-width: 359px) { .ticket h2 { font-size: 38px; } #hud { font-size: 15px; letter-spacing: -.03em; white-space: nowrap; } }

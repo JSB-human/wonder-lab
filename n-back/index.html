@@ -32,7 +32,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/n-back/#app","name":"약방 서랍","alternateName":["N-back 기억력 게임"],"description":"약장 서랍이 하나씩 열려요. 두 번 전에 열린 그 서랍이면 알려 주세요. 익숙해지면 세 번 전으로 가요.","url":"https://lab.jsbean.art/n-back/","image":"https://lab.jsbean.art/og/n-back.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"약방 서랍","item":"https://lab.jsbean.art/n-back/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="wood">
 <canvas id="room" class="k-fill" aria-hidden="true"></canvas>
 <canvas id="cv" class="k-fill" role="img" aria-label="서랍 아홉 개짜리 약장. 쉬는 동안 서랍을 누르면 안을 볼 수 있어요."></canvas>
 <header>
@@ -44,8 +44,8 @@
   <div class="step" role="group" aria-label="몇 번 전과 견줄지"><button class="k-btn" id="b-less" aria-label="한 단계 쉽게">−</button><output id="n-now" aria-live="polite"></output><button class="k-btn" id="b-more" aria-label="한 단계 어렵게">+</button></div>
   <button class="k-btn" id="b-dual" aria-pressed="false">약재도 함께 기억하기</button>
   <button class="k-btn k-btn--go" id="b-go">서랍 열기 시작</button>
-  <button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
 </section>
+<button class="k-btn" id="b-mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
 <section id="play" hidden>
   <p id="turn" class="k-num"></p>
   <div id="ans"><button class="same" id="b-pos"><b>같은 서랍</b><small id="k-pos"></small></button><button class="same" id="b-herb" hidden><b>같은 약재</b><small>L 또는 →</small></button></div>
@@ -53,7 +53,7 @@
 </section>
 <section id="res" hidden aria-labelledby="r-title">
   <div class="paper">
-    <h2 id="r-title"></h2>
+    <i id="seal" aria-hidden="true"></i><h2 id="r-title"></h2>
     <p id="r-txt"></p>
     <div id="rows"></div>
     <p class="key"><span class="c-hit">맞힘</span><span class="c-miss">놓침</span><span class="c-false">헛짚음</span></p>
@@ -63,16 +63,16 @@
 </section>
 <p class="k-sr" id="live" aria-live="polite"></p>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">방금 전 서랍을 기억하고 있나요?</b><span>서랍이 차례로 열려요. 두 번 전에 열렸던 서랍이 또 열리면 누르세요.</span><button type="button">준비됐어요</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">방금 전 서랍을 기억하고 있나요?</b><span>서랍이 차례로 열려요. 두 번 전과 같은 서랍이면 누르세요. 맞힌 약재는 감기 걸린 곰에게 가요.</span><button type="button">준비됐어요</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">N-back 기억력 게임</p>
-    <p>서랍 아홉 개가 하나씩 열려요. 지금 열린 자리가 정해진 횟수만큼 앞에서 열린 자리와 같으면 버튼을 눌러요. 바로 앞부터 여섯 번 전까지 고를 수 있고, 서랍 속 약재까지 함께 맞히는 어려운 방식도 있어요.</p>
+    <p>서랍 아홉 개가 하나씩 열려요. 지금 열린 자리가 정해진 횟수만큼 앞에서 열린 자리와 같으면 버튼을 눌러요. 맞히면 약재가 약탕기로 날아가고, 약장 위의 감기 걸린 곰이 조금씩 나아요. 바로 앞부터 여섯 번 전까지 고를 수 있고, 서랍 속 약재까지 함께 맞히는 어려운 방식도 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>새 서랍이 열릴 때마다 가장 오래된 기억을 버리고 새것을 넣어야 해서, 순서를 통째로 외우는 것과는 달라요. 한 판에 견주는 차례는 20번이고 그중 꼭 6번이 같아요. 세 번 안으로 틀리면 한 단계 올라가고 여섯 번 이상 틀리면 내려가요. 점수는 그 판의 결과일 뿐 기억력 검사가 아니에요.</p>
     <h2>조작</h2>
-    <p>같은 서랍이면 버튼을 누르거나 스페이스, A, ← 가운데 하나를 쳐요. 약재를 함께 할 때는 서랍이 A나 ←, 약재가 L이나 →예요. Esc로 그만둬요.</p>
+    <p>같은 서랍이면 버튼을 누르거나 스페이스, A, ← 가운데 하나를 쳐요. 약재를 함께 할 때는 서랍이 A나 ←, 약재가 L이나 →예요. Esc로 그만둬요. 시작하기 전에는 서랍을 눌러 약재를 약탕기에 넣어 볼 수 있어요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../memory-matrix/">반딧불이 연못</a></li><li><a href="../stroop-rush/">잉크와 활자</a></li><li><a href="../human-benchmark/">체력장</a></li></ul>
   </div>
