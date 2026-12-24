@@ -21,7 +21,7 @@ function acts(list) {
     const b = document.createElement('button'); b.type = 'button'; b.className = `k-btn${go ? ' k-btn--go' : ''}`; b.textContent = label;
     b.addEventListener('click', () => { audio.ensure(); fn(); }); return b;
   }));
-  $('#tools').style.visibility = G.phase === 'busy' ? 'hidden' : '';
+  $('#acts').classList.toggle('is-pick', G.phase === 'pick' && G.n === 3); $('#tools').style.visibility = G.phase === 'busy' ? 'hidden' : '';
 }
 const say = (t) => { $('#cap').textContent = t; };
 function board() {

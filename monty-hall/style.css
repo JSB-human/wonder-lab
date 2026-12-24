@@ -57,3 +57,5 @@ h1 { font: 400 28px/1.1 var(--head); color: #ffd25e; text-shadow: 0 3px 0 #7a241
 .acts { min-height: 50px; } .sim .acts { min-height: 0; }
 .cap { pointer-events: none; padding: 5px 16px 7px; border-radius: 16px; background: rgba(42, 12, 8, .6); }
 @media (max-width: 760px) { .desk { gap: 8px; } }
+/* 폰에서는 무대의 문을 바로 누르므로 문 단추는 키보드로 짚을 때만 보인다 */
+@media (max-width: 760px) { .acts.is-pick:not(:focus-within) { position: fixed; left: 0; top: 0; flex-wrap: nowrap; justify-content: start; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); } }

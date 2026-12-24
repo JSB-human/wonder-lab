@@ -145,7 +145,7 @@ function names() {
   const a = clamp(S.mapA * 2); c2.textAlign = 'center';
   if (S.map === 1) {
     const put = (n, lo, la, dot) => { const [x, y, z] = onMoon(lo, la); if (z < .12) return; const fs = W < 860 ? 13 : 14; c2.font = `600 ${fs}px "Hahmlet",serif`; c2.lineWidth = 3.500; c2.strokeStyle = `rgba(10,17,25,${.82 * a})`; c2.fillStyle = `rgba(255,240,206,${a})`; if (dot) { c2.beginPath(); c2.arc(x, y, 2.5, 0, 7); c2.stroke(); c2.fill(); } c2.strokeText(n, x, y + (dot ? -7 : 4)); c2.fillText(n, x, y + (dot ? -7 : 4)); };
-    SEAS.forEach(([n, lo, la], i) => put(n, lo, la + [0, 0, 0, 0, 3, -3, 3, -6, 0, 0][i])); CRATERS.slice(0, 2).forEach(([n, lo, la]) => put(n, lo, la, true));
+    const few = W < 860; SEAS.forEach(([n, lo, la, r, k], i) => (!few || (r > 12 && k > .5)) && put(n, lo, la + [0, 0, 0, 0, 3, -3, 3, -6, 0, 0][i])); CRATERS.slice(0, few ? 0 : 2).forEach(([n, lo, la]) => put(n, lo, la, true));
   } else if (S.map === 2) { c2.lineCap = c2.lineJoin = 'round'; for (const [w, col] of [[4.5, `rgba(20,24,30,.55)`], [1.8, `rgba(255,226,160,.95)`]]) { c2.lineWidth = w; c2.strokeStyle = col; RABBIT.forEach((r, i) => { const k = clamp(S.mapA * 1.1 - i * .16); if (k > 0) curve(r.p, k); }); } }
 }
 /** 별똥별, 물결, 뛰는 숭어, 갯벌의 게 */

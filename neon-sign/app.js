@@ -207,7 +207,7 @@ function say(t) { const q = cur(), rest = D.filter((d) => !d.on).length; $('#say
 /** 글자를 톡: 다음 빛깔로 다시 붙고, 벽으로 빛이 번진다 */
 function press(q) {
   sel = q.key; const m = mid(q); F?.lookAt(m[0]); if (!power) { q.zap = T + 0.35; sound.crackle(panOf(q), 1); buzz(6); dirty = true; paint(); say('불이 꺼져 있어요. 스위치를 먼저 올려 주세요.'); return; }
-  const k = (colOf(q) + 1) % 7; inOrder(); recolor(k); strike(q, T, 0.3); wave(...m, k, 1.6); surge = Math.max(surge, 1.2); F?.spark(...m, GAS[k].css, 9, 0.8); wake(q, k); buzz(10); keep(); paint(); say(`${GAS[k].n} 빛. ${GAS[k].t}`);
+  const k = (colOf(q) + 1) % 7; inOrder(); recolor(k); strike(q, T, 0.3); wave(...m, k, 0.55); surge = Math.max(surge, 1.06); F?.spark(...m, GAS[k].css, 9, 0.8); wake(q, k); buzz(10); keep(); paint(); say(`${GAS[k].n} 빛. ${GAS[k].t}`);
 }
 /** 쓸고 지나가면 실로폰처럼 울린다 */
 function strum(q) { const m = mid(q); if (!power) { q.zap = T + 0.25; sound.crackle(panOf(q), 0.6); dirty = true; return; } inOrder(); q.amp = 1; sound.note(q.ord, panOf(q)); wave(...m, colOf(q), 1.2); F?.spark(...m, GAS[colOf(q)].css, 5, 0.6); F?.lookAt(m[0]); buzz(5); if (++strums % 3 === 0) wake(q, colOf(q)); }

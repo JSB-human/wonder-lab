@@ -2,7 +2,8 @@ export async function play({ page, check, mobile, shot }) {
   await page.waitForFunction(() => !!window.__lab && __lab.stones.length === 3);
   const bad = () => page.evaluate(() => __lab.sand.some((v) => !Number.isFinite(v)) || __lab.stones.some((s) => s.map.some((v) => !Number.isFinite(v)))); check(!(await bad()), '높이에 숫자가 아닌 값');
   const tool = (i) => page.click(`#tools button:nth-child(${i})`), pull = async (P, n = 14) => { await page.mouse.move(...P[0]); await page.mouse.down(); for (const q of P.slice(1)) await page.mouse.move(...q, { steps: n }); await page.mouse.up(); };
-  // 처음에는 갈퀴가 저 혼자 돌을 한 바퀴 돌고 그 둘레에 물이 든다. 손대지 않은 정원은 저장하지 않는다
+  // 처음에는 갈퀴가 저 혼자 돌을 한 바퀴 돌고, 손대기 전에는 물 없이 모래 그대로다. 물은 불러서 잉어 자리만 본다. 손대지 않은 정원은 저장하지 않는다
+  await page.waitForFunction(() => !__lab.orbit.length, null, { timeout: 15000 }); await page.waitForTimeout(400); check(await page.evaluate(() => __lab.water.t > 90), '손대기 전에 물이 들어 모래가 안 보임'); await shot('sand'); await page.evaluate(() => { const s = __lab.stones[1]; __lab.flood(s.x, s.y, 7); });
   await page.waitForFunction(() => __lab.water.r > 160 && __lab.water.k > .5, null, { timeout: 15000 }); await shot('water'); check(await page.evaluate(() => !localStorage.getItem('wl_zen_garden')), '손대기 전에는 저장하지 않기'); check(await page.evaluate(() => __lab.koi.every((f) => f.x > -40 && f.x < innerWidth + 40 && f.y > -40 && f.y < __lab.GH + 40)), '잉어 자리');
   // 새 모래에 세 갈래로 곧게 그으면 갈래 수만큼 골이 생긴다
   await page.click('#b-new'); await page.click('#tines button:nth-child(1)'); const y = mobile ? 330 : 380, x0 = mobile ? 60 : 420, x1 = mobile ? 330 : 900; await pull([[x0, y], [x1, y]], 24);

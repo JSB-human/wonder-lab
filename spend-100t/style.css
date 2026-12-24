@@ -28,7 +28,7 @@ h1 { font: 400 20px/1.2 var(--disp); color: #1e4d43; background: #fffdf4; displa
 @media (max-width: 340px) { .tools .k-btn { font-size: 13px; padding: 0 3px; } }
 /* 폰에서 조작을 접으면 물건은 작은 카드로, 창고가 넓게 보인다. 대신 산 돈의 부피를 한 줄로 알려 준다 */
 @media (max-width: 760px) and (orientation: portrait) {
-  body:not(.k-more) .tools .k-btn { min-height: 38px; } body:not(.k-more) header { top: 50px; } body:not(.k-more) .say { display: block; position: fixed; left: 12px; right: 12px; top: 118px; text-align: center; font: 400 17px/1.3 var(--disp); color: #fffdf4; text-shadow: 0 1px 0 #1d2926, 0 0 5px #1d2926, 0 0 5px #1d2926, 0 0 9px #1d2926; pointer-events: none; }
+  body:not(.k-more) .tools .k-btn { min-height: 38px; } body:not(.k-more) header { top: 60px; } body:not(.k-more) .say { display: block; position: fixed; left: 12px; right: 12px; top: 130px; text-align: center; font: 400 17px/1.3 var(--disp); color: #fffdf4; text-shadow: 0 1px 0 #1d2926, 0 0 5px #1d2926, 0 0 5px #1d2926, 0 0 9px #1d2926; pointer-events: none; }
   body:not(.k-more) #cats, body:not(.k-more) .qty { display: none; } body:not(.k-more) .shelf__top { justify-content: center; }
   body:not(.k-more) .cnt:not(:empty) { display: block; } body:not(.k-more) .item { width: 118px; } body:not(.k-more) .buy { grid-template-columns: 1fr; justify-items: center; align-content: start; gap: 3px; padding: 7px 6px 8px; text-align: center; min-height: 112px; } body:not(.k-more) .buy svg { width: 46px; height: 46px; } body:not(.k-more) .buy b { font-size: 13px; line-height: 1.25; } body:not(.k-more) .buy span { font-size: 15px; }
 }
