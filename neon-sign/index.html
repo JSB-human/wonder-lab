@@ -35,7 +35,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/neon-sign/#app","name":"골목 네온 공방","alternateName":["네온사인 간판 만들기"],"description":"비 오는 밤 골목 벽에 유리관을 구부려 한글 간판을 달아요. 글자마다 빛깔을 고르고, 스위치를 올려 불을 켜고, 손님 주문도 받아 보세요.","url":"https://lab.jsbean.art/neon-sign/","image":"https://lab.jsbean.art/og/neon-sign.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"골목 네온 공방","item":"https://lab.jsbean.art/neon-sign/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="metal">
   <canvas id="stage" class="k-fill" tabindex="0" role="application" aria-label="골목 벽에 달린 유리관 간판. 글자를 누르면 그 글자만 고를 수 있어요. 왼쪽 오른쪽 화살표로도 글자를 고르고, 스페이스로 불을 켜고 꺼요."></canvas>
   <header class="top">
     <h1>골목 네온 공방</h1>
@@ -52,16 +52,16 @@
     </div>
   </form>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">내 이름으로 네온 간판을 만들어요</b><span>글자를 쓰면 바로 불이 들어와요. 글자를 눌러 색도 바꿔 보세요.</span><button type="button">불 켜기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">누를 때마다 골목에 네온이 하나씩 켜져요</b><span>글자를 톡톡 누르거나 쓸어 보세요. 다 켜지면 골목 잔치가 열려요. 간판 글자는 마음대로 바꿔 쓸 수 있어요.</span><button type="button">불 켜기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">네온사인 간판 만들기</p>
-    <p>열두 글자까지 적으면 유리관을 구부린 네온 간판이 골목 벽에 걸려요. 일곱 빛깔과 커피잔, 우산 같은 그림을 골라 꾸미고, 국숫집이나 세탁소 손님이 맡기는 주문 여섯 가지에 맞춰 만들어 볼 수도 있어요.</p>
+    <p>열두 글자까지 적으면 유리관을 구부린 네온 간판이 골목 벽에 걸려요. 글자를 톡 누르면 다음 빛깔로 바뀌면서 불똥이 튀고, 벽에 걸린 작은 네온이 하나씩 깨어나요. 모두 켜지면 골목 전체가 음악에 맞춰 번쩍이고 고양이도 춤을 춰요. 일곱 빛깔과 커피잔, 우산 같은 그림을 골라 꾸미고, 국숫집이나 세탁소 손님이 맡기는 주문 여섯 가지에 맞춰 만들어 볼 수도 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>한글은 자음과 모음의 획을 유리관으로 바꾸고 받침이 있는지에 따라 자리를 다시 잡아 글자를 짜요. 빛깔 설명도 실제 네온사인을 따랐어요. 네온 기체가 스스로 내는 빛은 주홍이고, 다른 빛깔은 아르곤과 수은, 형광 가루, 색유리로 얻어요. 스위치를 올리면 관마다 조금씩 늦게 깜빡이며 불이 붙어요.</p>
     <h2>조작</h2>
-    <p>글자를 누르면 그 글자만 빛깔을 바꾸거나 접촉 불량으로 만들 수 있어요. 키보드는 좌우 화살표로 고르고 스페이스로 켜고 꺼요. 사진으로 저장하거나 링크로 보내도 돼요.</p>
+    <p>글자를 누르면 빛깔이 바뀌고, 고른 글자는 아래에서 빛깔을 정하거나 접촉 불량으로 만들 수 있어요. 손가락으로 쓸면 글자마다 다른 음이 나요. 고양이와 물웅덩이도 눌러 보세요. 키보드는 좌우 화살표로 고르고 엔터로 빛깔을 바꾸고 스페이스로 켜고 꺼요. 사진으로 저장하거나 링크로 보내도 돼요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../fireworks/">한강 불꽃 연출</a></li><li><a href="../lofi-mixer/">비 오는 밤의 방</a></li><li><a href="../pixel-art/">픽셀 공작실</a></li></ul>
   </div>

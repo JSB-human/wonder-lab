@@ -3,6 +3,9 @@ export async function play({ page, check, mobile, shot }) {
   await page.waitForTimeout(5500); await shot('volcano');
   let s = await S();
   check(s.found.includes('boil') || s.c.STEAM > 0, '화산섬에서 증기가 나지 않음');
+  // 금붕어가 깃들고, 화구에 화약을 부으면 크게 분화한 뒤 비와 무지개가 온다
+  check(s.fish > 0, '금붕어'); const T = s.tank; await page.evaluate(() => { document.querySelector('#scenes [data-scene="island"]').click(); }); await page.click('[data-el="5"]');
+  await page.mouse.move(T.x + T.w * .56, T.y + T.h * .14); await page.mouse.down(); await page.waitForFunction(() => __lab.state.show >= 0, null, { timeout: 9000 }); await page.waitForTimeout(500); check(await page.isVisible('#tilt'), '기울인 병'); await page.mouse.up(); await page.waitForTimeout(900); await shot('erupt'); await page.waitForFunction(() => __lab.state.bow > .6, null, { timeout: 12000 }); await shot('rainbow'); await page.evaluate(() => { document.querySelector('#b-clear').click(); });
   // 실제 손으로 붓기
   await page.click('#b-clear'); await page.click('[data-el="1"]');
   const t = s.tank, X = (a) => t.x + t.w * a, Y = (a) => t.y + t.h * a;

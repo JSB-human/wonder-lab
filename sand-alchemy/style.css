@@ -43,6 +43,10 @@ h1 { font-size: 24px; letter-spacing: -.02em; color: #35240f; transition: color 
 .brush { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(251, 243, 223, .94); cursor: pointer; display: grid; place-items: center; }
 .brush i { display: block; border-radius: 50%; background: #4a321c; width: var(--s, 12px); height: var(--s, 12px); }
 
+.life { position: fixed; z-index: 1; pointer-events: none; }
+.tilt { position: fixed; z-index: 5; left: 0; top: 0; width: 40px; height: 46px; pointer-events: none; transition: none; transform-origin: 50% 50%; } .tilt[hidden] { display: none; }
+.tilt i { width: 38px; height: 44px; box-shadow: 0 6px 14px rgba(50, 25, 5, .45); }
+
 dialog { border: 0; padding: 0; width: min(720px, calc(100vw - 24px)); max-height: min(82dvh, 720px); background: #fbf3df; color: var(--k-ink); border-radius: 4px; box-shadow: 0 30px 80px rgba(40, 20, 0, .5); }
 dialog::backdrop { background: rgba(50, 32, 14, .45); }
 .book__head { position: sticky; top: 0; z-index: 1; background: #fbf3df; display: flex; justify-content: space-between; align-items: center; padding: 18px 24px 12px; border-bottom: 1px solid var(--k-line); }
@@ -57,23 +61,25 @@ body.is-night h1 { color: #f4e4c4; }
 
 @media (max-width: 1180px) and (min-width: 721px) { .shelf { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); left: 20px; } }
 @media (max-width: 720px) {
-  .top { padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 0; flex-wrap: wrap; gap: 4px; }
-  h1 { font-size: 19px; width: 100%; padding-left: 4px; }
+  .top { padding: calc(5px + env(safe-area-inset-top, 0px)) 10px 0; flex-wrap: wrap; gap: 2px; }
+  h1 { font-size: 18px; line-height: 26px; width: 100%; padding-left: 4px; }
   .top nav { width: 100%; flex-wrap: nowrap; gap: 5px; }
-  .top .tool { flex: 1; padding: 0 4px; font-size: 14px; }
-  .pop { right: 10px; top: calc(86px + env(safe-area-inset-top, 0px)); }
-  .shelf { left: 6px; right: 6px; bottom: var(--k-dock); display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px 0; align-items: end; justify-items: stretch; }
-  .jars { display: contents; }
-  .jar { height: 52px; font-size: 12px; gap: 3px; }
-  .jar span { padding: 2px 3px; min-width: 32px; }
-  .jar i { width: 25px; height: 27px; }
-  .jar[aria-pressed="true"] { transform: translateY(-3px); }
-  .brush { order: 2; width: 38px; height: 44px; justify-self: center; border-radius: 6px; }
+  .top .tool { flex: 1; padding: 0 4px; font-size: 14px; min-height: 38px; }
+  .pop { right: 10px; top: calc(76px + env(safe-area-inset-top, 0px)); }
+  .shelf { left: 8px; right: 0; bottom: calc(var(--k-dock) + 2px); gap: 2px; align-items: center; justify-content: flex-start; padding-right: 8px; }
+  .jars { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 9px 12px 2px 8px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); } .jars::-webkit-scrollbar { display: none; }
+  .jar { flex: 0 0 60px; height: 80px; font-size: 14px; gap: 5px; touch-action: pan-x; }
+  .jar span { padding: 4px 6px; min-width: 44px; }
+  .jar i { width: 42px; height: 46px; border-radius: 7px 7px 12px 12px; } .jar i::before { left: 6px; right: 6px; top: -8px; height: 9px; }
+  .jar[data-el="0"] i::before { top: 14px; height: 24px; }
+  .jar[aria-pressed="true"] { transform: translateY(-5px); }
+  .brush { width: 42px; height: 60px; border-radius: 10px; }
   #book-list { columns: 1; }
+  .found { font-size: 13px; padding: 6px 16px 8px; } .found b { font-size: 16px; white-space: nowrap; } .found, .quest { width: max-content; }
   .quest { font-size: 14px; padding-top: 7px; padding-bottom: 8px; }
 }
-@media (max-width: 360px) { .shelf { grid-template-columns: repeat(10, minmax(0, 1fr)); } .jar { min-width: 0; } .jar span { min-width: 0; padding: 2px 1px; letter-spacing: -.06em; } .jar i { width: 22px; } .brush { width: 30px; } }
+@media (max-width: 360px) { .jar { flex-basis: 54px; } }
 @media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
   .top { padding: 8px 10px 0 14px; flex-wrap: nowrap; gap: 8px; } h1 { font-size: 18px; width: auto; padding: 0; white-space: nowrap; } .top nav { width: auto; flex-wrap: nowrap; gap: 5px; } .top .tool { flex: none; padding: 0 10px; font-size: 13.5px; } .pop { right: 10px; top: 54px; max-height: calc(100dvh - 62px); overflow: auto; }
-  .shelf { left: auto; right: 8px; bottom: 8px; width: 204px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px 0; align-items: end; } .jars { display: contents; } .jar { height: 50px; font-size: 12px; gap: 2px; } .jar span { padding: 2px 3px; min-width: 32px; } .jar i { width: 24px; height: 27px; } .brush { order: 2; width: 40px; height: 44px; justify-self: center; } .quest { font-size: 13.5px; padding: 6px 14px 7px 26px; min-height: 36px; white-space: nowrap; }
+  .shelf { left: auto; right: 8px; bottom: 8px; width: 204px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px 0; align-items: end; } .jars { display: contents; } .jar { height: 50px; font-size: 12px; gap: 2px; } .jar span { padding: 2px 3px; min-width: 32px; } .jar i { width: 24px; height: 27px; } .jar[data-el="0"] i::before { top: 10px; height: 17px; } .brush { order: 2; width: 40px; height: 44px; justify-self: center; } .quest { font-size: 13.5px; padding: 6px 14px 7px 26px; min-height: 36px; white-space: nowrap; }
 }

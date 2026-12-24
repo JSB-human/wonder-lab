@@ -36,3 +36,6 @@ h1 { font: 400 26px/1.1 "Do Hyeon", sans-serif; letter-spacing: .01em; }
   .top { left: 14px; right: 49vw; } #say { max-width: none; } .box { left: auto; right: 8px; bottom: 8px; width: 47vw; padding: 9px; gap: 8px; border-radius: 8px; } .lever { width: 46px; } .main { gap: 6px; } .gas { gap: 3px; } .gas button { font-size: 12.5px; letter-spacing: -.05em; } #text { font-size: 18px; padding: 0 9px; } .r1 .k-btn { padding: 0 7px; font-size: 13px; }
   .ticket { right: 8px; top: 12px; width: 46vw; } #icons .k-btn, #more .k-btn { padding: 0 10px; font-size: 13px; }
 }
+
+/* 간판 앞에 겹친 불똥과 고양이는 손을 막지 않는다 */
+.veil { pointer-events: none; } .gas button:active, .box .k-btn:active { transform: scale(.94); } .lever:active { transform: translateY(2px); }

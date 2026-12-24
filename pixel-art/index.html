@@ -29,17 +29,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
+  <!-- wl:fold (tools/phone.mjs가 생성) -->
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(.reel, #bg, #mv, .mix, [data-t=line], [data-t=rect], [data-t=oval], [data-t=move], #tools .sym, #tools .redo) { display: none !important; } }</style>
+  <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/pixel-art/#app","name":"픽셀 공작실","alternateName":["도트 그림 GIF 만들기"],"description":"한 칸씩 찍어 그린 그림이 옆 무대에서 바로 걸어 다녀요. 여러 장을 그려 움직이게 하고 GIF, 스프라이트 시트, PNG로 저장하세요.","url":"https://lab.jsbean.art/pixel-art/","image":"https://lab.jsbean.art/og/pixel-art.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"픽셀 공작실","item":"https://lab.jsbean.art/pixel-art/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="stone">
   <main class="desk">
-    <header class="head"><h1>픽셀 공작실</h1><div class="k-row"><button class="k-btn" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button><button class="k-btn k-btn--go" type="button" id="more" aria-expanded="false">도안과 저장</button></div></header>
-    <section class="stage" aria-label="무대"><canvas id="stage" role="button" tabindex="0" aria-label="무대. 누르면 그림이 뛰어올라요"></canvas><div class="acts"><button class="k-btn" type="button" id="bg">배경: 들판</button><button class="k-btn" type="button" id="mv">걷기</button></div></section>
+    <header class="head"><h1>픽셀 공작실</h1><div class="k-row"><button class="k-btn" type="button" id="mute" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button><button class="k-btn" type="button" id="more" aria-expanded="false">도안과 저장</button></div></header>
+    <section class="stage" aria-label="무대"><canvas id="stage" role="button" tabindex="0" aria-label="무대. 누르면 그림이 뛰어올라요"></canvas><div class="acts"><button class="k-btn" type="button" id="bg">배경: 들판</button><button class="k-btn" type="button" id="mv">걷기</button><button class="k-btn k-btn--go" type="button" id="out">놀러 나가기</button></div></section>
     <section class="tools" role="group" aria-label="도구" id="tools"></section>
     <section class="paper"><canvas id="ed" tabindex="0" aria-label="그림판. 화살표로 칸을 옮기고 스페이스로 찍어요"></canvas></section>
-    <section class="reel" aria-label="장면"><div class="k-strip" id="frames"></div><div class="reelc"><button class="k-btn" type="button" id="add">장면 추가</button><button class="k-btn" type="button" id="del">장면 삭제</button><button class="k-btn" type="button" id="onion" aria-pressed="true">비쳐 보기</button><button class="k-btn" type="button" id="fps">1초 8장</button></div></section>
+    <section class="reel" aria-label="장면"><div class="strip"><button class="fr fr--all" type="button" id="all" aria-pressed="true" aria-label="모든 장면에 함께 칠하기">모두</button><div class="k-strip" id="frames"></div></div><div class="reelc"><button class="k-btn" type="button" id="add">장면 추가</button><button class="k-btn" type="button" id="del">장면 삭제</button><button class="k-btn" type="button" id="onion" aria-pressed="true">비쳐 보기</button><button class="k-btn" type="button" id="fps">1초 8장</button></div></section>
     <section class="pal" aria-label="색"><div data-pre class="sw" id="sw" role="group"><button type="button" aria-label="1번 색" aria-pressed="false" style="background: rgb(42, 35, 51);"></button><button type="button" aria-label="2번 색" aria-pressed="false" style="background: rgb(107, 102, 117);"></button><button type="button" aria-label="3번 색" aria-pressed="false" style="background: rgb(185, 179, 186);"></button><button type="button" aria-label="4번 색" aria-pressed="false" style="background: rgb(255, 248, 234);"></button><button type="button" aria-label="5번 색" aria-pressed="false" style="background: rgb(122, 70, 50);"></button><button type="button" aria-label="6번 색" aria-pressed="true" style="background: rgb(214, 66, 60);"></button><button type="button" aria-label="7번 색" aria-pressed="false" style="background: rgb(238, 138, 58);"></button><button type="button" aria-label="8번 색" aria-pressed="false" style="background: rgb(248, 210, 90);"></button><button type="button" aria-label="9번 색" aria-pressed="false" style="background: rgb(36, 97, 79);"></button><button type="button" aria-label="10번 색" aria-pressed="false" style="background: rgb(63, 163, 92);"></button><button type="button" aria-label="11번 색" aria-pressed="false" style="background: rgb(166, 215, 95);"></button><button type="button" aria-label="12번 색" aria-pressed="false" style="background: rgb(44, 63, 124);"></button><button type="button" aria-label="13번 색" aria-pressed="false" style="background: rgb(63, 127, 208);"></button><button type="button" aria-label="14번 색" aria-pressed="false" style="background: rgb(143, 208, 236);"></button><button type="button" aria-label="15번 색" aria-pressed="false" style="background: rgb(123, 74, 160);"></button><button type="button" aria-label="16번 색" aria-pressed="false" style="background: rgb(242, 156, 180);"></button></div><label class="mix">이 색 바꾸기<input type="color" id="mix"></label></section>
     <section class="drawer" id="drawer">
       <button class="k-btn shut" type="button" id="shut">닫기</button>
@@ -50,17 +53,22 @@
       <p class="fine">그림은 이 브라우저에 저절로 저장돼요.</p>
     </section>
   </main>
+  <div class="world" id="world" role="dialog" aria-label="놀러 나가기" hidden>
+    <canvas id="wcv" tabindex="0" aria-label="그린 그림이 달리고 있어요. 누르면 뛰어요"></canvas>
+    <div class="whud"><div class="pips" id="pips" role="img"></div><button class="k-btn" type="button" id="home">그림판으로</button></div>
+    <p class="wtag" id="wtag" aria-live="polite"></p>
+  </div>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">점을 찍어 움직이는 그림을 만들어요</b><span>색을 고르고 칸을 누르세요. 여러 장을 그리면 위에서 걸어다녀요.</span><button type="button">찍어 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">점을 찍어 움직이는 그림을 만들어요</b><span>색을 고르고 칸을 누르면 점이 위로 날아가 붙어요. 다 그리면 함께 놀러 나가 보세요.</span><button type="button">찍어 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">도트 그림 GIF 만들기</p>
-    <p>16, 24, 32칸 판에 점을 찍어 캐릭터를 그리면 옆 무대에서 바로 걷거나 통통 튀어 다녀요. 장면을 12장까지 이어 붙여 움직임을 만들고, 완성하면 GIF나 PNG로 내려받아요.</p>
+    <p>16, 24, 32칸 판에 점을 찍어 캐릭터를 그리면 찍은 점이 무대로 날아가 붙고, 캐릭터가 바로 걷거나 통통 튀어 다녀요. ‘놀러 나가기’를 누르면 그림이 종이에서 튀어나와 화면 가득한 도트 세상을 달려요. 색점을 모으면 친구가 하나씩 머리 위에 올라타고 노래에 악기가 늘어요. 완성하면 GIF나 PNG로 내려받아요.</p>
     <h2>원리와 규칙</h2>
     <p>도트 애니메이션은 조금씩 다른 그림을 차례로 보여 주는 방식이에요. 앞 장면을 흐리게 비쳐 보면서 다리나 꼬리만 몇 칸 옮기면 두세 장으로도 움직임이 살아나요. 한 팔레트는 16색이고, 색 수가 적을수록 밝고 어두운 차이로 모양을 나누게 돼요. 처음이라면 고양이나 슬라임 같은 본보기를 불러 고치는 편이 쉬워요.</p>
     <h2>조작</h2>
-    <p>누른 채 끌어 그리고, 두 손가락이나 휠로 확대해요. 연필 B, 지우개 E, 채우기 G, 색 집기 I처럼 도구마다 단축키가 있고 쉼표와 마침표로 장면을 넘겨요. 작업은 브라우저에 자동으로 저장돼요.</p>
+    <p>누른 채 끌어 그리고, 두 손가락이나 휠로 확대해요. ‘모두’가 켜져 있으면 모든 장면에 함께 칠해지고, 장면을 고르면 그 장만 칠해져요. 연필 B, 지우개 E, 채우기 G, 색 집기 I처럼 도구마다 단축키가 있고 쉼표와 마침표로 장면을 넘겨요. 놀러 나가서는 화면을 톡 누르거나 스페이스로 뛰고, 한 번 더 누르면 공중에서 또 뛰어요. 작업은 브라우저에 자동으로 저장돼요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../pixel-flip/">종이 플립북</a></li><li><a href="../ascii-art/">타자기로 그리는 그림</a></li><li><a href="../neon-sign/">골목 네온 공방</a></li></ul>
   </div>

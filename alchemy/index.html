@@ -32,7 +32,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/alchemy/#app","name":"한국판 무한 연금술","alternateName":["조합 연금술","원소 조합 게임"],"description":"물·불·흙·바람 네 가지로 시작해 비빔밥, 김장, 한글, 판소리, 우주정거장까지. 그림패 두 장을 가마솥에 넣어 합치며 290여 개의 도감을 채우는 조합 게임.","url":"https://lab.jsbean.art/alchemy/","image":"https://lab.jsbean.art/og/alchemy.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"한국판 무한 연금술","item":"https://lab.jsbean.art/alchemy/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="wood">
   <canvas id="room" class="lay" aria-hidden="true"></canvas>
   <canvas id="fx" class="lay lay--fx" aria-hidden="true"></canvas>
 
@@ -50,7 +50,6 @@
 
   <article class="out" id="out" hidden>
     <button class="out__x" type="button" id="out-x" aria-label="그림패 내려놓기">×</button>
-    <div class="out__pic" id="out-pic"></div>
     <div class="out__t">
       <p class="out__from" id="out-from"></p>
       <h2 id="out-name"></h2>
@@ -82,16 +81,16 @@
       <div class="k-row"><button class="k-btn" value="no" autofocus>그대로 두기</button><button class="k-btn k-btn--go" value="ok">모두 지우기</button></div></form>
   </dialog>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">두 가지를 솥에 넣어 새로운 것을 만들어요</b><span>불과 물, 흙과 바람부터 넣어 보세요. 모두 294가지가 숨어 있어요.</span><button type="button">불 지피기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">두 가지를 솥에 넣어 새로운 것을 만들어요</b><span>불과 물부터 넣어 보세요. 무엇이 나오느냐에 따라 부엌이 달라져요. 솥을 젓거나 아궁이를 두드려도 돼요.</span><button type="button">불 지피기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">원소 조합 게임</p>
-    <p>가진 것은 물, 불, 흙, 바람 네 장뿐이에요. 두 장을 무쇠솥에 넣어 새 그림패를 만들고, 나온 패를 다시 재료로 써서 294장짜리 도감을 채워요. 비빔밥, 한글, 거북선 같은 목표도 여덟 장 있어요.</p>
+    <p>가진 것은 물, 불, 흙, 바람 네 장뿐이에요. 두 장을 무쇠솥에 넣으면 새 그림이 솥에서 솟고, 바다가 나오면 부엌이 물에 잠기고 별이 나오면 천장이 밤하늘이 돼요. 나온 패를 다시 재료로 써서 294장짜리 도감을 채워요. 비빔밥, 한글, 거북선 같은 목표도 여덟 장 있고, 일곱 장부터는 모일 때마다 그림들이 솥을 돌며 잔치를 열어요.</p>
     <h2>원리와 규칙</h2>
     <p>정해진 조합은 358가지이고 넣는 순서는 상관없어요. 같은 패 두 장을 넣어야 나오는 것도 있어요. 자연, 음식, 문화, 우주 등 일곱 갈래로 뻗어 나가며, 패마다 짧은 설명이 붙어 있어 물이 끓는 온도나 갯벌 이야기를 덤으로 읽게 돼요. 찾은 패는 이 브라우저에 저장돼요.</p>
     <h2>조작</h2>
-    <p>아래 소반의 그림패를 누르거나 솥 쪽으로 끌어다 놓아요. 먼저 넣은 한 장을 도로 꺼내려면 솥을 누르거나 Esc를 눌러요. 막히면 ‘힌트’가 지금 가진 패로 되는 두 장을 알려 줘요.</p>
+    <p>소반의 그림패를 누르거나 솥 쪽으로 끌어다 놓아요. 한 장을 넣으면 만들 수 있는 것이 김 속에 어른거려요. 도로 꺼내려면 떠 있는 패를 누르거나 Esc를 눌러요. 막히면 ‘힌트’가 지금 가진 패로 되는 두 장을 알려 줘요. 솥, 아궁이, 그릇, 창문도 눌러 보세요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../sand-alchemy/">어항 속 연금술</a></li><li><a href="../cosmic-zoom/">우주 스케일 무한 줌</a></li><li><a href="../spend-100t/">100조 원 탕진기</a></li></ul>
   </div>

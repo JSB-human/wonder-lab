@@ -1,5 +1,7 @@
 // 어항 속 연금술: 온도가 흐르는 낙하 알갱이 세계. 계산은 CPU 격자, 빛은 WebGL2.
 import { $, $$, clamp, lerp, damp, loop, fitCanvas, pointIn, audio, reduced, shader, savePNG, haptic } from '../lib/kit.js';
+import { fx } from '../lib/fx.js';
+import { dwell, pourSound } from './life.js';
 
 const buzz = (ms) => { if (navigator.userActivation?.hasBeenActive) haptic(ms); };
 
@@ -18,11 +20,11 @@ def(BOLT, KIND_GAS, 0, .1, .3); def(IRON, KIND_STATIC, 99, .24, .6); def(EMBER, 
 def(MELT, KIND_LIQUID, 26, .06, 2); def(SALT, KIND_POWDER, 18, .06, .9); def(BRINE, KIND_LIQUID, 11, .13, 1.6); def(HYDRO, KIND_GAS, -5, .05, .2);
 def(SOIL, KIND_POWDER, 17, .05, 1); def(RUST, KIND_POWDER, 21, .06, .9); def(TIP, KIND_STATIC, 99, .05, .9, 240); def(FLOWER, KIND_STATIC, 99, .05, .7, 220); def(STEMTIP, KIND_STATIC, 99, .05, .9, 240);
 
+// 재미있는 것부터 앞에 둔다. 폰에서는 앞의 다섯 병이 먼저 보인다
 const JARS = [
-  [SAND, '모래', '#dcb469'], [SOIL, '흙', '#6d4a2e'], [WATER, '물', '#6fb4c9'], [SALT, '소금', '#f3f0ea'], [SEED, '씨앗', '#8f7a3a'],
-  [WOOD, '나무', '#a4713f'], [STONE, '돌', '#8c8980'], [IRON, '쇠', '#59636b'], [GLASS, '유리', '#c8e6dd'], [ICE, '얼음', '#cfeaf4'],
-  [FIRE, '불', '#ee6a22'], [LAVA, '용암', '#d2381a'], [OIL, '기름', '#c9952b'], [POWDER, '화약', '#3f3d42'], [ACID, '산', '#a5c63a'],
-  [BOLT, '번개', '#8f8be0'], [ASH, '재', '#b9b2aa'], [0, '지우개', '#eee']
+  [POWDER, '화약', '#3f3d42'], [WATER, '물', '#6fb4c9'], [LAVA, '용암', '#d2381a'], [BOLT, '번개', '#8f8be0'], [SEED, '씨앗', '#8f7a3a'], [ICE, '얼음', '#cfeaf4'],
+  [FIRE, '불', '#ee6a22'], [SAND, '모래', '#dcb469'], [OIL, '기름', '#c9952b'], [SOIL, '흙', '#6d4a2e'], [ACID, '산', '#a5c63a'], [IRON, '쇠', '#59636b'],
+  [WOOD, '나무', '#a4713f'], [SALT, '소금', '#f3f0ea'], [STONE, '돌', '#8c8980'], [GLASS, '유리', '#c8e6dd'], [ASH, '재', '#b9b2aa'], [0, '지우개', '#eee']
 ];
 
 /* ================= 도감과 과제 ================= */
@@ -98,6 +100,7 @@ function detonate(i0, wired) {
   discover('boom'); progress('boom', n, true);
   if (wired) { discover('wire'); progress('wire', 1); }
   blast(sx / n, sy / n, 3 + Math.sqrt(n) * .95, n);
+  if (at.scene === 'island' && Math.abs(sx / n - vent.x) < W * .18 && sy / n < H * .74 && touched) { at.press += n; if (at.press > 130) { at.press = 0; mega(); } }
 }
 function blast(cx, cy, r, n) {
   r = Math.min(r, 42);
@@ -119,7 +122,37 @@ function blast(cx, cy, r, n) {
   blasts.push({ x: cx, y: cy, r, age: 0 });
   shake = Math.max(shake, Math.min(1, n / 420));
   boomSound(cx / W, Math.min(1, n / 500)); buzz(Math.min(60, 10 + n / 10));
+  if (n < 24) return; const [px, py] = toPx(cx, cy), k = Math.min(1, n / 420); if (n > 110) stop = reduced() ? 0 : .07 + .06 * k;
+  fx.burst(px, py, { kind: 'spark', colors: ['#fff3c4', '#ffc24a', '#ff7a2a', '#ff4a1a'], n: 16 + 60 * k, power: 1.1 + 1.5 * k, up: .7 }); if (k > .2) fx.burst(px, py, { kind: 'chip', colors: ['#5a564f', '#8c857a', '#3b3632', '#c4954a'], n: 8 + 26 * k, power: 1 + 1.2 * k, up: 1 }); fx.ring(px, py, { color: '#ffe3a6', r: 60 + 190 * k, width: 5 + 9 * k, life: .5 });
+  pets?.scare(cx, cy, 70 + 60 * k); if (k > .12) rattle(k);
 }
+/** 큰 소리가 나면 선반의 병들이 달그락거린다. */
+function rattle(k) {
+  if (reduced()) return; $$('#jars .jar i').forEach((el, i) => el.animate([0, 1, -1, .7, -.5, .2, 0].map((v) => ({ transform: `translateY(${-Math.abs(v) * 7 * k}px) rotate(${v * 11 * k}deg)` })), { duration: 420 + (i % 4) * 60, delay: 40 + (i % 5) * 26 }));
+  for (let i = 0; i < 6; i++) audio.tone({ freq: 1900 + R() * 1700, dur: .09, gain: .03 * (.4 + k), attack: .001, send: .3, at: audio.now + .08 + i * .06 + R() * .03, pan: R() * 1.4 - .7 });
+}
+/* 뜨거운 용암 속에 갇힌 물이 한꺼번에 끓으면 터진다 */
+const POP = 46, steamP = { n: 0, x: 0, y: 0, wait: 0 };
+function steamBurst() {
+  const { x, y } = steamP; steamP.n = 0; steamP.wait = 2.4; const r = 17, r2 = r * r; for (let b = Math.max(0, y - r | 0); b <= Math.min(H - 1, y + r); b++) for (let a = Math.max(0, x - r | 0); a <= Math.min(W - 1, x + r); a++) { const dx = a - x, dy = b - y, d2 = dx * dx + dy * dy; if (d2 > r2) continue; const i = b * W + a, t = type[i]; if (isWet(t) || t === LAVA || kind[t] === KIND_POWDER) { const d = Math.sqrt(d2) + 1; if (parts.length < 2400 && R() < .75) parts.push({ x: a, y: b, vx: dx / d * 55 + (R() - .5) * 40, vy: -50 - R() * 70, t, s: shade[i], T: temp[i] }); put(i, STEAM, 160); } }
+  blasts.push({ x, y, r: 16, age: 0 }); shake = Math.max(shake, .42); const [px, py] = toPx(x, y); fx.burst(px, py, { kind: 'dust', colors: ['#fff', '#f3efe6'], n: 22, power: 1.2, up: 1 }); fx.burst(px, py, { kind: 'drop', colors: ['#bfe6ef', '#fff'], n: 26, power: 1.7, up: 1.1 });
+  audio.noise({ dur: .9, gain: .3, freq: 700, slideTo: 3200, q: .5, send: .3, pan: x / W * 2 - 1 }); audio.tone({ freq: 90, slideTo: 38, dur: .4, gain: .34 }); buzz(24); pets?.scare(x, y, 60); rattle(.35);
+}
+/* 화산에 화약을 부으면 크게 분화하고, 비가 내리고, 무지개가 뜬다 */
+const show = { t: -1, wait: 0 };
+function mega() {
+  if (show.t >= 0 || show.wait > 0) return; show.t = 0; show.sp = 0; shake = 1; stop = reduced() ? 0 : .16; buzz([30, 40, 60]);
+  audio.tone({ freq: 60, slideTo: 27, type: 'sawtooth', dur: 3.4, gain: .3, cutoff: 190, attack: .04 }); audio.noise({ dur: 3.6, gain: .42, band: 'lowpass', freq: 900, slideTo: 120, send: .4 }); audio.noise({ dur: 2.6, gain: .1, freq: 1800, slideTo: 500, q: .5, at: audio.now + .3 });
+}
+function showStep(dt) {
+  show.wait = Math.max(0, show.wait - dt); if (show.t < 0) return; const t0 = show.t, t = show.t += dt, [px, py] = toPx(vent.x, Math.max(4, vent.y - 6));
+  if (t < 3.2) { shake = Math.max(shake, reduced() ? 0 : .5 * (1 - t / 3.6)); if ((show.sp -= dt) < 0) { show.sp = .1; fx.burst(px + (R() - .5) * 20, py, { kind: 'spark', colors: ['#fff0b8', '#ffb53c', '#ff6a1e'], n: 14, power: 2 + R(), up: 1.7, spread: .8 }); blasts.push({ x: vent.x + (R() - .5) * 10, y: vent.y - 6 - R() * 20, r: 20 + R() * 10, age: .1 }); if (R() < .4) audio.tone({ freq: 70 + R() * 50, slideTo: 34, dur: .3, gain: .24 }); } }
+  if (t0 < 3.6 && t >= 3.6) { rain = 5; audio.noise({ dur: 4.6, gain: .07, band: 'highpass', freq: 2800, q: .3 }); }
+  if (t0 < 7 && t >= 7) { pets?.rainbow(7); [0, 2, 4, 7, 9, 12, 14, 16].forEach((q, i) => note(392 * 2 ** (q / 12), .07, i * .11)); }
+  if (t > 9) { show.t = -1; show.wait = 8; }
+}
+let rain = 0, stop = 0, pets = null; const at = { scene: '', press: 0 };
+const toPx = (x, y) => [tank.x + x / W * tank.w, tank.y + y / H * tank.h];
 
 function zap(x0, y0) { // 번개: 누른 곳에서 가장 먼저 닿는 것까지 떨어진다
   x0 = clamp(x0 | 0, 1, W - 2); y0 = clamp(y0 | 0, 0, H - 2);
@@ -240,7 +273,7 @@ function react(i, x, y, t) {
       } else if (u === WATER && ny > y && R() < .02) discover('float');
       break;
     case LAVA:
-      if (isWet(u) || u === ICE) { if (u === BRINE && R() < .4) put(j, SALT, 100); else put(j, STEAM, 170); discover('boil'); ev.sizzle++; temp[i] -= 190; if (temp[i] < 860) { become(i, STONE); discover('crust'); return true; } }
+      if (isWet(u) || u === ICE) { if (u === BRINE && R() < .4) put(j, SALT, 100); else put(j, STEAM, 170); discover('boil'); ev.sizzle++; steamP.n++; steamP.x += (x - steamP.x) * (steamP.n < 6 ? 1 : .1); steamP.y += (y - steamP.y) * (steamP.n < 6 ? 1 : .1); temp[i] -= 190; if (temp[i] < 860) { become(i, STONE); discover('crust'); return true; } }
       else if (u === SAND && R() < .02) { for (let q = 0; q < 4; q++) { const a = nx + NX[q], b = ny + NY[q]; if (a >= 0 && b >= 0 && a < W && b < H && type[b * W + a] === ASH) { put(j, MELT, 1050); put(b * W + a, MELT, 1050); discover('forest'); break; } } }
       break;
     case SAND:
@@ -377,7 +410,10 @@ function step() {
     }
     if (dead) { parts[k] = parts[parts.length - 1]; parts.pop(); }
   }
-  if (erupt > 0) { erupt -= 1 / 60; if (R() < .8) for (let n = 0; n < 3; n++) parts.push({ x: vent.x + (R() - .5) * 6, y: vent.y, vx: (R() - .5) * 52, vy: -58 - R() * 52, t: LAVA, s: R() * 256, T: 1200 }); }
+  steamP.n *= .975; steamP.wait = Math.max(0, steamP.wait - 1 / 60); if (steamP.n > POP && !steamP.wait && !quiet && touched) steamBurst();
+  if (rain > 0) { rain -= 1 / 60; for (let k = 0; k < Math.max(1, W / 90); k++) { const x = 1 + R() * (W - 2) | 0; if (type[W + x] === AIR) { put(W + x, WATER, 18); vel[W + x] = 34; ev.rain++; } } }
+  if (show.t >= 0 && show.t < 3.2) for (let n = 0; n < 15 && parts.length < 2500; n++) parts.push({ x: vent.x + (R() - .5) * 9, y: vent.y, vx: (R() - .5) * 150 * (.3 + R()), vy: -70 - R() * 150, t: R() < .9 ? LAVA : FIRE, s: R() * 256, T: 1250 });
+  else if (erupt > 0) { erupt -= 1 / 60; if (R() < .8) for (let n = 0; n < 3; n++) parts.push({ x: vent.x + (R() - .5) * 6, y: vent.y, vx: (R() - .5) * 52, vy: -58 - R() * 52, t: LAVA, s: R() * 256, T: 1200 }); }
 }
 
 /* ================= 장면 ================= */
@@ -438,7 +474,7 @@ let sndT = 0;
 function ambient(dt) {
   sndT += dt; if (sndT < .07) return; sndT = 0;
   const g = (n, k, max) => Math.min(max, n * k);
-  if (ev.pour && pour.t) { const p = kind[pour.t]; audio.noise({ dur: .11, gain: .035, freq: p === KIND_LIQUID ? 700 : p === KIND_POWDER ? 4200 : 1500, q: p === KIND_LIQUID ? 2 : .5, slideTo: p === KIND_LIQUID ? 1300 : 3000 }); }
+  if (pour.on && (ev.pour || pour.t === AIR) && pour.t !== BOLT) { pour.n++; if (pour.n === 1 || Math.random() < .8) pourSound(JARS.find((q) => q[0] === pour.t)[1], clamp(pour.x / W * 2 - 1, -1, 1) * .7, pour.n); }
   if (ev.sizzle > 1) audio.noise({ dur: .22, gain: g(ev.sizzle, .0025, .07), band: 'highpass', freq: 4600, send: .1 });
   if (ev.crackle > 1 && Math.random() < .6) audio.noise({ dur: .018, gain: .02 + Math.random() * g(ev.crackle, .004, .08), freq: 900 + Math.random() * 2400, q: 3 });
   if (ev.bubble > 1 && Math.random() < .5) { const f = 380 + Math.random() * 500; audio.tone({ freq: f, slideTo: f * 1.7, dur: .05, gain: .02 }); }
@@ -454,7 +490,7 @@ function discover(id) {
   found.add(id); save(); paintBook();
   const b = BOOK.find((q) => q[0] === id), el = $('#found');
   el.innerHTML = `도감에 적었어요<b>${b[1]}</b>`; el.classList.add('is-on'); foundT = 2.6;
-  note(784, .09); note(1175, .08, .09); buzz(12);
+  note(784, .09); note(1175, .08, .09); note(1568, .05, .18); buzz(12); fx.bump($('#b-book'), 1.14); const fr = el.getBoundingClientRect(); fx.burst(fr.left + fr.width / 2, fr.top + fr.height / 2, { kind: 'star', colors: ['#ffd76a', '#fff3cf', '#f0924a'], n: 14, power: .9 });
 }
 function progress(id, n, best) {
   const q = QUESTS[questAt]; if (quiet || !touched || !q || q.id !== id || questWait) return;
@@ -463,7 +499,7 @@ function progress(id, n, best) {
   if (questN >= q.need) {
     questWait = 2.6; questAt++; questN = 0; save();
     $('#quest').classList.add('is-done'); $('#q-text').textContent = '해냈어요';
-    [523, 659, 784, 1047].forEach((f, k) => note(f, .1, k * .1));
+    [523, 659, 784, 1047].forEach((f, k) => note(f, .1, k * .1)); fx.cheer({ kind: id === 'bloom' ? 'petal' : id === 'rain' ? 'drop' : 'star', colors: id === 'bloom' ? ['#f6b3c4', '#fff', '#f2c14e'] : id === 'rain' ? ['#bfe6ef', '#fff', '#7fc3d8'] : ['#ffd76a', '#fff3cf', '#f0924a'], n: 60, sound: false }); if (id === 'rain') pets?.rainbow(6);
   }
 }
 let questWait = 0;
@@ -478,7 +514,7 @@ function paintBook() {
 $('#quest').onclick = () => { const q = QUESTS[questAt]; if (q) window.WonderLab?.toast(q.hint, 4200); };
 
 /* ================= 붓 ================= */
-const pour = { t: SAND, on: false, x: 0, y: 0, lx: 0, ly: 0, size: 1, hover: false, zapT: 0 };
+const pour = { t: SAND, n: 0, friendly: true, on: false, x: 0, y: 0, lx: 0, ly: 0, size: 1, hover: false, zapT: 0 };
 const SIZES = [2, 4, 8];
 function dab(cx, cy) {
   const t = pour.t, r = SIZES[pour.size] * (W < 220 ? .8 : 1), solid = kind[t] === KIND_STATIC;
@@ -605,15 +641,15 @@ if (sh) {
 }
 
 function layout(w, h) {
-  const land = w >= 600 && w <= 1000 && h <= 500, phone = w <= 720 || land, top = land ? 52 : phone ? 96 : 74;
-  const shelfTop = $('.shelf').getBoundingClientRect().top, brushTop = phone ? $('.jar').getBoundingClientRect().top : $('#jars').getBoundingClientRect().top;
-  const bottom = Math.min(shelfTop, brushTop) - (phone ? 12 : 30), qH = phone ? 44 : 50;
-  tank = { x: phone ? 12 : Math.max(36, w * .05), y: top + qH, w: 0, h: 0 }; tank.w = w - tank.x * 2; tank.h = Math.max(120, bottom - tank.y);
+  const land = w >= 600 && w <= 1000 && h <= 500, phone = w <= 720 || land, top = land ? 52 : phone ? 78 : 74, tall = phone && !land;
+  const shelfTop = $('.shelf').getBoundingClientRect().top, brushTop = phone ? $('#jars .jar').getBoundingClientRect().top : $('#jars').getBoundingClientRect().top;
+  const bottom = Math.min(shelfTop, brushTop) - (phone ? 12 : 30), qH = tall ? 0 : phone ? 44 : 50;
+  tank = { x: tall ? 9 : phone ? 12 : Math.max(36, w * .05), y: top + qH, w: 0, h: 0 }; tank.w = w - tank.x * 2; tank.h = Math.max(120, bottom - tank.y + (tall ? 4 : 0));
   if (!phone && tank.w > tank.h * 2.05) { tank.w = tank.h * 2.05; tank.x = (w - tank.w) / 2; }
   if (land) { tank.w = w - 238; tank.h = Math.max(120, h - tank.y - 74); }
   const cellPx = Math.sqrt(tank.w * tank.h / (phone ? 36000 : 60000));
   const nw = Math.max(80, Math.round(tank.w / cellPx / 2) * 2), nh = Math.max(60, Math.round(tank.h / cellPx / 2) * 2);
-  const mid = land ? tank.x + tank.w / 2 : w / 2; $('#quest').style.cssText = `left:${mid}px;top:${tank.y - qH + 1}px`; $('#found').style.cssText = `left:${mid}px;top:${tank.y + 18}px`;
+  const mid = land ? tank.x + tank.w / 2 : w / 2; $('#quest').style.cssText = `left:${mid}px;top:${tall ? tank.y + tank.h - 45 : tank.y - qH + 1}px`; $('#found').style.cssText = `left:${mid}px;top:${tank.y + tank.h - (tall ? 112 : 82)}px`; $('#life').style.cssText = `left:${tank.x}px;top:${tank.y}px;width:${tank.w}px;height:${tank.h}px`;
   if (nw !== W || nh !== H) {
     allocate(nw, nh);
     if (sh) {
@@ -630,7 +666,7 @@ function upload() {
     const t = type[i], T = temp[i]; texData[j] = t; texData[j + 1] = shade[i]; texData[j + 2] = T <= 0 ? 0 : T >= 1500 ? 255 : T * .17;
     texData[j + 3] = charge[i] > 6 ? 255 : t === SOIL ? Math.min(220, life[i]) : t === FIRE ? life[i] : 0;
   }
-  for (const p of parts) { const j = ((clamp(p.y, 0, H - 1) | 0) * W + (p.x | 0)) * 4; texData[j] = p.t; texData[j + 1] = p.s; texData[j + 2] = Math.min(255, p.T * .17); texData[j + 3] = p.t === FIRE ? 20 : 0; }
+  for (const p of parts) { const j = ((clamp(p.y, 0, H - 1) | 0) * W + (p.x | 0)) * 4; texData[j] = p.t; texData[j + 1] = p.s; texData[j + 2] = Math.min(255, p.T * .17); texData[j + 3] = p.t === FIRE ? 20 : 0; if (show.t >= 0 && p.t === LAVA && p.x < W - 2 && p.y < H - 2 && p.y > 0) for (const o of [4, W * 4, W * 4 + 4]) if (texData[j + o] === AIR) { texData[j + o] = LAVA; texData[j + o + 1] = p.s; texData[j + o + 2] = 210; } }
   for (const b of bolts) for (let k = 1; k < b.pts.length; k++) { const [ax, ay] = b.pts[k - 1], [bx, by] = b.pts[k], n = Math.max(1, Math.abs(by - ay), Math.abs(bx - ax)); for (let s = 0; s <= n; s++) { const j = (Math.round(lerp(ay, by, s / n)) * W + Math.round(lerp(ax, bx, s / n))) * 4; texData[j] = IRON; texData[j + 1] = 255; texData[j + 2] = 255; texData[j + 3] = 255; } }
   const g = sh.gl; g.bindTexture(g.TEXTURE_2D, tex); g.texSubImage2D(g.TEXTURE_2D, 0, 0, 0, W, H, g.RGBA, g.UNSIGNED_BYTE, texData);
 }
@@ -653,7 +689,7 @@ function render2d() { // WebGL2가 없을 때의 단순한 그림
 }
 
 /* ================= 조작 ================= */
-function pick(t) { pour.t = t; $$('.jar').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.el === t))); }
+function pick(t) { pour.t = t; $$('#jars .jar').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.el === t))); }
 $('#jars').onclick = (e) => { const b = e.target.closest('.jar'); if (!b) return; audio.ensure(); pick(+b.dataset.el); audio.tone({ freq: 1700 + b.dataset.el * 40, dur: .12, gain: .05, send: .3 }); };
 const paintBrush = () => { $('#b-brush i').style.setProperty('--s', `${[8, 15, 27][pour.size]}px`); };
 $('#b-brush').onclick = () => { pour.size = (pour.size + 1) % 3; paintBrush(); };
@@ -661,10 +697,12 @@ const toCell = (e) => { const p = pointIn(cv, e); return [(p.x - tank.x) / tank.
 const inTank = (x, y) => x > -4 && y > -6 && x < W + 4 && y < H + 4;
 cv.addEventListener('pointerdown', (e) => {
   audio.ensure(); closePops(); const [x, y] = toCell(e); if (!inTank(x, y)) return;
-  cv.setPointerCapture(e.pointerId); Object.assign(pour, { on: true, x, y, lx: x, ly: y, hover: true, zapT: 0 });
+  cv.setPointerCapture(e.pointerId); Object.assign(pour, { on: true, n: 0, x, y, lx: x, ly: y, hover: true, zapT: 0, friendly: pour.t === WATER || pour.t === SEED || pour.t === SAND }); if (pour.t !== BOLT) for (const [a, b] of [[0, 0], [-1, -.6], [1, -.6]]) dab(x + a * SIZES[pour.size], y + b * SIZES[pour.size]); sndT = 1; tilt(e, true);
 });
-cv.addEventListener('pointermove', (e) => { const [x, y] = toCell(e); pour.x = x; pour.y = y; pour.hover = pour.on || (e.pointerType === 'mouse' && inTank(x, y)); });
-const lift = (e) => { pour.on = false; if (e.pointerType !== 'mouse') pour.hover = false; };
+cv.addEventListener('pointermove', (e) => { const [x, y] = toCell(e); pour.x = x; pour.y = y; if (pour.on) tilt(e, true); pour.hover = pour.on || (e.pointerType === 'mouse' && inTank(x, y)); });
+/** 손끝 위에서 기울어지는 병 */
+const jar = $('#tilt'); function tilt(e, on) { jar.hidden = !on; if (!on) return; const p = pointIn(cv, e), d = p.x > innerWidth * .72 ? -1 : 1; jar.style.setProperty('--c', JARS.find((q) => q[0] === pour.t)[2]); jar.dataset.el = pour.t; jar.style.transform = `translate(${p.x + d * 24 - 20}px, ${p.y - 66}px) rotate(${-d * 118}deg)`; }
+const lift = (e) => { pour.on = false; tilt(e, false); if (e.pointerType !== 'mouse') pour.hover = false; };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift); cv.addEventListener('pointerleave', () => { if (!pour.on) pour.hover = false; });
 const keys = new Set();
 addEventListener('keydown', (e) => {
@@ -678,34 +716,35 @@ addEventListener('keyup', (e) => { keys.delete(e.key); if (e.key === ' ') pour.o
 const pops = [['#b-scene', '#scenes'], ['#b-more', '#more']];
 function closePops(except) { for (const [b, p] of pops) if (p !== except) { $(p).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } }
 for (const [b, p] of pops) $(b).onclick = () => { closePops(p); $(p).hidden = !$(p).hidden; $(b).setAttribute('aria-expanded', String(!$(p).hidden)); };
-function scene(name) { wipe(); quiet = true; SCENES[name](); quiet = false; }
+function scene(name) { wipe(); at.scene = name; show.t = -1; show.wait = 0; rain = 0; pets?.rainbow(0); quiet = true; SCENES[name](); quiet = false; }
 $('#scenes').onclick = (e) => { const b = e.target.closest('[data-scene]'); if (b) { audio.ensure(); scene(b.dataset.scene); closePops(); } };
-$('#b-clear').onclick = () => { wipe(); audio.ensure(); audio.noise({ dur: .35, gain: .06, freq: 900, slideTo: 3000 }); };
+$('#b-clear').onclick = () => { wipe(); at.scene = ''; pets.clear(); audio.ensure(); audio.noise({ dur: .35, gain: .06, freq: 900, slideTo: 3000 }); };
 $('#b-pause').onclick = (e) => { paused = !paused; e.currentTarget.textContent = paused ? '다시 움직이기' : '잠시 멈추기'; };
-$('#b-night').onclick = (e) => { nightTo = 1 - nightTo; e.currentTarget.textContent = nightTo ? '낮으로 바꾸기' : '밤으로 바꾸기'; document.body.classList.toggle('is-night', !!nightTo); };
+$('#b-night').onclick = (e) => { nightTo = 1 - nightTo; e.currentTarget.textContent = nightTo ? '낮으로 바꾸기' : '밤으로 바꾸기'; };
 $('#b-photo').onclick = () => { const h = pour.hover; pour.hover = false; render(clock); savePNG(cv, '어항-속-연금술'); pour.hover = h; closePops(); };
 audio.bindMute($('#b-mute'));
 $('#b-book').onclick = () => { paintBook(); $('#book').showModal(); }; $('#book-x').onclick = () => $('#book').close();
 $('#book').onclick = (e) => { if (e.target === $('#book')) $('#book').close(); };
 
 /* ================= 시작 ================= */
-let clock = 0, stepMs = 0;
-pick(WATER); paintBrush(); paintBook(); paintQuest(); scene('island');
+let clock = 0, stepMs = 0, dark = false;
+pets = dwell($('#life'), { grid: () => ({ W, H, type, temp }), wetAt: (i) => isWet(type[i]), gasAt: (i) => kind[type[i]] === KIND_GAS, pour, FLOWER });
+pick(POWDER); paintBrush(); paintBook(); paintQuest(); scene('island');
 const run = loop({
   hz: 60, maxFrame: .05,
   step(dt) {
     const kv = 70 * dt; if (keys.has('ArrowLeft')) pour.x -= kv; if (keys.has('ArrowRight')) pour.x += kv; if (keys.has('ArrowUp')) pour.y -= kv; if (keys.has('ArrowDown')) pour.y += kv;
-    pourStep(); if (paused) return;
+    pourStep(); if (paused) return; if (stop > 0) { stop -= dt; return; } showStep(dt);
     const t0 = performance.now(); step(); stepMs = lerp(stepMs, performance.now() - t0, .05);
   },
   render(a, dt, time) {
-    clock = time; night = damp(night, nightTo, 3, dt); shake = Math.max(0, shake - dt * 2.4);
+    clock = time; night = damp(night, Math.max(nightTo, show.t >= 0 && show.t < 3.4 ? .86 : 0), 4, dt); shake = Math.max(0, shake - dt * 2.4);
     for (const l of [bolts, blasts]) for (let k = l.length - 1; k >= 0; k--) { l[k].age += dt; if (l[k].age > (l === bolts ? .1 : .55)) l.splice(k, 1); }
     if (foundT > 0 && (foundT -= dt) <= 0) $('#found').classList.remove('is-on');
     if (questWait > 0 && (questWait -= dt) <= 0) paintQuest();
-    if (!paused) ambient(dt); render(time);
+    if (!paused) ambient(dt); render(time); pets.draw(time, paused ? 0 : dt, night); if ((night > .5) !== dark) document.body.classList.toggle('is-night', dark = night > .5);
   }
 });
 window.__lab = { pick, scene, wipe, box: (a, b, c, d, t) => box(a * W, b * H, c * W, d * H, t), zapAt: (x, y) => zap(x * W, y * H), EL: { SAND, WATER, WOOD, FIRE, POWDER, LAVA, ICE, ACID, STONE, STEAM, PLANT, SEED, OIL, GLASS, IRON, ASH, MELT, SALT, BRINE, HYDRO, SOIL, FLOWER },
   fast(n) { for (let k = 0; k < n; k++) step(); }, get count() { const c = {}; for (const [k, v] of Object.entries(this.EL)) c[k] = 0; const inv = Object.fromEntries(Object.entries(this.EL).map(([k, v]) => [v, k])); for (const t of type) if (inv[t]) c[inv[t]]++; return c; },
-  get state() { return { W, H, found: [...found], questAt, questN, stepMs, parts: parts.length, tank }; } };
+  get state() { return { W, H, found: [...found], questAt, questN, stepMs, parts: parts.length, tank, fish: pets.fish.length, flies: pets.flies.length, show: show.t, steam: steamP.n, bow: pets.bow }; } };
