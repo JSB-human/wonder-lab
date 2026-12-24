@@ -35,10 +35,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/zen-garden/#app","name":"모래 정원","alternateName":["젠가든 모래 그리기"],"description":"갈퀴로 모래에 결을 내고 돌과 이끼를 놓아 보세요. 돌을 톡 누르면 갈퀴가 둘레를 돌고, 해를 옮기면 그림자가 길어져요.","url":"https://lab.jsbean.art/zen-garden/","image":"https://lab.jsbean.art/og/zen-garden.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"모래 정원","item":"https://lab.jsbean.art/zen-garden/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="wood">
 <canvas id="gl" class="k-fill" tabindex="0" role="application" aria-label="모래 정원. 끌어서 갈퀴질하고, 돌을 누르면 둘레를 한 바퀴 돌아요. 키보드는 화살표로 갈퀴를 옮기고 스페이스를 누른 채 그어요."></canvas>
   <canvas id="top" class="k-fill" aria-hidden="true"></canvas>
-  <header class="tag"><h1>모래 정원</h1><p id="say" aria-live="polite">모래를 끌어 결을 내 보세요. 돌을 톡 누르면 갈퀴가 둘레를 돌아요.</p></header>
+  <header class="tag"><h1>모래 정원</h1><p id="say" aria-live="polite">모래를 톡 치거나 끌어 보세요. 돌을 누르면 갈퀴가 돌고 물이 들어요.</p></header>
   <div class="cor"><button class="k-btn" id="b-idea" type="button" aria-expanded="false">글감 <b id="cnt" class="k-num"></b></button><button class="k-btn" id="b-save" type="button">사진 저장</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
   <section class="deck" id="deck" aria-label="정원 도구">
     <div class="tools" id="tools" role="radiogroup" aria-label="도구"></div>
@@ -46,16 +46,16 @@
   </section>
   <section class="idea" id="idea" hidden aria-label="글감"><div class="idea__h"><h2>오늘의 글감</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div><ul id="ideas"></ul><p>꼭 따라 하지 않아도 괜찮아요. 정원은 이 기기에 저절로 남아요.</p></section>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">갈퀴로 모래에 결을 내는 작은 정원이에요</b><span>모래 위를 천천히 끌어 보세요. 돌과 이끼도 놓을 수 있어요.</span><button type="button">빗어 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">갈퀴로 모래에 결을 내는 작은 정원이에요</b><span>모래를 톡 치거나 끌어 보세요. 돌을 누르면 갈퀴가 돌고 물이 들어요.</span><button type="button">빗어 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">젠가든 모래 그리기</p>
-    <p>갈퀴로 모래에 물결무늬를 내고 돌과 이끼를 놓아 작은 정원을 꾸며요. 해를 아침에서 저녁으로 옮기면 그림자의 길이와 방향이 바뀌어요. 무엇을 만들지 막막하면 글감 다섯 가지를 펼쳐 보세요.</p>
+    <p>갈퀴로 모래에 물결무늬를 내고 돌과 이끼를 놓아 작은 정원을 꾸며요. 돌 둘레를 다 돌면 모래가 잠깐 물로 바뀌고 잉어가 헤엄쳐요. 해를 아침에서 저녁으로 옮기면 그림자의 길이와 방향이 바뀌어요. 무엇을 만들지 막막하면 글감 다섯 가지를 펼쳐 보세요.</p>
     <h2>원리와 규칙</h2>
     <p>돌과 모래로 산과 물을 나타내는 마른 정원을 본떴어요. 갈퀴 살이 지난 자리는 파이고 사이는 솟는데, 이 높낮이를 화면 곳곳에 기억해 두고 햇빛과 그림자를 계산해요. 그래서 해가 낮을 때 결이 더 또렷해요. 점수도 시간 제한도 없고, 가끔 단풍잎이 내려앉으면 주울 수 있어요.</p>
     <h2>조작</h2>
-    <p>모래를 끌면 결이 생기고, 갈퀴를 쥔 채 돌을 톡 누르면 갈퀴가 둘레를 돌아요. 키보드는 화살표로 옮기고 Space를 누른 채 그어요. 정원은 이 기기에 저절로 남고 사진으로도 저장돼요.</p>
+    <p>모래를 톡 치면 동그란 결이 퍼지고, 끌면 갈퀴 자국이 나요. 갈퀴를 쥔 채 돌을 톡 누르면 갈퀴가 둘레를 돌아요. 단풍잎이 내려앉으면 눌러서 주워요. 키보드는 화살표로 옮기고 Space를 누른 채 그어요. 정원은 이 기기에 저절로 남고 사진으로도 저장돼요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../coral-reef/">살아 있는 산호초</a></li><li><a href="../l-system/">먹으로 키우는 나무</a></li><li><a href="../sand-alchemy/">어항 속 연금술</a></li></ul>
   </div>

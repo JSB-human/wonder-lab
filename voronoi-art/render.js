@@ -11,7 +11,8 @@ const WIN = N + T + `uniform sampler2D uCol,uDist;uniform float uPx;void main(){
  float lead=.0052,a=-arch(w);float k=smoothstep(lead-uPx*.7,lead+uPx*.7,min(d.r,a-.002))*smoothstep(.0085-uPx,.0085+uPx,d.g);g*=.72+.28*smoothstep(lead,lead+.012,min(d.r,a));
  float bar=min(min(abs(w.y-.25),abs(w.y-.50)),min(abs(w.y-.75),abs(w.y-1.0)));k*=mix(.25,1.,smoothstep(.0035,.0060,bar));o=vec4(g*k,k*step(0.,a));if(a<0.)o=vec4(0);}`;
 const ROOM = N + T + `uniform sampler2D uWin,uDist,uVol,uBlur;uniform vec2 uRes;uniform vec4 uCam;uniform vec3 uL,uSun,uSky;uniform float uTime,uPx,uD,uSel;uniform vec4 uSelP;
-vec3 W(vec2 w,float l){vec2 t=tuv(w);if(t.x<0.||t.y<0.||t.x>1.||t.y>1.)return vec3(0);return textureLod(uWin,t,l).rgb;}
+uniform vec4 uBird;
+vec3 W(vec2 w,float l){vec2 t=tuv(w);if(t.x<0.||t.y<0.||t.x>1.||t.y>1.)return vec3(0);vec3 c=textureLod(uWin,t,l).rgb;if(uBird.w>0.){vec2 b=(w-uBird.xy)/uBird.w;float a=abs(b.x);if(a<1.4&&abs(b.y)<1.4){float e=min(length(b*vec2(1.,2.6))-.42,abs(b.y-uBird.z*a*(1.15-.55*a)-.05)-.20*(1.-a/1.35));c*=1.-.86*smoothstep(.07,-.05,e);}}return c;}
 float cloud(){return .80+.20*n1(vec2(uTime*.10,3.));}
 vec3 stone(vec2 p,float s,out float h){vec2 q=p*s;float row=floor(q.y);q.x+=mod(row,2.)*.5+h1(vec2(row,2.))*.2;vec2 e=fract(q),id=vec2(floor(q.x),row);vec2 b=min(e,1.-e)*vec2(1.6,1.);float j=smoothstep(.0,.055,min(b.x,b.y));h=j*.8+n1(p*34.)*.25+n1(p*90.)*.14+h1(id)*.15;return mix(vec3(.10,.09,.08),vec3(.50,.455,.40)*(.80+.34*h1(id+5.))*(.80+.42*n1(p*7.+id)),j*.85+.15);}
 void main(){vec2 p=vec2(uv.x,1.-uv.y)*uRes;vec2 s=(p-uCam.xy)/uCam.z;float hc=uCam.w;vec3 c;vec3 vol=texture(uVol,uv).rgb;vec3 sunc=uSun*cloud();
@@ -30,7 +31,7 @@ void main(){vec2 p=vec2(uv.x,1.-uv.y)*uRes;vec2 s=(p-uCam.xy)/uCam.z;float hc=uC
   vec3 bounce=textureLod(uWin,vec2(.5+.2*clamp(P.x,-1.,1.),.45),8.).rgb;c=st*(l*sunc*uL.y*6.4*(.75+.45*h)+bounce*sunc*(.20+.10*exp(-z*2.))+uSky*.035+vec3(.012,.010,.009));
   // 닳은 돌바닥에 창이 흐리게 비친다
   float m=t;vec2 rf=vec2(s.x,-(hc-s.y*1.)-0.);vec2 r2=vec2(s.x,s.y-hc);float wet=.10+.16*smoothstep(.35,.8,n1(fp*3.1));vec3 re=vec3(0);for(int i=0;i<4;i++){float j=(float(i)-1.5)*.028;re+=W(r2-vec2(0,uSelP.w)+vec2((h-.5)*.012,j+(h-.5)*.03),3.6);}c+=re/4.*sunc*wet*.55;c*=mix(1.,.55,smoothstep(.9,2.4,abs(P.x)));c*=.55+.45*smoothstep(0.,.05,-w.y);}
- c+=vol;c+=texture(uBlur,uv).rgb*.36;float vg=1.-.42*pow(length((uv-vec2(.5,.52))*vec2(1.,.95))*1.25,2.2);c*=vg;{float mx=max(c.r,max(c.g,c.b))+1e-4;vec3 a=1.-exp(-c*1.5),b=c/mx*(1.-exp(-mx*1.5));c=mix(a,b,.72);}c=pow(c,vec3(.74));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.06);c+=(h1(gl_FragCoord.xy+fract(uTime))-.5)/200.;o=vec4(c,1);}`;
+ c+=vol;{vec2 dq=s*6.5+vec2(uTime*.05,-uTime*.07);float dh=h1(floor(dq));vec2 dc=fract(dq)-.5-.33*vec2(sin(uTime*.31+dh*40.),cos(uTime*.23+dh*70.));c+=(vol*7.+vec3(.03,.027,.02))*smoothstep(.040*(.4+dh),0.,length(dc))*step(.40,dh)*(.6+.4*sin(uTime*1.7+dh*90.));}c+=texture(uBlur,uv).rgb*.42;float vg=1.-.42*pow(length((uv-vec2(.5,.52))*vec2(1.,.95))*1.25,2.2);c*=vg;{float mx=max(c.r,max(c.g,c.b))+1e-4;vec3 a=1.-exp(-c*1.5),b=c/mx*(1.-exp(-mx*1.5));c=mix(a,b,.72);}c=pow(c,vec3(.74));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.06);c+=(h1(gl_FragCoord.xy+fract(uTime))-.5)/200.;o=vec4(c,1);}`;
 // 2) 먼지 낀 공기 속 빛줄기
 const VOL = N + T + `uniform sampler2D uWin;uniform vec2 uRes;uniform vec4 uCam;uniform vec3 uL,uSun;uniform float uTime,uD,uY;void main(){vec2 p=vec2(uv.x,1.-uv.y)*uRes;vec2 s=(p-uCam.xy)/uCam.z;float hc=uCam.w;float te=s.y>hc?hc/s.y:1.;vec3 end=vec3(s.x*te,hc-s.y*te,uD-uD*te),cam=vec3(0,hc,uD);vec3 a=vec3(0);float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));float z0=min(uD*.92,2.7);
  for(int i=0;i<18;i++){float z=mix(end.z,z0,(float(i)+j)/18.);if(z<end.z)continue;float u=(uD-z)/uD;vec3 P=vec3(s.x*u,hc-s.y*u,z);float k=z/max(-uL.z,.02);vec2 h=P.xy+uL.xy*k-vec2(0,uY);vec2 t=tuv(h);if(t.x<0.||t.y<0.||t.x>1.||t.y>1.)continue;float d=.55+.9*n1(P.xy*vec2(3.,2.4)+vec2(P.z*2.-uTime*.05,-uTime*.035));a+=textureLod(uWin,t,4.6+k*.35).rgb*d*exp(-z*.55);}o=vec4(a/18.*uSun*(.62+.5*max(0.,uL.y)),1);}`;
@@ -47,10 +48,10 @@ export function makeRoom(canvas) {
   const vao = g.createVertexArray(), vb = g.createBuffer(), buf = new Float32Array(6 * 90000); g.bindVertexArray(vao); g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferData(g.ARRAY_BUFFER, buf.byteLength, g.DYNAMIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 24, 0); g.enableVertexAttribArray(1); g.vertexAttribPointer(1, 4, g.FLOAT, false, 24, 8); g.bindVertexArray(null);
   let W = 1, H = 1, col, dist, win, vol, br, tw = 0; const drop = (t) => { if (t) { g.deleteTexture(t.tex); g.deleteFramebuffer(t.fb); } };
   return {
-    resize(w, h, px) { W = w; H = h; const n = Math.round(Math.min(1400, Math.max(420, px * BX))); if (n !== tw) { tw = n; const th = Math.round(n * BY / BX); [col, dist, win].forEach(drop); col = s.target(n, th, {}); dist = s.target(n, th); win = s.target(n, th); g.bindTexture(g.TEXTURE_2D, win.tex); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); } for (const p of [vol, br]) if (p) { drop(p.read); drop(p.write); } const q = Math.max(3, Math.round(h / 300)); vol = s.pingpong(Math.round(w / q), Math.round(h / q)); br = s.pingpong(Math.round(w / 8), Math.round(h / 8)); },
+    resize(w, h, px) { W = w; H = h; const n = Math.round(Math.min(1400, Math.max(420, px * BX))); if (n !== tw) { tw = n; const th = Math.round(n * BY / BX); [col, dist, win].forEach(drop); col = s.target(n, th); dist = s.target(n, th); win = s.target(n, th); g.bindTexture(g.TEXTURE_2D, win.tex); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); } for (const p of [vol, br]) if (p) { drop(p.read); drop(p.write); } const q = Math.max(3, Math.round(h / 300)); vol = s.pingpong(Math.round(w / q), Math.round(h / q)); br = s.pingpong(Math.round(w / 8), Math.round(h / 8)); },
     glass(seeds) { // 조각이 바뀔 때만
       let n = 0; const v = (x, y, a, b, c, d) => { const o = n++ * 6; buf[o] = x; buf[o + 1] = y; buf[o + 2] = a; buf[o + 3] = b; buf[o + 4] = c; buf[o + 5] = d; };
-      seeds.forEach((s2, i) => { const p = s2.poly, c = s2.c, a = (i * .618) % 1 * .9 + .05; for (let k = 1; k + 1 < p.length; k++) for (const q of [p[0], p[k], p[k + 1]]) v(q[0], q[1], c[0], c[1], c[2], a); }); const n0 = n;
+      seeds.forEach((s2, i) => { const p = s2.poly, e = s2.e || 0, c = s2.c.map((q) => q * (1 + e * .8) + e * .34), a = (i * .618) % 1 * .9 + .05; for (let k = 1; k + 1 < p.length; k++) for (const q of [p[0], p[k], p[k + 1]]) v(q[0], q[1], c[0], c[1], c[2], a); }); const n0 = n;
       for (const s2 of seeds) { const p = s2.poly; for (let e = 0; e < p.length; e++) { const a = p[e], b = p[(e + 1) % p.length]; if (a[2] < 0) continue; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-6) continue; const nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L, d = p.map((q) => Math.abs((q[0] - a[0]) * nx + (q[1] - a[1]) * ny)); for (let k = 1; k + 1 < p.length; k++) for (const j of [0, k, k + 1]) v(p[j][0], p[j][1], d[j], 0, 0, 0); } } const n1 = n;
       const z = .016; for (const s2 of seeds) for (const q of s2.poly) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) v(q[0] + a * z, q[1] + b * z, a, b, z, 0);
       g.useProgram(pp); g.bindVertexArray(vao); g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferSubData(g.ARRAY_BUFFER, 0, buf, 0, n * 6); g.viewport(0, 0, col.w, col.h); g.disable(g.BLEND); g.bindFramebuffer(g.FRAMEBUFFER, col.fb); g.uniform1i(uM, 0); g.drawArrays(g.TRIANGLES, 0, n0);
@@ -59,9 +60,9 @@ export function makeRoom(canvas) {
     },
     draw(v) {
       const k = { uRes: [W, H], uCam: v.cam, uL: v.L, uSun: v.sun, uSky: v.sky, uTime: v.time, uD: v.D, uY: v.y, uWin: win };
-      s.draw(P.vol, k, vol.write); vol.swap(); for (const d of [[1.3 / vol.w, 0], [0, 1.3 / vol.h]]) { s.draw(P.blur, { uTex: vol.read, uD: d }, vol.write); vol.swap(); }
+      s.draw(P.vol, { ...k, uSun: v.sun.map((q) => q * v.beam) }, vol.write); vol.swap(); for (const d of [[1.3 / vol.w, 0], [0, 1.3 / vol.h]]) { s.draw(P.blur, { uTex: vol.read, uD: d }, vol.write); vol.swap(); }
       s.draw(P.br, k, br.write); br.swap(); for (let i = 0; i < 2; i++) for (const d of [[1.6 / br.w, 0], [0, 1.6 / br.h]]) { s.draw(P.blur, { uTex: br.read, uD: d }, br.write); br.swap(); }
-      s.draw(P.room, { ...k, uDist: dist, uVol: vol.read, uBlur: br.read, uSel: v.sel ? 1 : 0, uSelP: [v.sel?.x || 0, v.sel?.y || 0, 0, v.y] });
+      s.draw(P.room, { ...k, uDist: dist, uVol: vol.read, uBlur: br.read, uBird: v.bird, uSel: v.sel ? 1 : 0, uSelP: [v.sel?.x || 0, v.sel?.y || 0, 0, v.y] });
     }
   };
 }

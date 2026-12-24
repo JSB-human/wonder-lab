@@ -40,7 +40,7 @@
 <canvas id="gl" class="k-fill" tabindex="0" aria-label="한지 위에서 자라는 화분 나무. 가지를 누르면 잘리고, 끌면 휘어져요. 방향키로 가지를 고르고 Enter로 잘라요."></canvas>
 <header>
   <h1>먹으로 키우는 나무</h1>
-  <p id="hint">가지를 누르면 잘리고, 끌면 휘어져요.</p>
+  <p id="hint">빈 곳을 문지르면 바람이 불어요. 가지는 누르면 잘리고, 끌면 휘어요.</p>
 </header>
 <p id="when" aria-live="polite"></p>
 <canvas id="seal" width="160" height="160" aria-hidden="true"></canvas>
@@ -71,16 +71,16 @@
 </aside>
 <form id="sealer" hidden><label for="seal-in">도장에 새길 이름</label><input id="seal-in" maxlength="4" placeholder="네 자까지" autocomplete="off"><button class="k-btn next">찍기</button></form>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">화분에 심은 매화 한 그루예요</b><span>가지를 누르면 잘리고, 끌면 휘어요. ‘다음 봄으로’를 누르면 한 해가 지나요.</span><button type="button">키우기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">화분에 심은 매화 한 그루예요</b><span>빈 곳을 톡 치거나 문지르면 바람이 불어요. 가지를 누르면 잘리고, 끌면 휘어요.</span><button type="button">바람 불기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">분재 키우기 시뮬레이터</p>
-    <p>한지 위 청자 화분에서 먹으로 그린 나무를 키워요. 매화, 소나무, 단풍, 버들 가운데 골라 가지를 치고 휘면서 해를 넘기고, 이름을 새긴 낙관을 찍어 그림으로 남겨요.</p>
+    <p>한지 위 청자 화분에서 먹으로 그린 나무를 키워요. 매화, 소나무, 단풍, 버들 가운데 골라 가지를 치고 휘어요. 가만히 두어도 봄, 여름, 가을, 겨울이 흐르고 새가 날아와 앉아요. 이름을 새긴 낙관을 찍어 그림으로 남겨요.</p>
     <h2>원리와 규칙</h2>
     <p>나무는 L-시스템이라는 규칙으로 자라요. 가지 끝의 눈 하나가 해마다 새 마디와 새 눈으로 바뀌고, 이 일을 되풀이하면 간단한 규칙에서 복잡한 가지가 나와요. 단풍은 갈라지기를, 버들은 늘어지기를 되풀이하는 식이에요. 둘레가 붐비는 자리에는 가지가 나지 않고, 자른 자리 밑에서는 이듬해 새 가지가 돋아요.</p>
     <h2>조작</h2>
-    <p>가지를 누르면 잘리고 끌면 휘어요. 다음 봄으로를 누르면 한 해가 지나고, 계절은 슬라이더로 옮겨요. 키보드는 방향키로 가지를 골라 Enter로 잘라요. 잘못 자르면 되돌리기를 눌러요.</p>
+    <p>빈 곳을 누르거나 문지르면 바람이 불어 꽃잎과 잎이 흩날려요. 가지를 누르면 잘리고 끌면 휘어요. 다음 봄으로를 누르면 한 해가 지나고, 계절은 슬라이더로 옮겨요. 키보드는 방향키로 가지를 골라 Enter로 잘라요. 잘못 자르면 되돌리기를 눌러요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../mandelbrot/">끝없는 해안선</a></li><li><a href="../game-of-life/">생명 게임 관찰실</a></li><li><a href="../zen-garden/">모래 정원</a></li></ul>
   </div>

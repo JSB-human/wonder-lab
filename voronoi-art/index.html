@@ -35,11 +35,11 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/voronoi-art/#app","name":"햇빛이 그리는 창","alternateName":["스테인드글라스 만들기"],"description":"성당의 색유리 창을 직접 짜고, 하루의 햇빛이 돌바닥에 그리는 색 그림자를 봐요.","url":"https://lab.jsbean.art/voronoi-art/","image":"https://lab.jsbean.art/og/voronoi-art.png","inLanguage":"ko","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"햇빛이 그리는 창","item":"https://lab.jsbean.art/voronoi-art/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="glass">
 <canvas id="gl" class="k-fill" tabindex="0" aria-label="햇빛이 드는 성당의 색유리 창. 유리를 끌어 옮기고, 바닥을 끌어 해를 움직여요. 방향키로 고른 조각을 옮겨요."></canvas>
 <header>
   <h1>햇빛이 그리는 창</h1>
-  <p id="hint">유리 조각을 끌어 보세요. 바닥을 끌면 해가 움직여요.</p>
+  <p id="hint">유리는 톡 치고, 바닥은 끌어 보세요.</p>
 </header>
 <section class="tools" aria-label="창 만들기">
   <div class="seg" id="tools" role="group" aria-label="도구">
@@ -62,16 +62,16 @@
 <div class="designs k-strip" id="designs" role="group" aria-label="도안"></div>
 <input type="file" id="file" aria-label="사진 고르기" accept="image/*" hidden>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">햇빛이 색유리를 지나 바닥에 그림을 그려요</b><span>유리 조각을 끌어 옮기거나, 색을 골라 칠해 보세요.</span><button type="button">창 만들기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">햇빛이 색유리를 지나 바닥에 그림을 그려요</b><span>유리를 톡 치면 이웃으로 빛이 번져요. 끌어 옮기거나 색을 바꿔도 돼요.</span><button type="button">유리 울리기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">스테인드글라스 만들기</p>
-    <p>유리 조각을 옮기고 쪼개고 합치며 열두 가지 색으로 창을 꾸며요. 해를 움직이면 창의 색이 바닥에 길게 드리워져요. 가진 사진을 색유리 조각으로 바꿀 수도 있고, 사진은 기기 밖으로 나가지 않아요.</p>
+    <p>유리 조각을 치면 색마다 다른 소리로 울리고, 빛이 맞닿은 이웃으로 한 칸씩 번져요. 조각을 옮기고 쪼개고 합치며 열두 가지 색으로 창을 꾸며요. 해를 움직이면 창의 색이 바닥에 길게 드리워져요. 가진 사진을 색유리 조각으로 바꿀 수도 있고, 사진은 기기 밖으로 나가지 않아요.</p>
     <h2>원리와 규칙</h2>
     <p>조각 모양은 보로노이 그림에서 나와요. 점을 여러 개 찍고, 각 자리를 가장 가까운 점의 몫으로 나누면 이웃한 두 점의 한가운데마다 경계가 생겨요. 그래서 점 하나만 움직여도 둘레 조각이 함께 바뀌어요. ‘고르게’는 점을 조각의 무게중심 쪽으로 옮겨 크기를 비슷하게 맞춰요. 해의 길은 봄가을로 단순하게 잡았어요.</p>
     <h2>조작</h2>
-    <p>도구를 고른 뒤 유리를 누르거나 끌고, 바닥을 끌면 해가 움직여요. 키보드는 Space로 조각을 고르고 화살표로 옮기며 Enter로 도구를 써요. 그림 저장과 링크 보내기도 돼요.</p>
+    <p>유리를 누르면 울리고 끌면 옮겨져요. 다섯 번 울리면 햇살이 쏟아져요. 바닥에 진 색을 누르면 그 빛을 보낸 유리가 울리고, 바닥을 끌면 해가 움직여요. 키보드는 Space로 조각을 고르고 화살표로 옮기며 Enter로 도구를 써요. 그림 저장과 링크 보내기도 돼요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../kaleidoscope/">만화경 통</a></li><li><a href="../neon-sign/">골목 네온 공방</a></li><li><a href="../wireframe-3d/">철사로 엮은 도형</a></li></ul>
   </div>

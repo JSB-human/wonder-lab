@@ -1,6 +1,6 @@
 :root {
-  --k-bg: #26332f; --k-ink: #f1efe2; --k-dim: #b9c5bb; --k-line: rgba(241, 239, 226, .3); --k-panel: rgba(38, 51, 47, .9);
-  --k-accent: #e9b949; --k-on-accent: #22190a; --k-radius: 4px; --k-font: "IBM Plex Sans KR", "Noto Sans KR", sans-serif;
+  --k-bg: #08394a; --k-ink: #f4fbf6; --k-dim: #b4d6da; --k-line: rgba(222, 247, 245, .3); --k-panel: rgba(8, 52, 68, .9);
+  --k-accent: #ffc24a; --k-on-accent: #22190a; --k-radius: 4px; --k-font: "IBM Plex Sans KR", "Noto Sans KR", sans-serif;
 }
 body { -webkit-user-select: none; user-select: none; }
 #c { pointer-events: none; }
@@ -21,7 +21,7 @@ h1 { font-size: 24px; font-weight: 700; letter-spacing: -.03em; white-space: now
 .tools { display: flex; border: 1px solid var(--k-line); border-radius: 4px; }
 .tools button { min-height: 44px; padding: 0 10px; border: 0; border-left: 1px solid var(--k-line); background: none; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
 .tools button:first-child { border-left: 0; } .tools button:hover { background: rgba(255, 255, 255, .08); }
-.tools button[aria-pressed="true"]:not(#b-mute) { background: var(--k-ink); color: #1e2925; font-weight: 700; }
+.tools button[aria-pressed="true"]:not(#b-mute) { background: var(--k-ink); color: #0b3a4a; font-weight: 700; }
 .fail { position: fixed; inset: 0; display: grid; place-items: center; padding: 30px; text-align: center; z-index: 3; pointer-events: none; }
 @media (max-width: 1180px) and (min-width: 721px) { .panel { left: 28px; bottom: 66px; } .ask { display: none; } }
 @media (max-width: 720px) {
