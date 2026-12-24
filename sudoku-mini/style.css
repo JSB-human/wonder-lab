@@ -2,7 +2,6 @@
   --k-bg: #f1ebdf; --k-ink: #2d2a35; --k-dim: #645c5c; --k-line: rgba(60, 45, 50, .28); --k-panel: #fffdf6; --k-accent: #a63a4b; --k-on-accent: #fff; --k-radius: 3px;
   --k-font: "Gowun Batang", serif; --num: "Nanum Myeongjo", "Gowun Batang", serif; --s: 600px;
 }
-html { overflow: hidden; }
 body { background: linear-gradient(118deg, #fffdf5 0%, #f6efe1 42%, #e2d8c8 100%); }
 .sun { position: fixed; inset: -10%; pointer-events: none; opacity: .5;
   background: repeating-linear-gradient(90deg, #a3907a 0 9px, transparent 9px 150px), repeating-linear-gradient(0deg, #a3907a 0 9px, transparent 9px 118px);

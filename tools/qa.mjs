@@ -70,6 +70,12 @@ async function run(slug, name) {
       await play({ page, check, mobile: name === 'mobile', base: BASE, shot: (tag) => page.screenshot({ path: join(SHOTS, `${slug}-${name}-${tag}.png`) }) });
       await page.screenshot({ path: join(SHOTS, `${slug}-${name}-after.png`) });
     }
+    if (name === 'mobile' && page.url().includes(`/${slug}/`)) { // 옆으로 쓸다가 이전 화면으로 튕겨 나가지 않는지 (안드로이드 크롬의 쓸어서 뒤로 가기)
+      const cdp = await ctx.newCDPSession(page), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+      const { w, h } = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+      for (const y of [30, h * .5, h - 40]) { await touch('touchStart', w * .18, y); for (let i = 1; i <= 12; i++) { await touch('touchMove', w * (.18 + i * .055), y); await page.waitForTimeout(12); } await touch('touchEnd'); await page.waitForTimeout(260); }
+      check(page.url().includes(`/${slug}/`), '옆으로 쓸면 페이지를 벗어난다');
+    }
   } catch (e) { bad.push(`점검 중단: ${e.message.split('\n')[0]}`); }
   await ctx.close();
   return { slug, name, bad };

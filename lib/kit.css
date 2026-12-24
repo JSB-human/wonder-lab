@@ -14,6 +14,8 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: var(--k-bg); color: var(--k-ink); font-family: var(--k-font); -webkit-tap-highlight-color: transparent; }
+html { overscroll-behavior-x: none; } /* 옆으로 쓸다가 이전 화면으로 튕겨 나가지 않게. 화면 전체의 값은 body가 아니라 html에서 읽는다 */
+html:has(> body.k-stage) { overscroll-behavior: none; }
 body { min-height: 100dvh; line-height: 1.5; word-break: keep-all; }
 body.k-stage { height: 100dvh; overflow: hidden; overscroll-behavior: none; }
 h1, h2, h3, p { margin: 0; }
