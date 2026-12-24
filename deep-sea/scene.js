@@ -83,7 +83,7 @@ void main(){ vec2 p=vec2(vUv.x,1.-vUv.y)*uRes; float d=wd(p);
   gl_FragColor=vec4(sqrt(wl*ao*.5),sqrt(tl*ao*.5),ao,1.); }`;
 
 const FINAL = WATER + /* glsl */`
-varying vec2 vUv; uniform sampler2D tS,tZ,tA,tB; uniform vec2 uRes,uTan; uniform vec4 uWin; uniform float uWr,uFall,uVel,uNear,uFar,uSafe,uCabin,uRun; uniform mat3 uCam; uniform vec3 uEye,uHalo;
+varying vec2 vUv; uniform sampler2D tS,tZ,tA,tB; uniform vec2 uRes,uTan; uniform vec4 uWin; uniform float uWr,uFall,uVel,uNear,uFar,uSafe,uCabin,uRun,uBub; uniform vec4 uTrail[14],uSpl[2]; uniform mat3 uCam; uniform vec3 uEye,uHalo;
 float rb(vec2 p,vec4 r,float k){ vec2 q=abs(p-r.xy-r.zw*.5)-r.zw*.5+k; return length(max(q,0.))+min(max(q.x,q.y),0.)-k; }
 float wave(float x){ float t=uTime; return .030*sin(x*3.1+t*1.35)+.016*sin(x*7.3-t*2.1+1.)+.007*sin(x*15.+t*3.3); }
 vec3 sky(vec3 r){ float y=max(r.y,0.); vec3 c=mix(vec3(.86,.86,.78),vec3(.10,.36,.66),pow(y,.5)); vec3 s=normalize(vec3(-.42*clamp(uTan.x/.8,.4,1.),.34,-.85)); float k=max(dot(r,s),0.); c+=vec3(1.,.8,.5)*(pow(k,18.)*.3+pow(k,600.)*6.);
@@ -95,6 +95,14 @@ vec3 snow(vec3 r,float zs){ vec3 c=vec3(0.); float amb=smoothstep(8.,260.,uDepth
     c+=m*(lamp(P,z)*(.7+.5*b)+wcol(uDepth)*1.6*amb+ping(P)*1.6); 
     if(uBio>0.&&a<.075){ float w=fract(uTime*(.10+.09*b)+b*7.); float fl=smoothstep(0.,.06,w)*exp(-w*6.); float l=length(v*vec2(1.,st)); c+=uBio*fl*(vec3(.05,.42,1.)*exp(-l*l/(.00028*z))*.6+vec3(.5,.9,1.)*exp(-l*l/(.00006*z))); } }
   return c; }
+// 솟는 물방울
+vec3 bub(vec2 p){ vec3 c=vec3(0.); for(int i=0;i<4;i++){ float f=float(i), cs=.52-f*.1; vec2 v=p; v.x+=.03*sin(uTime*3.+p.y*7.+f*2.); v.y-=uTime*(.95-f*.13)+f*3.7; vec2 g=v/cs+f*5.3, id=floor(g), u=fract(g)-.5; float a=h21(id+f*17.), b=h21(id.yx+f*9.+3.); if(a>uBub*.8) continue; float r=.05+.13*b*b; vec2 o=(vec2(h21(id+3.3),b)-.5)*.55; float l=length(u-o)/r; if(l<1.){ c+=(smoothstep(.6,.96,l)*.75+smoothstep(.34,.1,length((u-o)/r-vec2(-.34,.4)))*1.3+.07)*vec3(.75,.95,1.)*smoothstep(1.,.93,l); } } return c*min(uBub*2.,1.); }
+// 손길에 깨어나는 야광 생물: 문지른 자리에 푸른 알갱이가 반짝이다 꺼진다
+vec3 plankton(vec2 q){ float asp=uWin.z/uWin.w, dk=smoothstep(60.,420.,uDepth); vec3 c=vec3(0.); vec2 p=vec2(q.x*asp,q.y); float g=vn(p*5.+uTime*.3)*vn(p*9.-uTime*.2)*2.; vec2 cp=mat2(.8,.6,-.6,.8)*p*27.+vec2(vn(p*9.),vn(p*9.+5.))*1.6, id=floor(cp); float a=h21(id), dt=smoothstep(.17+.1*a,.03,length(fract(cp)-.5-(vec2(h21(id+3.),h21(id+7.))-.5)*.62));
+  for(int i=0;i<14;i++){ vec4 t=uTrail[i]; if(t.z>1.) continue; vec2 v=p-vec2(t.x*asp,t.y-t.z*.05); float r=(.05+.16*sqrt(t.z))*t.w, m=exp(-dot(v,v)/(r*r)), k=(1.-t.z)*(1.-t.z); c+=m*k*(dt*step(.42,a)*(.5+.5*sin(uTime*7.+a*40.))*vec3(.45,.95,1.)*1.7+vec3(.02,.22,.62)*g*.42); }
+  return c*mix(.22,1.15,dk); }
+// 물 위로 튀는 물보라
+vec3 splash(vec2 p){ vec3 c=vec3(0.); for(int k=0;k<2;k++){ vec4 s=uSpl[k]; if(s.z>1.3) continue; for(int i=0;i<16;i++){ float f=float(i), a=h21(vec2(f,s.x*7.+3.)), b=h21(vec2(f+9.,s.x*5.)); vec2 v=vec2((a-.5)*1.1,.55+.75*b)*s.w, o=s.xy+v*s.z-vec2(0.,.98)*s.z*s.z; float r=(.007+.013*a)*s.w; c+=vec3(.95,1.,1.)*smoothstep(r,r*.4,length((p-o)*vec2(1.,.8)))*smoothstep(1.3,.7,s.z); } float l=length((p-s.xy)*vec2(1.,3.4)); c+=vec3(.8,.95,.95)*.5*exp(-pow((l-s.z*.5*s.w)/.03,2.))*(1.-s.z/1.3); } return c; }
 vec3 view(vec2 q,vec2 uv){ vec3 r=normalize(uCam*vec3(q*uTan,-1.)); vec4 s=texture2D(tS,uv); float zb=texture2D(tZ,uv).x; float z=uNear*uFar/(uFar-zb*(uFar-uNear)); if(zb>=.9999) z=99.; float along=z/max(dot(r,uCam*vec3(0,0,-1.)),.2);
   float above=-1., wx=q.x*uWin.z/uWin.w, gy=q.y*.52; float lv=uDepth+.13+wave(wx*.9+.3); vec3 c;
   if(uDepth<1.2) above=gy-lv;
@@ -104,14 +112,16 @@ vec3 view(vec2 q,vec2 uv){ vec3 r=normalize(uCam*vec3(q*uTan,-1.)); vec4 s=textu
     float sh=vn(vec2(a*17.+uTime*.16,1.))*vn(vec2(a*39.-uTime*.11,5.))+.5*vn(vec2(a*83.+uTime*.2,8.))*vn(vec2(a*21.,2.)); c+=wcol(uDepth*.8+3.)*sh*2.3*exp(-L*.72)*exp(-uDepth/75.);
     if(r.y>.015&&uDepth<60.){ float d=(uDepth+.18)/r.y; vec2 p=r.xz*d; vec2 sl=slope(p*.55,uTime)*min(1.,7./d+.12); float up=r.y+sl.y*.24+sl.x*.1; float win=smoothstep(.6,.76,up); float cr=sl.x*.8+sl.y*.6; vec3 rfl=mix(wcol(26.+uDepth)*.9,wcol(uDepth*.7)*1.9,smoothstep(-.9,.8,cr))+vec3(.7,.95,.95)*pow(clamp(cr*.9,0.,1.),4.)*.6*exp(-d*.12); vec3 sk=vec3(.8,1.,.98)*(1.+sl.x*.8); c=mix(c,mix(rfl,sk,win),exp(-d*.075)); }
   }
-  float fl=s.a; if(above>0.) { fl=0.; s=vec4(0.); } c=s.rgb+c*(1.-fl);
+  float fl=s.a; if(above>0.) { s.rgb=s.rgb*vec3(1.75,1.35,1.12)+vec3(.02)*s.a; } c=s.rgb+c*(1.-fl);
   if(above<=0.){ // 빛기둥: 시선을 따라 산란을 더한다
     float jit=h21(gl_FragCoord.xy+fract(uTime)*17.); vec3 b=vec3(0.); float far=min(along,13.), dt=far/16.;
     if(uLamp>.01) for(int i=0;i<16;i++){ float t=(float(i)+jit)*dt; vec3 P=uEye+r*t; vec3 vv=P-uL; float dd=length(vv), cs=dot(vv/dd,uD); float sp=smoothstep(.925-.07*uWide,.985-.03*uWide,cs)*.8+smoothstep(.975,1.,cs)*.7; float n=.55+.9*vn(P.xy*.9+vec2(P.z*.7+uTime*.05,-uFall*.5+uTime*.03)); n+=uDust*4.*exp(-max(P.y+1.9,0.)*1.7)*vn(P.xz*1.3+uTime*.08); b+=sp*n*exp(-EXT*(dd+t))/(1.6+.05*dd*dd)*dt; }
     c+=b*uLamp*vec3(.72,.94,1.)*.04*mix(.18,1.,smoothstep(30.,500.,uDepth));
     c+=snow(r,along)*(1.-.35*fl);
     vec3 pp=ping(uEye+r*min(along,uPing)); c+=pp*.05*smoothstep(0.,1.,uPing);
+    c+=plankton(q); if(uBub>.01) c+=bub(vec2(wx,q.y))*(wcol(uDepth*.6)*1.7+.1);
   }
+  if(uDepth<3.) c+=splash(vec2(wx,q.y));
   if(uHalo.z>0.){ vec2 v=(q-uHalo.xy)*vec2(uWin.z/uWin.w,1.); float l=dot(v,v); c+=uLureC*uHalo.z*(.10/(1.+l*260.)+.05*exp(-l*9.)); }
   if(uDepth<1.2){ float m=abs(above); c=mix(c,vec3(.55,.8,.8),.55*smoothstep(.012,.0,m)); c*=1.-.45*smoothstep(.012,0.,abs(above+.018)); }
   return c; }
@@ -136,7 +146,7 @@ export function createScene(canvas) {
   const tA = mk(THREE.UnsignedByteType), tB = mk(THREE.UnsignedByteType), hu = { uRes: { value: V2() }, uWin: { value: V4() }, uWr: { value: 0 }, uWell: { value: Array.from({ length: 24 }, V4) }, uWk: { value: Array.from({ length: 24 }, () => V2()) }, uN: { value: 0 }, uBolt: { value: Array.from({ length: 72 }, () => V3()) }, uB: { value: 0 }, uPass: { value: 0 }, uS: { value: 1 } }, hull = mat(HULL, hu);
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float') ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: 4, depthTexture: new THREE.DepthTexture(4, 4) });
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 0.1, 60);
-  const fu = { ...S, tS: { value: rt.texture }, tZ: { value: rt.depthTexture }, tA: { value: tA.texture }, tB: { value: tB.texture }, uRes: hu.uRes, uWin: hu.uWin, uWr: hu.uWr, uTan: { value: V2(1, 1) }, uFall: { value: 0 }, uVel: { value: 0 }, uNear: { value: 0.1 }, uFar: { value: 60 }, uSafe: hu.uS, uCabin: { value: 0.3 }, uCam: { value: new THREE.Matrix3() }, uEye: { value: V3() }, uHalo: { value: V3() }, uRun: { value: 1 } }, final = mat(FINAL, fu);
+  const fu = { ...S, tS: { value: rt.texture }, tZ: { value: rt.depthTexture }, tA: { value: tA.texture }, tB: { value: tB.texture }, uRes: hu.uRes, uWin: hu.uWin, uWr: hu.uWr, uTan: { value: V2(1, 1) }, uFall: { value: 0 }, uVel: { value: 0 }, uNear: { value: 0.1 }, uFar: { value: 60 }, uSafe: hu.uS, uCabin: { value: 0.3 }, uCam: { value: new THREE.Matrix3() }, uEye: { value: V3() }, uHalo: { value: V3() }, uBub: { value: 0 }, uTrail: { value: Array.from({ length: 14 }, () => new THREE.Vector4(0, 0, 9, 1)) }, uSpl: { value: [new THREE.Vector4(0, 0, 9, 1), new THREE.Vector4(0, 0, 9, 1)] }, uRun: { value: 1 } }, final = mat(FINAL, fu);
   let dpr = 1, ready = false, last = null;
   // 셰이더는 뒤에서 준비한다. 끝날 때까지 화면은 멈추지 않고 CSS로 칠한 바다가 보인다
   const warm = new THREE.Scene(), box = new THREE.PlaneGeometry(1, 1), like = (v, f, o) => new THREE.ShaderMaterial({ vertexShader: v, fragmentShader: f, uniforms: {}, ...o });

@@ -35,9 +35,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/black-hole/#app","name":"블랙홀 곁의 빛","alternateName":["블랙홀 시뮬레이터"],"description":"블랙홀 둘레에서 휘는 빛을 한 줄기씩 추적한 화면이에요. 아무 데나 눌러 그 빛이 온 길을 보고, 직접 빛을 던져 별을 맞혀 보세요.","url":"https://lab.jsbean.art/black-hole/","image":"https://lab.jsbean.art/og/black-hole.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"블랙홀 곁의 빛","item":"https://lab.jsbean.art/black-hole/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="glass">
 <canvas id="gl" class="k-fill" tabindex="0" aria-label="블랙홀. 끌어서 돌려 보고, 누르면 그 자리의 빛이 온 길을 보여 줘요. 화살표 키로도 돌려요."></canvas>
   <canvas id="ov" class="k-fill" hidden tabindex="0" aria-label="빛 던지기 판. 위아래로 끌거나 화살표 키로 높이를 맞추고 스페이스로 던져요."></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
   <header class="top">
     <div><h1>블랙홀 곁의 빛</h1><p id="msg" aria-live="polite"></p></div>
     <button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button>
@@ -56,14 +57,14 @@
   </section>
   <nav class="mode"><button class="k-btn" id="b-mode" type="button">빛 던지기</button><button class="k-btn k-btn--go" id="b-fire" type="button" hidden>던지기</button></nav>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">블랙홀 옆에서는 빛도 휘어요</b><span>끌어서 돌려 보세요. 아무 데나 누르면 그 빛이 어디서 왔는지 따라가요.</span><button type="button">다가가기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">블랙홀 옆에서는 빛도 휘어요</b><span>누르면 그 빛이 온 길을 따라 날아와요. 까만 가운데를 누르면 곁까지 끌려가요.</span><button type="button">다가가기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">블랙홀 시뮬레이터</p>
-    <p>원반을 두른 블랙홀을 돌려 보다가 아무 데나 누르면, 그 자리의 빛이 어떤 길로 왔는지 그려 줘요. ‘빛 던지기’에서는 빛을 휘게 해 별 다섯 개를 맞혀요. 마지막 별은 한 바퀴 하고도 직각만큼 더 돌려야 닿아요.</p>
+    <p>원반을 두른 블랙홀을 돌려 보다가 아무 데나 누르면, 그 자리의 빛이 어떤 길로 왔는지 빛줄기가 날아와 보여 줘요. 까만 그림자를 누르면 블랙홀 곁까지 끌려가 빛이 사방에서 휘감기는 모습을 봐요. ‘빛 던지기’에서는 빛을 휘게 해 별 다섯 개를 맞혀요. 마지막 별은 한 바퀴 하고도 직각만큼 더 돌려야 닿아요.</p>
     <h2>원리와 규칙</h2>
-    <p>무거운 천체 곁에서는 빛의 길도 휘어요. 회전하지 않는 블랙홀의 식으로 빛을 한 줄기씩 되짚어 그렸기 때문에, 뒤에 숨은 원반이 그림자 위아래로 솟아 보여요. 지평선 반지름의 1.5배 거리에서는 빛이 블랙홀을 맴돌 수 있어요. 질량을 바꾸면 모양은 같고 크기와 시간만 달라져요. 색과 밝기는 눈에 맞게 낮췄어요.</p>
+    <p>무거운 천체 곁에서는 빛의 길도 휘어요. 회전하지 않는 블랙홀의 식으로 빛을 한 줄기씩 되짚어 그렸기 때문에, 뒤에 숨은 원반이 그림자 위아래로 솟아 보여요. 지평선 반지름의 1.5배 거리에서는 빛이 블랙홀을 맴돌 수 있어요. 질량을 바꾸면 모양은 같고 크기와 시간만 달라져요. 색과 밝기는 눈에 맞게 낮췄고, 다가갈 때는 그 자리에 잠깐 멈춰 서서 본 모습으로 그려요.</p>
     <h2>조작</h2>
     <p>끌거나 화살표 키로 돌리고 휠이나 두 손가락으로 거리를 바꿔요. 빛 던지기에서는 위아래로 끌거나 위아래 화살표로 높이를 맞추고 ‘던지기’나 스페이스를 눌러요. Shift를 함께 누르면 더 곱게 움직여요.</p>
     <h2>비슷한 실험</h2>

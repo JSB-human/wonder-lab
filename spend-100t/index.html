@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="../lib/kit.css">
   <link rel="stylesheet" href="./style.css">
   <!-- wl:fold (tools/phone.mjs가 생성) -->
-  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(#cap, #b-src) { display: none !important; } }</style>
+  <style id="wl-fold">@media (max-width: 760px) and (orientation: portrait) { body:not(.k-more) :is(#cap, #b-src, #cats, .qty) { display: none !important; } }</style>
   <!-- /wl:fold -->
   <!-- wl:ld (tools/story.mjs가 생성) -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/spend-100t/#app","name":"100조 원 탕진기","alternateName":["100조 원 쓰기 게임"],"description":"김밥 한 줄부터 전투기, 항공모함, 서울시 1년 예산까지. 출처가 확인된 실제 가격으로 100조 원을 써 보고, 그게 나라 살림의 며칠치인지 영수증으로 확인해 보세요.","url":"https://lab.jsbean.art/spend-100t/","image":"https://lab.jsbean.art/og/spend-100t.png","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"100조 원 탕진기","item":"https://lab.jsbean.art/spend-100t/"}]}]}</script>
@@ -40,15 +40,18 @@
 <link rel="modulepreload" href="../lib/kit.js">
 <link rel="modulepreload" href="data.js">
 <link rel="modulepreload" href="scene.js">
+<link rel="modulepreload" href="goods3d.js">
+<link rel="modulepreload" href="../lib/fx.js">
 <!-- /wl:preload -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="paper">
   <canvas id="cv" class="k-fill" tabindex="0" aria-label="5만 원권 100조 원이 팔레트 천 개에 쌓인 창고. 끌어서 둘러보고, 방향키로 돌려요."></canvas>
   <header>
     <h1>100조 원 탕진기</h1>
     <p class="bal k-num" id="balance" aria-hidden="true">100,000,000,000,000원</p>
     <div class="bar" role="progressbar" aria-label="쓴 비율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="fill"></i><span class="k-num" id="pct">0% 씀</span></div>
   </header>
+  <p class="say" id="say" aria-hidden="true"></p>
   <p class="cap" id="cap"><b id="cap-a"></b><span id="cap-b"></span></p>
   <div class="tools"><button class="k-btn" id="b-view" type="button">천장에서 보기</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button><button class="k-btn" id="b-src" type="button">가격 출처</button><button class="k-btn only-m" id="b-rec" type="button">영수증</button></div>
 
@@ -76,7 +79,7 @@
     <p class="dim">2026년 12월 기준</p>
     <h3>100조 원의 크기</h3><ul class="scale" id="scale"></ul>
     <h3>창고 속 돈은 이렇게 셈했어요</h3>
-    <p>5만 원권 크기(154×68 mm)는 한국은행 규격이에요. 100장 묶음 하나의 두께는 1cm로 <strong>가정</strong>했고, 가로세로 1.1m 팔레트에 묶음 2만 개를 쌓아 1,000억 원으로 잡았어요. 그렇게 쌓으면 100조 원은 팔레트 1,000개, 무게는 약 2,000톤이에요. 지폐 그림은 그리지 않고 단순한 묶음으로 나타냈어요.</p>
+    <p>5만 원권 크기(154×68 mm)는 한국은행 규격이에요. 100장 묶음 하나의 두께는 1cm로 <strong>가정</strong>했고, 가로세로 1.1m 팔레트에 묶음 2만 개를 쌓아 1,000억 원으로 잡았어요. 그렇게 쌓으면 100조 원은 팔레트 1,000개, 무게는 약 2,000톤이에요. 지폐 그림은 그리지 않고 단순한 묶음으로 나타냈어요. 천장에서 떨어지는 물건은 장난감 모형이라 서로의 크기 비율은 실제와 달라요.</p>
     <h3>물건값</h3><ul class="plist" id="plist"></ul>
     <p>가격은 시간이 지나면 바뀌어요. 아파트값처럼 계속 움직이는 값은 기준 시점을 함께 적었고, 달러로 정해진 가격은 <strong id="fx-label">1달러 = 1,345원</strong>(2026년 12월 17일 서울 외환시장 종가 1,344.8원을 반올림)으로 바꿨어요. 확인할 수 없는 가격(명품 가방, 슈퍼요트, 프로 구단 인수가 등)은 넣지 않았어요.</p>
     <h3>출처</h3><ol class="srcs" id="srcs"></ol>
@@ -84,16 +87,16 @@
   <p id="nogl" hidden>이 브라우저에서는 3D 창고를 띄울 수 없어요. 물건 사기와 영수증은 그대로 쓸 수 있어요.</p>
   <p class="k-sr" id="sr" aria-live="polite"></p>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">100조 원을 다 써 보세요</b><span>물건을 누르면 돈다발이 트럭에 실려 나가요. 꾹 누르면 계속 사요.</span><button type="button">쓰러 가기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">100조 원을 다 써 보세요</b><span>물건을 누르면 하늘에서 떨어지고 그만큼 돈더미가 줄어요. 돈더미도 눌러 보세요.</span><button type="button">쓰러 가기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">100조 원 쓰기 게임</p>
-    <p>창고에 쌓인 100조 원으로 김밥부터 아파트, 전투기, 항공모함까지 열아홉 가지를 마음껏 사요. 산 만큼 창고의 돈더미가 줄어들고, 쓴 돈이 어느 정도인지 영수증으로 정리돼요.</p>
+    <p>창고에 쌓인 100조 원으로 김밥부터 아파트, 전투기, 항공모함까지 열아홉 가지를 마음껏 사요. 산 물건은 천장에서 떨어져 창고 바닥에 쌓이고, 그 값만큼 돈더미가 날아가 트럭에 실려요. 쓴 돈이 어느 정도인지는 영수증으로 정리돼요.</p>
     <h2>원리와 규칙</h2>
-    <p>100조 원은 0이 열네 개라 숫자만으로는 감이 잘 안 와요. 그래서 5만 원권을 운반대 하나에 1,000억 원씩, 모두 1,000개로 쌓아 보여 줘요. 영수증에서는 쓴 돈을 국민 한 사람 몫이나 나라 예산 며칠치로 바꿔 줘요. 값은 2026년 12월을 기준으로 했고 ‘가격 출처’에서 하나씩 확인할 수 있어요. 지폐 묶음의 두께는 어림한 값이에요.</p>
+    <p>100조 원은 0이 열네 개라 숫자만으로는 감이 잘 안 와요. 그래서 5만 원권을 운반대 하나에 1,000억 원씩, 모두 1,000개로 쌓아 보여 줘요. 김밥 한 줄 값은 5만 원권 한 장도 안 되지만, 항공모함 한 척 값은 운반대 177개를 넘어요. 값은 2026년 12월을 기준으로 했고 ‘가격 출처’에서 하나씩 확인할 수 있어요. 지폐 묶음의 두께는 어림한 값이고, 떨어지는 물건은 장난감 모형이라 서로의 크기 비율은 실제와 달라요.</p>
     <h2>조작</h2>
-    <p>한 번에 살 개수를 1개부터 1만 개까지 고르고 사기 버튼을 눌러요. 누르고 있으면 계속 사고, 수량을 직접 적어도 돼요. 창고는 끌어서 둘러보고, 전부 환불하거나 영수증을 이미지로 저장할 수 있어요.</p>
+    <p>물건을 누르면 하나씩 사고, 누르고 있으면 계속 사요. 한 번에 살 개수를 1개부터 1만 개까지 고르거나 수량을 직접 적어도 돼요. 창고는 끌어서 둘러보고, 돈더미나 산 물건, 일꾼을 누르면 저마다 다르게 튀어요. 전부 환불하거나 영수증을 이미지로 저장할 수 있어요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../while-here/">당신이 이 페이지를 연 동안</a></li><li><a href="../life-weeks/">내 인생을 점으로 보면</a></li><li><a href="../worst-ui/">지옥의 회원가입</a></li></ul>
   </div>

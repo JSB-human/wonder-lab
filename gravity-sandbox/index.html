@@ -36,7 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://lab.jsbean.art/gravity-sandbox/#app","name":"중력 항해도","alternateName":["행성 궤도 시뮬레이터"],"description":"옛 해도 위에 별과 행성을 띄워 궤도를 만들고, 쌍둥이 별과 세 별의 춤을 지켜봐요.","url":"https://lab.jsbean.art/gravity-sandbox/","image":"https://lab.jsbean.art/og/gravity-sandbox.png","inLanguage":"ko","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"이상한 실험실","url":"https://lab.jsbean.art/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"이상한 실험실","item":"https://lab.jsbean.art/"},{"@type":"ListItem","position":2,"name":"중력 항해도","item":"https://lab.jsbean.art/gravity-sandbox/"}]}]}</script>
   <!-- /wl:ld -->
 </head>
-<body class="k-stage">
+<body class="k-stage" data-tap="metal">
 <canvas id="c" class="k-fill" tabindex="0" role="application" aria-label="중력 항해도. 빈 곳을 누르면 둥근 궤도로 천체가 놓이고, 끌었다 놓으면 새총처럼 날아가요."></canvas>
   <header class="head"><h1>중력 항해도</h1><p id="year" class="k-num">0.0년째</p></header>
   <div class="task" id="task" role="status"></div>
@@ -48,14 +48,14 @@
   <div class="tag" id="tag" hidden></div>
   <dialog id="tasks" aria-labelledby="tasks-h"><h2 id="tasks-h">항해 과제</h2><ol id="task-list"></ol><p>거리는 천문단위, 질량은 태양을 1로 둔 실제 뉴턴 중력이에요. 크기만 보이도록 키웠고, 그래서 충돌은 실제보다 잦아요.</p><button type="button" id="tasks-x">접어 두기</button></dialog>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">나만의 태양계를 만들어요</b><span>아래에서 별이나 행성을 고르고 빈 곳을 누르면 궤도를 돌아요.</span><button type="button">행성 띄우기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">나만의 태양계를 만들어요</b><span>아무 데나 누르면 행성이 떠서 돌아요. 끌었다 놓으면 새총처럼 날아가 서로 부딪혀요.</span><button type="button">행성 띄우기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">행성 궤도 시뮬레이터</p>
-    <p>옛 해도처럼 그린 바다에 별과 행성을 놓아 궤도를 만들어요. 태양 둘레의 네 행성, 쌍둥이 별, 여덟 팔 자로 도는 세 별을 불러오거나 항해 과제 다섯 개를 풀어 봐요.</p>
+    <p>밤바다처럼 푸른 해도에 별과 행성을 놓아 궤도를 만들어요. 행성끼리 부딪히면 조각이 튀고 벌겋게 달아오른 하나가 되고, 별 곁을 스치면 부서져 고리가 돼요. 태양 둘레의 네 행성, 쌍둥이 별, 여덟 팔 자로 도는 세 별을 불러오거나 항해 과제 다섯 개를 풀어 봐요.</p>
     <h2>원리와 규칙</h2>
-    <p>놓인 천체는 모두 서로를 끌어당기고, 거리는 천문단위, 질량은 태양을 1로 둔 뉴턴 중력으로 계산해요. 옆으로 가는 속도가 알맞으면 둥글게 돌고, 모자라거나 넘치면 길쭉한 타원이 되거나 달아나요. 행성이 별에 너무 가까이 가면 부서져 고리가 돼요. 천체 크기는 보이도록 키워서 충돌이 실제보다 잦아요.</p>
+    <p>놓인 천체는 모두 서로를 끌어당기고, 거리는 천문단위, 질량은 태양을 1로 둔 뉴턴 중력으로 계산해요. 옆으로 가는 속도가 알맞으면 둥글게 돌고, 모자라거나 넘치면 길쭉한 타원이 되거나 달아나요. 행성이 별에 너무 가까이 가면 부서져 고리가 돼요. 천체 크기는 보이도록 키웠고, 행성끼리는 그린 크기가 겹치면 부딪힌 것으로 보아 충돌이 실제보다 잦아요. 행성의 색과 무늬, 튀는 조각은 그려 넣은 것이에요.</p>
     <h2>조작</h2>
     <p>빈 곳을 누르면 둥근 궤도로 놓이고, 끌었다 놓으면 반대쪽으로 새총처럼 날아가요. 숫자 1~5로 천체를 고르고 스페이스로 멈춰요. 휠이나 두 손가락으로 확대하고, 천체를 누르면 정보가 나와요.</p>
     <h2>비슷한 실험</h2>

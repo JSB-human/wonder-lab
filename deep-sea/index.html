@@ -45,12 +45,12 @@
 <link rel="modulepreload" href="build.js">
 <!-- /wl:preload -->
 </head>
-<body>
+<body data-tap="metal">
   <div class="way" id="way" aria-hidden="true"></div>
   <main class="cabin" id="cabin">
     <canvas id="sea" aria-hidden="true"></canvas>
     <section class="glass" id="glass" aria-label="잠수정 창밖">
-      <div class="intro" id="intro"><h1>심해 잠수</h1><p>아래로 스크롤하면 내려가요. 화면 2픽셀이 늘 1m예요.</p></div>
+      <div class="intro" id="intro"><h1>심해 잠수</h1><p>창을 누르면 풍덩 뛰어들어요. 아래로 스크롤하면 더 깊이 내려가고, 화면 2픽셀이 늘 1m예요.</p></div>
       <div class="over" id="over" role="status" hidden><b id="o-title"></b><p id="o-desc"></p></div>
       <div class="scale" id="scale" hidden><i></i><span id="scale-t"></span></div>
       <article class="cap" id="cap" aria-live="polite" hidden>
@@ -87,16 +87,16 @@
     </details>
   </dialog>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">바닷속 가장 깊은 곳까지 내려가요</b><span>화면을 위로 밀어 올리면 내려가요. 깊이마다 다른 생물이 나와요.</span><button type="button">잠수하기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">바닷속 가장 깊은 곳까지 내려가요</b><span>창을 누르면 풍덩 뛰어들어요. 밀어 올리면 더 깊이 내려가고, 만난 생물을 톡톡 두드려 보세요.</span><button type="button">잠수하기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">마리아나 해구 잠수 시뮬레이터</p>
-    <p>잠수정을 타고 해수면에서 10,935m 바닥까지 내려가요. 큰돌고래, 초롱아귀, 타이타닉호 잔해처럼 수심마다 다른 스무 가지를 창밖에서 찾아 비추면 잠수 기록에 남아요.</p>
+    <p>잠수정을 타고 해수면에서 10,935m 바닥까지 내려가요. 큰돌고래, 초롱아귀, 타이타닉호 잔해처럼 수심마다 다른 스무 가지를 창밖에서 찾아 비추면 잠수 기록에 남아요. 창을 두드리면 생물마다 다르게 놀라고, 1,000m에서는 탐조등이 잠깐 꺼지며 생물의 빛이 켜져요.</p>
     <h2>원리와 규칙</h2>
-    <p>화면 2픽셀이 언제나 1m라서, 깊이를 숫자가 아니라 스크롤한 거리로 느끼게 돼요. 수압은 약 10m마다 1기압씩 늘어 바닥에서는 약 1,070기압이 돼요. 햇빛은 200m에서 1%쯤만 남고 1,000m부터는 0으로 다뤄요. 창밖의 생물은 보기 좋게 당겨 그렸으므로 실제 크기는 축척 막대로 읽으면 돼요.</p>
+    <p>화면 2픽셀이 언제나 1m라서, 깊이를 숫자가 아니라 스크롤한 거리로 느끼게 돼요. 수압은 약 10m마다 1기압씩 늘어 바닥에서는 약 1,070기압이 돼요. 햇빛은 200m에서 1%쯤만 남고 1,000m부터는 0으로 다뤄요. 창밖의 생물은 보기 좋게 당겨 그렸으므로 실제 크기는 축척 막대로 읽으면 돼요. 두드렸을 때의 움직임과 소리, 문지른 자리에 켜지는 푸른 빛은 재미로 꾸민 것이에요.</p>
     <h2>조작</h2>
-    <p>스크롤로 오르내리고, 마우스나 손끝으로 탐조등을 겨눠요. 키보드 L은 탐조등, S는 소나예요. 자동 잠수를 켜 두거나 기록 창에서 원하는 깊이로 바로 갈 수도 있어요.</p>
+    <p>물가에서 창을 누르면 뛰어들고, 스크롤로 오르내려요. 마우스나 손끝으로 탐조등을 겨누고 생물을 누르면 반응해요. 키보드 L은 탐조등, S는 소나예요. 자동 잠수를 켜 두거나 기록 창에서 원하는 깊이로 바로 갈 수도 있어요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../coral-reef/">살아 있는 산호초</a></li><li><a href="../cosmic-zoom/">우주 스케일 무한 줌</a></li><li><a href="../gravity-tunnel/">지구 반대편 중력 터널</a></li></ul>
   </div>

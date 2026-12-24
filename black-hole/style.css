@@ -1,5 +1,6 @@
 :root { --k-bg: #050403; --k-ink: #f6e9d6; --k-dim: #cbb79b; --k-line: rgba(246, 222, 184, .26); --k-panel: rgba(18, 12, 7, .78); --k-accent: #f3b562; --k-on-accent: #211303; --k-radius: 2px; --k-font: "Gothic A1", "Noto Sans KR", sans-serif; }
-#gl { cursor: grab; } #gl:active { cursor: grabbing; } #ov { cursor: ns-resize; } canvas:focus-visible { outline: 1px solid var(--k-accent); outline-offset: -4px; }
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#gl { cursor: grab; opacity: 0; transition: opacity .9s; } #gl.is-on { opacity: 1; } #gl:active { cursor: grabbing; } #ov { cursor: ns-resize; } canvas:focus-visible { outline: 1px solid var(--k-accent); outline-offset: -4px; }
 .k-btn[aria-pressed="true"] { background: rgba(74, 48, 20, .86); color: #ffe6bd; border-color: rgba(243, 181, 98, .7); }
 .look::before { content: ""; position: absolute; z-index: -1; inset: -34px -26px -90px -60px; background: radial-gradient(100% 100% at 100% 100%, rgba(5, 4, 3, .82) 45%, transparent); pointer-events: none; }
 .top { position: fixed; inset: 0 0 auto; padding: max(18px, env(safe-area-inset-top)) 26px 40px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; pointer-events: none; background: linear-gradient(rgba(5, 4, 3, .72), transparent); }
@@ -20,10 +21,11 @@ h1 { font: 600 27px/1.25 Hahmlet, serif; letter-spacing: -.01em; }
   .look, .aim { left: 14px; right: 14px; bottom: calc(var(--k-dock) + 54px); gap: 8px; } .look .k-row { width: 100%; gap: 6px; } .look .k-btn { padding: 0 11px; }
   .fact { font-size: 13px; } .look::before { inset: -40px -14px -140px; background: linear-gradient(transparent, rgba(5, 4, 3, .86) 45px); } .sel { flex: 1; min-width: 0; padding-left: 10px; } .sel span { display: none; } .sel select { width: 100%; padding: 0 4px; }
   .mode { left: 14px; right: 14px; bottom: var(--k-dock); } .mode .k-btn { flex: 1; } .fine { width: 100%; grid-template-columns: auto 1fr; }
-  .path { left: 14px; bottom: auto; top: 118px; width: 214px; } .path canvas { height: 106px; } .path p { font-size: 13px; padding: 0 10px 10px; }
+  .path { left: 14px; right: 14px; bottom: calc(var(--k-dock) + 52px); width: auto; display: grid; grid-template-columns: 124px 1fr; align-items: center; } .path[hidden] { display: none; } .path canvas { height: 84px; } .path p { font-size: 13px; line-height: 1.45; padding: 6px 10px; }
+  body.k-more .path { top: 84px; bottom: auto; }
 }
 @media (min-width: 600px) and (max-width: 1000px) and (max-height: 500px) {
-  #gl, #ov { width: calc(100% - 252px); }
+  #gl, #ov, #fx { width: calc(100% - 252px); }
   .top { right: 252px; padding: 9px 12px 20px; } h1 { font-size: 21px; } #msg { font-size: 13px; margin-top: 2px; } .top .k-btn { font-size: 13px; padding: 0 11px; }
   .look, .aim { left: auto; right: 0; top: 0; bottom: 0; width: 252px; padding: 12px 12px 64px; gap: 9px; align-content: center; justify-items: stretch; text-align: left; background: #0d0906; border-left: 1px solid var(--k-line); }
   .look .k-row { gap: 6px; } .look .k-btn { flex: 1; } .sel { flex: 1 1 100%; padding-left: 10px; } .sel span { display: none; } .sel select { width: 100%; } .fine { grid-template-columns: 1fr; gap: 0; width: 100%; } .aim .k-btn { flex: 1; }

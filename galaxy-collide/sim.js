@@ -23,6 +23,14 @@ export class Sim {
       for (let k = 0; k < 3; k++) { this.p[i * 3 + k] = c[k] + e[k] * x + f[k] * y + N[k] * z; this.v[i * 3 + k] = w[k] + e[k] * u + f[k] * q; }
     }
   }
+  /** 놓기 전: 두 은하가 제자리에서 따로 돈다 */
+  spin(h) {
+    const { p, v, n, n1, M, m } = this, s2 = SOFT * SOFT; for (let i = 0; i < n; i++) { const c = i < n1 ? M[0] : M[1], q = i * 3, x = p[q], y = p[q + 1], z = p[q + 2], dx = c[0] - x, dy = c[1] - y, dz = c[2] - z, d = dx * dx + dy * dy + dz * dz + s2, k = (i < n1 ? 1 : m) * h / (d * Math.sqrt(d)); v[q] += dx * k; v[q + 1] += dy * k; v[q + 2] += dz * k; p[q] = x + v[q] * h; p[q + 1] = y + v[q + 1] * h; p[q + 2] = z + v[q + 2] * h; }
+  }
+  /** 세워 둔 작은 은하를 던진다. 전체의 무게중심은 멈춰 있다 */
+  fling(vel) {
+    const { v, n, n1, m, M } = this, c = 1 / (1 + m), a = vel.map((u) => -u * m * c), b = vel.map((u) => u * c); Object.assign(this, { on: true, t: 0, near: 1e9, tn: 0, merged: 0 }); for (let k = 0; k < 3; k++) { M[2][k] = a[k]; M[3][k] = b[k]; } for (let i = 0; i < n; i++) { const w = i < n1 ? a : b; for (let k = 0; k < 3; k++) v[i * 3 + k] += w[k]; } return this;
+  }
   /** 두 중심의 상대 운동. 가까이 지날 때 속도를 잃는 것(역학적 마찰)은 간단한 식으로 흉내 낸다. */
   bodies(h) {
     const [a, b, va, vb] = this.M, m = this.m, d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], u = [vb[0] - va[0], vb[1] - va[1], vb[2] - va[2]], r2 = d[0] ** 2 + d[1] ** 2 + d[2] ** 2, q = r2 + 0.2, k = -(1 + m) / (q * Math.sqrt(q)), s = Math.hypot(...u), fr = 0.5 * (1 + m) * Math.exp(-Math.sqrt(r2) / 0.75) / (s * s * s + 0.35);

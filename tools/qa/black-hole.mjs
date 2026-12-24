@@ -3,10 +3,14 @@ export async function play({ page, check, mobile, shot }) {
   // 빛 휨 계산을 알려진 해와 견준다: 약한 휨 2/b(1+15π/32b), 강한 휨 근사(다윈), 붙잡히는 경계 3√3/2
   const n = await page.evaluate(() => { const L = __lab, k = 216 * (7 - 4 * Math.sqrt(3)); return { far: L.deflect(60), farT: 2 / 60 * (1 + 15 * Math.PI / 32 / 60), near: L.deflect(L.BC * 1.002), nearT: Math.log(k / 0.002) - Math.PI, cap: L.deflect(L.BC - 0.004), esc: L.deflect(L.BC + 0.004), sgr: L.info(1), sun: L.info(0) }; });
   check(Math.abs(n.far / n.farT - 1) < 0.02, `약한 휨 ${n.far} ${n.farT}`); check(Math.abs(n.near - n.nearT) < 0.03, `강한 휨 ${n.near} ${n.nearT}`); check(n.cap === null && n.esc > 5, `경계 ${n.cap} ${n.esc}`); check(Math.abs(n.sgr.rs / 1.27e7 - 1) < 0.01 && Math.abs(n.sgr.isco / 60 - 32.6) < 0.5, '크기 값');
+  // 원반을 누르면 빛이 온 길이 화면 위로 날아온다
+  { const hit = await page.evaluate(({ w, h }) => { for (let y = h * .25; y < h * .7; y += 6) if (/over|front/.test(__lab.read(w / 2, y))) return y; return 0; }, { w, h }); await page.waitForTimeout(700); await page.mouse.click(w / 2, hit); check(await page.evaluate(() => __lab.pulse && !__lab.pulse.done), '빛줄기가 날아온다'); await page.waitForTimeout(350); await shot('pulse'); check(await page.waitForFunction(() => !__lab.pulse || __lab.pulse.done, null, { timeout: 4000 }).then(() => true, () => false), '누른 자리에 닿는다'); }
   // 화면 가운데는 그림자, 그 밖은 여러 결과
   await page.mouse.click(w / 2, h / 2); await page.waitForTimeout(250); check((await S()).found.includes('shadow'), '그림자 읽기'); await shot('shadow');
   const kinds = await page.evaluate(({ w, h }) => { const a = {}; for (let y = h * 0.2; y < h * 0.75; y += 7) { const k = __lab.read(w / 2 + (w > h ? 0 : 0), y); a[k] = (a[k] || 0) + 1; } return a; }, { w, h }); check(kinds.over && kinds.front && kinds.star, `빛 종류 ${JSON.stringify(kinds)}`); await page.waitForTimeout(100); await shot('path');
   await page.mouse.move(w * 0.5, h * 0.35); await page.mouse.down(); await page.mouse.move(w * 0.6, h * 0.55, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(700); await shot('high');
+  // 그림자를 누르면 곁까지 끌려갔다가 제자리로 나온다
+  await page.evaluate(({ w, h }) => __lab.read(w / 2, h / 2), { w, h }); const d0 = await page.evaluate(() => __lab.cam.td); await page.waitForFunction(() => __lab.dive > 3.8, null, { timeout: 9000 }); check(await page.evaluate(() => __lab.cam.dist) < 9, '블랙홀 곁까지 다가간다'); await shot('dive'); await page.waitForFunction(() => __lab.dive === null, null, { timeout: 9000 }); check(Math.abs(await page.evaluate(() => __lab.cam.td) - d0) < .2, '제자리로 돌아온다');
   // 원반을 끄고 은하를 뒤에 세우면 고리
   await page.click('#b-disk'); await page.evaluate(() => { const L = __lab, g = L.GD; L.cam.ty = Math.atan2(-g[2], -g[0]); L.cam.tp = Math.asin(-g[1]); }); await page.waitForTimeout(1500); check((await S()).found.includes('einstein'), '아인슈타인 고리'); await shot('einstein'); await page.click('#b-disk');
   // 빛 던지기: 빗나가기 → 빨려들기 → 다섯 별
