@@ -47,10 +47,10 @@
         <button class="k-btn k-btn--go wide" id="n-gaze" type="button" hidden>15초 응시 시작</button>
         <h3 id="n-q">A칸과 B칸, 어느 쪽이 더 어두운가요?</h3>
         <div class="answers" id="n-a"><button type="button" data-a="0">A</button><button type="button" data-a="1">B</button><button type="button" data-a="2">똑같다</button></div>
-        <div id="n-out" aria-live="polite" hidden><p class="mark" id="n-mark"></p><p class="say" id="n-say"></p></div>
+        <div id="n-out" aria-live="polite" hidden><div class="seal"><p class="mark" id="n-mark"></p><p class="hold" id="n-hold"><span>그림을 </span>꾹 누르면 풀려요</p></div><p class="say" id="n-say"></p></div>
         <div class="ctl" id="n-ctl" hidden><button class="k-btn k-btn--go" id="n-proof" type="button" aria-pressed="false">증거 보기</button><button class="k-btn" id="n-alt" type="button"></button><button class="why" id="n-why" type="button">왜 그렇게 보일까</button><label class="knob" id="n-knob"><span id="k-label">속도</span><input type="range" id="k-in"><b class="k-num" id="k-val"></b></label></div>
       </div>
-      <div id="n-game" hidden><p class="lead">글자 뜻이 아니라 잉크 색을 누르세요. 숫자 1~4로도 돼요.</p><div class="inks" id="inks"><button class="k-btn" type="button" data-ink="red">빨강</button><button class="k-btn" type="button" data-ink="blue">파랑</button><button class="k-btn" type="button" data-ink="green">초록</button><button class="k-btn" type="button" data-ink="amber">노랑</button></div><p class="k-num rt" id="s-rt">반응 대기</p><p class="say" id="s-sum">뜻과 색이 다를 때 얼마나 느려지는지 재 봐요.</p><button class="why" id="s-why" type="button">왜 느려질까</button></div>
+      <div id="n-game" hidden><p class="lead">글자 뜻이 아니라 잉크 색을 누르세요. <span class="kbd">숫자 1~4로도 돼요.</span></p><div class="inks" id="inks"><button class="k-btn" type="button" data-ink="red">빨강</button><button class="k-btn" type="button" data-ink="blue">파랑</button><button class="k-btn" type="button" data-ink="green">초록</button><button class="k-btn" type="button" data-ink="amber">노랑</button></div><p class="k-num rt" id="s-rt">반응 대기</p><p class="say" id="s-sum">뜻과 색이 다를 때 얼마나 느려지는지 재 봐요.</p><button class="why" id="s-why" type="button">왜 느려질까</button></div>
       <div id="n-bench" hidden>
         <div class="k-strip tabs" id="tabs" role="tablist" aria-label="측정 실험 고르기"></div>
         <p class="lead" id="t-task"></p>
@@ -61,22 +61,23 @@
       </div>
     </article>
   </main>
+  <canvas class="eyes" id="eyes" aria-hidden="true"></canvas>
   <nav class="nav" aria-label="도판 넘기기"><button class="k-btn" id="b-prev" type="button">이전</button><span class="k-num" id="nav-n">1 / 17</span><button class="k-btn" id="b-next" type="button">다음 장</button></nav>
   <div class="tool ruler" id="ruler" tabindex="0" role="slider" aria-label="자. 끌어서 도판에 대고, 끝을 돌려요." aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0"><canvas></canvas><b class="k-num" id="r-deg">0.0°</b></div>
   <div class="tool holes" id="holes" tabindex="0" role="group" aria-label="구멍 뚫린 종이. 끌어서 도판 위에 올리면 두 구멍 속 색을 읽어요."><canvas></canvas><b class="k-num" id="h-val">구멍 종이</b></div>
   <dialog class="paper" id="d-list" aria-labelledby="l-t"><header><h2 id="l-t">차례</h2><span id="l-n"></span><button class="k-btn" type="button" data-shut>닫기</button></header><ol id="items"></ol><p class="fine">모든 도판은 사진 없이 화면에서 계산해 그려요. 증거는 같은 그림에서 주변만 걷어 내 보여 줘요. 움직임을 줄이도록 설정한 기기에서는 멈춘 채로 열려요.</p></dialog>
   <dialog class="paper paper--text" id="d-why" aria-labelledby="w-t"><header><h2 id="w-t">해설</h2><button class="k-btn" type="button" data-shut>닫기</button></header><div id="w-body"></div></dialog>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">눈이 속는 그림 17가지예요</b><span>보이는 대로 답을 고르면, 실제로는 어떤지 바로 보여 드려요.</span><button type="button">속아 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">눈이 속는 그림 17가지예요</b><span>보이는 대로 답을 고르면, 그림이 눈앞에서 풀려요. 그림을 누르면 일렁여요.</span><button type="button">속아 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">착시 현상 그림 모음</p>
-    <p>체커 그림자, 카페 벽, 회전하는 뱀, 폭포 착시 같은 도판 열일곱 장을 넘겨 봐요. 보이는 대로 답한 뒤 증거 보기를 누르면 주변만 걷어 내어 눈이 어떻게 속았는지 드러나요.</p>
+    <p>체커 그림자, 카페 벽, 회전하는 뱀, 폭포 착시 같은 도판 열일곱 장을 넘겨 봐요. 보이는 대로 답하면 방이 어두워지고 도판에만 등이 켜진 채 착시가 저절로 풀렸다가 다시 감겨요. A칸이 B칸 위로 옮겨 가 같은 회색인 것이 드러나는 식이에요. 옆에서 함께 보는 두 눈은 속으면 뱅글뱅글 돌아요.</p>
     <h2>원리와 규칙</h2>
     <p>눈은 밝기와 길이를 자로 재듯 읽지 않고 주변과 견주어 짐작해요. 그래서 똑같은 회색도 그림자 속에 있으면 더 밝아 보이고, 같은 막대도 모이는 선 사이에서는 길이가 달라 보여요. 마지막 도판은 뮐러-라이어 등 다섯 착시에서 내가 얼마나 어긋났는지를 퍼센트로 재요. 원인이 아직 논쟁 중인 착시는 해설에 그렇게 적었어요.</p>
     <h2>조작</h2>
-    <p>종이를 옆으로 밀거나 좌우 화살표로 넘겨요. 자와 구멍 뚫린 종이를 끌어다 대면 각도와 색을 직접 잴 수 있어요. 깜빡이거나 도는 그림이 불편하면 멈춤을 누르면 돼요.</p>
+    <p>종이를 옆으로 밀거나 좌우 화살표로 넘겨요. 답한 그림을 꾹 누르고 있으면 착시가 풀리고, 떼면 다시 속아요. 끌 수 있는 그림은 직접 끌어 견주고, 자와 구멍 뚫린 종이를 대면 각도와 색을 직접 잴 수 있어요. 깜빡이거나 도는 그림이 불편하면 멈춤을 누르면 돼요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../audio-illusions/">소리 미술관</a></li><li><a href="../color-blind/">다른 색 하나</a></li><li><a href="../stroop-rush/">잉크와 활자</a></li></ul>
   </div>

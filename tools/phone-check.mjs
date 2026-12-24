@@ -14,7 +14,7 @@ const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, '..'), d
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.wasm': 'application/wasm' };
 const server = createServer(async (q, r) => { let p = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (/[\\/]$/.test(p)) p = join(p, 'index.html'); try { const b = await readFile(join(ROOT, p)); r.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}`, slugs = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(data);
+const base = `http://127.0.0.1:${server.address().port}`, slugs = (process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(data)).filter((s) => data[s] || console.log(`${s}: 자기 시작 화면이 있어 건너뛰어요`));
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio'] });
 const jobs = slugs.flatMap((s) => [[s, 390, 664], [s, 320, 568]]), bad = []; let ok = 0;
 // 아래 막대나 조절 단추에 가운데가 가려진 조작을 찾는다

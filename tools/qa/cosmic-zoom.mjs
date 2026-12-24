@@ -1,6 +1,9 @@
 export async function play({ page, check, mobile, shot }) {
   const L = (f, a) => page.evaluate(f, a), wait = async (f, ms = 6000) => { try { await page.waitForFunction(f, null, { timeout: ms, polling: 60 }); return true; } catch { return false; } };
-  check(await L(() => __lab.OBJECTS.length === 32 && Math.abs(__lab.exp - 0.23) < 0.01), '사람 크기에서 시작');
+  // 지구에서 사람으로 내려오며 시작한다
+  check(await wait(() => __lab.OBJECTS.length === 32 && !__lab.diving && Math.abs(__lab.exp - 0.23) < 0.01, 9000), `사람 앞에 도착 ${await L(() => __lab.exp)}`); check(await wait(() => document.querySelector('#c-name').textContent === '사람'), '사람 설명');
+  // 톡 건드리면 튀고 출렁이며, 이웃 이름표를 누르면 그리로 간다
+  { const X = mobile ? 195 : 840, Y = mobile ? 260 : 360; await page.mouse.click(X, Y); check(await wait(() => __lab.bits > 0 && Math.abs(__lab.wobble) > 0.01, 1500), '건드리면 답함'); await page.waitForTimeout(300); await L(() => { __lab.exp = -0.3; }); await page.waitForTimeout(200); const s = await L(() => { const s = __lab.around.find((s) => s.i === 8 && s.lx && s.a > 0.3); return s && { x: s.lx, y: s.ly - 5, i: s.i }; }); check(!!s, '이웃 이름표'); await page.mouse.click(s.x, s.y); check(await wait(() => Math.abs(__lab.exp - __lab.AT[8]) < 0.01), `이웃으로 이동 ${await L(() => __lab.exp)}`); await L(() => { __lab.exp = 0.23; }); }
   // 휠과 손으로 밀면 관성이 남고, 대상 앞에서 가만히 멈춘다
   if (!mobile) { await page.mouse.move(840, 380); await page.mouse.wheel(0, 240); check(await wait(() => __lab.exp > 0.6), '휠로 멀어지기'); await page.mouse.wheel(0, -240); await page.waitForTimeout(300); }
   // 기계가 바빠 손을 뗀 때가 늦으면 던지지 않은 것이 맞으므로, 세 번까지 해 본다
@@ -16,6 +19,8 @@ export async function play({ page, check, mobile, shot }) {
   // 모든 그림판이 준비되고, 모두 화면 가운데에 실제로 그려진다
   check(await wait(() => __lab.progs.size >= 33 && [...__lab.progs.values()].filter((p) => p.ok).length >= 33 && __lab.OBJECTS.length === 32, 8000), '그림판 32장 준비');
   const bad = await L(async () => { const c = document.querySelector('#plate'), t = document.createElement('canvas'), x = t.getContext('2d', { willReadFrequently: true }), out = []; t.width = t.height = 40; for (let i = 0; i < 32; i++) { __lab.exp = __lab.AT[i]; await new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(() => { x.drawImage(c, 0, 0, 40, 40); q(); }))); const d = x.getImageData(0, 0, 40, 40).data; let s = 0, n = 0, m = 0; for (let k = 0; k < d.length; k += 4) { const v = d[k] + d[k + 1] + d[k + 2]; s += v; n += v * v; m++; } if (Math.sqrt(n / m - (s / m) ** 2) < 6) out.push(__lab.OBJECTS[i].kind); } return out; }); check(!bad.length, `빈 그림 ${bad}`);
+  // 우주 끝에서 더 밀면 양성자로 이어진다
+  { const X = mobile ? 195 : 840; await L(() => { __lab.exp = 27.2; }); await page.mouse.move(X, 400); await page.mouse.down(); for (let i = 1; i <= 16 && !(await L(() => __lab.warping)); i++) { await page.mouse.move(X, 400 - i * 18); await page.waitForTimeout(14); } await page.mouse.up(); check(await wait(() => !__lab.warping && __lab.focus === 'proton' && Math.abs(__lab.exp + 14.77) < 0.02), `끝에서 처음으로 ${await L(() => __lab.exp)}`); }
   // 자동 여행과 기록
   await L(() => { __lab.exp = -14.77; }); await page.click('#b-auto'); check(await wait(() => __lab.auto && __lab.exp > -14.2), '자동 여행'); await page.click('#b-auto'); check(!(await L(() => __lab.auto)), '여행 멈춤');
   await L(() => dispatchEvent(new Event('pagehide'))); const b = await L(() => JSON.parse(localStorage.getItem('wonderlab:v1'))['cosmic-zoom'].best); check(b.min <= -14.7 && b.max >= 26.9 && Math.abs(b.span - (b.max - b.min)) < 0.06, `기록 ${JSON.stringify(b)}`);

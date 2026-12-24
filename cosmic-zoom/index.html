@@ -35,7 +35,7 @@
 </head>
 <body class="k-stage">
   <canvas id="plate" class="k-fill" aria-hidden="true"></canvas>
-  <canvas id="stage" class="k-fill" aria-label="크기 도감. 휠이나 위아래로 끌기, 두 손가락 벌리기로 크기를 오가요."></canvas>
+  <canvas id="stage" class="k-fill" aria-label="크기 도감. 휠이나 위아래로 끌기, 두 손가락 벌리기로 크기를 오가고, 그림을 누르면 소리가 나요."></canvas>
   <header class="top"><h1>우주 스케일 줌</h1><div class="top__btns"><button class="k-btn" id="b-list" type="button">차례</button><button class="k-btn" id="b-auto" type="button" aria-pressed="false">자동 여행</button><button class="k-btn" id="b-share" type="button">공유</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div></header>
   <article class="cap" id="cap" aria-live="polite">
     <p class="cap__no"><span id="c-no">그림 10</span><span id="c-era">일상 세계</span></p>
@@ -54,16 +54,16 @@
     <p class="list__note">모든 그림은 실제 크기 비율대로 한 줄에 놓여 있어요. 색은 알아보기 쉽게 칠했고, 원자 이하의 모습은 이해를 돕는 그림이에요. 궤도 그림의 행성과 보이저 1호, 거리 그림의 별은 보이도록 크게 그렸어요. 블랙홀은 점선이 사건의 지평선이고, 그 둘레의 어두운 그림자는 휜 빛 때문에 더 크게 보여요. 지도 자료는 Natural Earth와 통계청 행정구역 경계를 단순화한 것이에요.</p>
   </dialog>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">양성자에서 우주 끝까지, 크기를 견줘 봐요</b><span>위로 밀면 점점 커지고, 아래로 당기면 점점 작아져요.</span><button type="button">떠나기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">양성자에서 우주 끝까지, 크기를 견줘 봐요</b><span>위로 밀면 점점 커지고, 아래로 당기면 점점 작아져요. 그림을 누르면 저마다 다른 소리가 나요.</span><button type="button">떠나기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">우주 크기 비교</p>
-    <p>양성자에서 관측 가능한 우주까지 서른두 가지를 크기 순서로 줄 세워 놓고 오가요. 쌀알과 야구공, 롯데월드타워와 에베레스트, 태양과 은하가 이웃하고, 그림마다 실제 크기와 사람의 몇 배인지가 적혀 있어요.</p>
+    <p>지구에서 사람까지 뛰어내리며 시작해, 양성자에서 관측 가능한 우주까지 서른두 가지를 크기 순서로 오가요. 그림을 누르면 재료에 맞는 소리와 조각이 튀고, 양 끝에서 더 밀면 반대쪽 끝으로 이어져요. 쌀알과 야구공, 롯데월드타워와 에베레스트, 태양과 은하가 이웃하고, 그림마다 실제 크기와 사람의 몇 배인지가 적혀 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>가장 작은 그림과 가장 큰 그림은 크기가 42자릿수쯤 차이 나요. 보통 자로는 한눈에 담을 수 없어, 한 눈금마다 열 배씩 커지는 자를 써요. 그래서 빈 구간을 지날 때에도 얼마나 멀어졌는지 가늠할 수 있어요. 원자 이하의 모습은 이해를 돕는 그림이고, 궤도 위의 행성이나 보이저 1호처럼 너무 작은 것은 보이도록 크게 그렸어요.</p>
     <h2>조작</h2>
-    <p>휠을 굴리거나 위아래로 끌고, 두 손가락을 벌리면 더 작은 쪽으로 들어가요. 아래 자는 끌거나 눌러서 옮겨요. 키보드는 화살표로 조금씩, PageUp과 PageDown으로 한 그림씩 넘어가요.</p>
+    <p>휠을 굴리거나 위아래로 끌고, 두 손가락을 벌리면 더 작은 쪽으로 들어가요. 이웃 그림의 이름표를 누르면 그리로 가고, 본 그림은 도장에 하나씩 세어져요. 아래 자는 끌거나 눌러서 옮겨요. 키보드는 화살표로 조금씩, PageUp과 PageDown으로 한 그림씩 넘어가요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../mandelbrot/">끝없는 해안선</a></li><li><a href="../solar-system/">태양계 실시간 오러리</a></li><li><a href="../deep-sea/">심해 잠수 스크롤</a></li></ul>
   </div>

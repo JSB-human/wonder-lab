@@ -17,7 +17,19 @@ const bandInk = (l) => INK[[4, 8, 12, 16, 20, Infinity].findIndex((m) => l < m)]
 let tickAt = 0;
 const snd = {
   tick(v) { const t = audio.now; if (!audio.ctx || t - tickAt < 0.028) return; tickAt = t; audio.noise({ dur: 0.014, gain: 0.05 + Math.min(0.05, Math.abs(v) * 0.006), freq: 4200 + Math.random() * 900, q: 2.2, send: 0.06 }); audio.tone({ freq: 1750, dur: 0.012, gain: 0.018 }); },
-  bolt(on, i) { audio.tone({ freq: on ? 118 : 96, slideTo: 42, dur: 0.2, gain: 0.3, send: 0.35 }); audio.noise({ dur: 0.07, gain: 0.2, freq: on ? 1500 : 900, q: 1.4, send: 0.3 }); audio.tone({ freq: 640 + i * 22, type: 'triangle', dur: 0.16, gain: 0.035, send: 0.5 }); haptic(12); },
+  /* 빗장마다 음이 달라 차례로 걸리면 가락이 된다 */
+  bolt(on, i) { const k = 0.97 + Math.random() * 0.06, f = 392 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21][i] / 12), pan = Math.cos(Math.PI / 2 - (i + 0.5) / 10 * Math.PI * 2) * 0.5; audio.tone({ freq: (on ? 118 : 96) * k, slideTo: 42, dur: 0.18, gain: 0.26, send: 0.3, pan }); audio.noise({ dur: 0.06, gain: 0.17, freq: (on ? 1500 : 900) * k, q: 1.4, send: 0.3, pan }); audio.tone({ freq: on ? f : f / 2, type: 'triangle', dur: on ? 0.5 : 0.2, gain: on ? 0.07 : 0.04, send: 0.55, pan }); audio.tone({ freq: f * 2.76, dur: 0.16, gain: 0.022, send: 0.4, pan }); haptic(12); },
+  key(n) { const k = 0.92 + Math.random() * 0.16; audio.noise({ dur: 0.022, gain: 0.11, freq: 2300 * k, q: 1.6 }); audio.tone({ freq: (180 + (n % 7) * 14) * k, slideTo: 120, type: 'triangle', dur: 0.04, gain: 0.07 }); },
+  thud(pan) { const k = 0.9 + Math.random() * 0.2; audio.tone({ freq: 150 * k, slideTo: 62, dur: 0.22, gain: 0.22, send: 0.5, pan }); audio.noise({ dur: 0.05, gain: 0.1, freq: 700 * k, send: 0.4, pan }); audio.tone({ freq: 1180 * k, dur: 0.22, gain: 0.012, send: 0.6, pan }); },
+  /* 살금살금: 도둑이 일하는 동안 깔리는 낮은 뜯는 소리. 단계가 넘어갈 때마다 올라간다 */
+  sneak(n, up) { const v = [0, null, 3, null, 7, null, 6, 5, 3, null, 0, null, -2, null, 2, null][n % 16], at = audio.now; if (v != null) { audio.tone({ freq: 98 * 2 ** ((v + up) / 12), type: 'triangle', at, dur: 0.17, gain: 0.13, cutoff: 900, send: 0.16 }); audio.tone({ freq: 196 * 2 ** ((v + up) / 12), at, dur: 0.07, gain: 0.05, send: 0.1 }); } else if (n % 4 === 3) audio.noise({ at, dur: 0.03, gain: 0.025, freq: 6800, q: 1.2 }); },
+  startle() { audio.tone({ freq: 520, slideTo: 1150, type: 'triangle', dur: 0.13, gain: 0.09, send: 0.25 }); audio.tone({ freq: 1150, slideTo: 260, type: 'triangle', at: audio.now + 0.14, dur: 0.3, gain: 0.08, send: 0.25 }); },
+  flee() { for (let i = 0; i < 9; i++) { const at = audio.now + i * 0.105, v = 1 - i / 10; audio.noise({ at, dur: 0.05, gain: 0.17 * v, band: 'lowpass', freq: 640, send: 0.3, pan: -0.2 - i * 0.08 }); audio.tone({ freq: i % 2 ? 150 : 128, slideTo: 70, at, dur: 0.06, gain: 0.12 * v, pan: -0.2 - i * 0.08 }); } },
+  bell() { for (let i = 0; i < 22; i++) { const at = audio.now + i * 0.075, v = (i % 2 ? 0.6 : 1) * (1 - i / 26); audio.tone({ freq: 1568, at, dur: 0.09, gain: 0.035 * v, send: 0.35 }); audio.tone({ freq: 2489, at, dur: 0.06, gain: 0.014 * v, send: 0.3 }); } },
+  gold() { [0, 4, 7, 11, 14, 16, 19, 23].forEach((s, i) => audio.tone({ freq: 587.3 * 2 ** (s / 12), at: audio.now + 0.35 + i * 0.075, dur: 0.9, gain: 0.05, send: 0.8, pan: (i % 3 - 1) * 0.4 })); },
+  moths() { for (let i = 0; i < 26; i++) audio.noise({ at: audio.now + i * 0.062 + Math.random() * 0.02, dur: 0.035, gain: 0.05 * Math.sin((i + 1) / 27 * Math.PI) + 0.004, band: 'bandpass', freq: 900 + Math.random() * 500, q: 0.9, pan: Math.sin(i) * 0.5 }); },
+  empty() { [[311, 0], [294, 0.24], [277, 0.48], [262, 0.72]].forEach(([f, o], i) => audio.tone({ freq: f, slideTo: i === 3 ? f * 0.86 : f * 0.985, at: audio.now + o, type: 'sawtooth', cutoff: 760, dur: i === 3 ? 0.75 : 0.2, gain: 0.055, send: 0.3 })); },
+  full() { [0, 4, 7, 12].forEach((s, i) => audio.tone({ freq: 392 * 2 ** (s / 12), at: audio.now + 0.25 + i * 0.07, type: 'triangle', cutoff: 3200, dur: 0.9, gain: 0.06, send: 0.6 })); },
   found() { audio.tone({ freq: 1320, dur: 0.05, gain: 0.06, type: 'square', cutoff: 2600 }); audio.noise({ dur: 0.1, gain: 0.08, freq: 2600, at: audio.now + 0.05 }); },
   scratch() { for (const o of [0, 0.07]) audio.noise({ at: audio.now + o, dur: 0.06, gain: 0.035, freq: 5200, q: 0.8 }); },
   step() { for (const o of [0, 0.26, 0.52]) audio.noise({ at: audio.now + o, dur: 0.09, gain: 0.13, band: 'lowpass', freq: 420, q: 0.7, send: 0.35 }); },
@@ -38,7 +50,7 @@ function flatScene() {
   const st = { aim: {}, seen: 0, spin: 0, dial: 0, open: 0, openTo: 0, thiefTo: 0, dayTo: 0, sagTo: 0, wheelTo: 0 }, bolts = Array.from({ length: 10 }, () => ({ on: 0, x: 0 })); let hit = () => {};
   svg.innerHTML = `<circle r="2.8" fill="#56676a"/><circle r="2.1" fill="#ffdc9a"/><g id="fd"><circle r="2.1" fill="#b9c4c4"/><circle r="1.05" fill="#6d7a7a" stroke="#c99a46" stroke-width=".08"/>${bolts.map((_, i) => `<g transform="rotate(${-90 + (i + 0.5) * 36})"><rect class="fb" x="1.1" y="-.13" width=".95" height=".26" rx=".05" fill="#eef4f4"/></g>`).join('')}</g><g id="fk"><circle r=".5" fill="#121514"/><path d="M0-.45V-.1" stroke="#f4efdc" stroke-width=".05"/></g>`;
   const rods = [...svg.querySelectorAll('.fb')], place = () => { const b = hole(), s = Math.min(b.w, b.h); svg.style.cssText = `width:${s}px;height:${s}px;left:${b.x + (b.w - s) / 2}px;top:${b.y + (b.h - s) / 2}px`; }; place(); addEventListener('resize', place);
-  return { st, bolts, place, at: () => ({ x: 9, y: 9 }), aim() {}, setBolts(k) { bolts.forEach((b, i) => { b.on = i < k ? 1 : 0; }); }, get settled() { return bolts.every((b) => b.x === b.on); }, set onBolt(f) { hit = f; }, set onTick(f) { /* 소리 없음 */ },
+  return { st, bolts, place, at: () => ({ x: 9, y: 9 }), aim() {}, jolt() {}, boltAt: () => -1, spray() {}, freeMoths() {}, setBolts(k) { bolts.forEach((b, i) => { b.on = i < k ? 1 : 0; }); }, get settled() { return bolts.every((b) => b.x === b.on); }, set onBolt(f) { hit = f; }, set onTick(f) { /* 소리 없음 */ },
     update(dt) { st.dial += st.spin * dt; st.open = st.openTo; svg.querySelector('#fk').setAttribute('transform', `rotate(${st.dial * 57.3})`); svg.querySelector('#fd').style.opacity = svg.querySelector('#fk').style.opacity = 1 - st.open * 0.85; bolts.forEach((b, i) => { if (b.x !== b.on) { b.x = b.on; rods[i].setAttribute('x', b.x ? 1.5 : 1.1); hit(i, b.on); } }); } };
 }
 
@@ -51,7 +63,8 @@ const foundText = (k) => { const g = est.sequence.filter((m) => STEP(m) === k), 
 function paintScen() {
   scenSel.innerHTML = scenarios({ gpus, fast }).map((s, i) => `<option value="${i}"${i === scen ? ' selected' : ''}>${['로그인 창 · 시도 제한', '로그인 창 · 제한 없음', '유출 목록 · bcrypt', `유출 목록 · ${BENCH[fast].label}`][i]}</option>`).join('');
 }
-const clearSteps = () => { items.forEach((li) => { li.className = ''; li.lastChild.textContent = ''; }); stamp.hidden = true; };
+const clearSteps = () => { items.forEach((li) => { li.className = ''; li.lastChild.textContent = ''; }); stamp.hidden = true; $$('.tags .is-next').forEach((b) => b.classList.remove('is-next')); };
+const pulse = (el) => { el.classList.remove('is-pop'); void el.offsetWidth; el.classList.add('is-pop'); };
 function paintIdle() {
   const k = boltsOf(est); clearSteps();
   if (!est) verdict('손전등만 비추고 있어요', '빗장 0개', '빗장 하나마다 100배 더 넣어 봐야 해요.');
@@ -60,29 +73,30 @@ function paintIdle() {
 }
 function paintDone() {
   const s = sc(), secs = est.guesses / s.rate, open = secs < YEAR, b = bandOf(est.log10);
-  const d = fmtDuration(secs); verdict(open ? '열렸어요. 걸린 시간은' : '도둑이 포기했어요. 다 넣어 보려면', d.startsWith('1초도') ? '1초도 안 돼요' : d.startsWith('우주') ? '우주 나이보다 길어요' : d, `추측 ${guessText(est.guesses)} · ${s.rateText.replace(/(\d|만|억|조)회/, '$1 회')}`);
-  stamp.textContent = b.label; stamp.style.setProperty('--c', bandInk(est.log10)); stamp.hidden = false; go.textContent = '다시 부르기';
+  const d = fmtDuration(secs), eg = demo ? `예시 ${demo}, ` : ''; verdict(eg + (open ? '열렸어요. 걸린 시간은' : demo ? '도둑이 포기했어요' : '도둑이 포기했어요. 다 넣어 보려면'), d.startsWith('1초도') ? '1초도 안 돼요' : d.startsWith('우주') ? '우주 나이보다 길어요' : d, `추측 ${guessText(est.guesses)} · ${s.rateText.replace(/(\d|만|억|조)회/, '$1 회')}`);
+  stamp.textContent = b.label; stamp.style.setProperty('--c', bandInk(est.log10)); stamp.hidden = false; pulse(vT); if (demo) return open; go.textContent = '다시 부르기';
   sr.textContent = `${b.label}. ${open ? '금고가 열렸어요' : '금고가 버텼어요'}. 추정 추측 횟수 ${guessText(est.guesses)}, ${fmtDuration(secs)}.`;
   return open;
 }
 
 /* ---------- 도둑의 시도: 흔한 비밀번호 → 사전 → 습관 → 전수 ---------- */
 function startRun() {
-  if (!est) return; audio.ensure(); input.blur(); clearSteps(); phase = 'run'; go.textContent = '바로 결과 보기'; ledgerReady = false;
+  if (!est) return; clearSteps(); phase = 'run'; ledgerReady = false; if (!demo) { audio.ensure(); input.blur(); go.textContent = '바로 결과 보기'; }
   const used = [0, 1, 2, 3].map((k) => est.sequence.some((m) => STEP(m) === k)), last = used.lastIndexOf(true), rate = sc().rate, secs = est.guesses / rate, calm = reduced();
   const list = []; let t = calm ? 0.1 : 0.95; for (let k = 0; k <= last; k++) { const d = calm ? 0.15 : used[k] ? (k === 3 ? 2.1 : 1.15) : 0.5; list.push({ k, a: t, b: t + d, hit: used[k], on: 0 }); t += d; }
-  run = { t: 0, list, end: t + (calm ? 0 : 0.35), begin: list[0].a, stop: t, open: secs < YEAR, rate, k0: boltsOf(est), reach: Math.log10(rate * YEAR), dir: 1, sh: -1 };
-  Object.assign(scene.st, { thiefTo: 1, sagTo: 0, dayTo: 0, openTo: 0 }); scene.setBolts(run.k0); snd.step();
-  verdict('도둑이 들어왔어요', '…', sc().name);
+  run = { t: 0, list, end: t + (calm ? 0 : 0.35), begin: list[0].a, stop: t, open: secs < YEAR, rate, k0: boltsOf(est), reach: Math.log10(rate * YEAR), dir: 1, sh: -1, beat: -1, up: 0, days: 0 };
+  Object.assign(scene.st, REST, { thiefTo: 1, zoomTo: 1 }); scene.setBolts(run.k0); snd.step();
+  verdict(demo ? `예시 ${demo}` : '도둑이 들어왔어요', '…', sc().name);
 }
 function tickRun(dt) {
   const r = run; r.t += dt; const p = clamp((r.t - r.begin) / (r.stop - r.begin)), g = est.log10 * p;
   for (const s of r.list) {
-    if (r.t >= s.a && !s.on) { s.on = 1; items[s.k].className = 'is-now'; items[s.k].lastChild.textContent = '돌리는 중'; r.dir *= -1; if (s.k) snd.scratch(); }
-    if (r.t >= s.b && s.on === 1) { s.on = 2; items[s.k].className = s.hit ? 'is-hit' : 'is-no'; items[s.k].lastChild.textContent = s.hit ? foundText(s.k) : '없음'; if (s.hit) { snd.found(); r.dir *= -1; } }
+    if (r.t >= s.a && !s.on) { s.on = 1; items[s.k].className = 'is-now'; items[s.k].lastChild.textContent = '돌리는 중'; r.dir *= -1; r.up = s.k * 2; if (s.k) snd.scratch(); }
+    if (r.t >= s.b && s.on === 1) { s.on = 2; items[s.k].className = s.hit ? 'is-hit' : 'is-no'; items[s.k].lastChild.textContent = s.hit ? foundText(s.k) : '없음'; if (s.hit) { snd.found(); r.dir *= -1; scene.st.kick = 0.35; scene.spray(14, 0.1, 0.1, 0.9, { v: 1.7, life: 0.4 }); } }
   }
   const cur = r.list.find((s) => r.t < s.b); scene.st.spin = r.t > r.begin && cur ? r.dir * (cur.k === 3 ? 15 : 8.5) * (0.65 + 0.35 * Math.sin(r.t * 9)) : 0;
-  if (r.t > r.begin && r.t < r.stop && (r.t * 14 | 0) !== r.sh) { r.sh = r.t * 14 | 0; const G = 10 ** g; vK.textContent = '넣어 본 횟수'; vT.textContent = guessText(G); sizeT(vT.textContent); vG.textContent = `지난 시간 ${fmtDuration(G / r.rate).replace('1초도 안 걸려요', '1초 미만').replace(/\(.*\)보다 김/, '보다 김')}`; }
+  if (r.t > r.begin && r.t < r.stop && (r.t * 14 | 0) !== r.sh) { r.sh = r.t * 14 | 0; const G = 10 ** g; vK.textContent = demo ? `예시 ${demo}, 넣어 본 횟수` : '넣어 본 횟수'; r.days = G / r.rate; vT.textContent = guessText(G); sizeT(vT.textContent); vG.textContent = `지난 시간 ${fmtDuration(G / r.rate).replace('1초도 안 걸려요', '1초 미만').replace(/\(.*\)보다 김/, '보다 김')}`; }
+  { const n = Math.floor(r.t / 0.13); if (n !== r.beat && r.t > r.begin - 0.3 && r.t < r.stop) { r.beat = n; snd.sneak(n, r.up); } }
   /* 도둑이 1년 안에 넣어 볼 수 있는 만큼만 빗장이 풀린다 */
   const undone = Math.floor(Math.min(g, r.reach) / 2 + 1e-6); scene.setBolts(clamp(r.k0 - undone, r.open ? 0 : 1, 10));
   if (r.t >= r.end) finish();
@@ -90,26 +104,69 @@ function tickRun(dt) {
 function finish() {
   const r = run; run = null; phase = 'done'; scene.st.spin = 0;
   items.forEach((li, k) => { const s = r.list.find((x) => x.k === k); li.className = s ? (s.hit ? 'is-hit' : 'is-no') : ''; li.lastChild.textContent = s ? (s.hit ? foundText(k) : '없음') : ''; });
-  outcome(paintDone()); setTimeout(() => { if (phase === 'done') snd.stamp(); }, 40); fillWhy();
+  outcome(paintDone()); if (!demo) nudge(); setTimeout(() => { if (phase === 'done') snd.stamp(); }, 40); fillWhy();
 }
-let opening = 0;
+const REST = { thiefTo: 0, sagTo: 0, dayTo: 0, openTo: 0, spin: 0, sideTo: 0, turnTo: 0, armsTo: 0, hopTo: 0, peekTo: 0, mouth: 0, zoomTo: 0, alarm: 0, chase: 0, beard: 0 };
+let cues = [];
+const hush = () => { cues.forEach(clearTimeout); cues = []; }, cue = (s, f) => cues.push(setTimeout(() => { if (phase === 'done') f(); }, s * 1000));
+/* 열리면: 바퀴가 풀리고 문이 젖혀지며 금빛이 쏟아진다. 도둑은 춤추다가 텅 빈 속을 보고 어깨를 떨군다.
+   버티면: 빗장이 차례로 철컥 걸리고 경보등이 돈다. 도둑은 그동안 자란 수염을 휘날리며 달아난다. */
 function outcome(open) {
-  clearTimeout(opening);
-  if (open) { scene.setBolts(0); Object.assign(scene.st, { dayTo: 0.12, sagTo: 0, thiefTo: 1, wheelTo: 5.2 }); opening = setTimeout(() => { if (phase !== 'done') return; scene.st.openTo = 1; scene.st.thiefTo = 0; snd.open(); haptic(40); }, reduced() ? 0 : 420); }
-  else { Object.assign(scene.st, { openTo: 0, sagTo: 1, dayTo: 1 }); scene.setBolts(boltsOf(est)); snd.hold(); haptic(30); opening = setTimeout(() => { scene.st.thiefTo = 0; }, reduced() ? 0 : 1300); }
+  hush(); const st = scene.st, calm = reduced();
+  if (open) {
+    scene.setBolts(0); Object.assign(st, REST, { dayTo: 0.12, thiefTo: 1, sideTo: 1, wheelTo: 5.2, zoomTo: 0.25 });
+    if (calm) { st.openTo = 1; snd.open(); return; }
+    cue(0.42, () => { st.openTo = 1; st.flash = 1; st.kick = 0.5; st.turnTo = 1; st.armsTo = 1; st.hopTo = 1; snd.open(); snd.gold(); haptic(40); scene.spray(90, 0, 0, -0.4, { v: 3.4, out: 1.5, g: 0.9, life: 1.9, r: 1.7, c: [1, 0.76, 0.32] }); });
+    cue(1.05, () => { scene.freeMoths(); snd.moths(); });
+    cue(2.5, () => { st.armsTo = 0; st.hopTo = 0; st.turnTo = 0; st.sagTo = 1; st.zoomTo = 0; snd.empty(); });
+    cue(4.1, () => { st.thiefTo = 0; });
+  } else {
+    const k = boltsOf(est), back = Math.max(0, k - scene.bolts.filter((b) => b.on).length); Object.assign(st, REST, { thiefTo: 1, turnTo: 1, mouth: 1, zoomTo: 0.15, beard: clamp(Math.log10(Math.max(1, Math.min(est.guesses / sc().rate, YEAR) / 86400)) / Math.log10(365)) });
+    scene.setBolts(k, calm ? 0 : 0.075); snd.hold(); haptic(30);
+    if (calm) { st.thiefTo = 0; st.dayTo = 1; return; }
+    scene.bolts.forEach((b, i) => { if (i < k - back) scene.jolt(i, 0.05 + (back + i) * 0.055); });
+    st.alarm = 2.7; st.chase = 3; st.shake = 0.03; st.kick = 0.4; snd.startle(); snd.bell();
+    cue(0.12, () => { st.hopTo = 1; }); cue(1.1, () => { st.hopTo = 0; st.armsTo = 1; }); cue(1.9, () => { st.thiefTo = 0; st.turnTo = 0.55; st.zoomTo = 0; snd.flee(); }); cue(2.3, () => { st.dayTo = 1; });
+  }
 }
 
+/* ---------- 열자마자: 손대기 전까지 예시로 보여 준다 ---------- */
+/* 다음에 해 볼 이름표가 살짝 흔들린다 */
+function nudge() {
+  const eg = $$('[data-example]'), i = eg.findIndex((b) => b.dataset.example === input.value), next = i < 0 ? $('#open-smith') : eg[i + 1] || $('#open-smith'); next.classList.add('is-next');
+  const s = next.parentNode; if (s.scrollWidth > s.clientWidth) s.scrollTo({ left: next.offsetLeft - s.offsetLeft - 60, behavior: reduced() ? 'auto' : 'smooth' });
+}
+let demo = '', turnNo = 0, wait = 0.5; const SHOW = ['qwer1234', 'xK9#mQ2$vL7!', 'sarang950315'];
+function tickDemo(dt) {
+  if (!playing || phase === 'run' || input.value || $('dialog[open]')) return; if ((wait -= dt) > 0) return;
+  if (phase === 'done') { demo = ''; wait = 1.3; hush(); est = null; phase = 'idle'; Object.assign(scene.st, REST); scene.setBolts(0); paintIdle(); return; }
+  demo = SHOW[turnNo++ % SHOW.length]; est = estimate(demo); wait = 6.4; startRun();
+}
+let playing = true;
+const endDemo = () => { playing = false; demo = ''; input.placeholder = '비슷한 모양으로 써 보세요'; };
+
+/* ---------- 손대지 않는 동안 도둑이 문 옆에서 엿본다. 건드리면 놀라 숨는다 ---------- */
+let peekIn = 3;
+function tickPeek(dt) {
+  if (phase !== 'idle' || playing || reduced()) { peekIn = 2.5; return; }
+  if ((peekIn -= dt) > 0) return; const st = scene.st; st.peekTo = st.peekTo ? 0 : 1; st.mouth = 0; peekIn = st.peekTo ? 3.5 : 4 + Math.random() * 3;
+}
+function boo() { const st = scene.st; if (st.peek < 0.3) return false; st.mouth = 1; st.peekTo = 0; peekIn = 4; snd.startle(); snd.flee(); return true; }
+
 /* ---------- 입력 ---------- */
-let ledgerReady = false;
+let ledgerReady = false, typed = 0;
 function onType() {
-  clearTimeout(opening); run = null; phase = 'idle'; ledgerReady = false; const v = input.value; est = v ? estimate(v) : null;
-  clearBtn.disabled = go.disabled = !v; Object.assign(scene.st, { openTo: 0, thiefTo: 0, sagTo: 0, dayTo: 0, spin: 0 }); scene.setBolts(boltsOf(est)); paintIdle();
+  hush(); run = null; phase = 'idle'; ledgerReady = false; const v = input.value, was = boltsOf(est), n = v.length; if (v) endDemo(); demo = ''; est = v ? estimate(v) : null; const k = boltsOf(est), peek = scene.st.peekTo;
+  clearBtn.disabled = go.disabled = !v; Object.assign(scene.st, REST, { peekTo: peek }); scene.setBolts(k, 0.05); paintIdle();
+  if (n !== typed && v) { snd.key(n); scene.st.dial += n > typed ? 0.26 : -0.26; scene.st.kick = 0.06; } typed = n;
+  if (k > was) { pulse(vT); if (k === 10) { scene.st.chase = 2.4; snd.full(); } }
 }
 function setVisible(v) {
   visible = v; input.type = v ? 'text' : 'password'; toggle.setAttribute('aria-pressed', String(v)); toggle.textContent = v ? '숨기기' : '보기'; toggle.setAttribute('aria-label', v ? '비밀번호 숨기기' : '비밀번호 보기'); ledgerReady = false;
   if (phase === 'done') items.forEach((li, k) => { if (li.className === 'is-hit') li.lastChild.textContent = foundText(k); });
 }
-function use(text) { audio.ensure(); input.value = text; autoShown = true; setVisible(true); onType(); startRun(); }
+function use(text) { audio.ensure(); endDemo(); input.value = text; typed = text.length; autoShown = true; setVisible(true); onType(); startRun(); }
+input.addEventListener('focus', () => { if (playing && !input.value) { endDemo(); onType(); } });
 input.addEventListener('input', () => { audio.ensure(); if (autoShown) { autoShown = false; setVisible(false); } onType(); }); // 예시로 보이게 된 칸은 직접 쓰기 시작하면 다시 가린다
 toggle.addEventListener('click', () => { autoShown = false; setVisible(!visible); });
 clearBtn.addEventListener('click', () => { input.value = ''; onType(); input.focus(); });
@@ -122,10 +179,18 @@ scenSel.addEventListener('change', () => { scen = +scenSel.value; rescen(); });
 let grab = null; const cv = $('#scene');
 window.addEventListener('pointermove', (e) => {
   const p = scene.at(e.clientX, e.clientY); scene.aim({ x: clamp(p.x, -5, 5), y: clamp(p.y, -4, 4) });
-  if (grab) { const a = Math.atan2(p.y, p.x); let d = a - grab.a; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; grab.a = a; scene.st.dial += d; }
-  else if (e.target === cv) cv.style.cursor = Math.hypot(p.x, p.y) < 0.62 && phase !== 'run' ? 'grab' : 'crosshair';
+  if (grab) { const a = Math.atan2(p.y, p.x); let d = a - grab.a; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; grab.a = a; if (grab.wheel) { const t = performance.now(), dt = Math.max(0.008, (t - grab.t) / 1000); grab.t = t; scene.st.free += d; scene.st.freeV = clamp(d / dt, -16, 16) * 0.5 + scene.st.freeV * 0.5; if (Math.abs(grab.n = (grab.n || 0) + d) > 0.32) { grab.n = 0; snd.tick(d * 40); } } else scene.st.dial += d; }
+  else if (e.target === cv) cv.style.cursor = Math.hypot(p.x, p.y) < 1.12 && phase !== 'run' ? 'grab' : 'crosshair';
 }, { passive: true });
-cv.addEventListener('pointerdown', (e) => { audio.ensure(); const p = scene.at(e.clientX, e.clientY); scene.aim(p); if (Math.hypot(p.x, p.y) < 0.7 && phase !== 'run') { grab = { a: Math.atan2(p.y, p.x) }; cv.setPointerCapture(e.pointerId); } else if (Math.hypot(p.x, p.y) < 2.8) { audio.tone({ freq: 210, dur: 0.35, gain: 0.05, type: 'triangle', send: 0.7 }); audio.noise({ dur: 0.03, gain: 0.07, freq: 2400 }); } });
+cv.addEventListener('pointerdown', (e) => { audio.ensure(); const p = scene.at(e.clientX, e.clientY); scene.aim(p); const r = Math.hypot(p.x, p.y), i = scene.boltAt(p); if (boo()) return;
+  if (r < 0.62 && phase !== 'run') { grab = { a: Math.atan2(p.y, p.x) }; cv.setPointerCapture(e.pointerId); scene.st.dial += 0.13; scene.st.kick = 0.08; audio.tone({ freq: 880, dur: 0.09, gain: 0.03, send: 0.4 }); }
+  else if (r < 1.12 && scene.st.open < 0.1) { grab = { a: Math.atan2(p.y, p.x), wheel: 1, t: performance.now() }; cv.setPointerCapture(e.pointerId); scene.st.freeV += 5; snd.thud(p.x / 4); }
+  else if (i >= 0 && scene.st.open < 0.05) { scene.jolt(i); scene.st.kick = 0.06; }
+  else { snd.thud(clamp(p.x / 4, -0.7, 0.7)); scene.spray(12, p.x, p.y, 0.3, { v: 1.3, g: 2, life: 0.7, c: [0.75, 0.85, 0.7] }); scene.st.shake = Math.max(scene.st.shake, 0.012); }
+  sweep = i;
+});
+let sweep = -1; // 문지르면 지나간 빗장이 차례로 울린다
+cv.addEventListener('pointermove', (e) => { if (!e.buttons || grab) return; const p = scene.at(e.clientX, e.clientY), i = scene.boltAt(p); if (i !== sweep && i >= 0 && scene.st.open < 0.05) { audio.ensure(); scene.jolt(i); } sweep = i; });
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(t, () => { grab = null; });
 
 /* ---------- 장부: 자세한 설명 ---------- */
@@ -173,6 +238,7 @@ vv?.addEventListener('resize', fit); input.addEventListener('blur', () => setTim
 
 paintScen(); newPhrase(); onType(); // 뒤로 가기로 값이 남아 있어도 계산이 맞게
 if (input.value) { input.value = ''; onType(); }
-loop({ render(_, dt) { if (run) tickRun(dt); scene.update(dt); } });
+if (reduced()) endDemo();
+loop({ render(_, dt) { if (run) tickRun(dt); tickDemo(dt); tickPeek(dt); scene.update(dt); } });
 /* 점검용. 입력한 글자는 넣지 않는다 */
-window.__lab = { get s() { return { phase, bolts: scene.bolts.filter((b) => b.x === 1).length, open: scene.st.open, settled: scene.settled, time: vT.textContent, steps: items.map((l) => l.className) }; } };
+window.__lab = { get s() { return { phase, bolts: scene.bolts.filter((b) => b.x === 1).length, open: scene.st.open, settled: scene.settled, time: vT.textContent, steps: items.map((l) => l.className), demo: !!demo, playing, peek: scene.st.peek }; } };

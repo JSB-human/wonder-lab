@@ -75,12 +75,12 @@
     <form class="plate" id="form" autocomplete="off" novalidate>
       <label class="plate__l" for="pw">시험해 볼 비밀번호</label>
       <div class="field">
-        <input id="pw" type="password" maxlength="128" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="go" placeholder="여기에 써 보세요" aria-describedby="promise" data-1p-ignore data-lpignore="true" data-form-type="other">
+        <input id="pw" type="password" maxlength="128" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="go" placeholder="비슷한 모양으로 써 보세요" aria-describedby="promise" data-1p-ignore data-lpignore="true" data-form-type="other">
         <button type="button" id="pw-clear" aria-label="입력 지우기" disabled><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
         <button type="button" id="pw-toggle" aria-pressed="false" aria-label="비밀번호 보기">보기</button>
       </div>
       <button class="go" type="submit" id="go" disabled>도둑 부르기</button>
-      <p class="promise" id="promise"><b>이 화면 안에서만 계산해요. 저장도 전송도 하지 않아요.</b> 쓰는 비밀번호 대신 비슷한 모양으로 써 보세요.</p>
+      <p class="promise" id="promise"><b>이 화면 안에서만 계산해요. 저장도 전송도 하지 않아요.</b> <span>쓰는 비밀번호 대신 비슷한 모양으로 써 보세요.</span></p>
     </form>
 
     <div class="tags k-strip" role="group" aria-label="예시로 시험하기">
@@ -116,7 +116,7 @@
         <ul class="tips" id="tips"></ul>
       </div>
       <h3>그림에서 정한 것</h3>
-      <p>빗장은 열 개이고, 추측 횟수가 100배 늘 때마다 하나씩 걸려요. 도둑은 1년 안에 못 열면 포기한다고 정했어요. 도둑이 다이얼을 돌리는 모습은 연출이라, 입력한 글자와 아무 관계가 없어요.</p>
+      <p>빗장은 열 개이고, 추측 횟수가 100배 늘 때마다 하나씩 걸려요. 도둑은 1년 안에 못 열면 포기한다고 정했어요. 애쓴 시간이 길수록 수염이 길게 자라 있어요. 도둑이 다이얼을 돌리는 모습은 연출이라, 입력한 글자와 아무 관계가 없어요.</p>
       <h3>어떻게 계산하나요</h3>
       <ol>
         <li>비밀번호에서 패턴 조각을 모두 찾아요: 흔한 비밀번호·영어 단어·로마자 한국어·한글 단어(모두 약 640개, 거꾸로 쓰기와 @→a 같은 치환 포함), 영문 자판으로 친 한글, 아래 패스프레이즈 낱말 목록, 키보드·숫자 키패드 줄 따라 치기, abcd·1234 같은 연속, 반복, 연도·생년월일, 010 번호.</li>
@@ -158,16 +158,16 @@
 
   <p class="k-sr" id="sr" aria-live="polite"></p>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">내 비밀번호, 도둑이 몇 초 만에 뚫을까요?</b><span>비슷한 모양으로 써 보세요. 이 화면 안에서만 계산하고 어디에도 보내지 않아요.</span><button type="button">시험해 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">내 비밀번호, 도둑이 몇 초 만에 뚫을까요?</b><span>비슷한 모양으로 쓰거나 아래 예시를 눌러 보세요. 이 화면 안에서만 계산하고 어디에도 보내지 않아요.</span><button type="button">시험해 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">비밀번호 강도 테스트</p>
-    <p>비밀번호를 써 보면 도둑이 몇 번 만에 맞힐지 추정하고 버티는 시간을 알려 줘요. 로그인 창에 직접 넣어 보는 경우와 유출된 목록을 푸는 경우를 견줄 수 있고, 무작위 한글 낱말로 새 비밀번호도 만들어 줘요.</p>
+    <p>비밀번호를 써 보면 도둑이 몇 번 만에 맞힐지 추정하고 버티는 시간을 알려 줘요. 약하면 금고가 활짝 열려 도둑이 춤을 추고, 강하면 빗장이 차례로 걸리고 수염이 자란 도둑이 달아나요. 로그인 창에 직접 넣어 보는 경우와 유출된 목록을 푸는 경우를 견줄 수 있고, 무작위 한글 낱말로 새 비밀번호도 만들어 줘요.</p>
     <h2>원리와 규칙</h2>
     <p>글자 수보다 짐작하기 쉬운 조각이 있는지가 중요해요. 흔한 비밀번호, 자판 줄, 날짜, 영문 자판으로 친 한글을 찾아 가장 적은 추측으로 풀리는 해석을 골라요. 추측이 100배 늘 때마다 금고 빗장이 하나씩 걸려요. 담긴 낱말 목록이 작아서 실제로는 더 빨리 뚫릴 수도 있어요.</p>
     <h2>조작</h2>
-    <p>칸에 쓰고 ‘도둑 부르기’나 Enter를 누르거나 예시를 골라요. 입력한 글자는 저장하거나 전송하지 않지만, 실제로 쓰는 것 대신 비슷한 모양으로 시험하세요.</p>
+    <p>칸에 쓰고 ‘도둑 부르기’나 Enter를 누르거나 예시를 골라요. 기다리는 동안 금고의 빗장을 두드리거나 손잡이를 돌려 볼 수 있어요. 입력한 글자는 저장하거나 전송하지 않지만, 실제로 쓰는 것 대신 비슷한 모양으로 시험하세요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../cipher-lab/">비밀 암호 해독기</a></li><li><a href="../worst-ui/">지옥의 회원가입</a></li><li><a href="../monty-hall/">몬티 홀 확률 역설</a></li></ul>
   </div>

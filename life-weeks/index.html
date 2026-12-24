@@ -40,13 +40,14 @@
     <div class="h2"><p class="weeks"><b id="s-weeks" class="k-num">0</b>주를 지나왔어요</p><p id="s-now"></p></div>
   </header>
   <canvas id="fx" class="lay lay--in" tabindex="0" role="application" aria-label="인생 노트" aria-describedby="help"></canvas>
-  <p class="k-sr" id="help">칸을 누르면 그 주에 메모를 적어요. 화살표 키로 칸을 옮기고 Enter로 메모를 열어요.</p>
+  <p class="k-sr" id="help">칸을 누르면 낙서 아이가 그 나이로 뛰어가요. 한 번 더 누르면 메모를 적어요. 화살표 키로 칸을 옮기고 Enter로 메모를 열어요.</p>
   <p class="k-sr" id="live" aria-live="polite"></p>
 
   <form class="slip" id="slip" hidden>
-    <p><b>예시 노트예요.</b> 태어난 날을 적으면 내 노트가 돼요.</p>
-    <div class="slip__r"><input type="date" id="dob0" min="1900-01-01" aria-label="태어난 날" required><button class="k-btn k-btn--go" type="submit">칠하기</button></div>
-    <p class="fine">이 기기에만 저장해요.</p>
+    <p><b>예시 노트예요.</b> <span class="slip__in">태어난 날을 적으면 내 노트가 돼요.</span></p>
+    <button class="k-btn k-btn--go slip__open" type="button" id="slip-o" aria-expanded="false">내 노트 만들기</button>
+    <div class="slip__r slip__in"><input type="date" id="dob0" min="1900-01-01" aria-label="태어난 날" required><button class="k-btn k-btn--go" type="submit">칠하기</button></div>
+    <div class="slip__f slip__in"><p class="fine">이 기기에만 저장해요.</p><button class="k-btn" type="button" id="slip-x">나중에</button></div>
   </form>
 
   <div class="tools" id="tools">
@@ -116,11 +117,11 @@
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">주 단위 인생 달력</p>
-    <p>태어난 날을 적으면 지나온 주가 공책 칸에 색연필로 칠해져요. 한 주를 골라 메모를 남기거나 여행, 직장 같은 시기를 다섯 가지 색으로 직접 칠하고, 입학이나 정년 같은 이정표를 겹쳐 볼 수 있어요.</p>
+    <p>지나온 주가 공책 칸에 색연필로 칠해지는 동안 낙서 아이가 자라며 달려와 이번 주 칸에 내려서요. 태어난 날을 적으면 내 노트가 돼요. 한 주를 골라 메모를 남기거나 여행, 직장 같은 시기를 다섯 가지 색으로 직접 칠하고, 입학이나 정년 같은 이정표를 겹쳐 볼 수 있어요.</p>
     <h2>원리와 규칙</h2>
     <p>한 줄이 만 나이 한 살이고, 생일부터 이레씩 끊어 52칸을 만들어요. 남는 하루 이틀은 마지막 칸에 넣어요. 공책의 기본 길이는 2025년 생명표의 기대여명으로 정하는데, 지금 나이까지 살아온 사람들의 평균이라 0세 기대수명보다 길게 나와요. 평균일 뿐 한 사람의 수명을 맞히는 값은 아니에요.</p>
     <h2>조작</h2>
-    <p>연필을 고르고 칸을 누르면 메모, 색연필을 고르고 끌면 색칠이에요. 키보드는 화살표로 칸을 옮기고 Enter로 열어요. 적은 내용은 이 브라우저에만 남아요.</p>
+    <p>색연필을 고르고 끌면 색칠이고, 몇 주를 칠했는지 바로 보여요. 메모 연필로 칸을 누르면 아이가 그 나이로 뛰어가고, 한 번 더 누르거나 ‘메모 적기’를 누르면 메모를 써요. 키보드는 화살표로 칸을 옮기고 Enter로 열어요. 적은 내용은 이 브라우저에만 남아요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../while-here/">당신이 이 페이지를 연 동안</a></li><li><a href="../moon-phase/">달과 바다</a></li><li><a href="../cosmic-zoom/">우주 스케일 무한 줌</a></li></ul>
   </div>

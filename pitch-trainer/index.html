@@ -23,7 +23,7 @@
   <meta name="twitter:description" content="피아노 소리를 듣고 음, 음정, 화음을 맞혀요. 자주 틀리는 소리를 더 자주 들려주고, 익힌 만큼 진도 카드의 포도알이 채워져요.">
   <meta name="twitter:image" content="https://lab.jsbean.art/og/pitch-trainer.png">
   <!-- /wl:meta -->
-
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;800&family=Hi+Melody&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -34,7 +34,8 @@
   <!-- /wl:ld -->
 </head>
 <body class="k-stage">
-  <main class="studio">
+  <main class="studio is-fresh">
+    <canvas id="staff" role="img" aria-label="전깃줄로 된 오선지. 새가 음높이에 맞춰 앉아 있어요"></canvas>
     <header class="top">
       <h1>청음 연습실</h1>
       <div class="top__b"><button class="k-btn" id="b-card" type="button" aria-expanded="false">진도 카드</button><button class="k-btn" id="b-mute" type="button" data-mute="on" aria-label="소리 켜짐, 누르면 꺼요">소리</button></div>
@@ -44,27 +45,29 @@
         <div class="tabs" role="radiogroup" aria-label="연습 종류" id="tabs">
           <button type="button" role="radio" data-m="note">단음</button><button type="button" role="radio" data-m="iv">음정</button><button type="button" role="radio" data-m="chord">화음</button><button type="button" role="radio" data-m="free">자유 연주</button>
         </div>
-        <canvas id="staff" role="img" aria-label="오선지"></canvas>
-        <p class="msg" id="msg" aria-live="polite">소리를 듣고 같은 음의 건반을 눌러 주세요.</p>
-        <div class="go"><button class="k-btn k-btn--go" id="b-hear" type="button">첫 문제 듣기</button><button class="k-btn" id="b-ref" type="button" aria-pressed="true">기준음 도 먼저 듣기</button></div>
-        <div class="ans" id="ans"></div>
-        <div class="tally"><div id="circles" aria-label="오늘 연습 열 번"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg></div><p class="k-num">연속 <b id="s-now">0</b> · 최고 <b id="s-best">0</b></p></div>
+        <div class="hole" id="hole" aria-hidden="true"></div>
+        <div class="board">
+          <p class="msg" id="msg" aria-live="polite">전깃줄을 누르면 새가 앉아 노래해요.</p>
+          <div class="go"><button class="k-btn k-btn--go" id="b-hear" type="button">첫 문제 듣기</button><button class="k-btn" id="b-ref" type="button" aria-pressed="true">기준음 도: 켜짐</button></div>
+          <div class="ans" id="ans"></div>
+          <div class="tally"><div id="circles" aria-label="오늘 연습 열 번"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#8b7355" stroke-width="1.5"></circle></svg></div><p class="k-num">연속 <b id="s-now">0</b> · 최고 <b id="s-best">0</b></p></div>
+        </div>
       </article>
       <aside class="card" id="card" aria-label="진도 카드"><div class="card__h"><h2>진도 카드</h2><button class="k-btn" id="b-shut" type="button">닫기</button></div><div id="grapes"></div></aside>
     </section>
     <section class="piano" id="piano" aria-label="피아노 건반"></section>
   </main>
   <!-- wl:intro (tools/phone.mjs가 생성, 글은 tools/phone.json) -->
-  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">소리만 듣고 무슨 음인지 맞혀요</b><span>‘첫 문제 듣기’를 누르고, 들린 음의 건반을 누르세요.</span><button type="button">들어 보기</button></div>
+  <div id="wl-intro" class="wl-intro" role="dialog" aria-labelledby="wl-intro-t" lang="ko" hidden><b id="wl-intro-t">소리만 듣고 무슨 음인지 맞혀요</b><span>전깃줄을 누르면 새가 앉아 노래해요. ‘첫 문제 듣기’를 누르고, 들린 음의 건반을 누르세요.</span><button type="button">들어 보기</button></div>
   <!-- /wl:intro -->
   <!-- wl:story (tools/story.mjs가 생성, 글은 tools/story.json) -->
   <div id="wl-story" class="wl-story" lang="ko" hidden>
     <p class="wl-story__kind">절대음감·상대음감 연습</p>
-    <p>들려주는 소리가 무슨 음인지, 두 음이 얼마나 떨어졌는지, 어떤 화음인지 맞혀요. 한 판은 열 문제이고, 처음에는 도·미·솔처럼 몇 가지만 나오다가 익숙해지면 새 소리가 하나씩 열려요.</p>
+    <p>전깃줄 오선지에 앉은 새들이 음을 노래해요. 들려주는 소리가 무슨 음인지, 두 음이 얼마나 떨어졌는지, 어떤 화음인지 맞히면 새가 제자리에 날아와 앉아요. 한 판은 열 문제이고 하늘은 아침에서 노을로 바뀌어요. 끝나면 모인 새들이 이어서 노래해요. 처음에는 도·미·솔처럼 몇 가지만 나오다가 익숙해지면 새 소리가 하나씩 열려요.</p>
     <h2>원리와 규칙</h2>
     <p>맞힌 소리는 점점 뜸하게, 틀린 소리는 금방 다시 나와서 약한 소리에 시간을 더 쓰게 돼요. 음정과 화음을 틀리면 고른 답과 정답을 번갈아 들려주니 차이를 바로 견줄 수 있어요. 기준음 ‘도’를 켜면 그 음에서 얼마나 떨어졌는지로 찾는 상대음감 연습이 되고, 끄면 소리 하나만 듣고 맞혀야 해요.</p>
     <h2>조작</h2>
-    <p>건반이나 보기를 눌러 답해요. 키보드에서는 A부터 K까지의 줄이 흰건반, 그 윗줄이 검은건반이고, 보기는 숫자 키로 골라요. 스페이스를 누르면 소리를 듣거나 다음 문제로 넘어가요.</p>
+    <p>전깃줄을 누르거나 훑으면 새가 앉아 그 음을 노래해요. 건반이나 보기를 눌러 답해요. 키보드에서는 A부터 K까지의 줄이 흰건반, 그 윗줄이 검은건반이고, 보기는 숫자 키로 골라요. 스페이스를 누르면 소리를 듣거나 다음 문제로 넘어가요.</p>
     <h2>비슷한 실험</h2>
     <ul><li><a href="../audio-illusions/">소리 미술관</a></li><li><a href="../theremin-lab/">손대지 않는 악기, 테레민</a></li><li><a href="../kalimba/">나무 칼림바</a></li></ul>
   </div>

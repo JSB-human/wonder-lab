@@ -21,21 +21,24 @@ export function makeBoard(canvas) {
   const cell = (x, y, w, h, kind) => { const o = { x, y, w, h, kind, cur: ' ', q: [], t: 0, wait: 0, dirty: true }; all.push(o); return o; };
   const run = (n, x, y, w, h, gap, kind) => Array.from({ length: n }, (_, i) => cell(x + i * (w + gap), y, w, h, kind));
 
-  function layout(W, H, d) {
+  /** one이면 고른 숫자 하나를 크게, 아니면 n줄을 늘어놓는다. 어느 쪽이든 그림 창(stage) 자리를 남긴다 */
+  function layout(W, H, d, { n = 6, one = false } = {}) {
     const keep = out; dpr = d; atlas = new Map(); all = []; const wide = W > 700, L = { W, H, rows: [] }, P = wide ? Math.max(12, W * 0.022) : 10, low = H < 330;
-    const head = wide ? (low ? 46 : 84) : clamp(H * 0.115, 48, 74), say = wide ? (low ? 26 : 46) : 44, lab = wide && !low ? 22 : 0, iw = W - P * 2, rh = Math.min((H - head - say - lab - 6) / 6, wide ? 66 : 92), top = head + lab;
-    const pad = wide ? 7 : 6, big = head - (wide ? (low ? 12 : 26) : 16), bw = Math.round(big * (wide ? 0.88 : 0.82));
+    const head = wide ? (low ? 42 : 84) : clamp(H * 0.12, 38, 64), say = wide ? (low ? 26 : 46) : H < 380 ? 28 : 34, lab = wide && !one ? 22 : 0, iw = W - P * 2, top = head + lab, rh = Math.min((H - head - say - lab - 6) / n, 92);
+    const pad = wide ? 7 : 6, big = head - (wide ? (low ? 12 : 26) : 13), bw = Math.round(big * (wide ? 0.88 : 0.82));
     L.dest = run(2, P, pad + 4, bw, big, 3, 'dest'); L.hang = { x: P + 2 * (bw + 3) + 8, y: pad + 4 + big, s: big };
     const sw = Math.floor(Math.min((iw - 2 * (bw + 3) - (wide ? 170 : 40)) / 11 - 2, big * 0.68)), sh = Math.min(big, Math.round(sw * 1.42)); L.stay = run(11, W - P - 11 * (sw + 2) + 2, pad + 4 + big - sh, sw, sh, 2, 'stay'); L.stayL = wide ? { x: L.stay[0].x - 14, y: pad + 4 + big - sh * 0.32, s: low ? 13 : 17 } : { x: W - P, y: pad + 4 + big - sh - 5, s: big - sh > 14 ? 13 : 0 };
-    if (wide) {
-      const uw = Math.round(clamp(iw * 0.1, 62, 104)), h = Math.round(rh - (low ? 5 : 9)), nw = Math.floor(Math.min((iw * 0.43) / 16 - 2, h * 0.76)), vw = Math.floor(Math.min((iw - 16 * (nw + 2) - uw - 34) / 11 - 2, h * 0.9)); L.lab = lab ? { y: top - 6, a: P, b: W - P - uw - 6 - 11 * (vw + 2), c: W - P - uw } : null;
-      for (let i = 0; i < 6; i++) { const y = Math.round(top + i * rh + (rh - h) / 2); L.rows.push({ y: top + i * rh, h: rh, name: run(16, P, y, nw, h, 2, 'name'), val: run(11, W - P - uw - 6 - 11 * (vw + 2), y, vw, h, 2, 'val'), unit: run(1, W - P - uw, y, uw, h, 0, 'unit'), bar: { x: P, y: y + h + 1.5, w: iw } }); }
+    if (one) {
+      const X = wide ? Math.round(P + iw * 0.42 + 12) : P, RW = W - P - X, foot = H - say, th = wide ? 46 : H < 380 ? 44 : 52, uw = Math.round(RW * 0.15), nw = Math.floor(Math.min(RW / 16 - 1.5, 28)), nh = Math.round(Math.min(nw * 1.4, 34)), vw = Math.floor((RW - uw - 4) / 11 - 1.5), room = foot - head - th - nh - 24, vh = Math.round(Math.min(vw * 2.05, wide ? room : Math.max(38, H * 0.135))), ty = foot - th - 5, vy = Math.round(ty - vh - 9 - (wide ? Math.max(0, room - vh) * 0.4 : 0)), ny = vy - nh - 4;
+      L.stage = wide ? { x: P, y: head, w: Math.round(iw * 0.42), h: foot - head - 5 } : { x: P, y: head, w: iw, h: ny - head - 6 }; L.rows.push({ y: ny - 2, h: nh + vh + 8, x: X, w: RW, name: run(16, X, ny, nw, nh, 1.5, 'name'), val: run(11, X, vy, vw, vh, 1.5, 'val'), unit: run(1, W - P - uw, vy, uw, vh, 0, 'unit'), bar: { x: X, y: vy + vh + 2, w: RW } });
+      L.tiles = Array.from({ length: n }, (_, i) => ({ x: X + i * (RW + 5) / n, y: ty, w: (RW + 5) / n - 5, h: th })); L.one = true;
     } else {
-      const nw = Math.floor(iw / 16 - 1.5), nh = Math.round(Math.min(rh * 0.4 - 1, nw * 1.36)), uw = Math.round(iw * 0.17), vh = Math.round(Math.min(rh - nh - 9, 46)), vw = Math.floor((iw - uw - 4) / 11 - 1.5), slack = (rh - nh - vh - 3) / 2;
-      for (let i = 0; i < 6; i++) { const y = Math.round(top + i * rh + slack); L.rows.push({ y: top + i * rh, h: rh, name: run(16, P, y, nw, nh, 1.5, 'name'), val: run(11, P, y + nh + 3, vw, vh, 1.5, 'val'), unit: run(1, W - P - uw, y + nh + 3, uw, vh, 0, 'unit'), bar: { x: P, y: y + nh + vh + 4, w: iw } }); }
+      const sg = Math.round(clamp(iw * 0.32, 230, 380)), A = P + sg + 18, RW = W - P - A; L.stage = { x: P, y: head + 4, w: sg, h: H - head - say - 14 };
+      const uw = Math.round(clamp(RW * 0.1, 56, 90)), h = Math.round(Math.min(rh - 9, 62)), nw = Math.floor(Math.min((RW * 0.49) / 16 - 1.5, h * 0.76)), vw = Math.floor(Math.min((RW - 16 * (nw + 1.5) - uw - 20) / 11 - 2, h * 0.9)); L.lab = lab ? { y: top - 6, a: A, b: W - P - uw - 6 - 11 * (vw + 2), c: W - P - uw } : null;
+      for (let i = 0; i < n; i++) { const y = Math.round(top + i * rh + (rh - h) / 2); L.rows.push({ y: top + i * rh, h: rh, x: A, w: RW, name: run(16, A, y, nw, h, 1.5, 'name'), val: run(11, W - P - uw - 6 - 11 * (vw + 2), y, vw, h, 2, 'val'), unit: run(1, W - P - uw, y, uw, h, 0, 'unit'), bar: { x: A, y: y + h + 1.5, w: RW } }); }
     }
     L.sayY = H - say; L.sayH = say; out = L;
-    if (keep) { const copy = (a, b) => a.forEach((o, i) => { o.cur = b[i]?.q.length ? b[i].q.at(-1) : b[i]?.cur ?? ' '; }); copy(L.dest, keep.dest); copy(L.stay, keep.stay); L.rows.forEach((r, i) => { for (const k of ['name', 'val', 'unit']) copy(r[k], keep.rows[i][k]); }); }
+    if (keep) { const copy = (a, b) => a.forEach((o, i) => { o.cur = b[i]?.q.length ? b[i].q.at(-1) : b[i]?.cur ?? ' '; }); copy(L.dest, keep.dest); copy(L.stay, keep.stay); L.rows.forEach((r, i) => { if (keep.rows[i]) for (const k of ['name', 'val', 'unit']) copy(r[k], keep.rows[i][k]); }); }
     return L;
   }
   function frame(labels) {
@@ -67,6 +70,6 @@ export function makeBoard(canvas) {
     }
     return done;
   }
-  const bar = (i, f) => { const b = out.rows[i].bar; c.fillStyle = '#0a0b0c'; c.fillRect(b.x, b.y, b.w, 2.5); if (f != null) { c.fillStyle = '#e9a83c'; c.fillRect(b.x, b.y, b.w * clamp(f), 2.5); } };
+  const bar = (i, f) => { const b = out.rows[i]?.bar; if (!b) return; c.fillStyle = '#0a0b0c'; c.fillRect(b.x, b.y, b.w, 2.5); if (f != null) { c.fillStyle = '#e9a83c'; c.fillRect(b.x, b.y, b.w * clamp(f), 2.5); } };
   return { layout, frame, text, tick, bar, setColor(a, b) { if (color[0] === a) return; color = [a, b]; for (const k of [...atlas.keys()]) if (k.startsWith('dest')) atlas.delete(k); }, forget() { atlas = new Map(); }, get L() { return out; }, get busy() { return all.some((o) => o.q.length); } };
 }
